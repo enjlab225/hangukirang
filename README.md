@@ -6,8 +6,9 @@
 
 ```
 index.html     도시 선택 화면
-seochon/       서촌이랑 (index.html, js/, README.txt)
-vendor/        공통 외부 라이브러리 (Three.js r128)
+seochon/       서촌이랑 (index.html, js/, vendor/, README.txt)
+daejeon/       대전이랑 (준비 중)
+gangneung/     강릉이랑 (준비 중)
 ```
 
 ## 실행
