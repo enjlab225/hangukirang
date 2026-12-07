@@ -84,14 +84,14 @@ const PAL = (() => {
   return o;
 })();
 const RECOLOR = {
-  /* 광화문: 넓은 면은 밝은 돌(바닥·담·문루 몸체)과 짙은 기와, 적갈색은 기둥·문짝 같은 작은 곳에만. 문루 벽 띠는 짙은 나무색으로 물러나게 */
+  /* 광화문: 넓은 면은 밝은 돌(바닥·담·문루 몸체)과 짙은 기와, 문루의 붉은 몸체와 기둥은 단청 적갈색(출발점에서 기와·돌과 갈라 보이게) */
   gw: [[C.stone, 'stone'], [C.stoneD, 'stoneD'], [C.stoneL, 'stoneL'], [0xefe9da, 'stoneL'], [C.grass, 'grass'], [C.leaf, 'pineL'], [C.leafD, 'pine'], [C.pine, 'pine'],
-    [0xcfc7b5, 'stone'], [0xb9b19f, 'stoneD'], [0xd7d0be, 'stoneL'], [0xe9e2cf, 'stoneL'], [0x3a2f2a, 'ink'], [C.redD, 'dancheong'], [0x4a1c16, 'danD'], [C.red, 'wood'], [C.green, 'pine'], [0xc7774f, 'danL'],
+    [0xcfc7b5, 'stone'], [0xb9b19f, 'stoneD'], [0xd7d0be, 'stoneL'], [0xe9e2cf, 'stoneL'], [0x3a2f2a, 'ink'], [C.redD, 'danD'], [0x4a1c16, 'danD'], [C.red, 'dancheong'], [C.green, 'pine'], [0xc7774f, 'danL'],
     [C.cap, 'stoneL'], [C.tile, 'ink'], [C.tileL, 'inkL'], [C.wall, 'stone'], [C.wallBase, 'stoneD'],
     [0xd6d2c8, 'stone'], [0xc9cfd3, 'stoneD'], [0xd9d0bf, 'stone'], [0xcdd3d6, 'stoneD'], [0xd8d1c2, 'stone'], [0xc6ccd0, 'stoneD'], [C.glassD, 'glass'],
     [0x8a7f6c, 'stoneDD'], [0x4a4f57, 'ink'], [0x3a3f47, 'ink'], [C.wood, 'wood'], [C.woodD, 'woodD']],
-  /* 통인시장: 바닥·벽은 돌, 문기둥은 적갈색, 지붕 뼈대와 일부 창틀은 소나무색, 좌판은 나무색. 차양·음식은 가게마다 다른 색 그대로 */
-  mk: [[0xc2b9a8, 'stoneD'], [0xcfc6b4, 'stone'], [0xb9694f, 'dancheong'], [0x2f5d50, 'pine'], [0xe7dcc6, 'stone'],
+  /* 통인시장: 바닥·벽은 돌, 문기둥은 적갈색, 지붕 뼈대는 따뜻한 나무색(입구부터 나무와 한지로 묶는다), 좌판은 나무색. 차양·음식은 가게마다 다른 색 그대로 */
+  mk: [[0xc2b9a8, 'stoneD'], [0xcfc6b4, 'stone'], [0xb9694f, 'dancheong'], [0x2f5d50, 'wood'], [0xe7dcc6, 'stone'],
     [0xd98f6a, 'woodL'], [0x8fb0a6, 'pineL'], [0xe2c27a, 'woodL'], [0xa9b8c9, 'stoneD'], [0xcfa3a3, 'woodL'], [0xb5c48f, 'pineL'],
     [C.wood, 'wood'], [C.woodL, 'woodL'], [C.woodD, 'woodD'], [0xf1e6cf, 'hanji'], [0xd3bd98, 'stone']]
 };
@@ -103,9 +103,13 @@ const RESIGN = {
 const ZSCENE = {};
 (((D.palette || {}).zones) || []).forEach(z => { ZSCENE[z] = z === 'mk' || z === 'archM' || z === 'court' ? 'mk' : 'gw'; });
 const toMap = t => { const m = new Map(); t.forEach(r => { if (PAL[r[1]] !== undefined) m.set(r[0], PAL[r[1]]); }); return m; };
-const RC = { gw: toMap(RECOLOR.gw), mk: toMap(RECOLOR.mk) }, RS = { gw: toMap(RESIGN.gw), mk: toMap(RESIGN.mk) };
+/* 바깥 전체: 기본 재질 이름(C)마다 컬러표 색. 장면별 표(gw·mk)에 없는 색은 이 표로 간다 */
+const MAT = ((D.palette || {}).materials) || {};
+RECOLOR.all = Object.keys(MAT).filter(k => C[k] !== undefined).map(k => [C[k], MAT[k]]);
+const RC = { gw: toMap(RECOLOR.gw), mk: toMap(RECOLOR.mk), all: toMap(RECOLOR.all) }, RS = { gw: toMap(RESIGN.gw), mk: toMap(RESIGN.mk) };
 let signScene = null;   // 지금 짓고 있는 장면(간판 색 바꿈에 쓴다)
-const recolor = (zn, col) => { const sc = ZSCENE[zn]; if (!sc || typeof col !== 'number') return col; const n = RC[sc].get(col); return n === undefined ? col : n; };
+const indoorZone = zn => typeof zn === 'string' && (zn.indexOf('in:') === 0 || zn.indexOf('inglow:') === 0);
+const recolor = (zn, col) => { if (typeof col !== 'number' || indoorZone(zn)) return col; const sc = ZSCENE[zn]; let n = sc ? RC[sc].get(col) : undefined; if (n === undefined) n = RC.all.get(col); return n === undefined ? col : n; };
 
 /* ---------- 간판(캔버스 글자) ---------- */
 const signs = [];
@@ -538,7 +542,7 @@ function build(scene) {
   roofG.setAttribute('position', new THREE.Float32BufferAttribute([
     -128.5, 5.4, -2.5, -98.6, 5.4, -2.5, -98.6, 7.2, 3.5, -128.5, 5.4, -2.5, -98.6, 7.2, 3.5, -128.5, 7.2, 3.5,
     -128.5, 7.2, 3.5, -98.6, 7.2, 3.5, -98.6, 5.4, 9.5, -128.5, 7.2, 3.5, -98.6, 5.4, 9.5, -128.5, 5.4, 9.5], 3));
-  const roof = new THREE.Mesh(roofG, new THREE.MeshBasicMaterial({ color: 0xfbf6ea, transparent: true, opacity: .4, side: THREE.DoubleSide, depthWrite: false }));
+  const roof = new THREE.Mesh(roofG, new THREE.MeshBasicMaterial({ color: PAL.hanji !== undefined ? PAL.hanji : 0xfbf6ea, transparent: true, opacity: .4, side: THREE.DoubleSide, depthWrite: false }));
   roof.renderOrder = 2; roof.position.set(MX, 0, MZ); scene.add(roof);
   const bunt = [C.o1, C.o2, C.o3, C.ivory, C.o4];
   for (let x = -100; x >= -128; x -= 4) {
@@ -556,9 +560,15 @@ function build(scene) {
   D.marketShops.forEach(m => {
     if (m.stall) { const b = loc(D.banchan.find(k => k.id === m.stall)); box('mk', b.x + 1.43, 3.2, b.side === 'N' ? 1.0 : 6.0, .07, .44, 2.02, C.woodD); sign(scene, m.signName, b.x + 1.47, 3.42, b.side === 'N' ? 1.0 : 6.0, 'E', { w: 1.9, h: .36, bg: 0x7b2d22, fg: 0xfff3d6 }); return; }
     const x = m.x - MX, N = m.side === 'N', zc = N ? .5 : 6.5;
+    if (m.open && m.takeout) {   /* 포장 가게: 가게 이름과 파는 것을 한지 차림표 한 장에 크게(입구에서 읽히게). 값은 게임 화폐(냥) */
+      stall(scene, { id: m.id, x: x, side: m.side, noPan: true }, [0xd9482f, C.ivory]);
+      box('mk', x + 1.43, 2.55, N ? 1.0 : 6.0, .08, 1.12, 2.5, C.woodD);
+      sign(scene, '', x + 1.48, 3.11, N ? 1.0 : 6.0, 'E', { w: 2.36, h: 1.0, bg: PAL.hanji, fg: PAL.ink, titleFg: PAL.dancheong, border: true, lines: [m.signName, m.item + ' 포장 ' + m.price + '냥'] });
+    } else {
     stall(scene, { id: m.id, x: x, side: m.side, name: m.signName, noPan: true }, m.open ? [0xd9482f, C.ivory] : [0x8f9aa6, C.ivory]);
     box('mk', x + 1.43, 3.2, N ? 1.0 : 6.0, .07, .44, 2.02, C.woodD);
     sign(scene, m.open ? m.item + ' 포장 ' + m.price + '냥' : m.item + ' · 준비 중', x + 1.47, 3.42, N ? 1.0 : 6.0, 'E', { w: 1.9, h: .36, bg: m.open ? 0x2f5d50 : 0xf4ecd8, fg: m.open ? 0xfff3d6 : 0x4a3a2c });
+    }
     if (m.id === 'chicken') { [0, 1, 2].forEach(i => { box('mk', x + .62 + (i % 2) * .2, .62, zc + (N ? -.1 : .1) + (i > 1 ? .16 : 0), .15, .19, .1, 0xe2c79a); box('mk', x + .62 + (i % 2) * .2, .69, zc + (N ? -.1 : .1) + (i > 1 ? .16 : 0) + (N ? .052 : -.052), .1, .06, .006, 0xd9482f); });
       box('mk', x - .25, .62, zc + (N ? .12 : -.12), .9, .06, .6, C.steel); for (let i = 0; i < 14; i++) ball('mk', x - .58 + (i % 5) * .165, .7 + (i > 9 ? .07 : 0), zc + (N ? .12 : -.12) - .18 + Math.floor(i / 5) * .16, .075, .06, .075, i % 3 ? 0x9c4a1f : 0xb5612a); }
     else if (m.id === 'mandu') [0, .5].forEach(k => { cyl('mk', x - .5 + k, .62, zc, .24, .16, 0xc9a26a, 12); for (let i = 0; i < 5; i++) ball('mk', x - .5 + k + Math.cos(i * 1.26) * .12, .8, zc + Math.sin(i * 1.26) * .12, .06, .05, .06, 0xf4ecd8); });
@@ -766,7 +776,7 @@ function shop(scene, s) {
 
 /* ---------- 아바타: 2.4등신, 닫힌 불투명 메시, 매트 재질 ---------- */
 const mats = {};
-const lam = col => mats[col] || (mats[col] = new THREE.MeshLambertMaterial({ color: col }));
+const lam = col => { const c2 = recolor('part', col); return mats[c2] || (mats[c2] = new THREE.MeshLambertMaterial({ color: c2 })); };   // 따로 만든 물건(동상·사람 소품)도 같은 바꿈표
 const uSph = new THREE.SphereGeometry(1, 18, 14), uSphLo = new THREE.SphereGeometry(1, 10, 8);
 const uCyl = new THREE.CylinderGeometry(1, 1, 1, 12), uBox = new THREE.BoxGeometry(1, 1, 1);
 const hairGeo = new THREE.SphereGeometry(1, 18, 10, 0, Math.PI * 2, 0, 1.78);

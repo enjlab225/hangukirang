@@ -166,6 +166,7 @@ if (GI) {
 }
 
 /* ================= 3. 길잡이: 검색 · 길 따라가기 · 바로 가기 ================= */
+const PALC = (k, d) => (W.PAL && W.PAL[k] !== undefined) ? W.PAL[k] : d;
 const placeName = p => p.partner ? D.partners[p.partner].signName : p.name;
 const norm = s => String(s || '').toLowerCase().replace(/\s+/g, '');
 function search(q) {
@@ -289,7 +290,7 @@ const K = D.kiosk;
 let postOpen = null;
 D.signposts.forEach(sp => {
   const zn = 'post' + sp.id; W.cyl(zn, sp.x, 0, sp.z, .05, 2.5, 0x4a3a2c, 6); W.box(zn, sp.x, 2.46, sp.z, .16, .1, .16, 0xe2b33c); const m = W.flushZone(zn); if (m) G.outG.add(m);
-  sp.to.forEach((id, i) => W.sign(G.outG, sp.arrow[i] + ' ' + placeName(placeById(id)), sp.x + (sp.face === 'E' ? .04 : sp.face === 'W' ? -.04 : 0), 2.12 - i * .36, sp.z + (sp.face === 'S' ? .04 : sp.face === 'N' ? -.04 : 0), sp.face, { w: 1.9, h: .32, bg: 0x2f4b6e, fg: 0xfff3d6 }));
+  sp.to.forEach((id, i) => W.sign(G.outG, sp.arrow[i] + ' ' + placeName(placeById(id)), sp.x + (sp.face === 'E' ? .04 : sp.face === 'W' ? -.04 : 0), 2.12 - i * .36, sp.z + (sp.face === 'S' ? .04 : sp.face === 'N' ? -.04 : 0), sp.face, { w: 1.9, h: .32, bg: PALC('hanji', 0xfff3d6), fg: PALC('ink', 0x2f4b6e), border: true }));   // 길안내판: 한지 바탕에 먹빛 글씨(컬러표)
   G.addThing({ id: 'post:' + sp.id, reach: 12, solid: true, label: '이정표', aria: '이정표 · 갈 곳을 고르면 거기까지 걸어가요', x: sp.x, z: sp.z, ringY: .03, ringR: .5, hitY: 1.2, hit: [1.3, 2.4, 1.3], labelY: 2.75, ax: sp.x, az: sp.z, ah: 0, local: true, enabled: () => true, act: () => { postOpen = sp; G.hideHint(); G.renderCtx(); } });
 });
 G.hooks.ctx.push(ctx => {

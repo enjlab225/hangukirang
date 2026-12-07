@@ -43,7 +43,7 @@ const nightG = new THREE.Group(); nightG.visible = false; G.outG.add(nightG);
   const roofRef = new THREE.Mesh(new THREE.PlaneGeometry(20, 3.2), new THREE.MeshBasicMaterial({ color: 0x4b3a34, transparent: true, opacity: .35, depthWrite: false })); roofRef.rotation.x = -Math.PI / 2; roofRef.position.set(-40.5, -.012, -74.2); nightG.add(roofRef);
   api.refMat = refMat;
 })();
-const DAY = { hemi: G.hemi.color.getHex(), ground: G.hemi.groundColor.getHex(), hi: G.hemi.intensity, sun: G.sun.color.getHex(), si: G.sun.intensity, fog: 0xece5d2 };
+const DAY = { hemi: G.hemi.color.getHex(), ground: G.hemi.groundColor.getHex(), hi: G.hemi.intensity, sun: G.sun.color.getHex(), si: G.sun.intensity, fog: G.scene.fog.color.getHex() };   // 낮 값은 game.js가 컬러표에서 넣은 값
 let night = null;
 function applyNight(force) {
   const open = !!G.indoor() && !!G.IN[G.indoor()].openAir, want = X.isNight() && (!G.indoor() || open);
@@ -52,7 +52,7 @@ function applyNight(force) {
   const NL = (D.palette && D.palette.night) || {}, hx = (v, d) => v ? new THREE.Color(v).getHex() : d;
   G.hemi.color.setHex(want ? hx(NL.sky, 0x8ea0d6) : DAY.hemi); G.hemi.groundColor.setHex(want ? hx(NL.ground, 0x3a3a4c) : DAY.ground); G.hemi.intensity = want ? (NL.skyI || .76) : DAY.hi;
   G.sun.color.setHex(want ? hx(NL.moon, 0x9fb0ff) : DAY.sun); G.sun.intensity = want ? (NL.moonI || .24) : DAY.si;
-  if (!G.indoor() || open) { G.scene.background = want ? nightSky : G.skyTex; G.scene.fog.color.setHex(want ? 0x39405f : DAY.fog); }
+  if (!G.indoor() || open) { G.scene.background = want ? nightSky : G.skyTex; G.scene.fog.color.setHex(want ? hx(NL.fog, 0x39405f) : DAY.fog); }
   nightG.visible = want && !open; if (api.treeLights) api.treeLights(want);
 }
 X.setApply(applyNight); hooks.place.push(() => applyNight(true));
@@ -172,12 +172,27 @@ function drawAd(a) {
   x.fillStyle = a.fg; x.textAlign = 'center'; x.textBaseline = 'middle';
   let fs = 84; x.font = fs + 'px Jua, "Gowun Dodum", sans-serif'; while (x.measureText(t1).width > w - 60 && fs > 40) { fs -= 4; x.font = fs + 'px Jua, "Gowun Dodum", sans-serif'; } x.fillText(t1, w / 2, 106);
   fs = 34; x.font = fs + 'px "Gowun Dodum", Jua, sans-serif'; while (x.measureText(a.t2).width > w - 44 && fs > 20) { fs -= 2; x.font = fs + 'px "Gowun Dodum", Jua, sans-serif'; } x.fillText(a.t2, w / 2, 196);
-  x.globalAlpha = .75; x.font = '20px "Gowun Dodum", sans-serif'; x.fillText('한국이랑 동네 광고', w / 2, h - 27); x.globalAlpha = 1;
+  x.globalAlpha = .75; x.font = '20px "Gowun Dodum", sans-serif'; x.fillText(a.note || '한국이랑 동네 광고', w / 2, h - 27); x.globalAlpha = 1;   // note: 실제 행사 안내로 헷갈리지 않게 작은 글씨
   bbT.needsUpdate = true; bbNow = a;
 }
 function nextAd() { const l = adList(); bbI = (bbI + 1) % l.length; drawAd(l[bbI]); }
 nextAd(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (bbNow) drawAd(bbNow); });
 api.ad = () => bbNow; api.ads = adList; api.nextAd = nextAd;
+/* 전광판 누르기: 보이는 광고의 목적지로 바로 간다(선택 창 없음). 손가락을 댄 순간의 광고를 기억한다: 손을 떼기 전에 광고가 바뀌어도 처음 누른 광고로 간다.
+   게임 안 목적지는 짧은 페이드로 도착한다(카메라가 길을 따라 날아가지 않는다) */
+const press = { a: null, t: 0 };
+addEventListener('pointerdown', () => { press.a = bbNow; press.t = performance.now(); }, true);
+function goAd(a) {
+  if (!a) return; api.lastAd = a.id; if (a.go) G.hideHint();
+  if (a.go && a.go.thing) { const t = G.things.find(k => k.id === a.go.thing); if (!t) return; G.warp({ x: t.ax, z: t.az, h: Math.atan2(t.x - t.ax, t.z - t.az) }); return; }
+  if (a.go && a.go.door) { const d = D.doors.find(k => k.id === a.go.door); if (!d) return; G.warp({ x: d.ax, z: d.az, h: d.ah }); return; }
+  if (a.link) { window.open(a.link, '_blank', 'noopener'); return; }
+  if (a.pending) G.hint(a.pending, 5200);
+}
+G.addThing({ id: 'billboard', label: '전광판 광고', aria: '전광판 광고 · 누르면 광고한 곳으로 가요', x: BB.x, z: BB.z, ringY: .03, ringR: .001, hitY: BB.y, hit: [4.4, BB.h + .4, 4.4], labelY: BB.y + BB.h / 2 + .45,
+  ax: BB.x, az: BB.z, ah: 0, local: true, solid: true, reach: 60, enabled: () => !G.indoor() && !G.inPalace(P.x, P.z),
+  act: () => goAd(press.a && performance.now() - press.t < 2500 ? press.a : bbNow) });
+api.goAd = goAd;
 
 /* ----- 광장 사람들 ----- */
 const crowdG = new THREE.Group(); G.outG.add(crowdG);

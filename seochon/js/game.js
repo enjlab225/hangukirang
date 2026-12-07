@@ -11,6 +11,9 @@ const D = HG.data, T = D.tune, TX = D.text, W = HG.world;
   const st = document.documentElement.style;
   st.setProperty('--bar-band', rgba(U.band, U.bandA)); st.setProperty('--bar-text', rgba(U.text, 1)); st.setProperty('--bar-line', rgba(U.line, U.lineA));
   st.setProperty('--coin', rgba(U.coin, 1)); st.setProperty('--bar-map', rgba(U.map, 1));
+  /* 안내 말풍선·이름표·버튼·지도 카드도 같은 컬러표: 바탕은 먹빛, 글자와 테두리는 한지, 엽전은 호박빛 */
+  st.setProperty('--ivory', rgba(U.text, 1)); st.setProperty('--ink', rgba('ink', 1)); st.setProperty('--line', rgba(U.line, U.lineA));
+  st.setProperty('--band', rgba(U.band, U.hintA || .5)); st.setProperty('--band-strong', rgba(U.band, U.bandStrongA));
 })();
 const reduceMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
@@ -177,9 +180,11 @@ const scene = new THREE.Scene();
   x.fillStyle = g; x.fillRect(0, 0, 4, 256); scene.background = new THREE.CanvasTexture(c);
 })();
 const skyTex = scene.background, roomBg = new THREE.Color(0x2e241d);
-scene.fog = new THREE.Fog(0xece5d2, 40, 180);
-const hemi = new THREE.HemisphereLight(0xf2f6ff, 0xb5a78c, .64); scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xfff0d2, .5); sun.position.set(40, 70, 50); scene.add(sun);
+const DAYL = (D.palette && D.palette.day) || {}, hexOf = (v, d) => v ? new THREE.Color(v).getHex() : d;   // 낮 빛·안개도 컬러표(data.js palette.day)에서
+const FOG_DAY = hexOf(DAYL.fog, 0xece5d2);
+scene.fog = new THREE.Fog(FOG_DAY, DAYL.fogNear || 40, DAYL.fogFar || 180);
+const hemi = new THREE.HemisphereLight(hexOf(DAYL.sky, 0xf2f6ff), hexOf(DAYL.ground, 0xb5a78c), DAYL.skyI || .64); scene.add(hemi);
+const sun = new THREE.DirectionalLight(hexOf(DAYL.sun, 0xfff0d2), DAYL.sunI || .5); sun.position.set(40, 70, 50); scene.add(sun);
 const camera = new THREE.PerspectiveCamera(60, 1, .3, 460);
 /* 바깥 장면은 outG, 가게 실내는 가게마다 한 묶음. 실내에 있을 때는 바깥을, 바깥에 있을 때는 실내를 그리지 않는다 */
 const outG = new THREE.Group(); scene.add(outG);
@@ -488,7 +493,7 @@ function syncPlace(force) {
   const id = P.seat && P.seat.indoor ? P.seat.indoor : indoorAt(P.x, P.z);
   if (id === indoor && !force) return;
   indoor = id; outG.visible = !id; Object.keys(rooms).forEach(k => { rooms[k].g.visible = k === id; });
-  const open = id && IN[id].openAir; scene.background = id && !open ? roomBg : skyTex; scene.fog.color.set(id && !open ? 0x2e241d : 0xece5d2);
+  const open = id && IN[id].openAir; scene.background = id && !open ? roomBg : skyTex; scene.fog.color.set(id && !open ? 0x2e241d : FOG_DAY);
   menuOpen = null; mix.on = false; ovOn = false;
   for (let i = says.length - 1; i >= 0; i--) says[i].e.remove(); says.length = 0;   // 다른 곳의 말풍선은 따라오지 않는다
   hooks.place.forEach(f => f(id));

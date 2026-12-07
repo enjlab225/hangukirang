@@ -45,12 +45,19 @@ HG.data = {
       pineL: ['pine', 'stone', .3], grass: ['pine', 'stone', .5], pineUi: ['pine', 'hanji', .55], amberL: ['amber', 'hanji', .35]
     },
     zones: ['plaza', 'gate', 'st1', 'mk', 'archM', 'court'],
+    /* 바깥 3D 재질 전체에 쓰는 바꿈표: world.js의 기본 재질 이름(C) → 컬러표 이름. 위 zones는 장면별로 더 세밀하게 덮어쓴다. 실내는 가게마다 따로 */
+    materials: { stone: 'stone', stoneD: 'stoneD', stoneL: 'stoneL', sand: 'stone', base: 'stoneDD', wall: 'stone', wallBase: 'stoneD', cap: 'stoneL', plaster: 'stoneL',
+      tile: 'ink', tileL: 'inkL', red: 'dancheong', redD: 'danD', redL: 'danL', green: 'pine', pine: 'pine', leaf: 'pineL', leafD: 'pine', grass: 'grass',
+      wood: 'wood', woodD: 'woodD', woodL: 'woodL', ivory: 'hanji', glassD: 'glass' },
+    /* 낮 빛: 재질 색이 그대로 읽히게 거의 흰빛(누렇지 않게). 안개는 멀리 있는 광화문 기와·기둥이 희게 바래지 않을 만큼만 */
+    day: { sky: '#F6F5F2', ground: '#A39C90', skyI: .66, sun: '#FFFFFF', sunI: .45, fog: '#E9E5DA', fogNear: 75, fogFar: 240 },
     /* 밤: 재질 색은 그대로 두고 빛만 바꾼다. 하늘빛은 너무 푸르지 않게(돌·얼굴이 보라로 뜨지 않게), 호박빛은 좌판·창 둘레에만 */
-    night: { sky: '#9EA6C2', ground: '#4D4840', skyI: .82, moon: '#C2C8E2', moonI: .22, marketPool: 'amber', marketPoolA: .2, marketPoolR: 1.0, marketPoolZ: 2.0, marketEmissive: '#1A140C' },
+    /* 주변 밝기(sky·ground·moon)는 호박빛과 따로 맞춘다: 길과 아바타가 읽히는 중간 밝기의 푸른 회색. 호박빛은 창·좌판 둘레(marketPool)와 시장 안 작은 등(marketLamp)에만 */
+    night: { sky: '#A4ABC0', ground: '#55504A', skyI: .86, moon: '#C8CDE0', moonI: .24, marketPool: 'amber', marketPoolA: .16, marketPoolR: .9, marketPoolZ: 2.0, marketEmissive: '#0E0B08', marketLamp: .55, fog: '#39405F' },
     /* 지도·엽전·소리 띠: 작고 반투명하게. 밝은 돌바닥과 어두운 골목 위에서 모두 읽히게 바탕은 먹빛, 글자는 한지 */
-    ui: { band: 'ink', bandA: .6, bandStrongA: .84, text: 'hanji', line: 'hanji', lineA: .38, coin: 'amber', map: 'pineUi' }
+    ui: { band: 'ink', bandA: .6, hintA: .5, bandStrongA: .84, text: 'hanji', line: 'hanji', lineA: .38, coin: 'amber', map: 'pineUi' }
   },
-  spawn: { x: -3, z: 51.6, h: Math.PI },   // 첫 화면: 광장 남쪽 끝. 왼쪽에 따릉따릉, 앞쪽에 붕어빵·군고구마 포장마차, 멀리 광화문
+  spawn: { x: -2.6, z: 65.6, h: Math.PI },   // 첫 화면: 이순신 장군 동상 정면(남쪽) 앞, 동상 서쪽 옆 보행 공간. 북쪽을 보고 서서 동상 → 세종대왕 → 광화문이 한 줄로 보인다
 
   /* 광장 조형물(직접 만든 단순 모형. 실제 동상의 사진·3D 자료는 쓰지 않았다).
      실제 배치대로 두 동상 모두 광장 가운데 한 줄: 남쪽 끝(세종로 사거리 쪽)에 이순신 장군, 가운데쯤 세종대왕, 북쪽 끝 너머가 광화문 월대.
@@ -296,7 +303,7 @@ HG.data = {
     { id: 'anguk',   x: 83.6,  z: 7.4,   face: 'W', to: ['joyongsa', 'bukchon', 'palace'],  arrow: ['↓', '↑', '←'] }
   ],
   /* 지금 미리보기가 어느 판인지 지갑 맨 아래에 적는다 */
-  build: '2026-12-07 22:20 실측지도',
+  build: '2026-12-08 07:20 출발점·전광판·컬러표',
   /* 간판만 있는 가게(준비 중). 이용 가능으로 바꾸려면 입장부터 퇴장까지 직접 확인한 뒤에만 */
   soonShops: ['서촌탕', '편의점24', '삶의네칸'],
   /* 한국이랑 야간 산책(경복궁 안, 게임 속 연출. 실제 행사 일정이 아니다): 흥례문·영제교 → 근정전 마당 → 서쪽 행각 → 경회루 연못가 → 출구 */
@@ -679,11 +686,15 @@ HG.data = {
   billboard: {
     bx: -13.6, bz: 16, bw: 6, bd: 8.4, bh: 12.5,          // 전광판을 단 빌딩(광장 서쪽)
     x: -10.75, z: 20.35, y: 8.4, w: 5.4, h: 3.3, yaw: Math.PI / 4, everySec: 7,   // 남동쪽(광장 쪽)을 보는 한 면
+    /* 네 항목만 이 순서로 돈다. 보이는 광고를 누르면(선택 창 없이) 그 광고의 목적지로 간다. 손가락을 댄 순간의 광고를 기억해서, 바뀌는 순간에 눌러도 처음 누른 광고로 간다.
+       go.thing: 그 물건 앞에 서서 물건을 본다 / go.door: 그 문 앞 / link: 새 탭 / pending: 확인이 끝나지 않아 가지 않고 안내만 한다(임의의 링크·위치를 만들지 않는다) */
     ads: [
-      { t1: '광화문광장', t2: '이순신 장군 → 세종대왕 → 광화문', bg: '#23395b', fg: '#fff3d6' },   /* 가상 상호 광고(교복문고·삶의네칸)는 실측 지도 미리보기에서 뺐다 */   /* 사용자가 정한 게임 속 가상 이름(영화루 광고 자리). 실제 서점 이름과 비슷하니 공개 전 확인 */
-      { t1: '경복궁역 → 통인시장', t2: '2번 출구로 나와 자하문로 북쪽 · 길 왼편', bg: '#2f5d50', fg: '#fff3d6' },
-      { t1: '온마음당', t2: '다음 역은 대전, 다음 메뉴는 소보로', bg: '#8a5a33', fg: '#fff3d6', requires: 'daejeon' },
-      { t1: '오늘 밤, 궁을 걸어요', t2: '경복궁 야간 산책 · 게임 속 연출', bg: '#1b2440', fg: '#f6d98a', night: true }
+      { id: 'banchan', t1: '중앙전주반찬', t2: '통인시장 · 닭강정 좌판', bg: '#353A38', fg: '#F8F2E7', go: { thing: 'takeout:chicken' } },
+      { id: 'shill', t1: '에스힐척척한의원', t2: '서울역 인근 · 세종대로 23', bg: '#526454', fg: '#F8F2E7', link: '',
+        pending: '에스힐척척한의원의 네이버 예약 주소를 아직 확인하지 못해서 연결하지 않았어요' },
+      { id: 'inwang', t1: '인왕식당', t2: '서촌 · 필운대로6길 소머리국밥', bg: '#9D5144', fg: '#F8F2E7',
+        pending: '인왕식당은 통인시장 남쪽 골목 쪽이에요. 가게 문 위치를 확인하는 중이라 아직 바로 가지 않아요' },
+      { id: 'nightpalace', t1: '경복궁 야간개장', t2: '광화문 → 경복궁 관람 입구', note: '게임 속 야간 산책', bg: '#1b2440', fg: '#DBA85F', go: { door: 'palace-in' } }
     ]
   },
   /* 옷차림. 성별 선택 없이 누구나 황토색 개량한복으로 시작하고, 나중에 머리·옷·소품을 고르면 저장된 것이 먼저다 */
