@@ -1,0 +1,11 @@
+// Cloudflare Worker 정적 사이트 설정(미리보기 브랜치에서 추가).
+// Workers Builds는 연결된 Worker 이름으로 배포하므로, 아래 name이 대시보드 이름과 달라도 그 Worker에 올라간다.
+{
+  "name": "hangukirang",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  }
+}
