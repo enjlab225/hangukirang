@@ -359,6 +359,15 @@ function openSheet(kind) {
     const row = el('div', 'row'); D.returns.forEach(r => row.appendChild(btn('', r.go, () => { closeSheet(); warp(r); }))); side.appendChild(row);
     side.appendChild(el('p', 'small', '별이 채워진 곳만 열려 있어요. 나머지는 준비 중이에요.'));
     if (hooks.sheet) side.appendChild(btn('', '서촌 동네 지도로', () => { koreaView = false; sheetOpen = null; openSheet('map'); }));
+  } else if (kind === 'settings') {
+    /* 설정: 지금은 내가 듣는 소리 켜기/끄기 하나. 오른쪽 위 소리 버튼과 같은 값을 쓴다 */
+    const head = el('header'); const t = el('h2', '', '설정'); t.id = 'sheet-t'; head.appendChild(t);
+    const x = btn('x round', '×', closeSheet); x.setAttribute('aria-label', '설정 닫기'); head.appendChild(x); sheetEl.appendChild(head);
+    const row = el('div', 'setrow'), txt = el('div'); txt.appendChild(el('b', '', '내가 듣는 소리')); txt.appendChild(el('span', '', '발소리·엽전·가게 소리를 켜고 꺼요'));
+    const sw = btn('sw', '', () => setSnd(!sndOn)); sw.id = 'set-snd'; sw.setAttribute('role', 'switch'); sw.setAttribute('aria-label', '내가 듣는 소리');
+    row.appendChild(txt); row.appendChild(sw); sheetEl.appendChild(row);
+    sheetEl.appendChild(el('p', 'small', '처음에는 켜져 있어요. 휴대폰이 무음이면 들리지 않을 수 있어요. 고른 값은 이 브라우저에 저장돼요.'));
+    syncSnd();
   } else if (hooks.sheets && hooks.sheets[kind]) { hooks.sheets[kind](sheetEl);
   } else if (kind === 'cheer') {
     /* 응원 안내: 유리판 느낌의 작은 판. 제목과 닫기(×), 한 줄 인사, 엽전 모양 큰 줄, 쓰임 설명.
@@ -380,25 +389,55 @@ function openSheet(kind) {
     sheetEl.appendChild(el('p', 'small', storageOK ? '엽전과 주문은 이 브라우저에만 저장돼요. 브라우저 데이터를 지우거나 다른 기기에서 열면 처음부터 시작해요. 카카오 계정 연결은 아직 준비 중이에요. · 미리보기 판 ' + D.build : '이 브라우저는 저장이 막혀 있어서 창을 닫으면 엽전이 처음으로 돌아가요.'));
   }
   sheetEl.classList.toggle('cheer', kind === 'cheer'); sheetEl.classList.toggle('pilsa', kind === 'pilsa'); bCheer.setAttribute('aria-expanded', kind === 'cheer' ? 'true' : 'false');
+  sheetEl.classList.toggle('top', kind === 'settings'); sheetEl.classList.toggle('settings', kind === 'settings');   /* 설정은 화면 위쪽, 지도는 예전처럼 아래 */
+  bMap.setAttribute('aria-expanded', kind === 'map' ? 'true' : 'false'); bSet.setAttribute('aria-expanded', kind === 'settings' ? 'true' : 'false');
   sheetEl.hidden = false; renderCtx();
   const x = sheetEl.querySelector('.x'); if (x) x.focus({ preventScroll: true });
 }
-function closeSheet() { if (!sheetOpen) return; const was = sheetOpen; sheetOpen = null; koreaView = false; sheetEl.hidden = true; sheetEl.classList.remove('cheer'); sheetEl.classList.remove('pilsa'); if (hooks.sheetClosed) hooks.sheetClosed(was); bCheer.setAttribute('aria-expanded', 'false'); renderCtx(); }
+function closeSheet() { if (!sheetOpen) return; const was = sheetOpen; sheetOpen = null; koreaView = false; sheetEl.hidden = true; sheetEl.classList.remove('cheer', 'pilsa', 'top', 'settings'); if (hooks.sheetClosed) hooks.sheetClosed(was); bCheer.setAttribute('aria-expanded', 'false'); bMap.setAttribute('aria-expanded', 'false'); bSet.setAttribute('aria-expanded', 'false'); renderCtx(); }
 let koreaView = false;
 function showKorea() { koreaView = true; sheetOpen = null; openSheet('map'); }
 bMap.addEventListener('click', () => openSheet('map'));
 bCoin.addEventListener('click', () => openSheet('wallet'));
 const bCheer = $('#cheer'); bCheer.addEventListener('click', () => { guardUntil = performance.now() + 300; openSheet('cheer'); });   /* 오른쪽 위 엽전: 응원 안내만 연다. 아래 엽전(지갑)과는 다른 것 */
+const bSet = $('#b-set'); bSet.addEventListener('click', () => { guardUntil = performance.now() + 300; openSheet('settings'); });
 
-/* ----- 소리: 하단 소리 버튼으로만 켠다 ----- */
-let AC = null, sndOn = false, noiseBuf = null;
+/* ----- 아래 띠의 걷기·달리기: 바닥을 누르거나 방향키로 움직일 때의 빠르기. 크루 코스처럼 정해진 빠르기(P.pace)가 있으면 그것이 먼저다 ----- */
+const bWalk = $('#b-walk'), bRun = $('#b-run');
+const gaitSpeed = () => S.gait === 'run' ? T.runSpeed : T.walkSpeed;
+function syncGait() { const run = S.gait === 'run'; bWalk.setAttribute('aria-pressed', String(!run)); bRun.setAttribute('aria-pressed', String(run)); }
+function setGait(g) { if (S.gait === g) return; S.gait = g; writeSave(); syncGait(); hint(g === 'run' ? '이제 달려서 움직여요' : '이제 걸어서 움직여요', 2200); }
+bWalk.addEventListener('click', () => { guardUntil = performance.now() + 300; setGait('walk'); });
+bRun.addEventListener('click', () => { guardUntil = performance.now() + 300; setGait('run'); });
+if (S.gait !== 'run') S.gait = 'walk';
+syncGait();
+
+/* ----- 소리: 처음부터 켜져 있다(S.snd가 false일 때만 꺼짐). 브라우저는 첫 터치 전에는 소리를 막으므로
+   첫 터치·키 입력 때 오디오를 깨운다. 깨기 전에는 소리를 내지 않는다 ----- */
+let AC = null, sndOn = S.snd !== false, noiseBuf = null;
+const sndLive = () => sndOn && !!AC && AC.state === 'running';
+function wakeAudio(then) {
+  if (!sndOn) return;
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+  if (AC.state === 'running') { if (then) then(); return; }
+  if (AC.resume) AC.resume().then(() => { if (then) then(); }).catch(() => {});
+}
+['pointerdown', 'touchend', 'keydown'].forEach(ev => addEventListener(ev, () => wakeAudio(), { capture: true, passive: true }));
+function syncSnd() {
+  bSnd.setAttribute('aria-pressed', String(sndOn)); bSnd.setAttribute('aria-label', sndOn ? '소리 끄기' : '소리 켜기');
+  const sw = document.getElementById('set-snd'); if (sw) sw.setAttribute('aria-checked', String(sndOn));
+}
+function setSnd(on) {
+  sndOn = !!on; S.snd = sndOn; writeSave(); syncSnd();
+  if (sndOn) wakeAudio(() => sfx.pop());
+}
 function tone(f, dur, type, vol, when, slide) {
-  if (!sndOn) return; const t = AC.currentTime + (when || 0), o = AC.createOscillator(), g = AC.createGain();
+  if (!sndLive()) return; const t = AC.currentTime + (when || 0), o = AC.createOscillator(), g = AC.createGain();
   o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + .02);
 }
 function noise(dur, f, q, vol, when) {
-  if (!sndOn) return; const t = AC.currentTime + (when || 0);
+  if (!sndLive()) return; const t = AC.currentTime + (when || 0);
   if (!noiseBuf) { noiseBuf = AC.createBuffer(1, AC.sampleRate * .4, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   const s = AC.createBufferSource(), b = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = noiseBuf; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q;
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(b); b.connect(g); g.connect(AC.destination); s.start(t); s.stop(t + dur + .02);
@@ -419,12 +458,11 @@ const sfx = {
   crunch() { noise(.05, 3000, 2, .1); noise(.05, 2600, 2, .08, .16); }
 };
 bSnd.addEventListener('click', () => {
-  if (!sndOn) {
-    try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.resume) AC.resume(); sndOn = true; sfx.pop(); }
-    catch (e) { hint('이 브라우저에서는 소리를 켤 수 없어요'); return; }
-  } else sndOn = false;
-  bSnd.setAttribute('aria-pressed', String(sndOn)); bSnd.setAttribute('aria-label', sndOn ? '소리 끄기' : '소리 켜기');
+  guardUntil = performance.now() + 300;
+  if (!sndOn && !(window.AudioContext || window.webkitAudioContext)) { hint('이 브라우저에서는 소리를 켤 수 없어요'); return; }
+  setSnd(!sndOn);
 });
+syncSnd();
 
 /* ================= 주문: 도시락판 → 반찬 세 가지 → 10냥 → 식탁 ================= */
 function saveNow() { S.pos = { x: P.seat ? P.seat.ax : P.x, z: P.seat ? P.seat.az : P.z, h: P.h, t: Date.now() }; writeSave(); }
@@ -791,7 +829,7 @@ function updatePlayer(dt) {
     P.path = []; P.pending = null; P.keyT += dt; if (infoSpot) { infoSpot = null; renderCtx(); }
     const fx = Math.sin(cam.yaw), fz = Math.cos(cam.yaw), rx = -fz, rz = fx;
     dirX = fx * ky + rx * kx; dirZ = fz * ky + rz * kx; const l = Math.hypot(dirX, dirZ); dirX /= l; dirZ /= l;   // 대각선도 같은 속도
-    want = P.keyT > T.keyRunAfterMs / 1000 ? T.runSpeed : T.walkSpeed; hasDir = true;
+    want = gaitSpeed(); hasDir = true;
   } else {
     P.keyT = 0;
     while (P.path.length) {
@@ -800,7 +838,7 @@ function updatePlayer(dt) {
       if (P.path.length === 1 && d < .03) { P.x = p.x; P.z = p.z; P.path = []; P.speed = 0; break; }
       dirX = dx / d; dirZ = dz / d; hasDir = true;
       const remain = pathLen(P.x, P.z, P.path);
-      want = Math.max(.3, Math.min(P.pace || (P.pathRun ? T.runSpeed : T.walkSpeed), Math.sqrt(2 * arrive * remain)));
+      want = Math.max(.3, Math.min(P.pace || gaitSpeed(), Math.sqrt(2 * arrive * remain)));
       if (P.path.length === 1) finalD = d;
       break;
     }
@@ -1124,7 +1162,7 @@ HG.game = {
   el, btn, hint, hideHint, renderCtx, coinDelta, charge, grant, saveNow, writeSave, sfx, say, headPos, addThing, syncThing, startSit, standUp, warp, findPath, clampToWalk, inWalk, blockAt, handBite: () => ({ on: handBite.visible, left: handBite.parent === avatar.armL, mouth: mouthDist(handBite) }), stickFood: () => ({ on: handSticks.visible && stickFood.visible, len: stickState.len, lump: stickState.lump, mouth: mouthDist(stickFood), left: handSticks.parent === avatar.armL }), cupUp, mouthDist, inPalace, inMarket,
   groundY, emit, keys, shortMsg, stopAuto, pathLen, setDestination, activate, openSheet, closeSheet, sheetHead, showKorea, zoneName, project, clamp, lerp, sstep, angDiff, ease, tone, noise,
   indoor: () => indoor, sheetOpen: () => sheetOpen, sheetEl, firstVisit, MZ, MKZ, npcA,
-  trayOnTable: () => trayOnTable, setInfo: v => { infoSpot = v; }, stats, isSnd: () => sndOn
+  trayOnTable: () => trayOnTable, setInfo: v => { infoSpot = v; }, stats, isSnd: () => sndLive()
 };
 if (HG.town) HG.town(HG.game);
 
