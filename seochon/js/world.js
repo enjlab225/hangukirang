@@ -78,6 +78,7 @@ const C = {
 const signs = [];
 const css = n => '#' + ('000000' + n.toString(16)).slice(-6);
 const pot = v => Math.max(64, Math.min(512, Math.pow(2, Math.round(Math.log2(v)))));
+const potUp = (v, max) => Math.max(64, Math.min(max, Math.pow(2, Math.ceil(Math.log2(v)))));   // 간판 글자용: 내림하지 않고 올려 잡는다
 const SIGN_FONT = 'Jua,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif';
 function drawSign(s) {
   const o = s.o, c = s.c, x = c.getContext('2d'), K = 100, W = o.w * K, H = o.h * K;
@@ -108,8 +109,8 @@ function drawSign(s) {
   s.tex.needsUpdate = true;
 }
 function makeSign(text, o) {
-  const c = document.createElement('canvas'); c.width = pot(o.w * 150); c.height = pot(o.h * 150);
-  const tex = new THREE.CanvasTexture(c); tex.anisotropy = 4;
+  const c = document.createElement('canvas'); c.width = potUp(o.w * 260, 1024); c.height = potUp(o.h * 260, 512);   // 휴대폰 고해상도 화면에서도 글자가 번지지 않게
+  const tex = new THREE.CanvasTexture(c); tex.anisotropy = 8;
   const s = { c, tex, text, o }; drawSign(s); signs.push(s);
   return new THREE.Mesh(new THREE.PlaneGeometry(o.w, o.h), new THREE.MeshBasicMaterial({ map: tex }));
 }

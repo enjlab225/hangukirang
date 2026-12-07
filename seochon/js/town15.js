@@ -5,7 +5,7 @@
 'use strict';
 HG.town.parts.push(function (G, api, X) {
 const THREE = G.THREE, D = G.D, W = G.W, P = G.P, S = G.S(), hooks = G.hooks, el = G.el, btn = G.btn, clamp = G.clamp;
-const YC = D.yamCart, FOODS = D.cartFoods, x0 = YC.x, z0 = YC.z;
+const YC = D.yamCart, FOODS = D.cartFoods.filter(f => !f.cart), x0 = YC.x, z0 = YC.z;
 const g = new THREE.Group(); g.position.set(x0, 0, z0); G.outG.add(g);
 const box = (col, x, y0, z, w, h, d, ry) => { const m = new THREE.Mesh(W.uBox, W.lam(col)); m.position.set(x, y0 + h / 2, z); m.scale.set(w, h, d); if (ry) m.rotation.y = ry; g.add(m); return m; };
 const cyl = (col, x, y0, z, r, h) => W.part(g, W.uCyl, col, x, y0 + h / 2, z, r, h, r);
@@ -32,7 +32,7 @@ const tongs = W.part(A.armL, W.uBox, 0xdfe2e5, 0, -.3, .06, .02, .02, .22); tong
 const giveBag = new THREE.Group(); giveBag.position.set(0, -.36, .05); giveBag.visible = false; A.armR.add(giveBag); W.part(giveBag, W.uBox, 0xe2c79a, 0, 0, 0, .12, .15, .08);
 const st = { speed: 0, phase: 0, gait: 0, time: 0, reachL: 0, reachR: 0, bow: 0, look: 0, headY: 0, wave: 0 };
 let open = false, job = null, saidT = -99;
-const thing = G.addThing({ id: 'yamcart', label: YC.name, aria: YC.name + ' 포장마차 값 보기', x: x0, z: z0, ringY: .03, ringR: 1.0, hitY: 1.0, hit: [2.2, 2.0, 1.4], labelY: 1.5, ax: x0, az: z0 + 1.25, ah: Math.PI, enabled: () => true,
+const thing = G.addThing({ id: 'yamcart', reach: 14, solid: true, label: YC.name, aria: YC.name + ' 포장마차 값 보기', x: x0, z: z0, ringY: .03, ringR: 1.0, hitY: 1.3, hit: [2.2, 2.6, 1.4], labelY: 1.5, ax: x0, az: z0 + 1.25, ah: Math.PI, enabled: () => true,
   act: () => { open = true; G.hideHint(); G.renderCtx(); if (P.time - saidT > 20) { saidT = P.time; G.say(() => G.headPos(A), YC.line, 3200); } } });
 function buy(m) {
   if (job) return;

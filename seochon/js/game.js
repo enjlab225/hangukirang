@@ -290,7 +290,6 @@ D.walkSpots.forEach(s => addThing({ id: 'spot:' + s.id, label: '안내판 · ' +
 
 /* ================= 화면 아래 조작 ================= */
 const stopEl = $('#stop'); stopEl.addEventListener('click', () => stopAuto('stop'));
-hooks.manual.push(why => { if (why === 'route') cam.hold = false; });   /* 지도·표지판으로 길을 고르면 둘러보던 방향을 풀고 길 방향으로 천천히 돌아간다 */
 function stopAuto(why) { P.path = []; P.pending = null; P.auto = false; P.pace = 0; hooks.manual.forEach(f => f(why)); }
 const hintEl = $('#hint'), ctxEl = $('#ctx'), sheetEl = $('#sheet'), coinN = $('#coin-n'), coinD = $('#coin-d'), bCoin = $('#b-coin'), bSnd = $('#b-snd'), bMap = $('#b-map'), fadeEl = $('#fade');
 let hintT = 0, sheetOpen = null, infoSpot = null, menuOpen = null, mixPct = null;
@@ -850,7 +849,7 @@ const arrive = (T.runSpeed / (T.decelMs / 1000)) * .5;
 const stats = { steps: 0, dist: 0, frames: 0, slow: 0, looks: 0, stucks: 0, rescues: 0 };
 
 /* ================= 카메라: 고정 높이, 살짝 비스듬한 3인칭 ================= */
-const cam = { gy: 0, yaw: Math.PI, fx: P.x, fz: P.z, d: 8.2, h: 5, side: 0, ahead: 4.5, lookY: 1.1, mk: 0, user: 0, hold: false, holdYaw: Math.PI, holdD: 0, spin: 0, pull: 0, px: P.x, pz: P.z, seatView: false, cut: 0 };
+const cam = { free: Math.PI, keepFree: false, gy: 0, yaw: Math.PI, fx: P.x, fz: P.z, d: 8.2, h: 5, side: 0, ahead: 4.5, lookY: 1.1, mk: 0, user: 0, hold: false, holdYaw: Math.PI, holdD: 0, spin: 0, pull: 0, px: P.x, pz: P.z, seatView: false, cut: 0 };
 /* 걷는 구역에서 m미터 안쪽인가: 둘러볼 때 카메라가 건물 속으로 들어가지 않게 하는 데 쓴다 */
 const camOpen = D.camOpen || [];
 function camFree(x, z) { if (nearWalk(x, z, .3)) return true; for (let i = 0; i < camOpen.length; i++) { const r = camOpen[i]; if (x >= r.x1 && x <= r.x2 && z >= r.z1 && z <= r.z2) return true; } return false; }
@@ -884,37 +883,36 @@ function updateCamera(dt) {
      뒤쪽 시점에서 정면 시점으로는 돌려 넘기지 않고(반 바퀴 회전은 어지럽다) 0.2초 어두워졌다 밝아지며 바뀐다. 앉아 있는 동안 카메라는 움직이지 않는다 */
   const wantSeat = (P.mode === 'sit' || P.mode === 'sitIn') && P.seat && P.seat.kind === 'table';
   if (wantSeat !== cam.seatView && !cam.cut) { cam.cut = reduceMotion ? .02 : .42; if (!reduceMotion) fadeEl.classList.add('on'); }
-  if (cam.cut) { cam.cut -= dt; if (cam.cut <= .2 && cam.seatView !== wantSeat) { cam.seatView = wantSeat; camSnap = true; fadeEl.classList.remove('on'); } if (cam.cut <= 0) cam.cut = 0; }
+  if (cam.cut) { cam.cut -= dt; if (cam.cut <= .2 && cam.seatView !== wantSeat) { cam.seatView = wantSeat; camSnap = true; cam.keepFree = !wantSeat; fadeEl.classList.remove('on'); } if (cam.cut <= 0) cam.cut = 0; }
   const seatedTable = cam.seatView && !!P.seat;
   const mkP = portrait && !indoor && inMarket(P.x, P.z), td = seatedTable ? 2.55 : mkP ? 8.6 : (portrait ? 7.2 : 11), th = seatedTable ? 1.62 : mkP ? 5.6 : 5, ts = 0, ta = seatedTable ? .1 : (portrait ? 4.5 : 5), tl = seatedTable ? .88 : (portrait ? 1.1 : 1.2);   // 식탁에 앉으면 비스듬히 옆에서: 내 도시락이 몸에 가리지 않게
   /* 크루 동행 중의 안정 카메라(hooks.steady): 조금 멀리·높이에서 한 방향(북쪽)만 본다. 모퉁이를 돌아도 돌지 않는다.
      들어갈 때와 나올 때는 아주 천천히(초당 20도 이하) 돌고, 거리도 천천히 바뀐다. 멀미를 줄이기 위한 것 */
-  const sc = !indoor && !seatedTable && hooks.steady ? hooks.steady() : null; if (sc) cam.steadyT = 3.5; else if (cam.steadyT > 0) cam.steadyT -= dt;
-  leanK += ((P.speed > 2.2 || sc ? 0 : 1) - leanK) * (1 - Math.exp(-dt / .9));
-  /* 손으로 돌린 방향(둘러보기): 돌린 뒤에는 그 방향을 그대로 지킨다. 서 있는 동안은 계속 지키고,
-     3m 넘게 걸은 뒤 길 방향과 거의 같아졌거나 30m 넘게 걸었으면 천천히(초당 17도 이하) 길 방향으로 돌아간다. 크루 동행 중에는 돌아가지 않는다 */
-  const auto = seatedTable ? P.seat.h + Math.PI : sc ? sc.yaw : yawFor(P.x, P.z);
-  cam.holdD = sc ? 0 : cam.holdD + Math.hypot(P.x - cam.px, P.z - cam.pz); cam.px = P.x; cam.pz = P.z;   /* 동행 중에 달린 거리는 세지 않는다: 멈춘 직후 화면이 저절로 돌지 않게 */
-  if (indoor) { cam.hold = false; cam.user = 0; cam.spin = 0; }
-  if (cam.spin) { lookBy(cam.spin * dt); cam.spin *= Math.exp(-dt / .16); if (Math.abs(cam.spin) < .03) cam.spin = 0; }
-  if (cam.hold) {
-    cam.user = angDiff(cam.holdYaw, auto);
-    if (touch.mode !== 'look' && !cam.spin && ((cam.holdD > 3 && Math.abs(cam.user) < .3) || (!sc && cam.holdD > 30))) cam.hold = false;
-  } else if (cam.user) { cam.user += clamp(-cam.user * (1 - Math.exp(-dt / 1.2)), -.3 * dt, .3 * dt); if (Math.abs(cam.user) < .004) cam.user = 0; }
-  const ty = auto + cam.user, tm = (!sc && !indoor && inMarket(P.x, P.z) && !seatedTable && !(hooks.lean && hooks.lean())) ? 1 : 0;   // 시장 안에서는 카메라를 통로 가운데로 당겨 좌판 차양이 앞을 가리지 않게 한다
-  if (camSnap) { cam.hold = false; cam.user = 0; cam.spin = 0; cam.pull = 0; cam.gy = groundY(P.x, P.z); cam.yaw = auto; cam.fx = P.x; cam.fz = P.z; cam.d = td; cam.h = th; cam.side = ts; cam.ahead = ta; cam.lookY = tl; cam.mk = tm; camSnap = false; }
-  else {
-    const slow = !!sc || cam.steadyT > 0;
-    const k = 1 - Math.exp(-dt / (slow ? .32 : T.camFollow)), ky = 1 - Math.exp(-dt / T.camYawTime), ks = 1 - Math.exp(-dt / (slow ? 1.5 : reduceMotion ? .12 : .38));
-    cam.fx += (P.x - cam.fx) * k; cam.fz += (P.z - cam.fz) * k; cam.gy += (groundY(P.x, P.z) - cam.gy) * (slow ? 1 - Math.exp(-dt / .8) : k);
-    if (slow) cam.yaw += clamp(angDiff(ty, cam.yaw) * (1 - Math.exp(-dt / 1.2)), -.26 * dt, .26 * dt); else cam.yaw += clamp(angDiff(ty, cam.yaw) * ky, -1.6 * dt, 1.6 * dt);   // 평소에도 초당 90도보다 빨리 돌지 않는다
-    const cx = hooks.camX ? hooks.camX() : 0; if (sc) { td2 = sc.d; th2 = sc.h; ta2 = sc.ahead; } else { td2 = td; th2 = th; ta2 = ta; }
-    if (slow) { const lim = 1.0 * dt; cam.d += clamp((td2 + cx - cam.d) * ks, -lim, lim); cam.h += clamp((th2 + cx * .45 - cam.h) * ks, -lim, lim); cam.ahead += clamp((ta2 - cam.ahead) * ks, -lim, lim); }   // 동행에 들어가고 나올 때 거리·높이는 초당 1m 이하로만 바뀐다
-    else { cam.d += (td2 + cx - cam.d) * ks; cam.h += (th2 + cx * .45 - cam.h) * ks; cam.ahead += (ta2 - cam.ahead) * ks; } cam.side += (ts - cam.side) * ks; cam.lookY += (tl - cam.lookY) * ks; cam.mk += (tm - cam.mk) * ks;
+  /* 수평 고정 카메라(멀미 줄이기): 아바타가 걷다·뛰다 방향을 바꿔도 화면은 돌지 않는다.
+     방향은 손가락으로 옆으로 밀 때만 바뀌고(lookBy), 손을 떼면 그 방향을 그대로 지킨다. 밀기 뒤 관성 회전은 없다.
+     순간이동(지도·가게 출입·자리 바꾸기)은 짧은 페이드 뒤에 도착지 길 방향으로 한 번에 맞춘다(돌려 넘기지 않는다).
+     속도·동행에 따른 확대·축소, 흔들림, 기울기도 없다 */
+  const auto = seatedTable ? P.seat.h + Math.PI : yawFor(P.x, P.z);   // 순간이동 직후 처음 맞출 방향으로만 쓴다
+  if (indoor) cam.spin = 0;
+  const ty = seatedTable ? auto : cam.free;
+  const tm = (!indoor && inMarket(P.x, P.z) && !seatedTable && !(hooks.lean && hooks.lean()) && Math.sin(cam.yaw) < -.7) ? 1 : 0;   // 시장 안에서 서쪽을 볼 때만 카메라를 통로 가운데로 당겨 좌판 차양이 앞을 가리지 않게 한다
+  if (camSnap) {
+    cam.spin = 0; cam.pull = 0; cam.gy = groundY(P.x, P.z);
+    if (seatedTable) cam.yaw = auto; else { if (!cam.keepFree) cam.free = auto; cam.yaw = cam.free; }   // 식탁에서 일어나면 앉기 전에 보던 방향으로 돌아간다
+    cam.keepFree = false; cam.fx = P.x; cam.fz = P.z; cam.d = td; cam.h = th; cam.side = ts; cam.ahead = ta; cam.lookY = tl; cam.mk = tm; camSnap = false;
+  } else {
+    /* 데드존 따라가기: 아바타가 초점에서 0.8m 안에서 움직이면 카메라는 가만히 있고, 벗어난 만큼만 같이 옮긴다(지연·튕김 없이) */
+    const ex = P.x - cam.fx, ez = P.z - cam.fz, ed = Math.hypot(ex, ez), DZ = T.camDead || .8;
+    if (ed > DZ) { const m = (ed - DZ) / ed; cam.fx += ex * m; cam.fz += ez * m; }
+    cam.gy += (groundY(P.x, P.z) - cam.gy) * (1 - Math.exp(-dt / .45));
+    cam.yaw = ty;
+    const ks = 1 - Math.exp(-dt / (reduceMotion ? .12 : .6));   // 시장 출입 같은 구역 바뀜에서만 거리·높이가 천천히 바뀐다
+    const cx = hooks.camX ? hooks.camX() : 0; td2 = td; th2 = th; ta2 = ta;
+    cam.d += (td2 + cx - cam.d) * ks; cam.h += (th2 + cx * .45 - cam.h) * ks; cam.ahead += (ta2 - cam.ahead) * ks; cam.side += (ts - cam.side) * ks; cam.lookY += (tl - cam.lookY) * ks; cam.mk += (tm - cam.mk) * ks;
   }
   const fx = Math.sin(cam.yaw), fz = Math.cos(cam.yaw), rx = -fz, rz = fx;
-  /* 돌려 본 방향 뒤쪽이 건물이면 카메라를 아바타 쪽으로 당기고 조금 올린다. 아바타가 벽에 가려지지 않게 */
-  let pull = 0; const off = Math.min(1, Math.abs(cam.user) / .35);
+  /* 길 방향과 다르게 보고 있을 때 카메라 뒤쪽이 건물이면 카메라를 아바타 쪽으로 당기고 조금 올린다. 아바타가 벽에 가려지지 않게 */
+  let pull = 0; const off = seatedTable ? 0 : Math.min(1, Math.abs(angDiff(cam.yaw, auto)) / .35);
   if (off > 0 && !indoor) {
     let ok = cam.d; const n = Math.ceil(cam.d / .5);
     for (let i = 1; i <= n; i++) { const t = Math.min(cam.d, i * .5); if (!camFree(cam.fx - fx * t, cam.fz - fz * t)) { ok = Math.max(.3, t - .5); break; } }   /* 벽에 바짝 붙어 있으면 거의 머리 위에서 내려다본다 */
@@ -982,8 +980,8 @@ function pickAt(cx, cy) {
   if (hits.length) {
     /* 물건의 누르는 범위는 손가락에 맞춰 넉넉하다. 그 너머 먼 길바닥을 누른 것이면(물건보다 4.5m 넘게 뒤, 걸을 수 있는 바닥) 바닥을 누른 것으로 본다.
        예전에는 안내판·벤치 너머 먼 바닥을 눌러도 그 물건 앞까지만 걸어갔다 */
-    const t = hits[0].object.userData.thing;
-    if (!(P.mode === 'free' && !indoor && !t.room && d.y < -.02 && inWalk(gx, gz) && Math.hypot(gx - t.x, gz - t.z) > 4.5)) return { thing: t };
+    const t = hits[0].object.userData.thing;   // solid: 포장마차처럼 너머가 보이지 않는 큰 물건은 천막·간판을 눌러도 그 물건이다
+    if (t.solid || !(P.mode === 'free' && !indoor && !t.room && d.y < -.02 && inWalk(gx, gz) && Math.hypot(gx - t.x, gz - t.z) > 4.5)) return { thing: t };
   }
   return { x: gx, z: gz };
 }
@@ -995,7 +993,7 @@ function pickAt(cx, cy) {
 const TAPPX = 12, ROTK = 2.6;
 const touch = { id: null, sx: 0, sy: 0, lx: 0, lt: 0, mode: '', v: 0 };
 const canLook = () => !indoor && !mix.on;
-function lookBy(da) { cam.yaw += da; cam.holdYaw = cam.yaw; cam.hold = true; }
+function lookBy(da) { cam.free += da; cam.yaw = cam.free; }   /* 옆으로 민 만큼만 돈다. 손을 떼면 그 방향 그대로(관성 없음) */
 function tapAt(x, y) {
   const hit = pickAt(x, y); hideHint();
   if (menuOpen && !(hit.thing && hit.thing.id.indexOf('menu:') === 0)) { menuOpen = null; renderCtx(); if (!hit.thing) return; }
@@ -1029,7 +1027,7 @@ const endTouch = (e, cancelled) => {
   if (touch.id !== e.pointerId) return;
   const mode = touch.mode; touch.id = null; touch.mode = '';
   if (cancelled) return;
-  if (mode === 'look') { if (!reduceMotion && performance.now() - touch.lt < 90) cam.spin = clamp(touch.v, -3.2, 3.2); return; }   /* 손을 떼면 잠깐 더 돌다가 부드럽게 멈춘다 */
+  if (mode === 'look') return;   /* 손을 떼면 그 자리에서 멈춘다(관성 회전 없음) */
   if (mode === 'tap') tapAt(touch.sx, touch.sy);
 };
 canvas.addEventListener('pointerup', e => endTouch(e, false)); canvas.addEventListener('pointercancel', e => endTouch(e, true));
@@ -1041,7 +1039,7 @@ chipsEl.addEventListener('pointermove', e => {
   if (touch.mode === 'chip') { const dx = e.clientX - touch.sx, dy = e.clientY - touch.sy; if (Math.hypot(dx, dy) < TAPPX) return; if (!(Math.abs(dx) >= Math.abs(dy) * .7 && canLook())) { touch.mode = 'cancel'; return; } touch.mode = 'look'; touch.lx = e.clientX; touch.lt = now; hideHint(); cam.holdD = 0; stats.looks++; chipSwipeT = now; return; }
   if (touch.mode !== 'look') return; const da = (e.clientX - touch.lx) / window.innerWidth * ROTK, dt = Math.max(4, now - touch.lt) / 1000; touch.lx = e.clientX; touch.lt = now; lookBy(da); touch.v = touch.v * .45 + (da / dt) * .55; chipSwipeT = now;
 });
-const endChip = e => { if (touch.id !== e.pointerId) return; const mode = touch.mode; touch.id = null; touch.mode = ''; if (mode === 'look') { chipSwipeT = performance.now(); if (!reduceMotion && e.type === 'pointerup' && performance.now() - touch.lt < 90) cam.spin = clamp(touch.v, -3.2, 3.2); } };
+const endChip = e => { if (touch.id !== e.pointerId) return; const mode = touch.mode; touch.id = null; touch.mode = ''; if (mode === 'look') chipSwipeT = performance.now(); };
 chipsEl.addEventListener('pointerup', endChip); chipsEl.addEventListener('pointercancel', endChip);
 chipsEl.addEventListener('click', e => { if (performance.now() - chipSwipeT < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
 canvas.addEventListener('contextmenu', e => e.preventDefault());

@@ -177,7 +177,7 @@ const RN = 90, routeMesh = new THREE.InstancedMesh(new THREE.CircleGeometry(.2, 
 routeMesh.frustumCulled = false; routeMesh.renderOrder = 2; routeMesh.count = 0; G.outG.add(routeMesh);
 let route = null; const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2), _v = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1);
 function drawRoute() {
-  let n = 0; if (route) for (let i = route.from; i < route.pts.length && n < RN; i++) { const p = route.pts[i]; _m4.compose(_v.set(p.x, .05, p.z), _q, _s); routeMesh.setMatrixAt(n++, _m4); }
+  let n = 0; if (route) for (let i = route.from; i < route.pts.length && n < RN; i++) { const p = route.pts[i]; if (G.inPalace(p.x, p.z)) continue; _m4.compose(_v.set(p.x, .05, p.z), _q, _s); routeMesh.setMatrixAt(n++, _m4); }
   routeMesh.count = n; routeMesh.instanceMatrix.needsUpdate = true;
 }
 /* 길 따라가기: 한 번 누르면 실제 보행로를 따라 목적지 입구까지 걸어간다(문은 열지 않는다). 바닥을 누르거나 멈추기를 누르면 풀린다 */
@@ -266,7 +266,7 @@ hooks.sheet = sheet => {
       side.appendChild(el('p', 'here', (P.seat ? G.zoneName(P.seat.ax, P.seat.az) : G.zoneName(P.x, P.z)).replace('경복궁 · ', '경복궁 ')));
       const dm = api.dogMap && api.dogMap(); if (dm) side.appendChild(dm); else side.appendChild(el('p', 'small', '오늘 한마디 · ' + todayLine()));
       const row = el('div', 'row'); if (route) row.appendChild(btn('', '길 표시 끄기', () => { endRoute(); render(''); }));
-      if (G.inPalace(P.x, P.z) && !G.indoor() && api.palaceExit) row.appendChild(btn('', '광화문 출구로', () => { G.closeSheet(); endRoute(); api.palaceExit(); }));
+      if (G.inPalace(P.x, P.z) && !G.indoor()) row.appendChild(btn('', '광화문 출구로', () => { G.closeSheet(); endRoute(); follow(placeById('pexit')); }));
       row.appendChild(btn('', D.returns[0].go, () => { G.closeSheet(); endRoute(); G.warp(D.returns[0]); }));
       row.appendChild(btn('', mapDetail ? '큰 장소만 보기' : '확대 지도', () => { mapDetail = !mapDetail; render(''); }));
       row.appendChild(btn('', '가게 상태', () => { body.textContent = ''; body.appendChild(statusList(p => { inp.value = placeName(p); body.textContent = ''; body.appendChild(resultBlock(p)); })); }));
@@ -288,7 +288,7 @@ let postOpen = null;
 D.signposts.forEach(sp => {
   const zn = 'post' + sp.id; W.cyl(zn, sp.x, 0, sp.z, .05, 2.5, 0x4a3a2c, 6); W.box(zn, sp.x, 2.46, sp.z, .16, .1, .16, 0xe2b33c); const m = W.flushZone(zn); if (m) G.outG.add(m);
   sp.to.forEach((id, i) => W.sign(G.outG, sp.arrow[i] + ' ' + placeName(placeById(id)), sp.x + (sp.face === 'E' ? .04 : 0), 2.12 - i * .36, sp.z + (sp.face === 'S' ? .04 : 0), sp.face, { w: 1.9, h: .32, bg: 0x2f4b6e, fg: 0xfff3d6 }));
-  G.addThing({ id: 'post:' + sp.id, reach: 12, label: '이정표', aria: '이정표 · 갈 곳을 고르면 거기까지 걸어가요', x: sp.x, z: sp.z, ringY: .03, ringR: .5, hitY: 1.2, hit: [1.3, 2.4, 1.3], labelY: 2.75, ax: sp.x, az: sp.z, ah: 0, local: true, enabled: () => true, act: () => { postOpen = sp; G.hideHint(); G.renderCtx(); } });
+  G.addThing({ id: 'post:' + sp.id, reach: 12, solid: true, label: '이정표', aria: '이정표 · 갈 곳을 고르면 거기까지 걸어가요', x: sp.x, z: sp.z, ringY: .03, ringR: .5, hitY: 1.2, hit: [1.3, 2.4, 1.3], labelY: 2.75, ax: sp.x, az: sp.z, ah: 0, local: true, enabled: () => true, act: () => { postOpen = sp; G.hideHint(); G.renderCtx(); } });
 });
 G.hooks.ctx.push(ctx => {
   if (!postOpen) return false; const w = el('span', 'what wide'); w.appendChild(el('b', '', '이정표 · ')); w.appendChild(document.createTextNode('고르면 거기까지 걸어가요')); ctx.appendChild(w);

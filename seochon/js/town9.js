@@ -1,57 +1,12 @@
-/* 한국이랑 · 서촌이랑 동네 기능 9: 경복궁 안 발자국 길안내 + 밤에 열린 가게의 불빛 */
+/* 한국이랑 · 서촌이랑 동네 기능 9: 밤에 열린 가게의 불빛 */
 (function () {
 'use strict';
 HG.town.parts.push(function (G, api, X) {
 const THREE = G.THREE, D = G.D, W = G.W, P = G.P, hooks = G.hooks, clamp = G.clamp;
 const S = G.S(), el = G.el, btn = G.btn;
 
-/* ================= 발자국 길안내(궁 안) =================
-   관람 입구 → 영제교 → 근정전 마당 → 서쪽 행각 → 경회루 연못가. 내 앞에서 다음 길목 쪽으로 몇 개만 보인다.
-   발자국 하나를 누르면 다음 볼거리 앞까지 걸어간다. 지도에서 '광화문 출구로'를 고르면 돌아가는 발자국으로 바뀐다 */
-const TR = D.palaceTrail, STOPS = TR.stops, DOUT = D.doors.find(d => d.id === 'palace-out'), EX = D.nightWalk.exit;
-const N = 14, shape = [new THREE.Shape(), new THREE.Shape()]; shape[0].absellipse(0, .05, .075, .125, 0, Math.PI * 2, false, 0); shape[1].absellipse(0, -.13, .052, .055, 0, Math.PI * 2, false, 0);
-const geo = new THREE.ShapeGeometry(shape, 8); geo.rotateX(-Math.PI / 2);   // 바닥에 눕힌다. 발끝이 -z
-const mat = new THREE.MeshBasicMaterial({ color: 0x5a4a38, transparent: true, opacity: .3, depthWrite: false });
-const mesh = new THREE.InstancedMesh(geo, mat, N); mesh.frustumCulled = false; mesh.renderOrder = 2; mesh.count = 0; G.outG.add(mesh);
-const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v3 = new THREE.Vector3(), one = new THREE.Vector3(1.75, 1, 1.75), up = new THREE.Vector3(0, 1, 0);
-let prints = [], exitMode = false, lastX = 1e9, lastZ = 1e9, target = null, done = false, toStop = [];
-/* 본선: 볼거리들을 실제 보행로로 이은 선과, 선 위의 거리 */
-const line = [{ x: TR.start.x, z: TR.start.z }], stopAt = [];
-STOPS.forEach(s => { (s.via || []).concat([s]).forEach(w => { const a = line[line.length - 1]; G.findPath(a.x, a.z, w.x, w.z).forEach(p => line.push({ x: p.x, z: p.z })); }); stopAt.push(line.length - 1); });
-const cum = [0]; for (let i = 1; i < line.length; i++) cum.push(cum[i - 1] + Math.hypot(line[i].x - line[i - 1].x, line[i].z - line[i - 1].z));
-function progress() { let best = 0, bd = 1e9; for (let i = 0; i < line.length - 1; i++) { const a = line[i], b = line[i + 1], L = cum[i + 1] - cum[i] || 1, t = clamp(((P.x - a.x) * (b.x - a.x) + (P.z - a.z) * (b.z - a.z)) / (L * L), 0, 1), d = Math.hypot(P.x - (a.x + (b.x - a.x) * t), P.z - (a.z + (b.z - a.z) * t)); if (d < bd - .01) { bd = d; best = cum[i] + L * t; } } return best; }
-function nextStop() { const pr = progress(); for (let k = 0; k < STOPS.length; k++) if (cum[stopAt[k]] > pr + 2.2) return k; return -1; }
-function exitPoint() { const a = { x: EX.x, z: EX.z + .85, name: '출구' }, b = { x: DOUT.ax, z: DOUT.az, name: '나가는 곳' }, la = G.pathLen(P.x, P.z, G.findPath(P.x, P.z, a.x, a.z)), lb = G.pathLen(P.x, P.z, G.findPath(P.x, P.z, b.x, b.z)); return la < lb ? a : b; }
-function rebuild() {
-  prints = []; target = null; done = false;
-  let pts = [];
-  if (exitMode) { target = exitPoint(); pts = G.findPath(P.x, P.z, target.x, target.z); toStop = pts.slice(); }
-  else { const pr = progress(), k = nextStop(); if (k < 0) { done = true; mesh.count = 0; toStop = []; return; } target = STOPS[k];
-    /* 본선을 따라간다: 본선에서 벗어나 있으면 먼저 본선의 다음 점까지, 그다음은 본선대로. 다음 길목 너머로도 조금 이어 보여 꺾이는 쪽이 보이게 */
-    let i0 = stopAt[k]; for (let i = 1; i <= stopAt[k]; i++) if (cum[i] > pr + .6) { i0 = i; break; }
-    pts = G.findPath(P.x, P.z, line[i0].x, line[i0].z); for (let i = i0 + 1; i < line.length; i++) pts.push(line[i]);
-    toStop = pts.slice(0, pts.length - (line.length - 1 - stopAt[k])); }
-  let px = P.x, pz = P.z, s = 1.3, side = 1, total = 0;
-  for (let i = 0; i < pts.length && prints.length < N; i++) { const w = pts[i], len = Math.hypot(w.x - px, w.z - pz); if (len < .01) continue; const ux = (w.x - px) / len, uz = (w.z - pz) / len;
-    while (s < len && prints.length < N && total + s < TR.ahead) { prints.push({ x: px + ux * s - uz * .2 * side, z: pz + uz * s + ux * .2 * side, h: Math.atan2(ux, uz) }); side = -side; s += TR.step; }
-    total += len; s -= len; px = w.x; pz = w.z; if (total > TR.ahead) break; }
-  prints.forEach((p, i) => { q.setFromAxisAngle(up, p.h + Math.PI); m4.compose(v3.set(p.x, .028, p.z), q, one); mesh.setMatrixAt(i, m4); });
-  mesh.count = prints.length; mesh.instanceMatrix.needsUpdate = true;
-}
-hooks.update.push(() => {
-  const inP = G.inPalace(P.x, P.z) && !G.indoor(); mesh.visible = inP; if (!inP) { if (exitMode) exitMode = false; lastX = 1e9; return; }
-  const night = X.isNight(); mat.color.setHex(night ? 0xffdf9a : 0x5a4a38); mat.opacity = night ? .66 + .08 * Math.sin(P.time * 2) : .4;   // 낮에는 은은하게, 밤에는 등불빛처럼 조금 또렷하게
-  if (Math.hypot(P.x - lastX, P.z - lastZ) > .7) { lastX = P.x; lastZ = P.z; rebuild(); }
-});
-/* 발자국을 누르면 다음 볼거리 앞까지 걸어간다. 도착하면 멈춘다. 다른 바닥을 누르면 평소처럼 그쪽으로 간다 */
-hooks.tap.push((x, z) => {
-  if (!mesh.visible || !target || !prints.length) return false;
-  if (!prints.some(p => Math.hypot(p.x - x, p.z - z) < .55)) return false;
-  hooks.manual.forEach(f => f('route')); G.setDestination(target.x, target.z); if (toStop.length) P.path = toStop.map(p => ({ x: p.x, z: p.z })); P.auto = true; P.pathRun = true; G.sfx.pop(); return true;   // 발자국이 놓인 길 그대로 걷는다
-});
-api.trail = { prints: () => prints.map(p => ({ x: p.x, z: p.z })), target: () => target, done: () => done, exitMode: () => exitMode, stops: STOPS };
-api.palaceExit = () => { exitMode = true; lastX = 1e9; G.hint('돌아가는 발자국이 나왔어요. 발자국을 누르면 나가는 곳 앞까지 걸어가요', 5200); };
-api.palaceTour = () => { exitMode = false; lastX = 1e9; };
+/* 궁 안 발자국 길안내는 없앴다(낮 관람·야간 산책 모두). 근정전·경회루·광화문 출구는 궁 안 고정 이정표(data.js signposts)로 찾는다.
+   바닥을 누르는 일반 이동은 그대로다 */
 
 /* ================= 밤에 열린 가게의 불빛 =================
    밤이 되면 길가 건물이 어두워 가게가 모두 닫힌 것처럼 보였다. 들어갈 수 있는 곳은 문과 창에 불을 켠다 */

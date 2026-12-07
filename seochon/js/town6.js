@@ -54,7 +54,7 @@ hooks.drive = dt => {
   P.speed = show.v; P.phase += show.v * dt * 1.5; P.gait = 0; G.stats.dist += show.v * dt;
   return true;
 };
-hooks.camX = () => show.cam;
+hooks.camX = () => 0;   /* 공연 중에도 카메라는 물러나거나 다가가지 않는다(멀미 줄이기) */
 hooks.tap.push((x, z) => { if (!show.on) return false; if (!api.onIce(x, z)) requestExit(); return true; });
 const exitT = G.addThing({ id: 'rinkexit', reach: 18, pin: true, label: '나가기', aria: '링크에서 나가기', x: RK.x1 - .25, z: cz, ringY: .03, ringR: .001, hitY: .9, hit: [1.5, 1.8, 3.2], labelY: 1.5, local: true, enabled: () => show.on && !show.leaving, act: requestExit });
 /* ----- 대여 구역: 광장 쪽 문 → 데스크 → 링크 입구. 빌리기 전에는 링크에, 반납 전에는 광장에 못 나간다 ----- */

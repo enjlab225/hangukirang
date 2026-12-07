@@ -48,7 +48,7 @@ let night = null;
 function applyNight(force) {
   const open = !!G.indoor() && !!G.IN[G.indoor()].openAir, want = X.isNight() && (!G.indoor() || open);
   if (want === night && !force) return; night = want;
-  G.hemi.color.setHex(want ? 0x8ea0d6 : DAY.hemi); G.hemi.groundColor.setHex(want ? 0x3a3a4c : DAY.ground); G.hemi.intensity = want ? .68 : DAY.hi;   /* 밤 밝기: 얼굴·바닥·간판이 읽히게 올렸다(.46 → .68). 하늘과 안개 색은 그대로 */
+  G.hemi.color.setHex(want ? 0x8ea0d6 : DAY.hemi); G.hemi.groundColor.setHex(want ? 0x3a3a4c : DAY.ground); G.hemi.intensity = want ? .76 : DAY.hi;   /* 밤 밝기: 얼굴·바닥·간판이 읽히게 올렸다(.46 → .68). 하늘과 안개 색은 그대로 */
   G.sun.color.setHex(want ? 0x9fb0ff : DAY.sun); G.sun.intensity = want ? .24 : DAY.si;
   if (!G.indoor() || open) { G.scene.background = want ? nightSky : G.skyTex; G.scene.fog.color.setHex(want ? 0x39405f : DAY.fog); }
   nightG.visible = want && !open; if (api.treeLights) api.treeLights(want);
