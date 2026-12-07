@@ -146,6 +146,7 @@ hooks.update.push(dt => {
 api.onPlazaMode(m => { if (m !== 'rink' && show.on) { show.on = false; show.cool = 1; show.rot = 0; show.y = 0; } if (m !== 'rink' && S.rental) { S.rental = null; G.saveNow(); } });
 
 /* ================= 2. 링크 옆 작은 블럭월드 체험대: 해치 밑그림에 한 조각씩 "딸깍" ================= */
+const BLK = !(D.features && D.features.blocks === false);   /* 블럭놀이(체험대·본행사)는 data.js features.blocks로 켜고 끈다 */
 const BB = D.blockBooth, boothG = new THREE.Group(); api.plazaG.add(boothG);
 const click = () => { G.tone(1500, .03, 'square', .05); G.tone(820, .05, 'square', .06, .045); };
 (function booth() {
@@ -157,12 +158,12 @@ const click = () => { G.tone(1500, .03, 'square', .05); G.tone(820, .05, 'square
 const miniCells = [[-.18, -.18, 0xc79a4b], [.18, -.18, 0xc79a4b], [-.18, .0, 0xf4ecd8], [.18, .0, 0x8fd0f0], [-.18, .18, 0xc79a4b], [.18, .18, 0xf4ecd8]];
 const mini = miniCells.map(c => { W.part(boothG, W.uBox, 0xd6cdb8, BB.x + c[0] * 1.4, .557, BB.z + c[1] * 1.4, .22, .004, .22); const m = W.part(boothG, W.uBox, c[2], BB.x + c[0] * 1.4, .62, BB.z + c[1] * 1.4, .22, .12, .22); m.visible = false; return m; });
 let miniN = 0, miniDrop = null;
-G.addThing({ id: 'blockbooth', label: '작은 블럭월드', aria: '해치 밑그림에 블록 한 조각 끼우기', x: BB.x, z: BB.z, ringY: .03, ringR: 1.0, hitY: .6, hit: [2.0, 1.3, 1.4], labelY: 1.25, ax: BB.x, az: BB.z + 1.25, ah: Math.PI, enabled: () => api.plazaMode() === 'rink', act: () => {
+if (BLK) G.addThing({ id: 'blockbooth', label: '작은 블럭월드', aria: '해치 밑그림에 블록 한 조각 끼우기', x: BB.x, z: BB.z, ringY: .03, ringR: 1.0, hitY: .6, hit: [2.0, 1.3, 1.4], labelY: 1.25, ax: BB.x, az: BB.z + 1.25, ah: Math.PI, enabled: () => api.plazaMode() === 'rink', act: () => {
   if (miniN >= mini.length) { mini.forEach(m => { m.visible = false; }); miniN = 0; G.hint('밑그림을 비웠어요. 다시 한 조각씩 끼워 봐요', 3200); return; }
   const m = mini[miniN++]; m.visible = true; m.position.y = .95; miniDrop = m; P.pick = 1;
   G.hint(miniN >= mini.length ? '딸깍! 작은 해치 완성. 시즌이 끝나면 이 자리에서 큰 해치를 쌓아요' : '딸깍! 해치 밑그림에 블록 한 조각을 끼웠어요 (' + miniN + '/' + mini.length + ')', 3600);
 } });
-api.solids.push([BB.x, BB.z, 1.05, () => api.plazaMode() === 'rink']);
+if (BLK) api.solids.push([BB.x, BB.z, 1.05, () => api.plazaMode() === 'rink']);
 api.mini = () => miniN;
 
 /* ================= 3. 두 골목의 장식 ================= */
@@ -228,7 +229,7 @@ const cells = []; BE.rows.forEach((row, r) => row.split('').forEach((ch, c) => {
 function drawBlocks() { cells.forEach(c => { const v = S.blocks[c.i]; if (v === undefined) { if (c.mesh) c.mesh.visible = false; return; } if (!c.mesh) c.mesh = W.part(blockG, W.uBox, BE.colors[v].hex, c.x, .2, c.z, BE.cell - .1, .3, BE.cell - .1); c.mesh.visible = true; c.mesh.material = W.lam(BE.colors[v].hex); }); }
 const filled = () => cells.filter(c => S.blocks[c.i] !== undefined).length;
 let pick = -1;
-G.addThing({ id: 'blocktray', label: '블록 상자', aria: BE.name + ' 블록 색 고르기', x: BE.tray.x, z: BE.tray.z, ringY: .03, ringR: .9, hitY: .5, hit: [1.9, 1.1, 1.1], labelY: 1.1, ax: BE.tray.x, az: BE.tray.z + 1.15, ah: Math.PI, enabled: () => api.plazaMode() === 'blocks', act: () => { if (pick < 0) pick = 1; G.hideHint(); G.renderCtx(); } });
+if (BLK) G.addThing({ id: 'blocktray', label: '블록 상자', aria: BE.name + ' 블록 색 고르기', x: BE.tray.x, z: BE.tray.z, ringY: .03, ringR: .9, hitY: .5, hit: [1.9, 1.1, 1.1], labelY: 1.1, ax: BE.tray.x, az: BE.tray.z + 1.15, ah: Math.PI, enabled: () => api.plazaMode() === 'blocks', act: () => { if (pick < 0) pick = 1; G.hideHint(); G.renderCtx(); } });
 hooks.ctx.push(ctx => {
   if (pick < 0 || api.plazaMode() !== 'blocks') return false; const n = filled(), done = n >= cells.length;
   const w = el('span', 'what wide'); w.appendChild(el('b', '', BE.name + ' · ')); w.appendChild(document.createTextNode(done ? '완성! 곁의 사진 자리에 서 보세요' : n + '/' + cells.length + '조각 · 색을 고르고 밑그림의 빈자리를 눌러요')); ctx.appendChild(w);
@@ -246,7 +247,7 @@ hooks.tap.push((x, z) => {
   G.saveNow(); G.renderCtx(); return true;
 });
 api.blocks = { cells, filled, place: (i, col) => { const c = cells[i]; pick = col; return hooks.tap.some(f => f(c.x, c.z)); }, pick: () => pick };
-function modeNow(m) { blockG.visible = m === 'blocks'; boothG.visible = m === 'rink'; if (m !== 'blocks' && pick >= 0) { pick = -1; G.renderCtx(); } }
+function modeNow(m) { blockG.visible = BLK && m === 'blocks'; boothG.visible = BLK && m === 'rink'; if (m !== 'blocks' && pick >= 0) { pick = -1; G.renderCtx(); } }
 api.onPlazaMode(modeNow); modeNow(api.plazaMode()); drawBlocks();
 
 /* ================= 매 프레임(가벼운 것만) ================= */

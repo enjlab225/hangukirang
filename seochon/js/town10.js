@@ -62,10 +62,11 @@ const NP = D.nightPath, pool = new THREE.InstancedMesh(new THREE.CircleGeometry(
 const m4 = new THREE.Matrix4(), q90 = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2), v = new THREE.Vector3(), sc = new THREE.Vector3();
 NP.forEach((p, i) => { m4.compose(v.set(p[0], G.groundY(p[0], p[1]) + .05, p[1]), q90, sc.set(p[2], p[2], 1)); pool.setMatrixAt(i, m4); }); pool.frustumCulled = false; pool.renderOrder = 2; lightG.add(pool);
 const bulb = new THREE.MeshBasicMaterial({ color: 0xffe9b0 }), glow = new THREE.MeshBasicMaterial({ color: 0xffd38a, transparent: true, opacity: .3, depthWrite: false, blending: THREE.AdditiveBlending });
+const footGlow = new THREE.MeshBasicMaterial({ color: 0xffd38a, transparent: true, opacity: .14, depthWrite: false, blending: THREE.AdditiveBlending });   // 발치 빛은 작고 옅게: 바닥 경계가 지워지지 않게
 D.signposts.forEach(sp => {   // 이정표 위의 등과 발치의 빛
   const b = new THREE.Mesh(W.uSphLo, bulb); b.scale.setScalar(.16); b.position.set(sp.x, 2.66, sp.z); lightG.add(b);
   const h = new THREE.Mesh(W.uSphLo, glow); h.scale.setScalar(.5); h.position.copy(b.position); lightG.add(h);
-  const g = new THREE.Mesh(new THREE.CircleGeometry(2.4, 20), glow); g.rotation.x = -Math.PI / 2; g.position.set(sp.x, .055, sp.z); g.renderOrder = 2; lightG.add(g);
+  const g = new THREE.Mesh(new THREE.CircleGeometry(1.3, 20), footGlow); g.rotation.x = -Math.PI / 2; g.position.set(sp.x, .055, sp.z); g.renderOrder = 2; lightG.add(g);
 });
 hooks.update.push(() => { const on = X.isNight() && !G.indoor(); if (lightG.visible !== on) lightG.visible = on; });
 api.nightLights = () => lightG.visible; api.nightPath = NP;

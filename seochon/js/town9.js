@@ -12,7 +12,7 @@ const S = G.S(), el = G.el, btn = G.btn;
    밤이 되면 길가 건물이 어두워 가게가 모두 닫힌 것처럼 보였다. 들어갈 수 있는 곳은 문과 창에 불을 켠다 */
 const glowG = new THREE.Group(); glowG.visible = false; G.outG.add(glowG);
 const warm = new THREE.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, opacity: .8, depthWrite: false, side: THREE.DoubleSide }), pool = new THREE.MeshBasicMaterial({ color: 0xffc97a, transparent: true, opacity: .26, depthWrite: false, blending: THREE.AdditiveBlending });
-for (const id in G.IN) { const s = G.IN[id].street; if (!s) continue; const out = Math.sign(s.az - s.z) || 1;   // 문에서 길 쪽
+for (const id in G.IN) { const s = G.IN[id].street; if (!s || G.IN[id].closed) continue; const out = Math.sign(s.az - s.z) || 1;   // 문에서 길 쪽
   const door = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.95), warm); door.position.set(s.x, 1.02, s.z + out * .1); glowG.add(door);
   const win = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.0), warm); win.position.set(s.x + 2.0, 1.45, s.z + out * .1); glowG.add(win);
   const g = new THREE.Mesh(new THREE.CircleGeometry(1.9, 20), pool); g.rotation.x = -Math.PI / 2; g.position.set(s.ax, .045, s.az); g.renderOrder = 2; glowG.add(g);

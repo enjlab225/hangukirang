@@ -170,7 +170,9 @@ const placeName = p => p.partner ? D.partners[p.partner].signName : p.name;
 const norm = s => String(s || '').toLowerCase().replace(/\s+/g, '');
 function search(q) {
   q = norm(q); if (!q) return [];
-  return D.places.filter(p => { const n = norm(placeName(p)); return n.indexOf(q) >= 0 || (q.length > 1 && q.indexOf(n) >= 0) || p.keys.some(k => { k = norm(k); return k.indexOf(q) >= 0 || (q.length > 1 && q.indexOf(k) >= 0); }) || (p.real && norm(p.real.name).indexOf(q) >= 0); });
+  const hit = D.places.filter(p => { if (p.hidden) return false; const n = norm(placeName(p)); return n.indexOf(q) >= 0 || (q.length > 1 && q.indexOf(n) >= 0) || p.keys.some(k => { k = norm(k); return k.indexOf(q) >= 0 || (q.length > 1 && q.indexOf(k) >= 0); }) || (p.real && norm(p.real.name).indexOf(q) >= 0); });
+  const rank = p => { const n = norm(placeName(p)); return n === q ? 0 : n.indexOf(q) === 0 ? 1 : n.indexOf(q) >= 0 ? 2 : 3; };   // 이름이 딱 맞는 곳을 맨 위로
+  return hit.map((p, i) => [rank(p), i, p]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(r => r[2]);
 }
 /* 길 표시: 바닥에 점을 이어 놓고, 지나간 점은 지운다 */
 const RN = 90, routeMesh = new THREE.InstancedMesh(new THREE.CircleGeometry(.2, 10), new THREE.MeshBasicMaterial({ color: 0xf08a24, transparent: true, opacity: .9, depthWrite: false }), RN);
@@ -215,7 +217,7 @@ function townMap() {
   const add = (tag, at, txt) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (txt) e.textContent = txt; sv.appendChild(e); return e; };
   D.walk.forEach(r => { if (!r.indoor) add('rect', { x: r.x1, y: r.z1, width: r.x2 - r.x1, height: r.z2 - r.z1, rx: 1, class: r.palace ? 'pal' : 'road' }); });
   (mapDetail ? [['음식문화거리', -84, 18.6], ['자하문로', -51, -30]] : [['광화문광장', -1, 31], ['경복궁', -22, -34], ['음식문화거리', -88, 15]]).forEach(a => add('text', { x: a[1], y: a[2], class: 'area', 'text-anchor': 'middle' }, a[0]));
-  const SHORT = { gallery: mapDetail ? '전시관' : '통의동 전시관', market: '통인시장', table: '공동 식탁', chinese: placeName(D.places.find(p => p.id === 'chinese')).replace('서촌 ', ''), palace: '관람 입구', station: mapDetail ? '역 앞 크루·운동화' : '경복궁역', caramel: '카라멜커피', bath: '서촌탕', valley: '수성동계곡' };
+  const SHORT = { gallery: '대림미술관', market: '통인시장', table: '공동 식탁', chinese: placeName(D.places.find(p => p.id === 'chinese')).replace('서촌 ', ''), palace: '관람 입구', station: mapDetail ? '역 앞 크루·운동화' : '경복궁역', caramel: '카라멜커피', bath: '서촌탕', valley: '수성동계곡' };
   /* 이름 자리: [옆(+1 오른쪽, -1 왼쪽, 0 가운데), 아래로] */
   const POS = mapDetail ? { gallery: [-1, 0], bath: [-1, 0], caramel: [-1, 0], station: [0, 1], maru: [1, 0], valley: [1, 0] } : { gallery: [1, 0], palace: [-1, 0], station: [0, 1] };
   D.places.forEach(p => { if (p.id === 'plaza' || p.nomap || (!mapDetail && !p.major) || p.at.x < V[0] + 3 || p.at.x > V[0] + V[2] - 3) return; add('circle', { cx: p.at.x, cy: p.at.z, r: 2.4, class: p.state === 'soon' ? 'pin soon' : 'pin' }); const q = POS[p.id] || [0, 0], side = q[0];
@@ -228,8 +230,8 @@ const stateTag = p => el('span', p.state === 'soon' ? 'tag soon' : 'tag open', p
 /* 가게 상태: 입장부터 퇴장까지 직접 확인한 곳만 '이용 가능'. 간판만 있는 곳은 '준비 중' */
 function statusList(pick) {
   const d = el('div', 'stat'); d.appendChild(el('p', 'here', '가게 상태'));
-  D.places.forEach(p => { if (p.id === 'station' || p.state === 'soon') return; const r = el('p'); r.appendChild(stateTag(p)); r.appendChild(document.createTextNode(placeName(p))); r.appendChild(btn('', '가는 길', () => pick(p))); d.appendChild(r); });
-  D.soonShops.forEach(n => { const r = el('p'); r.appendChild(stateTag({ state: 'soon' })); r.appendChild(document.createTextNode(n + ' · 간판만 있어요')); d.appendChild(r); });
+  D.places.forEach(p => { if (p.id === 'station' || p.state === 'soon' || p.hidden) return; const r = el('p'); r.appendChild(stateTag(p)); r.appendChild(document.createTextNode(placeName(p))); r.appendChild(btn('', '가는 길', () => pick(p))); d.appendChild(r); });
+  (D.realMap && D.realMap.on ? [] : D.soonShops).forEach(n => { const r = el('p'); r.appendChild(stateTag({ state: 'soon' })); r.appendChild(document.createTextNode(n + ' · 간판만 있어요')); d.appendChild(r); });
   return d;
 }
 function resultBlock(p) {
@@ -259,7 +261,7 @@ hooks.sheet = sheet => {
       const row = el('div', 'row'); row.appendChild(btn('', '입구까지 길 따라가기', () => { G.closeSheet(); follow(D.places.find(p => p.id === 'palace')); }));
       row.appendChild(btn('', n ? '낮 풍경 미리 보기' : '밤 풍경 미리 보기', () => { setPreview(!n); render(''); }));
       if (nightPreview !== null) row.appendChild(btn('', '지금 시간으로', () => { setPreview(null); render(''); }));
-      if (api.setPlazaMode) row.appendChild(btn('', api.plazaMode() === 'rink' ? '블럭월드 본행사 미리 보기' : '스케이트 시즌으로', () => { api.setPlazaMode(api.plazaMode() === 'rink' ? 'blocks' : 'rink'); G.closeSheet(); G.hint(api.plazaMode() === 'blocks' ? '시즌이 끝난 뒤의 광장이에요. 링크 자리에 블럭월드 본행사가 열렸어요' : '지금 시즌의 광장으로 돌아왔어요', 4600); }));
+      if (api.setPlazaMode && !(D.features && D.features.blocks === false)) row.appendChild(btn('', api.plazaMode() === 'rink' ? '블럭월드 본행사 미리 보기' : '스케이트 시즌으로', () => { api.setPlazaMode(api.plazaMode() === 'rink' ? 'blocks' : 'rink'); G.closeSheet(); G.hint(api.plazaMode() === 'blocks' ? '시즌이 끝난 뒤의 광장이에요. 링크 자리에 블럭월드 본행사가 열렸어요' : '지금 시즌의 광장으로 돌아왔어요', 4600); }));
       if (api.board) row.appendChild(btn('', '이달의 도장판', () => { body.textContent = ''; body.appendChild(api.board()); })); side.appendChild(row);
     } else {
       side.appendChild(el('p', '', '지금 있는 곳'));
@@ -287,7 +289,7 @@ const K = D.kiosk;
 let postOpen = null;
 D.signposts.forEach(sp => {
   const zn = 'post' + sp.id; W.cyl(zn, sp.x, 0, sp.z, .05, 2.5, 0x4a3a2c, 6); W.box(zn, sp.x, 2.46, sp.z, .16, .1, .16, 0xe2b33c); const m = W.flushZone(zn); if (m) G.outG.add(m);
-  sp.to.forEach((id, i) => W.sign(G.outG, sp.arrow[i] + ' ' + placeName(placeById(id)), sp.x + (sp.face === 'E' ? .04 : 0), 2.12 - i * .36, sp.z + (sp.face === 'S' ? .04 : 0), sp.face, { w: 1.9, h: .32, bg: 0x2f4b6e, fg: 0xfff3d6 }));
+  sp.to.forEach((id, i) => W.sign(G.outG, sp.arrow[i] + ' ' + placeName(placeById(id)), sp.x + (sp.face === 'E' ? .04 : sp.face === 'W' ? -.04 : 0), 2.12 - i * .36, sp.z + (sp.face === 'S' ? .04 : sp.face === 'N' ? -.04 : 0), sp.face, { w: 1.9, h: .32, bg: 0x2f4b6e, fg: 0xfff3d6 }));
   G.addThing({ id: 'post:' + sp.id, reach: 12, solid: true, label: '이정표', aria: '이정표 · 갈 곳을 고르면 거기까지 걸어가요', x: sp.x, z: sp.z, ringY: .03, ringR: .5, hitY: 1.2, hit: [1.3, 2.4, 1.3], labelY: 2.75, ax: sp.x, az: sp.z, ah: 0, local: true, enabled: () => true, act: () => { postOpen = sp; G.hideHint(); G.renderCtx(); } });
 });
 G.hooks.ctx.push(ctx => {

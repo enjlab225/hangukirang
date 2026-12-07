@@ -150,7 +150,7 @@ function makeSign(text, o) {
 }
 /* face: 'E' 동쪽(서쪽으로 걷는 사람이 읽음), 'S' 남쪽(북쪽을 보는 사람이 읽음) */
 function sign(scene, text, x, y, z, face, o) {
-  const m = makeSign(text, o); m.position.set(x + OFF.x, y, z + OFF.z); if (face === 'E') m.rotation.y = Math.PI / 2; scene.add(m); return m;
+  const m = makeSign(text, o); m.position.set(x + OFF.x, y, z + OFF.z); if (face === 'E') m.rotation.y = Math.PI / 2; else if (face === 'W') m.rotation.y = -Math.PI / 2; else if (face === 'N') m.rotation.y = Math.PI; scene.add(m); return m;
 }
 
 /* ---------- 반복 소품 ---------- */
@@ -246,8 +246,22 @@ function infoPost(zn, x, z) {
   put(zn, gBox(), C.woodD, x, .78, z, .74, .05, .5, 0, .55); put(zn, gBox(), C.ivory, x, .805, z + .012, .64, .02, .4, 0, .55);
 }
 
+/* ---------- 차도와 횡단보도(바닥에 얇게 깐다) ---------- */
+function roadBand(zn, cx, cz, w, d, axis) {
+  box(zn, cx, 0, cz, w, .006, d, 0x6f716c);
+  const along = axis === 'z';
+  for (let t = -(along ? d : w) / 2 + 1.5; t < (along ? d : w) / 2 - 1; t += 3.2)
+    box(zn, along ? cx : cx + t, 0, along ? cz + t : cz, along ? .12 : 1.6, .009, along ? 1.6 : .12, 0xe9e2cf);
+}
+/* 횡단보도: axis 'x'면 x 방향으로 놓인 길을 건너는 줄무늬(줄은 z 방향으로 길다) */
+function zebra(zn, cx, cz, w, d, axis) {
+  const n = Math.floor((axis === 'x' ? w : d) / .9);
+  for (let i = 0; i < n; i++) { const t = -((n - 1) * .9) / 2 + i * .9;
+    if (axis === 'x') box(zn, cx + t, 0, cz, .5, .011, d, 0xf3efe4); else box(zn, cx, 0, cz + t, w, .011, .5, 0xf3efe4); }
+}
 /* ---------- 장면 ---------- */
 function build(scene) {
+  const RM = !!(D.realMap && D.realMap.on);   // 실측 지도 미리보기: 가상 가게 이름은 길 안내판에서 뺀다
   const out = { arches: [] };
   /* 바탕 땅 */
   box('base', -60, -.6, 0, 560, .57, 460, C.base);
@@ -262,12 +276,12 @@ function build(scene) {
 
   /* ===== 광화문광장 ===== */
   signScene = ZSCENE.plaza ? 'gw' : null;
-  box('plaza', 0, -.2, 30.25, 18.4, .2, 43.9, C.stone);
-  for (let z = 10; z <= 52; z += 3.8) box('plaza', 0, 0, z, 18.4, .012, .07, C.stoneD);
-  [-4.6, 4.6].forEach(x => box('plaza', x, 0, 30.25, .07, .012, 43.9, C.stoneD));
+  box('plaza', 0, -.2, 36.65, 18.4, .2, 56.7, C.stone);
+  for (let z = 10; z <= 64; z += 3.8) box('plaza', 0, 0, z, 18.4, .012, .07, C.stoneD);
+  [-4.6, 4.6].forEach(x => box('plaza', x, 0, 36.65, .07, .012, 56.7, C.stoneD));
   [-1, 1].forEach(s => {
-    box('plaza', s * 11.4, -.2, 30.25, 4.4, .26, 43.9, C.grass);
-    for (let z = 11; z <= 51; z += 6.6) if (!(s < 0 && z < 22) && !D.seats.some(b => b.kind === 'bench' && !b.inner && b.x * s > 0 && Math.abs(b.z - z) < 7)) tree('plaza', s * 11.7, z);
+    box('plaza', s * 11.4, -.2, 36.65, 4.4, .26, 56.7, C.grass);
+    for (let z = 11; z <= 63; z += 6.6) if (!(s < 0 && z < 22) && !D.seats.some(b => b.kind === 'bench' && !b.inner && b.x * s > 0 && Math.abs(b.z - z) < 7)) tree('plaza', s * 11.7, z);
     [14, 36].forEach(z => { cyl('plaza', s * 9.45, 0, z, .06, 3.6, 0x4a4f57, 8); ball('glow', s * 9.45, 3.7, z, .2, .2, .2, 0xfff0c4); });
   });
   statues();
@@ -283,7 +297,12 @@ function build(scene) {
       box('plaza', k * 12.6, .3, z, .5, .08, 1.7, C.wood); box('plaza', k * 12.87, .38, z, .07, .46, 1.7, C.wood); [-.7, .7].forEach(dz => box('plaza', k * 12.6, 0, z + dz, .44, .3, .08, 0x4a4f57));
     });
   });
-  bldg('plaza', 22.5, 15, 13, 12, 22, 0xd6d2c8); bldg('plaza', 23.5, 30, 14, 13, 30, 0xc9cfd3); bldg('plaza', 22.5, 46, 12, 12, 18, 0xd9d0bf);
+  /* 세종대로: 광장은 길 서쪽에 붙어 있고 차도는 광장 동쪽으로만 지난다(2022년 이후 실제 배치). 건물은 차도 건너편 */
+  roadBand('plaza', 18, 31, 8.4, 70, 'z');
+  bldg('plaza', 31, 15, 13, 12, 22, 0xd6d2c8); bldg('plaza', 32, 30, 14, 13, 30, 0xc9cfd3); bldg('plaza', 31, 46, 12, 12, 18, 0xd9d0bf); bldg('plaza', 31, 60, 12, 12, 24, 0xcdd3d6);
+  bldg('plaza', -22.5, 60, 12, 12, 20, 0xd8d1c2);
+  /* 광장 남쪽 끝: 세종로 사거리(청계광장 쪽) 횡단보도까지 */
+  roadBand('plaza', 3, 69.5, 52, 6, 'x'); zebra('plaza', -2.6, 69.5, 4.4, 6, 'z');
   bldg('plaza', -22.5, 17, 13, 12, 26, 0xcdd3d6); bldg('plaza', -23.5, 33, 14, 14, 20, 0xd8d1c2); bldg('plaza', -22.5, 48, 12, 10, 28, 0xc6ccd0);
   /* 광장 벤치 */
   D.seats.filter(s => s.kind === 'bench' && !s.custom && !s.own && !s.drawn).forEach(s => {
@@ -337,7 +356,7 @@ function build(scene) {
   cyl('gate', -7.6, 0, -1.75, .05, 2.3, 0x4a4f57, 8);
   sign(scene, '← 서촌 · 통인시장', -7.6, 2.05, -1.72, 'S', { w: 2.5, h: .5, bg: 0x2f4b6e, fg: 0xfff3d6 });
   /* 동쪽 끝은 화분으로 막음 */
-  [-.2, 1.7, 3.6, 5.5, 7.4].forEach(z => { cyl('gate', 9.75, 0, z, .42, .55, 0x9c6b4a, 10, 1.15); ball('gate', 9.75, .95, z, .55, .5, .55, C.leafD); });
+  /* 동쪽(율곡로 → 동십자각 → 안국역)은 열어 둔다. 예전에 막아 두던 화분은 뺐다 */
 
   signScene = null;
   /* ===== 경복궁 앞 큰길 ===== */
@@ -345,6 +364,9 @@ function build(scene) {
   box('st1', -24.3, -.2, -3.9, 31.4, .26, 5.2, C.grass);
   box('gate', 26.3, -.2, -3.9, 35.4, .26, 5.2, C.grass);
   box('st1', -24.6, -.2, 10.6, 30.8, .24, 4.6, 0xbfb8a8);
+  /* 사직로·율곡로 차도(가운데)와 보도(양옆). 광장 북쪽 끝 ↔ 월대, 경복궁역 앞은 횡단보도로 건넌다 */
+  roadBand('st1', -30.6, 3.5, 79.2, 4.4, 'x'); roadBand('east', 54.8, 3.5, 91.6, 4.4, 'x');
+  zebra('st1', 0, 3.5, 4.4, 4.6, 'x'); zebra('st2', -56.5, 3.5, 4.0, 4.6, 'x');
   for (let x = -38; x <= -14; x += 6) pine('st1', x, -3.9);
   for (let x = 15; x <= 40; x += 6) pine('gate', x, -3.9);
   bldg('st1', -35.5, 15.4, 9, 12, 15, 0xd3ccbd);
@@ -372,12 +394,12 @@ function build(scene) {
   bldg(Wz, -109, 12.4, 8.4, 6.6, 4.6, 0xdcd2c0);
   box(Wz, -115.9, -.2, -26.5, 6.6, .2, 70, 0xc9c4b8); for (let z = 2; z >= -56; z -= 4) box(Wz, -115.9, 0, z, .1, .012, 1.5, C.cap);
   [-118, -115.9, -113.8].forEach(x => planter(x, 8.7)); bldg(Wz, -116, 13.6, 8, 8, 5.5, 0xcfd3d6);
-  bldg(Wz, -108.2, -22.6, 8.6, 31, 4.6, 0xe2d8c4); box(Wz, -112.3, 0, -45, .5, 3.2, 12.4, C.wall); bldg(Wz, -107, -56.6, 11, 9, 4.2, 0xd3cbbb);
+  bldg(Wz, -108.2, -22.6, 8.6, 31, 4.6, 0xe2d8c4); [-49.3, -40.7].forEach(z => box(Wz, -112.3, 0, z, .5, 3.2, 3.6, C.wall));   // 가운데는 통인시장 서쪽 입구(필운대로 쪽) bldg(Wz, -107, -56.6, 11, 9, 4.2, 0xd3cbbb);
   bldg(Wz, -123.8, -10, 9, 36, 5.6, 0xd8cfbf); bldg(Wz, -123.8, -41.6, 9, 26.8, 4.4, 0xe6dcc6);
   [-6, -18, -34, -46].forEach((z, i) => { put(Wz, gBox(), [C.o3, C.o1, C.o4, C.o2][i], -119.05, 2.35, z, .8, .05, 2.6, 0, 0, -.3); box(Wz, -119.38, .7, z, .05, 1.3, 2.2, C.glass); });
   [-10, -30, -50].forEach(z => [-112.75, -119.05].forEach(x => { cyl(Wz, x, 0, z, .05, 3.4, 0x4a4f57, 8); ball('glow', x, 3.5, z, .17, .17, .17, 0xfff0c4); }));
-  box(Wz, -115.9, 3.95, -14.4, 5.4, .08, .08, 0x4a4f57); sign(scene, '↑ 옥인길 · 서촌 마루 · 수성동계곡', -115.9, 3.6, -14.36, 'S', { w: 4.6, h: .5, bg: 0x2f4b6e, fg: 0xfff3d6 });
-  box(Wz, -116.2, 3.95, -53.4, 5.4, .08, .08, 0x4a4f57); sign(scene, '← 옥인길 · 서촌 마루 · 수성동계곡', -116.2, 3.6, -53.36, 'S', { w: 4.6, h: .5, bg: 0x2f5d50, fg: 0xfff3d6 });
+  box(Wz, -115.9, 3.95, -14.4, 5.4, .08, .08, 0x4a4f57); sign(scene, RM ? '↑ 옥인길 · 수성동계곡' : '↑ 옥인길 · 서촌 마루 · 수성동계곡', -115.9, 3.6, -14.36, 'S', { w: 4.6, h: .5, bg: 0x2f4b6e, fg: 0xfff3d6 });
+  box(Wz, -116.2, 3.95, -53.4, 5.4, .08, .08, 0x4a4f57); sign(scene, RM ? '← 옥인길 · 수성동계곡' : '← 옥인길 · 서촌 마루 · 수성동계곡', -116.2, 3.6, -53.36, 'S', { w: 4.6, h: .5, bg: 0x2f5d50, fg: 0xfff3d6 });
   bldg(Wz, -121, -66.2, 16.4, 9.2, 5.2, 0xdcd2c0);
   /* 옥인길: 낮은 담과 한옥 지붕 */
   box(Wz, -132.5, -.2, -58.2, 39.6, .2, 6.1, 0xcfc6b4);
@@ -385,7 +407,7 @@ function build(scene) {
   [-126, -137, -147].forEach(x => { box(Wz, x, 0, -50.4, 8, 2.0, 6, C.plaster); ridge(Wz, x, 2.0, -50.4, 9, 1.0, 7, .8, C.tile); });
   box(Wz, -142.8, 0, -61.45, 18.6, 1.7, .3, C.wall); box(Wz, -142.8, 1.7, -61.45, 18.8, .14, .5, C.tile);
   [-139, -148].forEach(x => { box(Wz, x, 0, -66.4, 7.4, 2.2, 6, C.plaster); ridge(Wz, x, 2.2, -66.4, 8.4, 1.1, 7, .8, C.tile); });
-  arch('archMaru', -127.4, -61, -55.4, 3.5, '오른쪽 골목 끝 → ' + D.partners.maru.signName, 0x5f3f2b, 0xfff3d6, .6);
+  arch('archMaru', -127.4, -61, -55.4, 3.5, RM ? '↑ 수성동계곡 · 인왕산' : '오른쪽 골목 끝 → ' + D.partners.maru.signName, 0x5f3f2b, 0xfff3d6, .6);
   /* ===== 수성동계곡 입구와 인왕산 길: 계곡 → 숲길 → 성곽 → 정상 (거리는 줄이고 방향만 실제처럼) ===== */
   const M = 'mt', dirt = 0xcbb894, grn = 0x8fb07a, grnD = 0x7da06c, rock = 0xb9b3a6;
   const pineY = (x, y, z, s) => { cyl(M, x, y, z, .14 * s, 1.1 * s, C.trunk, 6); cyl(M, x, y + 1.0 * s, z, 1.0 * s, 1.6 * s, C.pine, 8, .08); cyl(M, x, y + 2.0 * s, z, .72 * s, 1.4 * s, C.pine, 8, .06); };
@@ -423,9 +445,9 @@ function build(scene) {
   box(E, 49.3, 0, -20, .8, 2.9, 27, C.wall); box(E, 49.3, 2.9, -20, 1.3, .3, 27.2, C.tile);
   box(E, 48.6, 0, -6.4, 2.6, 3.2, 2.6, C.wall); hip(E, 48.6, 3.2, -6.4, 4.2, 1.2, 4.2, .5, C.tile);
   [[78, -19, 14, 13], [67, -15.5, 4, 8], [100, -29.5, 8, 4], [79, -37, 10, 6], [103.8, -13, 6, 12], [80, -3.4, 12, 3.4], [58, -9.5, 2.6, 12], [70, -38, 30, 6], [116, -28, 6, 20], [106, -6, 8, 8]].forEach(a => hanokB(a[0], a[1], a[2], a[3]));
-  bldg(E, 40, 14.5, 16, 10, 12, 0xd6d2c8); bldg(E, 62, 14.5, 18, 10, 9, 0xd9d0bf); bldg(E, 86, 14.5, 20, 10, 14, 0xc9cfd3); bldg(E, 106, 4, 8, 12, 7, 0xd6d2c8);
+  bldg(E, 40, 14.5, 16, 10, 12, 0xd6d2c8); bldg(E, 58, 14.5, 10, 10, 9, 0xd9d0bf); bldg(E, 78.6, 12.6, 9, 6.2, 12, 0xc9cfd3); bldg(E, 97, 14.5, 9, 10, 14, 0xc9cfd3);   // 사이로 우정국로가 남쪽 조계사로 내려간다 bldg(E, 106, 4, 8, 12, 7, 0xd6d2c8);
   [[57.6, -25, .9], [92, -47, 1], [112.5, -40, 1.1], [45, -2.6, .9], [75, -2.6, .8], [84, -24, .8]].forEach(a => tree(E, a[0], a[1], a[2]));
-  [[54, 3.6, -17.3, '삼청로'], [70, 3.4, -27.3, '삼청동'], [96, 3.4, -31.3, '북촌'], [98, 3.6, -19.3, '인사동 쪽']].forEach(a => { box(E, a[0], 3.75, a[2] - .06, 2.4, .08, .08, 0x4a4f57); cyl(E, a[0] - 1.25, 0, a[2] - .06, .05, 3.8, 0x4a4f57, 8); sign(scene, a[3], a[0], a[1], a[2], 'S', { w: 2.0, h: .46, bg: 0x2f4b6e, fg: 0xfff3d6 }); });
+  [[54, 3.6, -17.3, '삼청로'], [70, 3.4, -27.3, '삼청동'], [96, 3.4, -31.3, '북촌'], [98, 3.6, -19.3, '북촌로']].forEach(a => { box(E, a[0], 3.75, a[2] - .06, 2.4, .08, .08, 0x4a4f57); cyl(E, a[0] - 1.25, 0, a[2] - .06, .05, 3.8, 0x4a4f57, 8); sign(scene, a[3], a[0], a[1], a[2], 'S', { w: 2.0, h: .46, bg: 0x2f4b6e, fg: 0xfff3d6 }); });
   /* 광장 빵 수레 */
   const BC = D.breadCart; box('plaza', BC.x, 0, BC.z, 1.9, .8, .9, 0x8a5a33); box('plaza', BC.x, .8, BC.z, 2.0, .05, 1.0, 0xf2e3c2); [-.7, .7].forEach(k => cyl('plaza', BC.x + k, .1, BC.z + .5, .22, .06, 0x3a2a22, 12)); put('plaza', gBox(), 0xc98a3a, BC.x, 2.0, BC.z + .1, 2.3, .05, 1.4, 0, .22); [-.9, .9].forEach(k => box('plaza', BC.x + k, .85, BC.z - .4, .05, 1.15, .05, 0x5f3f2b));
   [0, 1, 2].forEach(i => box('plaza', BC.x - .6 + i * .3, .85, BC.z, .22, .16, .2, 0xe6c58a)); [0, 1].forEach(i => ball('plaza', BC.x + .45 + i * .26, .93, BC.z, .11, .07, .07, 0xd9963a));
@@ -437,7 +459,7 @@ function build(scene) {
   [-64, -68.5].forEach(z => planter(-130.3, z));
   box(Wz, -131.5, 0, -73, 4.4, 2.3, .3, C.wall); box(Wz, -131.5, 0, -72.8, 1.7, 2.0, .12, C.woodD); [-.42, .42].forEach(k => box(Wz, -131.5 + k, .1, -72.72, .78, 1.8, .05, 0x7a4f33));
   ridge(Wz, -131.5, 2.3, -72.9, 3.2, .7, 1.6, .8, C.tile); ridge(Wz, -131.5, 2.6, -78.4, 11, 1.6, 6.5, .8, C.tile); box(Wz, -131.5, 0, -78.4, 9.6, 2.6, 5.4, C.plaster);
-  sign(scene, D.partners.maru.signName, -131.5, 2.62, -72.0, 'S', { w: 1.5, h: .38, bg: 0x3b2a20, fg: 0xf1d9a0, border: true });
+  if (!RM) sign(scene, D.partners.maru.signName, -131.5, 2.62, -72.0, 'S', { w: 1.5, h: .38, bg: 0x3b2a20, fg: 0xf1d9a0, border: true });
   function arch(zn, x, zA, zB, h, text, bg, fg, sh) {
     box(zn, x, 0, zA, .36, h, .36, bg); box(zn, x, 0, zB, .36, h, .36, bg);
     box(zn, x, h, (zA + zB) / 2, .42, .36, zB - zA + .9, bg);
@@ -445,7 +467,7 @@ function build(scene) {
     out.arches.push({ x: x + OFF.x, z: (zA + zB) / 2 + OFF.z, zn: zn, sign: sign(scene, text, x + .16, h + .44 + sh / 2, (zA + zB) / 2, 'E', { w: zB - zA - .9, h: sh, bg: bg, fg: fg }) });
   }
   arch('archF', -70.9, -1.5, 8.5, 5.9, '세종마을 음식문화거리', 0x7b2d22, 0xfff3d6, .95);
-  arch('archJ', -58.8, -1.5, 8.5, 5.0, '오른쪽 자하문로 → 통인시장 · 통의동 전시관', 0x2f4b6e, 0xfff3d6, .8);
+  arch('archJ', -58.8, -1.5, 8.5, 5.0, '오른쪽 자하문로 → 통인시장 · 대림미술관', 0x2f4b6e, 0xfff3d6, .8);
   /* 큰길에 서 있는 가로등(카메라가 지나는 범위 밖) */
   for (let x = -20; x >= -94; x -= 12) [-1.55, 8.55].forEach(z => { if (z < 0 && x < -60 && x > -72) return; cyl(x > -40 ? 'st1' : x > -70.6 ? 'st2' : 'st3', x, 0, z, .05, 3.4, 0x4a4f57, 8); ball('glow', x, 3.5, z, .17, .17, .17, 0xfff0c4); });
 
@@ -459,7 +481,7 @@ function build(scene) {
   cyl('jaha', -60.5, 0, -1.55, .05, 3.5, 0x4a4f57, 8);
   sign(scene, '경복궁역 3번 출구', -60.42, 2.34, -1.55, 'E', { w: 1.9, h: .36, bg: 0xf08a24, fg: 0xffffff });
   cyl('st2', -46.4, 0, -1.55, .05, 2.6, 0x4a4f57, 8); sign(scene, '경복궁역 4번 출구', -46.32, 2.4, -1.55, 'E', { w: 1.9, h: .36, bg: 0xf08a24, fg: 0xffffff });
-  sign(scene, '→ 통인시장 · 통의동 전시관', -60.42, 3.3, -1.55, 'E', { w: 2.7, h: .42, bg: 0x2f4b6e, fg: 0xfff3d6 });
+  sign(scene, '→ 통인시장 · 대림미술관', -60.42, 3.3, -1.55, 'E', { w: 2.7, h: .42, bg: 0x2f4b6e, fg: 0xfff3d6 });
   sign(scene, '↑ 세종마을 음식문화거리', -60.42, 2.82, -1.55, 'E', { w: 2.7, h: .42, bg: 0x7b2d22, fg: 0xfff3d6 });
 
   /* ===== 자하문로: 역 모퉁이에서 북쪽으로. 오른쪽(동) 통의동, 왼쪽(서) 통인시장 ===== */
@@ -468,10 +490,11 @@ function build(scene) {
   for (let i = 0; i < 6; i++) box('jaha', -69.3 + i * 1.45, 0, -2.6, .8, .012, 1.9, C.cap);
   [-12, -30, -48].forEach(z => [-60.75, -70.65].forEach(x => { cyl('jaha', x, 0, z, .05, 3.4, 0x4a4f57, 8); ball('glow', x, 3.5, z, .17, .17, .17, 0xfff0c4); }));
   /* 서쪽 집들(시장 앞까지) */
-  bldg('jaha', -75.6, -15, 9.6, 15.4, 5.2, 0xe2d8c4); bldg('jaha', -75.6, -31, 9.6, 15.4, 6.4, 0xd3cbbb); bldg('jaha', -75.6, -55, 9.6, 7, 5.5, 0xdcd2c0);
+  bldg('jaha', -75.6, -19.7, 9.6, 6.0, 5.2, 0xe2d8c4); bldg('jaha', -75.6, -9.6, 9.6, 4.6, 5.2, 0xe2d8c4);   // 사이가 자하문로5길(토속촌 삼계탕 골목)
+  box('jaha', -75.3, -.2, -14.1, 10.2, .21, 3.4, 0xd3ccbc); bldg('jaha', -75.6, -31, 9.6, 15.4, 6.4, 0xd3cbbb); bldg('jaha', -75.6, -55, 9.6, 7, 5.5, 0xdcd2c0);
   [-12, -18, -27, -34].forEach((z, i) => { put('jaha', gBox(), [C.o1, C.o4, C.o2, C.o3][i], -70.45, 2.35, z, .8, .05, 2.6, 0, 0, -.3); box('jaha', -70.78, .7, z, .05, 1.3, 2.2, C.glass); });
   /* 길 위로 내민 방향 간판(북쪽을 보고 걷는 사람이 읽는다) */
-  box('jaha', -61.7, 3.95, -19.4, 2.4, .08, .08, 0x4a4f57); sign(scene, '통의동 전시관 →', -61.75, 3.6, -19.36, 'S', { w: 2.2, h: .5, bg: 0x2a2018, fg: 0xf4ecd8 });
+  box('jaha', -61.7, 3.95, -19.4, 2.4, .08, .08, 0x4a4f57); sign(scene, '자하문로4길 · 대림미술관 →', -61.75, 3.6, -19.36, 'S', { w: 2.2, h: .5, bg: 0x2a2018, fg: 0xf4ecd8 });
   box('jaha', -69.8, 3.95, -40.6, 2.4, .08, .08, 0x4a4f57); sign(scene, '← 통인시장', -69.75, 3.6, -40.56, 'S', { w: 2.2, h: .5, bg: 0x2f5d50, fg: 0xfff3d6 });
   /* 북쪽 끝은 막아 둔다 */
   [-69.3, -67.4, -65.5, -63.6, -61.9].forEach(x => { cyl('jaha', x, 0, -52.5, .42, .55, 0x9c6b4a, 10, 1.15); ball('jaha', x, .95, -52.5, .55, .5, .55, C.leafD); });
@@ -480,7 +503,7 @@ function build(scene) {
 
   /* ===== 통의동: 자하문로4길 골목과 전시관 ===== */
   const T = 'tong';
-  box(T, -55.9, 0, -11.6, 9.4, 2.0, 7.6, C.plaster); box(T, -60.62, 0, -11.6, .08, .9, 7.6, C.woodD); ridge(T, -55.9, 2.0, -11.6, 10.2, .8, 8.2, .8, C.tile);   // 골목 남쪽은 낮은 한옥: 카메라가 넘겨다본다
+  box(T, -55.9, 0, -11.6, 9.4, 3.0, 7.6, 0xe9e6df); box(T, -55.9, 3.0, -11.6, 9.6, .25, 7.8, 0x8f8a80);   // 사직로 북쪽 모퉁이(3번 출구 옆): 낮은 상가 건물(다이소 경복궁역점)   // 골목 남쪽은 낮은 한옥: 카메라가 넘겨다본다
   box(T, -55.9, -.2, -17.6, 9.4, .23, 4.0, C.grass); box(T, -55.9, 0, -19.55, 9.4, .5, .3, C.wall); box(T, -55.9, .5, -19.55, 9.6, .1, .42, C.stoneD);
   box(T, -56.3, -.2, -22, 10, .2, 4.8, 0xcfc6b4);
   [-23.4, -22, -20.6].forEach(z => { cyl(T, -51.0, 0, z, .36, .5, 0x9c6b4a, 10, 1.15); ball(T, -51.0, .85, z, .45, .42, .45, C.leafD); });
@@ -491,7 +514,8 @@ function build(scene) {
   box(T, GS.x, 0, -24.56, 1.05, 2.0, .08, 0x3a3f47); box(T, GS.x, .12, -24.52, .86, 1.75, .04, C.glass); box(T, GS.x, 0, -24.25, 1.0, .02, .6, 0x3a3f47);
   box(T, -58.7, 1.0, -24.56, 1.5, 3.4, .06, C.glass); box(T, -53.2, 1.0, -24.56, 2.0, 3.4, .06, 0xf1d98a);
   sign(scene, D.partners.gallery.signName, GS.x, 4.75, -24.52, 'S', { w: 4.6, h: .62, bg: 0xe9e6df, fg: 0x2a2018 });
-  sign(scene, D.partners.gallery.show, -53.2, 3.2, -24.5, 'S', { w: 1.9, h: .3, bg: 0x2a2018, fg: 0xf4ecd8 }); sign(scene, '무료 전시', -53.2, 2.85, -24.5, 'S', { w: 1.0, h: .26, bg: 0xf4ecd8, fg: 0x2a2018 });
+  if (!(D.realMap && D.realMap.on)) { sign(scene, D.partners.gallery.show, -53.2, 3.2, -24.5, 'S', { w: 1.9, h: .3, bg: 0x2a2018, fg: 0xf4ecd8 }); sign(scene, '무료 전시', -53.2, 2.85, -24.5, 'S', { w: 1.0, h: .26, bg: 0xf4ecd8, fg: 0x2a2018 }); }
+  else sign(scene, '자하문로4길 21 · 전시 일정은 공식 안내 확인', -53.2, 3.0, -24.5, 'S', { w: 2.4, h: .28, bg: 0xf4ecd8, fg: 0x2a2018 });
   bldg(T, -55.9, -42.6, 9.4, 18.4, 6.2, 0xd8cfbf);
   /* 효자로와 경복궁 서쪽 담 */
   box(T, -49.6, -.2, -28, 3.0, .19, 46, 0xc9c4b8); box(T, -47.6, 0, -24.5, .8, 2.9, 31, C.wall); box(T, -47.6, 2.9, -24.5, 1.3, .3, 31.2, C.tile);
@@ -619,7 +643,7 @@ function build(scene) {
   box(P, -40.5, 6.62, -92, 26.4, .1, 17.9, C.cap); ridge(P, -40.5, 6.65, -92, 26, 4.2, 17.5, .55, C.tile); box(P, -40.5, 10.85, -92, 14, .3, .55, C.cap);
   ball(P, -62, .3, -104, 4, .9, 3, C.grass); pine(P, -62.5, -104, 1.2); pine(P, -60, -103, .9);
   [[-54.5, -66], [-55, -60], [-27, -76.5], [-24.5, -58], [-53.5, -74]].forEach(a => tree(P, a[0], a[1], 1.1));
-  [[-20, -84], [-19, -100], [-70, -74], [-74, -90]].forEach(a => pine(P, a[0], a[1], 1.6));
+  [[-70, -74], [-74, -90]].forEach(a => pine(P, a[0], a[1], 1.6));   // 동쪽 물가에 있던 소나무 둘은 물가길(town20)로 옮겼다
   [[20, -30], [22, -42], [-22, -30], [24, -70], [28, -86]].forEach(a => tree(P, a[0], a[1], 1.3));
   /* 안내판과 나가는 곳 */
   D.walkSpots.forEach(s => infoPost(P, s.x, s.z));
@@ -726,6 +750,7 @@ function shop(scene, s) {
       box(zn, s.x - s.w * .1, 2.9, front + o * .05, .9, 1.7, .08, s.trim);
     }
   }
+  if (s.blank) { if (s.awn) for (let i = 0; i < 6; i++) put(zn, gBox(), s.awn[i % 2], s.x - s.w * .42 + (i + .5) * s.w * .84 / 6, 2.02, front + o * .4, s.w * .84 / 6, .05, .85, 0, o * .32); return; }   // 실측 지도 미리보기에서 숨긴 가상 가게: 간판 없는 빈 가게
   if (s.awn) for (let i = 0; i < 6; i++) put(zn, gBox(), s.awn[i % 2], s.x - s.w * .42 + (i + .5) * s.w * .84 / 6, 2.02, front + o * .4, s.w * .84 / 6, .05, .85, 0, o * .32);
   if (s.deco === 'hanbok') [[0xe89aa8, 0xf4ecd8], [0x7fb8a4, 0xf1d98a], [0x34507a, 0xf4ecd8]].forEach((c, i) => {
     const x = s.x + s.w * .17 - .8 + i * .8, z = front + o * .38;
@@ -918,5 +943,5 @@ function flushZone(zn, basic) {
   const b = zones[zn]; if (!b) return null; delete zones[zn];
   return b.mesh(basic ? new THREE.MeshBasicMaterial({ vertexColors: true }) : new THREE.MeshLambertMaterial({ vertexColors: true }));
 }
-HG.world = { PAL, ridge, hip, tree, build, stall, stool, buildAvatar, poseAvatar, dressAvatar, cupTilt, banchanGroup, buildTray, part, lam, C, uBox, uCyl, uSph, uSphLo, box, cyl, ball, put, gBox, gCyl, sign, signs, drawSign, flushZone, Zb };
+HG.world = { PAL, ridge, hip, tree, pine, corridor, infoPost, wallRun, bldg, roadBand, zebra, build, stall, stool, buildAvatar, poseAvatar, dressAvatar, cupTilt, banchanGroup, buildTray, part, lam, C, uBox, uCyl, uSph, uSphLo, box, cyl, ball, put, gBox, gCyl, sign, signs, drawSign, flushZone, Zb };
 })();

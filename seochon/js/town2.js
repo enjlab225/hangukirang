@@ -33,8 +33,8 @@ const nightG = new THREE.Group(); nightG.visible = false; G.outG.add(nightG);
   [-7.2, -3.6, 0, 3.6, 7.2].forEach(x => W.box(z1, x, 6.62, -5.3, 2.5, .5, .04, (W.PAL && W.PAL.amber) || 0xe9b45a));
   const m = W.flushZone(z1, true); if (m) nightG.add(m);
   /* 바닥에 번지는 빛 */
-  const pool = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 16), new THREE.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: .12, depthWrite: false, blending: THREE.AdditiveBlending }), lows.length);
-  const mm = new THREE.Matrix4(), q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2), v = new THREE.Vector3(), sc = new THREE.Vector3(1.25, 1.25, 1);
+  const pool = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 16), new THREE.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: .06, depthWrite: false, blending: THREE.AdditiveBlending }), lows.length);
+  const mm = new THREE.Matrix4(), q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2), v = new THREE.Vector3(), sc = new THREE.Vector3(.6, .6, 1);
   lows.forEach((p, i) => { mm.compose(v.set(p[0], .03, p[1]), q, sc); pool.setMatrixAt(i, mm); }); pool.frustumCulled = false; pool.renderOrder = 2; nightG.add(pool);
   /* 경회루 연못의 물그림자: 기둥마다 길게, 살짝 일렁인다 */
   const refMat = new THREE.MeshBasicMaterial({ color: 0xf3c26b, transparent: true, opacity: .3, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -91,7 +91,7 @@ let treeGlow = null, treeMesh = null, twinkles = [];
 /* 광장 행사: 스케이트 시즌에는 링크, 시즌이 끝나면 같은 자리에 블럭월드 본행사. 날짜는 data.js의 seasons.rink */
 let modeOverride = null; const modeFns = [];
 const inSeason = () => { const d = X.kstNow().toISOString().slice(0, 10), r = D.seasons.rink; return d >= r.from && d <= r.to; };
-const plazaMode = () => modeOverride || (winter && inSeason() ? 'rink' : 'blocks'), rinkOpen = () => plazaMode() === 'rink';
+const plazaMode = () => modeOverride || (winter && inSeason() ? 'rink' : (D.features && D.features.blocks === false ? 'off' : 'blocks')), rinkOpen = () => plazaMode() === 'rink';
 function applyMode() { rinkG.visible = rinkOpen(); if (!rinkOpen() && skate) takeOff(); modeFns.forEach(f => f(plazaMode())); }
 api.plazaMode = plazaMode; api.setPlazaMode = v => { modeOverride = v; applyMode(); }; api.onPlazaMode = f => { modeFns.push(f); }; api.rinkG = rinkG; api.plazaG = plazaG; api.showOn = () => false;
 (function buildPlaza() {

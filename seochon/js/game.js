@@ -635,7 +635,7 @@ function updateStaff(n, dt) {
 /* ----- 가게마다: 길 쪽 문, 안쪽 문, 차림표, 그릇, 단무지, 사장님 ----- */
 Object.keys(IN).forEach(id => {
   const I = IN[id], ox = I.origin.x, oz = I.origin.z;
-  addThing({ id: 'shopdoor:' + id, label: '문 · ' + I.name, aria: I.name + ' 문 열고 들어가기', x: I.street.x, z: I.street.z, ringY: .045, ringR: .48, hitY: 1.05, hit: [1.3, 2.1, 1.2], labelY: 2.1, ax: I.street.ax, az: I.street.az, ah: I.street.ah === undefined ? Math.PI : I.street.ah, enabled: () => true, act: () => enterShop(id) });
+  addThing({ id: 'shopdoor:' + id, label: '문 · ' + I.name, aria: I.name + ' 문 열고 들어가기', x: I.street.x, z: I.street.z, ringY: .045, ringR: .48, hitY: 1.05, hit: [1.3, 2.1, 1.2], labelY: 2.1, ax: I.street.ax, az: I.street.az, ah: I.street.ah === undefined ? Math.PI : I.street.ah, enabled: () => !I.closed, act: () => enterShop(id) });   // closed: 실측 지도 미리보기에서 잠근 문(data.realMap)
   addThing({ id: 'shopexit:' + id, room: id, label: '문 · 나가기', aria: '문 열고 밖으로 나가기', x: ox + I.doorX, z: oz - .12, ringY: .03, ringR: .5, hitY: 1.05, hit: [1.25, 2.1, .6], labelY: 2.2, ax: ox + I.doorX, az: oz - .6, ah: 0, enabled: () => true, act: () => exitShop(id) });
   if (I.kind !== 'shop' || I.selfServe) return;
   addThing({ id: 'menu:' + id, room: id, label: '차림표', aria: I.name + ' 차림표 보기', x: ox + I.board.x, z: oz + I.board.z, ringY: .03, ringR: .001, hitY: 2.0, hit: [2.1, 1.2, .5], labelY: 1.26, ax: ox + I.board.ax, az: oz + I.board.az, ah: Math.PI, local: () => P.mode === 'sit', enabled: () => true, act: () => { menuOpen = id; hideHint(); renderCtx(); } });
