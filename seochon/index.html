@@ -12,6 +12,8 @@
   /* 계획: 풍경이 주인공. 화면 아래 좁은 반투명 띠 하나(지도·엽전·소리)와 그 위 한 줄 안내만 둔다. */
   --ivory:#fff6e0; --band:rgba(24,20,16,.42); --band-strong:rgba(24,20,16,.78);
   --line:rgba(255,246,224,.36); --coin:#e9c46a; --sky:#cfe3ee; --ink:#2a2018;
+  /* 지도·엽전·소리 띠: 실제 값은 data.js palette.ui에서 game.js가 덮어쓴다(아래는 불러오기 전 기본값) */
+  --bar-band:rgba(53,58,56,.6); --bar-text:#f8f2e7; --bar-line:rgba(248,242,231,.38); --bar-map:#a8b0a1;
   --f-display:'Jua','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
   --f-body:'Gowun Dodum','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif;
   color-scheme:light;
@@ -76,13 +78,14 @@ button:focus-visible,canvas:focus-visible{outline:2px solid var(--ivory);outline
 #ctx button.sub{opacity:.82}
 #ctx button:disabled{opacity:.5}
 #bar{display:flex;align-items:center;position:relative;padding:0 6px}
-#bar::before{content:"";position:absolute;inset:4px 0;border-radius:999px;background:var(--band);
-  border:1px solid var(--line);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#bar::before{content:"";position:absolute;inset:4px 0;border-radius:999px;background:var(--bar-band);
+  border:1px solid var(--bar-line);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 #bar button{position:relative;height:44px;min-width:60px;padding:0 13px;display:flex;align-items:center;
-  justify-content:center;gap:5px;font-size:13px;text-shadow:0 1px 2px rgba(0,0,0,.4)}
-#bar svg{width:15px;height:15px;flex:none;fill:none;stroke:var(--ivory);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  justify-content:center;gap:5px;font-size:13px;color:var(--bar-text);text-shadow:0 1px 2px rgba(0,0,0,.55)}
+#bar svg{width:15px;height:15px;flex:none;fill:none;stroke:var(--bar-text);filter:drop-shadow(0 1px 1.2px rgba(0,0,0,.5));stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #bar #b-coin{font-variant-numeric:tabular-nums}
 #bar #b-coin svg{stroke:var(--coin)}
+#bar #b-map svg{stroke:var(--bar-map)}
 #bar #b-snd[aria-pressed="false"] .wave{display:none}
 #bar #b-snd[aria-pressed="true"] .mute{display:none}
 #coin-d{position:absolute;right:2px;top:3px;font-size:10.5px;font-style:normal;color:var(--coin);opacity:0;

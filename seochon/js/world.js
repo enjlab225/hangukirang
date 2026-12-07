@@ -57,7 +57,7 @@ const OFF = { x: 0, z: 0 };
 const SH = []; const shade = (x, z, w, d, y) => SH.push([x + OFF.x, y || .02, z + OFF.z, w, d]);   // 덩어리째 옮겨 짓는 구역(통인시장)에서 쓰는 밀어내기 값
 function put(zn, g, col, x, y, z, sx, sy, sz, ry, rx, rz) {
   _e.set(rx || 0, ry || 0, rz || 0, 'YXZ'); _q.setFromEuler(_e);
-  _m.compose(_p.set(x + OFF.x, y, z + OFF.z), _q, _s.set(sx, sy, sz)); Zb(zn).add(g, _m, col);
+  _m.compose(_p.set(x + OFF.x, y, z + OFF.z), _q, _s.set(sx, sy, sz)); Zb(zn).add(g, _m, recolor(zn, col));
 }
 const box = (zn, x, y0, z, w, h, d, col, ry) => put(zn, gBox(), col, x, y0 + h / 2, z, w, h, d, ry);
 const cyl = (zn, x, y0, z, r, h, col, seg, top) => put(zn, gCyl(seg || 10, top === undefined ? 1 : top), col, x, y0 + h / 2, z, r, h, r);
@@ -73,6 +73,39 @@ const C = {
   glass: 0xbfe0e6, glassD: 0x8fa7b3, warm: 0xf6e3a8, steel: 0xb9bcc0, ivory: 0xf4ecd8, water: 0x8fbab4,
   o1: 0xc8553d, o2: 0x3f6aa8, o3: 0xe2b33c, o4: 0x4f8f5b, skin: 0xf6d2b8, hair: 0x3a2a22
 };
+
+/* ---------- 한국이랑 컬러표(data.js palette) ----------
+   색상값은 data.js에만 있다. 여기서는 기존 색 → 컬러표 이름 바꿈표만 둔다.
+   먼저 두 장면(광화문 첫 화면: gw, 통인시장 입구: mk)의 구역에만 적용하고, 나머지 골목은 예전 색 그대로다 */
+const PAL = (() => {
+  const p = D.palette || {}, o = {}, base = p.base || {}, mix = p.mix || {};
+  for (const k in base) o[k] = new THREE.Color(base[k]).getHex();
+  for (const k in mix) { const m = mix[k]; o[k] = new THREE.Color(o[m[0]]).lerp(new THREE.Color(o[m[1]]), m[2]).getHex(); }
+  return o;
+})();
+const RECOLOR = {
+  /* 광화문: 넓은 면은 밝은 돌(바닥·담·문루 몸체)과 짙은 기와, 적갈색은 기둥·문짝 같은 작은 곳에만. 문루 벽 띠는 짙은 나무색으로 물러나게 */
+  gw: [[C.stone, 'stone'], [C.stoneD, 'stoneD'], [C.stoneL, 'stoneL'], [0xefe9da, 'stoneL'], [C.grass, 'grass'], [C.leaf, 'pineL'], [C.leafD, 'pine'], [C.pine, 'pine'],
+    [0xcfc7b5, 'stone'], [0xb9b19f, 'stoneD'], [0xd7d0be, 'stoneL'], [0xe9e2cf, 'stoneL'], [0x3a2f2a, 'ink'], [C.redD, 'dancheong'], [0x4a1c16, 'danD'], [C.red, 'wood'], [C.green, 'pine'], [0xc7774f, 'danL'],
+    [C.cap, 'stoneL'], [C.tile, 'ink'], [C.tileL, 'inkL'], [C.wall, 'stone'], [C.wallBase, 'stoneD'],
+    [0xd6d2c8, 'stone'], [0xc9cfd3, 'stoneD'], [0xd9d0bf, 'stone'], [0xcdd3d6, 'stoneD'], [0xd8d1c2, 'stone'], [0xc6ccd0, 'stoneD'], [C.glassD, 'glass'],
+    [0x8a7f6c, 'stoneDD'], [0x4a4f57, 'ink'], [0x3a3f47, 'ink'], [C.wood, 'wood'], [C.woodD, 'woodD']],
+  /* 통인시장: 바닥·벽은 돌, 문기둥은 적갈색, 지붕 뼈대와 일부 창틀은 소나무색, 좌판은 나무색. 차양·음식은 가게마다 다른 색 그대로 */
+  mk: [[0xc2b9a8, 'stoneD'], [0xcfc6b4, 'stone'], [0xb9694f, 'dancheong'], [0x2f5d50, 'pine'], [0xe7dcc6, 'stone'],
+    [0xd98f6a, 'woodL'], [0x8fb0a6, 'pineL'], [0xe2c27a, 'woodL'], [0xa9b8c9, 'stoneD'], [0xcfa3a3, 'woodL'], [0xb5c48f, 'pineL'],
+    [C.wood, 'wood'], [C.woodL, 'woodL'], [C.woodD, 'woodD'], [0xf1e6cf, 'hanji'], [0xd3bd98, 'stone']]
+};
+/* 간판: 메뉴판은 한지 바탕에 먹빛 글씨, 짙은 간판 바탕은 먹빛·소나무·적갈색 */
+const RESIGN = {
+  gw: [[0x1d1a18, 'ink'], [0xe9c46a, 'amber'], [0xfff3d6, 'hanji'], [0xf4ecd8, 'hanji']],
+  mk: [[0xf4ecd8, 'hanji'], [0xfff3d6, 'hanji'], [0x3b2a20, 'ink'], [0x4a3a2c, 'ink'], [0x2f5d50, 'pine'], [0x7b2d22, 'dancheong']]
+};
+const ZSCENE = {};
+(((D.palette || {}).zones) || []).forEach(z => { ZSCENE[z] = z === 'mk' || z === 'archM' || z === 'court' ? 'mk' : 'gw'; });
+const toMap = t => { const m = new Map(); t.forEach(r => { if (PAL[r[1]] !== undefined) m.set(r[0], PAL[r[1]]); }); return m; };
+const RC = { gw: toMap(RECOLOR.gw), mk: toMap(RECOLOR.mk) }, RS = { gw: toMap(RESIGN.gw), mk: toMap(RESIGN.mk) };
+let signScene = null;   // 지금 짓고 있는 장면(간판 색 바꿈에 쓴다)
+const recolor = (zn, col) => { const sc = ZSCENE[zn]; if (!sc || typeof col !== 'number') return col; const n = RC[sc].get(col); return n === undefined ? col : n; };
 
 /* ---------- 간판(캔버스 글자) ---------- */
 const signs = [];
@@ -109,6 +142,7 @@ function drawSign(s) {
   s.tex.needsUpdate = true;
 }
 function makeSign(text, o) {
+  if (signScene) { const m = RS[signScene]; o = Object.assign({}, o); ['bg', 'fg', 'titleFg'].forEach(k => { if (m.has(o[k])) o[k] = m.get(o[k]); }); }
   const c = document.createElement('canvas'); c.width = potUp(o.w * 260, 1024); c.height = potUp(o.h * 260, 512);   // 휴대폰 고해상도 화면에서도 글자가 번지지 않게
   const tex = new THREE.CanvasTexture(c); tex.anisotropy = 8;
   const s = { c, tex, text, o }; drawSign(s); signs.push(s);
@@ -227,6 +261,7 @@ function build(scene) {
   put('far', gCyl(10, .2), 0xc3cbc0, -272, 50, -70, 26, 16, 30);
 
   /* ===== 광화문광장 ===== */
+  signScene = ZSCENE.plaza ? 'gw' : null;
   box('plaza', 0, -.2, 30.25, 18.4, .2, 43.9, C.stone);
   for (let z = 10; z <= 52; z += 3.8) box('plaza', 0, 0, z, 18.4, .012, .07, C.stoneD);
   [-4.6, 4.6].forEach(x => box('plaza', x, 0, 30.25, .07, .012, 43.9, C.stoneD));
@@ -304,6 +339,7 @@ function build(scene) {
   /* 동쪽 끝은 화분으로 막음 */
   [-.2, 1.7, 3.6, 5.5, 7.4].forEach(z => { cyl('gate', 9.75, 0, z, .42, .55, 0x9c6b4a, 10, 1.15); ball('gate', 9.75, .95, z, .55, .5, .55, C.leafD); });
 
+  signScene = null;
   /* ===== 경복궁 앞 큰길 ===== */
   box('st1', -14.9, -.2, 3.5, 50.2, .2, 9.6, 0xd2ccbe);
   box('st1', -24.3, -.2, -3.9, 31.4, .26, 5.2, C.grass);
@@ -463,6 +499,7 @@ function build(scene) {
   D.shops.forEach(s => shop(scene, s));
 
   /* ===== 통인시장 =====  아래 좌표는 시장 안 기준. OFF로 자하문로 서쪽 자리에 통째로 옮겨 짓는다 */
+  signScene = ZSCENE.mk ? 'mk' : null;
   const MX = D.market.dx, MZ = D.market.dz, loc = o => Object.assign({}, o, { x: o.x - MX, z: o.z === undefined ? undefined : o.z - MZ });
   OFF.x = MX; OFF.z = MZ;
   box('mk', -113.5, -.2, 3.5, 30, .2, 11.4, 0xc2b9a8);
@@ -532,6 +569,7 @@ function build(scene) {
 
   OFF.x = 0; OFF.z = 0;
 
+  signScene = null;
   /* ===== 경복궁 안: 낮 고궁 산책 ===== */
   const P = 'pal';
   box(P, 0, -.2, -23.7, 25.2, .2, 21, C.sand); box(P, 0, -.2, -40.8, 25.2, .2, 7.6, C.sand); box(P, 0, -.2, -61.9, 33.2, .2, 24.6, C.sand);
@@ -880,5 +918,5 @@ function flushZone(zn, basic) {
   const b = zones[zn]; if (!b) return null; delete zones[zn];
   return b.mesh(basic ? new THREE.MeshBasicMaterial({ vertexColors: true }) : new THREE.MeshLambertMaterial({ vertexColors: true }));
 }
-HG.world = { ridge, hip, tree, build, stall, stool, buildAvatar, poseAvatar, dressAvatar, cupTilt, banchanGroup, buildTray, part, lam, C, uBox, uCyl, uSph, uSphLo, box, cyl, ball, put, gBox, gCyl, sign, signs, drawSign, flushZone, Zb };
+HG.world = { PAL, ridge, hip, tree, build, stall, stool, buildAvatar, poseAvatar, dressAvatar, cupTilt, banchanGroup, buildTray, part, lam, C, uBox, uCyl, uSph, uSphLo, box, cyl, ball, put, gBox, gCyl, sign, signs, drawSign, flushZone, Zb };
 })();

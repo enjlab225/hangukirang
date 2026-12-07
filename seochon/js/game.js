@@ -4,6 +4,14 @@
 const $ = s => document.querySelector(s);
 if (!window.THREE || !HG.world) { $('#fail').hidden = false; return; }
 const D = HG.data, T = D.tune, TX = D.text, W = HG.world;
+/* 아래 띠(지도·엽전·소리) 색: 컬러표(data.js palette.ui)에서 가져와 CSS 변수로 넣는다 */
+(function barColors() {
+  const U = (D.palette && D.palette.ui) || null, PAL = W.PAL || {}; if (!U) return;
+  const rgba = (k, a) => { const c = new THREE.Color(PAL[k] !== undefined ? PAL[k] : k); return 'rgba(' + Math.round(c.r * 255) + ',' + Math.round(c.g * 255) + ',' + Math.round(c.b * 255) + ',' + a + ')'; };
+  const st = document.documentElement.style;
+  st.setProperty('--bar-band', rgba(U.band, U.bandA)); st.setProperty('--bar-text', rgba(U.text, 1)); st.setProperty('--bar-line', rgba(U.line, U.lineA));
+  st.setProperty('--coin', rgba(U.coin, 1)); st.setProperty('--bar-map', rgba(U.map, 1));
+})();
 const reduceMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 const sstep = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };

@@ -30,7 +30,7 @@ const nightG = new THREE.Group(); nightG.visible = false; G.outG.add(nightG);
   for (let x = -7.5; x <= 7.5; x += 3) W.box(z1, x, 1.95, -79.42, 2.0, 2.8, .04, 0xf3c26b);
   for (let ix = 0; ix < 6; ix++) W.box(z1, -48 + ix * 3, 3.9, -86.05, 2.4, 1.9, .04, 0xf3c26b);
   /* 광화문 문루와 관람 입구 */
-  [-7.2, -3.6, 0, 3.6, 7.2].forEach(x => W.box(z1, x, 6.62, -5.3, 2.5, .5, .04, 0xe9b45a));
+  [-7.2, -3.6, 0, 3.6, 7.2].forEach(x => W.box(z1, x, 6.62, -5.3, 2.5, .5, .04, (W.PAL && W.PAL.amber) || 0xe9b45a));
   const m = W.flushZone(z1, true); if (m) nightG.add(m);
   /* 바닥에 번지는 빛 */
   const pool = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 16), new THREE.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: .12, depthWrite: false, blending: THREE.AdditiveBlending }), lows.length);
@@ -48,8 +48,10 @@ let night = null;
 function applyNight(force) {
   const open = !!G.indoor() && !!G.IN[G.indoor()].openAir, want = X.isNight() && (!G.indoor() || open);
   if (want === night && !force) return; night = want;
-  G.hemi.color.setHex(want ? 0x8ea0d6 : DAY.hemi); G.hemi.groundColor.setHex(want ? 0x3a3a4c : DAY.ground); G.hemi.intensity = want ? .76 : DAY.hi;   /* 밤 밝기: 얼굴·바닥·간판이 읽히게 올렸다(.46 → .68). 하늘과 안개 색은 그대로 */
-  G.sun.color.setHex(want ? 0x9fb0ff : DAY.sun); G.sun.intensity = want ? .24 : DAY.si;
+  /* 밤 빛은 컬러표(data.js palette.night)에서: 재질 색은 그대로 두고 빛의 색·세기만 바꾼다. 너무 푸르면 돌바닥·얼굴이 보랏빛으로 떠서 덜 푸르게 */
+  const NL = (D.palette && D.palette.night) || {}, hx = (v, d) => v ? new THREE.Color(v).getHex() : d;
+  G.hemi.color.setHex(want ? hx(NL.sky, 0x8ea0d6) : DAY.hemi); G.hemi.groundColor.setHex(want ? hx(NL.ground, 0x3a3a4c) : DAY.ground); G.hemi.intensity = want ? (NL.skyI || .76) : DAY.hi;
+  G.sun.color.setHex(want ? hx(NL.moon, 0x9fb0ff) : DAY.sun); G.sun.intensity = want ? (NL.moonI || .24) : DAY.si;
   if (!G.indoor() || open) { G.scene.background = want ? nightSky : G.skyTex; G.scene.fog.color.setHex(want ? 0x39405f : DAY.fog); }
   nightG.visible = want && !open; if (api.treeLights) api.treeLights(want);
 }

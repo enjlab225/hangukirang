@@ -8,11 +8,12 @@ const MZ = -45, inMk = () => !G.indoor() && ((P.x < -66 && P.x > -112 && P.z < -
 /* 좌판마다 앞바닥에 번지는 빛(밤에만) */
 const stalls = D.banchan.map(b => ({ x: b.x, side: b.side })).concat([{ x: D.trayStand.x, side: D.trayStand.side }], D.marketShops.filter(m => m.x !== undefined && m.side).map(m => ({ x: m.x, side: m.side })));
 const lightG = new THREE.Group(); lightG.visible = false; G.outG.add(lightG);
-const pool = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 20), new THREE.MeshBasicMaterial({ color: 0xffc77a, transparent: true, opacity: .13, depthWrite: false, blending: THREE.AdditiveBlending }), stalls.length + 2);
+const NL = (D.palette && D.palette.night) || {}, PAL = G.world.PAL || {}, poolR = NL.marketPoolR || 1;   /* 호박빛은 컬러표에서: 좌판·창 둘레에만 모은다 */
+const pool = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 20), new THREE.MeshBasicMaterial({ color: PAL[NL.marketPool] !== undefined ? PAL[NL.marketPool] : 0xffc77a, transparent: true, opacity: NL.marketPoolA || .13, depthWrite: false, blending: THREE.AdditiveBlending }), stalls.length + 2);
 const m4 = new THREE.Matrix4(), q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2), v = new THREE.Vector3(), sc = new THREE.Vector3();
-stalls.forEach((s, i) => { const N = s.side === 'N'; m4.compose(v.set(s.x, .045, MZ + (N ? -1.55 : 1.55)), q, sc.set(1.7, 1.25, 1)); pool.setMatrixAt(i, m4); });
-m4.compose(v.set(-103.6, .045, MZ), q, sc.set(3.2, 4.4, 1)); pool.setMatrixAt(stalls.length, m4);        // 공동 식탁 마당
-m4.compose(v.set(-71.5, .045, MZ), q, sc.set(2.2, 2.2, 1)); pool.setMatrixAt(stalls.length + 1, m4);     // 시장 입구
+stalls.forEach((s, i) => { const N = s.side === 'N'; m4.compose(v.set(s.x, .045, MZ + (N ? -1 : 1) * (NL.marketPoolZ || 1.3)), q, sc.set(1.5 * poolR, .75 * poolR, 1)); pool.setMatrixAt(i, m4); });
+m4.compose(v.set(-103.6, .045, MZ), q, sc.set(2.4, 3.0, 1)); pool.setMatrixAt(stalls.length, m4);        // 공동 식탁 마당
+m4.compose(v.set(-71.5, .045, MZ), q, sc.set(1e-4, 1e-4, 1)); pool.setMatrixAt(stalls.length + 1, m4);  // 시장 입구: 길 빛(nightPath)과 겹쳐 하얗게 뜨므로 끈다
 pool.frustumCulled = false; pool.renderOrder = 2; lightG.add(pool);
 /* 시장 안에 있을 때 나를 따라오는 따뜻한 등 하나: 얼굴·손·좌판이 읽히게. 늘 장면에 두고 밝기만 바꾼다 */
 const lamp = new THREE.PointLight(0xffc98a, 0, 11, 1.6); lamp.position.set(-90, 3.1, MZ); G.outG.add(lamp);
@@ -20,7 +21,7 @@ const mats = [G.world.meshes.mk, G.world.meshes.court].filter(Boolean).map(m => 
 let lit = 0;
 hooks.update.push(dt => {
   const night = X.isNight() && !G.indoor(), on = night && inMk();
-  if (lightG.visible !== night) { lightG.visible = night; mats.forEach(m => m.emissive.setHex(night ? 0x1d150a : 0x000000)); }
+  if (lightG.visible !== night) { lightG.visible = night; mats.forEach(m => m.emissive.setHex(night ? (NL.marketEmissive ? new THREE.Color(NL.marketEmissive).getHex() : 0x1d150a) : 0x000000)); }
   lit += ((on ? 1 : 0) - lit) * Math.min(1, dt * 2.2); if (lit < .004 && !on) lit = 0;
   /* 등은 나와 카메라 사이 위쪽에 둔다: 화면에 보이는 쪽(앉으면 얼굴·손·봉투)이 밝게 */
   lamp.intensity = 1.15 * lit; if (lit > 0) { const c = G.camera.position, k = P.mode === 'sit' ? .55 : .35; lamp.position.set(P.x + (c.x - P.x) * k, P.mode === 'sit' ? 2.3 : 3.0, P.z + (c.z - P.z) * k); }
