@@ -24,8 +24,9 @@ hooks.update.push(dt => {
   if (lightG.visible !== night) { lightG.visible = night; mats.forEach(m => m.emissive.setHex(night ? (NL.marketEmissive ? new THREE.Color(NL.marketEmissive).getHex() : 0x1d150a) : 0x000000)); }
   lit += ((on ? 1 : 0) - lit) * Math.min(1, dt * 2.2); if (lit < .004 && !on) lit = 0;
   /* 등은 나와 카메라 사이 위쪽에 둔다: 화면에 보이는 쪽(앉으면 얼굴·손·봉투)이 밝게 */
-  lamp.intensity = (NL.marketLamp || 1.15) * lit;   // 컬러표 값: 얼굴·손이 읽힐 만큼만(바닥이 하얗게 뜨지 않게) if (lit > 0) { const c = G.camera.position, k = P.mode === 'sit' ? .55 : .35; lamp.position.set(P.x + (c.x - P.x) * k, P.mode === 'sit' ? 2.3 : 3.0, P.z + (c.z - P.z) * k); }
+  lamp.intensity = (NL.marketLamp || 1.15) * lit;   // 컬러표 값: 얼굴·손이 읽힐 만큼만(바닥이 하얗게 뜨지 않게)
+  if (lit > 0) { const c = G.camera.position, k = P.mode === 'sit' ? .55 : .35; lamp.position.set(P.x + (c.x - P.x) * k, P.mode === 'sit' ? 2.3 : 3.0, P.z + (c.z - P.z) * k); }
 });
-api.marketNight = { lit: () => lit, pools: stalls.length + 2 };
+api.marketNight = { lit: () => lit, pools: stalls.length + 2, lampPos: () => [lamp.position.x, lamp.position.y, lamp.position.z] };
 });
 })();
