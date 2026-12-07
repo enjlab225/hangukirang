@@ -4,7 +4,7 @@
 window.HG = window.HG || {};
 HG.data = {
   version: 1,
-  storageKey: 'hangugirang.v1',
+  storageKey: 'hangukirang.v1',
 
   /* 조정 가능한 이동·카메라 수치 */
   tune: {
