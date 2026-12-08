@@ -39,6 +39,13 @@ const tableBags = [0, 1, 2].map(i => {
   return b;
 });
 let placedOn = null;
+/* 봉투는 왼손. 왼손에 컵라면(town4)을 들었으면 봉투는 오른손으로 옮긴다. 먹는 손은 늘 봉투를 들지 않은 손(game.js eatSide · leftHold) */
+let bagArm = G.avatar.armL;
+function bagHand() {
+  const want = (api.leftCup && api.leftCup()) || (P.eat > 0 && P.eatLeft) ? G.avatar.armR : G.avatar.armL;
+  if (want !== bagArm) { bagArm = want; handBags.forEach(h => want.add(h.g)); }
+}
+G.hooks.leftHold.push(() => bagArm === G.avatar.armL && !placedOn && S.bags.some(b => b.id !== pendingBag));   // 손에 봉투를 든 상태(syncBags와 같은 기준)
 function syncBags() {
   const carried = S.bags.filter(b => b.id !== pendingBag), n = placedOn ? 0 : carried.length;
   handBags.forEach((h, i) => { h.g.visible = i < n; });
@@ -71,6 +78,7 @@ function useBag(t) {
 let opening = null, eating = null;
 const bite = W.part(G.avatar.armR, W.uSphLo, 0xb5612a, 0, -.292, .03, .04, .034, .04); bite.visible = false;
 hooks.update.push(dt => {
+  bagHand();
   if (opening) { const o = opening; o.k += dt / .55; const k = Math.min(1, Math.max(0, (o.k - .35) / .65)); o.t.top.visible = true; o.t.top.rotation.x = -1.9 * k; o.t.top.position.z = -.05 * k; o.t.top.position.y = .185 + .03 * k;
     if (o.k >= 1) { o.t.top.rotation.x = 0; o.t.top.position.set(0, .185, 0); o.bag.open = true; opening = null; syncBags(); G.hint(TX.bagOpen, 3600); G.saveNow(); if (o.then) useBag(o.t); } }
   if (eating) { const w = 1 - P.eat, e = eating, pc = e.t.pcs[e.bag.left - 1];

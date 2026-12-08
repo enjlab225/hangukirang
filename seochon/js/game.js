@@ -49,7 +49,7 @@ if (!Array.isArray(S.walked)) S.walked = [];
 if (!Array.isArray(S.bags)) S.bags = [];
 if (!S.outfit) S.outfit = 'hwangto';   // 저장된 옷이 없으면 황토색 개량한복. 나중에 고른 옷이 저장돼 있으면 그것이 먼저다
 /* 다른 파일(town.js)이 끼어드는 자리 */
-const hooks = { update: [], ctx: [], sat: [], stand: [], place: [], sheet: null, cam: null, tap: [], on: [], manual: [] };   // manual: 내가 직접 바닥을 누르거나 멈췄을 때(동행·길 따라가기를 푼다)
+const hooks = { update: [], ctx: [], sat: [], stand: [], place: [], sheet: null, cam: null, tap: [], on: [], manual: [], leftHold: [] };   // leftHold: 왼손에 봉투 · 컵을 들고 있으면 true(그때는 오른손으로 먹는다)   // manual: 내가 직접 바닥을 누르거나 멈췄을 때(동행·길 따라가기를 푼다)
 const emit = (name, a, b) => { for (let i = 0; i < hooks.on.length; i++) hooks.on[i](name, a, b); };
 const posFresh = S.pos && (Date.now() - S.pos.t < 30 * 60e3);
 if (S.order && (S.order.done || (!S.order.paid && !posFresh))) S.order = null;
@@ -242,7 +242,7 @@ function updateStickFood() {
 const _ma = new THREE.Vector3(), _mb = new THREE.Vector3();
 const mouthDist = obj => { obj.getWorldPosition(_ma); avatar.mouth.getWorldPosition(_mb); return _ma.distanceTo(_mb); };   // 검사용: 손에 든 것과 입 사이 거리
 /* 가게 안 자리에서는 카메라가 남쪽에 있다. 서쪽을 보고 앉으면 오른손이 몸 뒤로 가려지므로 카메라 쪽 손(왼손)으로 먹는다 */
-const eatSide = () => !!indoor && !!P.seat && P.seat.kind === 'shop' && Math.sin(P.h) < -.3;
+const eatSide = () => !!indoor && !!P.seat && P.seat.kind === 'shop' && Math.sin(P.h) < -.3 && !hooks.leftHold.some(f => f());   /* 카메라 쪽(왼손)으로 먹되, 왼손에 봉투를 들고 있으면 빈 오른손으로 */
 const cupUp = () => { const w = 1 - P.eat; return P.eat > 0 && P.eatKind === 'cup' && w > .2 && w < .92; };
 /* 공동 식탁의 동네 손님(연출용 인물. 실제 접속자가 아니다) */
 const npcA = W.buildAvatar({ top: 0xd9a441, pants: 0x5a6672, shoe: 0x3a2a22, hair: 0x8c8782, bun: false });
