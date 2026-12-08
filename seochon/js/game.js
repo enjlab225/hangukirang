@@ -990,6 +990,17 @@ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 const rip = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xfff6e0, transparent: true, opacity: 0, depthWrite: false })); rip.rotation.x = -Math.PI / 2; rip.visible = false; rip.renderOrder = 3; scene.add(rip);
 let ripT = 0;
 function ripple(p) { if (!p) return; rip.position.set(p.x, .04 + groundY(p.x, p.z), p.z); rip.visible = true; ripT = 1; }
+/* 이름표끼리 겹치면 위(아래 이름표는 아래)로 비켜 띄운다. 겹친 채 두면 손가락이 엉뚱한 단추를 누른다 */
+const chipBoxes = [];
+function unclash(cx, y, w, h, below) {
+  const box = () => below ? [cx - w / 2, y + 10, cx + w / 2, y + 10 + h] : [cx - w / 2, y - h, cx + w / 2, y];
+  for (let k = 0; k < 6; k++) {
+    const b = box(), hit = chipBoxes.find(o => b[0] < o[2] + 4 && b[2] > o[0] - 4 && b[1] < o[3] + 4 && b[3] > o[1] - 4);
+    if (!hit) break;
+    y = below ? hit[3] + 4 - 10 + 1 : hit[1] - 4 - 1;
+  }
+  chipBoxes.push(box()); return y;
+}
 function pickAt(cx, cy) {
   const r = canvas.getBoundingClientRect(); ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
@@ -1095,6 +1106,7 @@ function update(dt) {
   updateCamera(dt); updateOccluder(dt);
   /* 가까운 물건만 살짝 강조하고 이름표를 띄운다 */
   const pulse = reduceMotion ? .6 : .45 + .3 * Math.sin(P.time * 3.2);
+  chipBoxes.length = 0;
   for (let i = 0; i < things.length; i++) {
     const t = things[i], dist = Math.hypot(P.x - t.x, P.z - t.z);
     /* 바깥 물건은 가까이 갔을 때만, 실내 물건은 그 가게 안에 있을 때 눌린다. 실내 이름표는 바로 앞이거나 앉아서 쓰는 것만 띄운다 */
@@ -1104,7 +1116,7 @@ function update(dt) {
     let show = lab;
     if (lab) { const s = project(t.x, t.labelY + (t.gy || 0), t.z), pin = (P.mode === 'sit' && isLocal(t)) || !!t.pin; if (t.pin && !s.ok) { s.ok = true; s.x = 0; s.y = window.innerHeight * .55; }   // pin: 화면 밖이어도 꼭 보여야 하는 이름표(링크의 나가기)   // 앉아서 쓰는 물건(차림표·그릇·단무지)의 이름표는 화면 밖으로 나가도 가장자리에 붙여 둔다
       if (pin && s.ok && !t.below) { s.x = clamp(s.x, 31, window.innerWidth - 31); s.y = clamp(s.y, 62, window.innerHeight - 112); }
-      show = s.ok && s.x > 30 && s.x < window.innerWidth - 30 && s.y > 30 && s.y < window.innerHeight - (t.below ? 88 : 110); if (show) { if (t.chip.hidden) { t.chip.hidden = false; t.chipW = t.chip.offsetWidth; } const hw = (t.chipW || 80) / 2 + 8; t.chip.style.transform = 'translate(' + clamp(s.x, hw, window.innerWidth - hw).toFixed(1) + 'px,' + s.y.toFixed(1) + 'px) ' + (t.below ? 'translate(-50%,10px)' : 'translate(-50%,-100%)'); } }
+      show = s.ok && s.x > 30 && s.x < window.innerWidth - 30 && s.y > 30 && s.y < window.innerHeight - (t.below ? 88 : 110); if (show) { if (t.chip.hidden) { t.chip.hidden = false; t.chipW = t.chip.offsetWidth; t.chipH = t.chip.offsetHeight; } const hw = (t.chipW || 80) / 2 + 8, cx = clamp(s.x, hw, window.innerWidth - hw), cy = unclash(cx, s.y, t.chipW || 80, t.chipH || 34, !!t.below); t.chip.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px) ' + (t.below ? 'translate(-50%,10px)' : 'translate(-50%,-100%)'); } }
     if (!show && !t.chip.hidden) t.chip.hidden = true;
   }
   const now = performance.now();
