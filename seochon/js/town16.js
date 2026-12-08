@@ -13,10 +13,12 @@ const north = m => { m.rotation.y = Math.PI; return m; };   // 남쪽을 보는 
 /* ---------- 1) 바깥: 골목 바닥과 담, 연등 줄, 일주문, 표지 ---------- */
 const ext = new THREE.Group(); G.outG.add(ext);   /* 바깥 모형 묶음: 실측 지도에서는 통째로 돌려 조계사 자리(우정국로 서쪽)로 옮긴다 */
 const zn = 'jys', red = 0x9c3a2c, teal = 0x2f6f5e, cols = [0xf29ab5, 0xf6d76a, 0x8fd0a8, 0x8fbfe8, 0xf08a5a];
-W.box(zn, AX, 0, 12.7, 3.5, .014, 9.8, 0xd3ccbc);
-for (let i = 0; i < 9; i++) W.box(zn, AX + (i % 2 ? .14 : -.14), .014, 8.6 + i * .95, .7, .012, .5, 0xc4bdac);
-W.box(zn, AX - 1.78, 0, 13.3, .26, 1.5, 8.6, C.wall); W.box(zn, AX - 1.78, 1.5, 13.3, .44, .13, 8.8, C.tile);
-W.box(zn, AX + 1.78, 0, 14.5, .26, 1.5, 6.2, C.wall); W.box(zn, AX + 1.78, 1.5, 14.5, .44, .13, 6.4, C.tile);
+/* 골목 입구(M0)부터 일주문(GZ)까지. 실측 지도에서는 우정국로 보도에서 몇 걸음(lane)만 들어간다 */
+const M0 = I.moved && I.moved.lane ? GZ - I.moved.lane : 7.8, LEN = GZ + .15 - M0, RW0 = Math.min(M0 + 3.6, GZ + .15 - .9);
+W.box(zn, AX, 0, M0 + LEN / 2, 3.5, .014, LEN, 0xd3ccbc);
+for (let z = M0 + .8, i = 0; z < GZ - 1.2; z += .95, i++) W.box(zn, AX + (i % 2 ? .14 : -.14), .014, z, .7, .012, .5, 0xc4bdac);
+W.box(zn, AX - 1.78, 0, (M0 + 1.2 + GZ + .15) / 2, .26, 1.5, GZ + .15 - M0 - 1.2, C.wall); W.box(zn, AX - 1.78, 1.5, (M0 + 1.2 + GZ + .15) / 2, .44, .13, GZ + .35 - M0 - 1.2, C.tile);
+W.box(zn, AX + 1.78, 0, (RW0 + GZ + .15) / 2, .26, 1.5, GZ + .15 - RW0, C.wall); W.box(zn, AX + 1.78, 1.5, (RW0 + GZ + .15) / 2, .44, .13, GZ + .35 - RW0, C.tile);
 /* 일주문: 붉은 기둥 둘, 청록 들보, 단청 띠, 기와지붕. 문 뒤로 담과 법당 지붕이 보인다 */
 [-1.25, 1.25].forEach(k => { W.cyl(zn, AX + k, 0, GZ, .17, 3.0, red, 10); W.cyl(zn, AX + k, 0, GZ, .26, .16, C.stoneD, 10); });
 W.box(zn, AX, 2.86, GZ, 3.5, .2, .3, teal); W.box(zn, AX, 2.5, GZ, 2.9, .12, .16, teal);
@@ -26,7 +28,7 @@ W.ridge(zn, AX, 3.06, GZ, 4.6, 1.0, 2.2, .8, C.tile);
 [-1, 1].forEach(k => W.box(zn, AX + k * .78, 0, GZ + .34 + .2, .1, 2.3, .9, 0x7a4f33, k * .5));   // 반쯤 열린 나무 문짝
 W.box(zn, AX, 0, GZ + 5.2, 9.4, 2.5, 4.6, C.plaster); W.ridge(zn, AX, 2.5, GZ + 5.2, 10.6, 1.5, 5.8, .8, C.tile);
 /* 골목 모퉁이 표지 기둥(사직로에서 서쪽을 보는 화면에 읽힌다) */
-const PX = AX - 1.95, PZ = 8.35;
+const PX = AX - 1.95, PZ = M0 + .55;
 W.cyl(zn, PX, 0, PZ, .05, 2.5, 0x4a3a2c, 6); W.box(zn, PX, 2.44, PZ, .14, .08, .14, 0xe2b33c); W.box(zn, PX, 1.36, PZ, .012, .26, .012, 0x3a3230);
 const out = W.flushZone(zn); if (out) ext.add(out);
 north(W.sign(ext, I.name, AX, 2.5, GZ - .2, 'S', { w: 1.5, h: .42, bg: 0x2a2018, fg: 0xf1d9a0, border: true }));
@@ -34,15 +36,16 @@ W.sign(ext, '← ' + I.name, PX + .04, 2.08, PZ, 'E', { w: 1.3, h: .34, bg: 0x2a
 W.sign(ext, I.moved ? '우정국로 · 일주문' : '역 출입구 옆 골목 안', PX + .04, 1.72, PZ, 'E', { w: 1.3, h: .26, bg: 0xf1ead8, fg: 0x2a2018 });
 if (!I.moved) { const K = D.kiosk; W.sign(G.outG, '↓ ' + I.name, K.x + .29, .9, K.z - 1.55, 'E', { w: 1.1, h: .36, bg: 0x2a2018, fg: 0xf1d9a0 }); }   // 안내소 옆 표지 기둥에도 한 줄
 /* 연등: 골목 위 한 줄과 표지 기둥의 등 하나. 낮에도 색이 보이고 밤에는 빛 무리와 바닥의 빛이 더해진다 */
-const LN = []; for (let i = 0; i < 6; i++) LN.push([AX + (i % 2 ? .95 : -.95), 2.25, 9.6 + i * 1.25, cols[i % 5]]);
+const LN = []; for (let z = M0 + 1.8, i = 0; z < GZ - 1.5; z += 1.25, i++) LN.push([AX + (i % 2 ? .95 : -.95), 2.25, z, cols[i % 5]]);
+if (!LN.length) LN.push([AX + .95, 2.25, M0 + LEN / 2, cols[0]], [AX - .95, 2.25, M0 + LEN / 2, cols[1]]);
 LN.push([PX, 1.16, PZ, cols[0]]);
 const lanterns = new THREE.InstancedMesh(W.uSphLo, new THREE.MeshBasicMaterial({ color: 0xffffff }), LN.length), _c = new THREE.Color();
 LN.forEach((p, i) => { m4.compose(v3.set(p[0], p[1], p[2]), q0, sc.set(.13, .12, .13)); lanterns.setMatrixAt(i, m4); lanterns.setColorAt(i, _c.setHex(p[3])); }); lanterns.frustumCulled = false; ext.add(lanterns);
-[-.95, .95].forEach(k => { const wire = new THREE.Mesh(W.uBox, W.lam(0x3a3230)); wire.scale.set(.012, .012, 7.6); wire.position.set(AX + k, 2.4, 12.9); ext.add(wire); });
+const WL = GZ - .75 - M0 - 1.3; if (WL > .5) [-.95, .95].forEach(k => { const wire = new THREE.Mesh(W.uBox, W.lam(0x3a3230)); wire.scale.set(.012, .012, WL); wire.position.set(AX + k, 2.4, M0 + 1.3 + WL / 2); ext.add(wire); });
 const outNight = new THREE.Group(); outNight.visible = false; ext.add(outNight);
 const addHalo = (grp, list, r) => { const h = new THREE.InstancedMesh(W.uSphLo, new THREE.MeshBasicMaterial({ color: 0xffc56a, transparent: true, opacity: .2, depthWrite: false, blending: THREE.AdditiveBlending }), list.length); list.forEach((p, i) => { m4.compose(v3.set(p[0], p[1], p[2]), q0, sc.set(r, r, r)); h.setMatrixAt(i, m4); }); h.frustumCulled = false; h.renderOrder = 3; grp.add(h); return h; };
 const addPool = (grp, x, z, rx, rz, op) => { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 20), new THREE.MeshBasicMaterial({ color: 0xffc77a, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending })); m.quaternion.copy(qf); m.scale.set(rx, rz, 1); m.position.set(x, .05, z); m.renderOrder = 2; grp.add(m); return m; };
-addHalo(outNight, LN, .3); addPool(outNight, AX, 12.6, 1.7, 4.6, .13); addPool(outNight, AX, GZ - 1.0, 1.9, 1.5, .12);
+addHalo(outNight, LN, .3); addPool(outNight, AX, M0 + LEN / 2 - .1, 1.7, Math.max(1, LEN * .47), .13); addPool(outNight, AX, GZ - 1.0, 1.9, 1.5, .12);
 if (I.moved) { ext.rotation.y = -Math.PI / 2; ext.position.set(I.moved.gate.x + I.moved.old.z, 0, I.moved.gate.z - I.moved.old.x); }
 
 /* ---------- 2) 안: 목탁과 채(움직이므로 따로 만든다), 밤의 연등 빛 ---------- */

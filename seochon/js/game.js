@@ -134,8 +134,9 @@ function around(ax, az, bx, bz, skip) {
   const out = [], sk = skip.concat([B]); let px = ax, pz = az; best.concat([Z]).forEach((c, i) => { around(px, pz, c.x, c.z, sk).forEach(e => out.push(e)); if (i < best.length) out.push(c); px = c.x; pz = c.z; });
   return out;
 }
-function findPath(sx, sz, tx, tz) {
-  const pts = findPath0(sx, sz, tx, tz); if (!BL.length || !pts.length) return pts;
+function findPath(sx, sz, tx, tz) { return detour(sx, sz, findPath0(sx, sz, tx, tz)); }
+function detour(sx, sz, pts) {   /* 경유점 사이 곧은 선이 받침대(포장마차·동상)를 지나면 모서리로 돌아간다 */
+  if (!BL.length || !pts.length) return pts;
   const out = []; let ax = sx, az = sz; pts.forEach(b => { around(ax, az, b.x, b.z, []).forEach(c => out.push(c)); out.push(b); ax = b.x; az = b.z; }); return out;
 }
 function findPath0(sx, sz, tx, tz) {
@@ -706,7 +707,7 @@ function say(getPos, text, ms) { const e = el('span', 'say', text); chipsEl.appe
 function setDestination(x, z, pending) {
   const c = clampToWalk(x, z, P.x, P.z); let path = findPath(P.x, P.z, c.x, c.z);
   if (!path.length) { const n = nearestIn(rectsOf(P.x, P.z).map(i => R[i]), x, z); path = n ? [{ x: n.x, z: n.z }] : []; }
-  if (hooks.route) path = hooks.route(path) || path;   // 구역 문을 거쳐 가야 하는 길(대여 구역)
+  if (hooks.route) { const r = hooks.route(path); if (r) path = detour(P.x, P.z, r); }   // 구역 문을 거쳐 가야 하는 길(대여 구역). 문 쪽으로 꺾는 점을 넣은 뒤에도 포장마차는 돌아간다
   const L = pathLen(P.x, P.z, path);
   P.path = path; P.pending = pending || null; P.pathRun = L > T.runDistance; P.pace = 0; P.auto = L > 14;   // 긴 이동 중에만 작은 '멈추기'를 보인다
   if (infoSpot) { infoSpot = null; renderCtx(); }

@@ -210,7 +210,7 @@ HG.data = {
       { id: 'latte',   name: '카라멜커피 휘핑라떼',         how: '휘핑라떼를 주문해 마시기. 이달 첫 주문에 에코백', ready: true, realMapOff: true },
       { id: 'gallery', name: '통의동 전시 한 바퀴',         how: '전시관에서 티켓을 받고 작품을 본 뒤 출구로', ready: true, realMapOff: true },
       { id: 'hike',    name: '인왕산 정상에서 라면 한 끼',   how: '등산크루와 올라 정상 쉼터에서 먹고 내려오기', ready: true },
-      { id: 'dogrun',  name: '광화문 강아지런과 생크림 빵', how: '우유통을 차고 한 바퀴 돌아 생크림 빵 먹기', ready: true }
+      { id: 'dogrun',  name: '광화문 강아지런과 생크림 빵', how: '우유통을 차고 한 바퀴 돌아 생크림 빵 먹기', ready: true, realMapOff: true }
     ]
   },
   /* 크루 코스: 리더를 눌러 합류 → 경유지를 순서대로 지나며 구간 도장 → 끝. 건너뛰면 찍히지 않는다. 중간에 떠나도 마지막 도장부터 잇는다.
@@ -300,10 +300,13 @@ HG.data = {
     { id: 'pghrn',   x: -17.9, z: -122.5, face: 'S', to: ['hyw', 'ghru', 'pexit'],        arrow: ['↑', '↓', '↓'] },
     { id: 'phyw',    x: -9.5,  z: -158.9, face: 'S', to: ['ghru', 'pexit'],               arrow: ['←', '↓'] },
     /* 율곡로 동쪽 끝: 안국역 앞. 6번 출구 쪽 우정국로로 내려가면 조계사, 2번 출구 쪽 북촌로로 올라가면 북촌 */
-    { id: 'anguk',   x: 83.6,  z: 7.4,   face: 'W', to: ['joyongsa', 'bukchon', 'palace'],  arrow: ['↓', '↑', '←'] }
+    { id: 'anguk',   x: 83.6,  z: 7.4,   face: 'W', to: ['joyongsa', 'bukchon', 'palace'],  arrow: ['↓', '↑', '←'] },
+    /* 실측 지도(realMap.east): 안국동사거리 남서쪽 모퉁이와 두 길의 끝. 화살표는 표지를 읽는 사람 기준(↓는 온 길로 돌아가기) */
+    { id: 'songhyeon', realMap: true, x: 76.25, z: -12.6, face: 'S', to: ['plaza', 'anguk', 'joyongsa'], arrow: ['↓', '↓', '↓'] },
+    { id: 'jogye',     realMap: true, x: 76.25, z: 18.4,  face: 'N', to: ['plaza', 'anguk', 'bukchon'],   arrow: ['↓', '↓', '↓'] }
   ],
   /* 지금 미리보기가 어느 판인지 지갑 맨 아래에 적는다 */
-  build: '2026-12-08 09:10 시장 밤 등 따라오기 수정',
+  build: '2026-12-08 13:30 안국·송현 보행 동선(실제 지도 대조)',
   /* 간판만 있는 가게(준비 중). 이용 가능으로 바꾸려면 입장부터 퇴장까지 직접 확인한 뒤에만 */
   soonShops: ['서촌탕', '편의점24', '삶의네칸'],
   /* 한국이랑 야간 산책(경복궁 안, 게임 속 연출. 실제 행사 일정이 아니다): 흥례문·영제교 → 근정전 마당 → 서쪽 행각 → 경회루 연못가 → 출구 */
@@ -547,7 +550,28 @@ HG.data = {
     exteriorOnly: ['gallery', 'joyongsa'],
     marketHide: ['mandu', 'gangjeong'],
     rename: { gallery: '대림미술관', joyongsa: '조계사' },
-    jogyesa: { gate: { x: 75, z: 24 }, old: { x: -49.8, z: 17.45 } },
+    jogyesa: { gate: { x: 70.7, z: 20 }, old: { x: -49.8, z: 17.45 }, lane: 2.2 },   // 일주문은 우정국로 서쪽 보도에서 몇 걸음 들어간 자리(골목 모형을 짧게 줄인다)
+    /* 율곡로 동쪽(2026-12-08 OpenStreetMap 대조). 실제 동서 위치를 게임 율곡로에 옮겼다: 동십자각(실제 x 27) → 게임 48.6, 안국역 사거리(실제 96.8) → 게임 98, 사이는 같은 비율(0.708).
+       남북은 곧게 편 게임 율곡로를 기준으로 같은 비율로 줄였다. 이번 범위는 두 길뿐: 안국동사거리에서 북쪽 감고당길(열린송현녹지광장 옆)과 남쪽 우정국로(조계사 일주문 앞).
+       강아지런의 가상 골목(삼청로 → 삼청동 → 북촌 한 바퀴)은 실제 길과 달라서 이 미리보기에서는 뺐다 */
+    east: {
+      yulEnd: 101.4,                     // 율곡로는 안국역 사거리(북촌로) 바로 동쪽까지
+      cross: 74.6,                       // 안국동사거리(OSM 37.5759, 126.9829): 남쪽 우정국로, 북쪽 감고당길(율곡로3길)
+      walk: [
+        { id: 'gmg', name: '감고당길 · 열린송현녹지광장 옆', x1: 72.8, x2: 76.6, z1: -15.2, z2: -0.8, f: 0 },   // 실제로는 북북서로 조금 기운다. 왼편(서쪽)이 공원, 오른편이 서울공예박물관
+        { id: 'ujg', name: '우정국로 · 조계사 쪽', x1: 72.6, x2: 76.6, z1: 7.5, z2: 23.6, f: 2 }                 // 조계사 일주문(우정국로 55)은 길 서쪽에서 동쪽을 본다
+      ],
+      park: { x1: 55.2, x2: 72.3, z1: -16.6, z2: -1.5 },     // 열린송현녹지광장(OSM way 424080008): 율곡로 북쪽, 동십자각·삼청로 동쪽부터 감고당길 서쪽까지
+      museum: { x1: 77.2, x2: 83.6, z1: -16.4, z2: -3.4 },   // 서울공예박물관(OSM way 237615585): 감고당길 동쪽
+      stubs: [ { name: '삼청로', x1: 50.2, x2: 54.2, z2: -1.6, z1: -13, note: '이번 미리보기 범위 밖' },          // 동십자각 옆에서 북쪽(경복궁 동쪽 담)
+               { name: '북촌로', x1: 95.6, x2: 100.4, z2: -1.6, z1: -21, note: '이번 미리보기 범위 밖 · 북촌은 감고당길로' } ],   // 안국역 사거리에서 북북서
+      exits: [ { no: 1, x: 84.7, z: -2.6, side: -1, sub: '서울공예박물관' }, { no: 2, x: 93.0, z: -2.6, side: -1, sub: '북촌로 · 헌법재판소' },
+               { no: 6, x: 83.4, z: 9.6, side: 1, sub: '조계사 · 송현공원' } ],   // OSM 출구: 1·6번은 안국동사거리 동쪽(율곡로 북·남), 2번은 북촌로 서쪽
+      hanok: [[90.2, -8.8, 7.6, 10.4], [103.8, -13, 6, 12], [106, -6, 8, 8], [80.4, -22, 6.4, 7], [100, -29.5, 8, 4], [79, -37, 10, 6], [70, -38, 30, 6], [116, -28, 6, 20]],
+      bldgs: [[40, 14.5, 16, 10, 12, 0xd6d2c8], [64.8, 12.1, 9.6, 5, 9, 0xd9d0bf], [79.6, 13.2, 4.8, 5.6, 12, 0xc9cfd3], [80.4, 22, 6.4, 8, 8, 0xd6d2c8], [88.8, 13.6, 6.4, 6.4, 10, 0xd6d2c8], [97, 14.5, 9, 10, 14, 0xc9cfd3], [64.5, -22.6, 13, 6.4, 6, 0xd9d0bf]],
+      trees: [[92, -47, 1], [112.5, -40, 1.1], [45, -2.6, .9], [85.2, -24, .8]],
+      night: [[20, 3.5, 2.2], [36, 3.5, 2.2], [52, 3.5, 2.2], [64, 3.5, 2.2], [74.6, 3.5, 2.6], [86, 3.5, 2.2], [96, 3.5, 2.2], [74.7, -5.5, 1.8], [74.7, -11.5, 1.8], [74.6, 13, 1.8], [74.6, 19.4, 1.8]]
+    },
     /* 실제 가게 겉모습(town21.js가 짓는다). face: 간판이 보이는 쪽. since: 확인한 업력 */
     shops: [
       { id: 'tosok',    name: '토속촌 삼계탕', since: '1983', x: -80.4, z: -14.1, face: 'E', w: 3.6, style: 'hanok', wall: 0xefe6d2, trim: 0x5f3f2b, sign: [0x3b2a20, 0xf1d9a0] },
@@ -561,7 +585,7 @@ HG.data = {
       { no: 303, name: '광화문역 1번출구 앞', x: -8.0, z: 47.4, game: true },
       { no: 301, name: '경복궁역 7번출구 앞', x: -79, z: 7.4, h: 0 },
       { no: 4721, name: '통인시장 정자', x: -118.3, z: -47.5, h: Math.PI / 2 },
-      { no: 3407, name: '안국동사거리(신)', x: 82.5, z: 7.4, h: 0 }
+      { no: 3407, name: '안국동사거리(신)', x: 89.2, z: 7.4, h: 0 }
     ]
   },
 
@@ -807,7 +831,7 @@ HG.data = {
 
 /* 실측 지도 미리보기: 실제 이름·위치로 맞추고, 실제 대응처가 없는 가상 가게는 숨긴다(data.realMap) */
 (function () {
-  const d = HG.data, R = d.realMap; if (!R || !R.on) return;
+  const d = HG.data, R = d.realMap; if (!R || !R.on) { d.signposts = d.signposts.filter(s => !s.realMap); return; }
   const hide = new Set(R.hide), only = new Set(R.exteriorOnly), key = o => o.partner || o.name || o.id;
   Object.keys(R.rename).forEach(k => { if (d.partners[k]) d.partners[k].signName = R.rename[k]; });
   /* 길가 가게: 숨길 가게는 간판 없는 빈 건물로 */
@@ -822,6 +846,22 @@ HG.data = {
   /* 조계사: 예전 골목 모형(남북 골목 끝 일주문)을 시계 방향으로 90도 돌려 우정국로 서쪽에 둔다(일주문이 동쪽을 본다) */
   const J = R.jogyesa, tf = (x, z) => ({ x: J.gate.x + J.old.z - z, z: J.gate.z - J.old.x + x });
   const I = d.interiors.joyongsa; if (I) { const a = tf(I.street.x, I.street.z), b = tf(I.street.ax, I.street.az); I.street.x = a.x; I.street.z = a.z; I.street.ax = b.x; I.street.az = b.z; I.street.ah = -Math.PI / 2; I.street.exitH = Math.PI / 2; I.street.lean = 0; I.moved = { gate: J.gate, old: J.old }; }
-  const jw = d.walk.find(r => r.id === 'jalley'); if (jw) { const a = tf(jw.x1, jw.z1), b = tf(jw.x2, jw.z2); jw.x1 = Math.min(a.x, b.x); jw.x2 = Math.max(a.x, b.x); jw.z1 = Math.min(a.z, b.z); jw.z2 = Math.max(a.z, b.z); jw.name = '조계사 일주문 앞'; jw.f = 1; }
-  const jp = d.places.find(p => p.id === 'joyongsa'); if (jp && I) { jp.at = { x: I.street.ax, z: I.street.az, h: -Math.PI / 2 }; jp.major = true; }
+  const jw = d.walk.find(r => r.id === 'jalley'); if (jw && J.lane) jw.z1 = J.old.z - J.lane - .2;   // 짧게 줄인 골목: 우정국로 보도에서 일주문 앞까지
+  if (I && J.lane) I.moved.lane = J.lane;
+  if (jw) { const a = tf(jw.x1, jw.z1), b = tf(jw.x2, jw.z2); jw.x1 = Math.min(a.x, b.x); jw.x2 = Math.max(a.x, b.x); jw.z1 = Math.min(a.z, b.z); jw.z2 = Math.max(a.z, b.z); jw.name = '조계사 일주문 앞'; jw.f = 1; }
+  const jp = d.places.find(p => p.id === 'joyongsa'); if (jp && I) { jp.at = { x: I.street.ax, z: I.street.az, h: -Math.PI / 2 }; jp.major = true; jp.desc = '우정국로 55. 안국동사거리에서 우정국로를 따라 남쪽, 길 서쪽(오른편)의 일주문. 게임에서는 일주문과 겉모습만 있어요'; }
+  /* 율곡로 동쪽: 실제 지도에 맞춘 두 길로 바꾼다(R.east). 강아지런 가상 골목과 예전 우정국로 자리는 뺀다 */
+  const EA = R.east; if (!EA) return;
+  for (let i = d.walk.length - 1; i >= 0; i--) if (/^d[A-Z]{2}$/.test(d.walk[i].id) || d.walk[i].id === 'ujg') d.walk.splice(i, 1);
+  const yul = d.walk.find(r => r.id === 'yul'); if (yul) yul.x2 = EA.yulEnd;
+  EA.walk.forEach(r => d.walk.push(Object.assign({}, r)));
+  EA.night.forEach(p => d.nightPath.push(p));
+  const sp = id => d.signposts.find(s => s.id === id), ag = sp('anguk');
+  if (ag) { ag.x = EA.cross - 4.0; ag.z = 7.85; ag.face = 'W'; ag.arrow = ['→', '←', '↓']; }   // 남서쪽 모퉁이. 동쪽으로 걷는 사람 기준: 오른쪽 조계사, 왼쪽 감고당길, 뒤로 광화문
+  const an = d.places.find(p => p.id === 'anguk'); if (an) { an.at = { x: 81.2, z: 6.4, h: Math.PI / 2 }; an.desc = '율곡로 안국동사거리 동쪽. 1번(북)·6번(남) 출구에서 서쪽 안국동사거리로 가면 남쪽이 우정국로(조계사), 북쪽이 감고당길(열린송현녹지광장 옆). 2번 출구는 북촌로 쪽'; }
+  const bk = d.places.find(p => p.id === 'bukchon');
+  if (bk) Object.assign(bk, { major: true, name: '열린송현녹지광장 옆 감고당길', keys: ['북촌', '북촌 방향', '송현', '송현공원', '열린송현', '녹지광장', '감고당길', '율곡로3길', '공예박물관'],
+    desc: '안국동사거리에서 북쪽으로 감고당길(율곡로3길). 왼편(서쪽)이 열린송현녹지광장, 오른편이 서울공예박물관. 이번 미리보기는 공원 북쪽 끝까지예요(그 너머 북촌 골목은 아직 없어요)', at: { x: 74.7, z: -13.2, h: Math.PI },
+    real: { name: '열린송현녹지광장', text: '실제 열린송현녹지광장은 율곡로 북쪽, 경복궁 동십자각과 안국동사거리 사이 옛 송현동 부지예요. 감고당길이 공원 동쪽을 따라 북쪽 정독도서관·북촌으로 이어져요.' } });
+  if (d.courses.dogrun) d.courses.dogrun.off = '실측 지도 미리보기에서는 강아지런 길이 실제 길과 달라 잠시 쉬어요';
 })();

@@ -12,6 +12,7 @@ const ring = new THREE.Mesh(new THREE.RingGeometry(.9, 1.1, 24), new THREE.MeshB
 
 function makeCourse(id, def, ext) {
   const st = S.courses[id] || (S.courses[id] = { on: false, next: 0 });
+  if (def.off && st.on) { st.on = false; st.lead = false; }   // 쉬는 코스는 이어서 접속해도 다시 시작하지 않는다(도장은 그대로)
   const C = { id, def, st, ext: ext || {}, crew: [] };
   def.crew.forEach((c, i) => {
     const A = W.buildAvatar({ top: c.top, pants: c.pants, shoe: c.shoe || 0x3a2a22, hair: c.hair, lite: true, bun: !!c.bun, hat: c.hat || 0 });
@@ -27,7 +28,7 @@ function makeCourse(id, def, ext) {
 }
 const cpName = (C, i) => C.def.cps[i].name;
 function start(id) {
-  const C = courses[id], st = C.st; if (st.on) return;
+  const C = courses[id], st = C.st; if (st.on || C.def.off) return;
   Object.keys(courses).forEach(k => { if (k !== id && courses[k].st.on) quit(k, true); });
   st.on = true; crewOpen = null; C.stay = 0; C.go = true; C.goX = null; C.crew.forEach(m => { m.home = null; });   // go: 내 아바타도 크루와 같이 간다(동행)
   /* 집결지와 실제 출발점이 다르면: 먼저 출발점까지 같이 간다. 기록은 도착한 뒤부터 */
@@ -50,6 +51,7 @@ function quit(id, quiet) {
 hooks.ctx.push(ctx => {
   if (!crewOpen) return false; const C = courses[crewOpen];
   if (C.st.on) { const w = el('span', 'what wide', C.def.name + (C.st.lead ? ' · ' + C.def.start.name + '까지 같이 가는 중(기록 전)' : ' · 구간 도장 ' + C.st.next + '/' + C.def.cps.length)); ctx.appendChild(w); if (!C.go) ctx.appendChild(btn('go', '같이 가기', () => { C.go = true; C.goX = null; crewOpen = null; G.renderCtx(); G.hint('크루와 다시 같이 가요', 3000); })); ctx.appendChild(btn('sub', '그만두기', () => quit(C.id))); ctx.appendChild(btn('sub', '닫기', () => { crewOpen = null; G.renderCtx(); })); }
+  else if (C.def.off) { ctx.appendChild(el('span', 'what wide', C.def.name + ' · ' + C.def.off)); ctx.appendChild(btn('sub', '닫기', () => { crewOpen = null; G.renderCtx(); })); }   // 실측 지도 미리보기에서 쉬는 코스
   else ctx.appendChild(btn('go', '같이 출발', () => start(C.id)));
   return true;
 });

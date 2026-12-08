@@ -213,14 +213,17 @@ function todayLine() {
 let guideMode = false, lastQ = '', mapDetail = false;   // 첫 화면은 산책 방향을 잡아 주는 큰 장소만, 가게는 '가게까지 보기'에서
 function townMap() {
   /* 첫 화면: 광화문~서촌 큰 길과 방향을 잡아 주는 큰 장소만. 확대 지도: 서촌 골목 쪽을 키워 가게까지 */
-  const V = mapDetail ? [-168, -80, 130, 100] : [-110, -58, 122, 113];
-  const NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'); sv.setAttribute('class', 'tmap'); sv.setAttribute('viewBox', V.join(' ')); sv.setAttribute('role', 'img'); sv.setAttribute('aria-label', mapDetail ? '서촌 골목 확대 지도. 가게까지 표시합니다. 위쪽이 북쪽입니다.' : '서촌 동네 지도. 위쪽이 북쪽입니다.');
+  /* 율곡로 동쪽(광화문 동쪽)에 있으면 첫 화면 지도를 동쪽으로 옮겨 안국동사거리·송현공원·조계사까지 보여 준다(실측 지도 미리보기) */
+  const EA = D.realMap && D.realMap.on && D.realMap.east, mx = P.seat ? P.seat.ax : P.x, mz = P.seat ? P.seat.az : P.z, east = !mapDetail && !!EA && mx > 14 && !G.indoor() && !G.inPalace(mx, mz);
+  const V = mapDetail ? [-168, -80, 130, 100] : east ? [-10, -42, 122, 113] : [-110, -58, 122, 113];
+  const NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'); sv.setAttribute('class', 'tmap'); sv.setAttribute('viewBox', V.join(' ')); sv.setAttribute('role', 'img'); sv.setAttribute('aria-label', mapDetail ? '서촌 골목 확대 지도. 가게까지 표시합니다. 위쪽이 북쪽입니다.' : east ? '광화문 동쪽 지도. 율곡로, 안국동사거리, 감고당길과 열린송현녹지광장, 우정국로와 조계사. 위쪽이 북쪽입니다.' : '서촌 동네 지도. 위쪽이 북쪽입니다.');
   const add = (tag, at, txt) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (txt) e.textContent = txt; sv.appendChild(e); return e; };
+  if (east) add('rect', { x: EA.park.x1, y: EA.park.z1, width: EA.park.x2 - EA.park.x1, height: EA.park.z2 - EA.park.z1, rx: 1, class: 'pal' });   // 열린송현녹지광장(걷는 길이 아니라 옅게)
   D.walk.forEach(r => { if (!r.indoor) add('rect', { x: r.x1, y: r.z1, width: r.x2 - r.x1, height: r.z2 - r.z1, rx: 1, class: r.palace ? 'pal' : 'road' }); });
-  (mapDetail ? [['음식문화거리', -84, 18.6], ['자하문로', -51, -30]] : [['광화문광장', -1, 31], ['경복궁', -22, -34], ['음식문화거리', -88, 15]]).forEach(a => add('text', { x: a[1], y: a[2], class: 'area', 'text-anchor': 'middle' }, a[0]));
-  const SHORT = { gallery: '대림미술관', market: '통인시장', table: '공동 식탁', chinese: placeName(D.places.find(p => p.id === 'chinese')).replace('서촌 ', ''), palace: '관람 입구', station: mapDetail ? '역 앞 크루·운동화' : '경복궁역', caramel: '카라멜커피', bath: '서촌탕', valley: '수성동계곡' };
+  (mapDetail ? [['음식문화거리', -84, 18.6], ['자하문로', -51, -30]] : east ? [['광화문광장', -1, 31], ['율곡로', 36, 14], ['송현공원', 63.7, -7], ['감고당길', 87, -12], ['우정국로', 86, 27]] : [['광화문광장', -1, 31], ['경복궁', -22, -34], ['음식문화거리', -88, 15]]).forEach(a => add('text', { x: a[1], y: a[2], class: 'area', 'text-anchor': 'middle' }, a[0]));
+  const SHORT = { gallery: '대림미술관', market: '통인시장', table: '공동 식탁', chinese: placeName(D.places.find(p => p.id === 'chinese')).replace('서촌 ', ''), palace: '관람 입구', station: mapDetail ? '역 앞 크루·운동화' : '경복궁역', caramel: '카라멜커피', bath: '서촌탕', valley: '수성동계곡', bukchon: '송현공원 옆 길', joyongsa: '조계사', anguk: '안국역' };
   /* 이름 자리: [옆(+1 오른쪽, -1 왼쪽, 0 가운데), 아래로] */
-  const POS = mapDetail ? { gallery: [-1, 0], bath: [-1, 0], caramel: [-1, 0], station: [0, 1], maru: [1, 0], valley: [1, 0] } : { gallery: [1, 0], palace: [-1, 0], station: [0, 1] };
+  const POS = mapDetail ? { gallery: [-1, 0], bath: [-1, 0], caramel: [-1, 0], station: [0, 1], maru: [1, 0], valley: [1, 0] } : east ? { palace: [1, 0], bukchon: [1, 0], joyongsa: [-1, 0], anguk: [1, 0] } : { gallery: [1, 0], palace: [-1, 0], station: [0, 1] };
   D.places.forEach(p => { if (p.id === 'plaza' || p.nomap || (!mapDetail && !p.major) || p.at.x < V[0] + 3 || p.at.x > V[0] + V[2] - 3) return; add('circle', { cx: p.at.x, cy: p.at.z, r: 2.4, class: p.state === 'soon' ? 'pin soon' : 'pin' }); const q = POS[p.id] || [0, 0], side = q[0];
     add('text', { x: p.at.x + side * 4.5 + (side ? 0 : p.id === 'table' ? 4 : p.id === 'market' ? 5 : 0), y: p.at.z + (side ? 2.4 : q[1] ? 10 : -4.5), 'text-anchor': side > 0 ? 'start' : side < 0 ? 'end' : 'middle' }, SHORT[p.id] || placeName(p)); });
   const me = P.seat ? { x: P.seat.ax, z: P.seat.az } : { x: P.x, z: P.z }, cx = x => clamp(x, V[0] + 4, V[0] + V[2] - 4), cz = z => clamp(z, V[1] + 4, V[1] + V[3] - 4);
