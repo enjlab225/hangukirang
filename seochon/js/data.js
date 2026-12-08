@@ -715,8 +715,10 @@ HG.data = {
     ads: [
       { id: 'banchan', t1: '중앙전주반찬', t2: '통인시장 · 닭강정 좌판', bg: '#353A38', fg: '#F8F2E7', go: { thing: 'takeout:chicken' },
         /* 정지 시안(js/adstill.js): 사진이 오기 전에는 위 글자판. wood: 어두운 나무 판 바탕색, photo: 접시 가운데(x,y 화면 비율)·높이(h 화면 배수)·클로즈업 배율 */
-        art: { img: 'ads/chicken.webp', wood: '#3A2519', fg: '#F8F2E7', accent: '#DBA85F', menu: '닭강정', shop: '중앙전주반찬', mark: '연출 이미지',
-               photo: { x: .86, y: .74, h: 1.36, close: 1.7, fx: .5, fy: .5 } },
+        /* 광화문 대형 옥외 전광판 구도: 왼쪽은 어두운 여백(shade), 음식 뒤 바탕만 따뜻한 빛(glow), 음식은 오른쪽을 크게(가로 약 62%), 접시 오른쪽·아래는 화면 밖 */
+        art: { img: 'ads/chicken.webp', wood: '#2E1C13', shade: .55, glow: [.8, .62, .75, 'rgba(255,186,110,.2)'], fg: '#F8F2E7', accent: '#DBA85F', menu: '닭강정', shop: '중앙전주반찬', mark: '연출 이미지',
+               photo: { x: .98, y: .86, h: 1.7, close: 1.5, fx: .5, fy: .5 },
+               words: { menu: { y: .40, size: 22, maxW: .345 }, shop: { y: .555, size: 12, maxW: .335 } } },
         card: { menu: '닭강정', place: '통인시장 안 반찬 가게', note: '전광판 사진은 연출 이미지예요. 실제 담음새와 다를 수 있어요.', locate: '가게 위치 보기',
                 locateNote: '게임 속 통인시장 좌판으로 가요. 실제 가게 자리는 확인 중이에요.' } },
       { id: 'shill', t1: '에스힐척척한의원', t2: '서울역 인근 · 세종대로 23', bg: '#526454', fg: '#F8F2E7', link: '',

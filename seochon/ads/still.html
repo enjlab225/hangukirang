@@ -23,8 +23,6 @@
 <main>
   <h1 id="t">전광판 정지 시안 1 · 중앙전주반찬 닭강정 (16:9)</h1>
   <canvas id="c" width="1280" height="720"></canvas>
-  <p>6초 무음 영상(0~2초 클로즈업, 2~6초 메뉴명·가게명 화면, 움직임은 사진의 느린 확대 하나). 반복 재생 · <a href="banchan-6s.webm">닭강정 영상 파일(webm)</a>:</p>
-  <canvas id="v" width="1280" height="720"></canvas>
   <p>멀리서 보는 크기(같은 그림을 작게):</p>
   <div class="far" id="far"></div>
   <p>사진은 받은 투명 PNG를 키워 놓기만 했고(색·질감 그대로), 바탕 나무 판은 그림으로 그렸습니다. 한글은 Pretendard 글자로 얹었고, "연출 이미지"는 왼쪽 아래에 있습니다.
@@ -43,10 +41,6 @@
     const img = im.naturalWidth ? im : null, big = document.getElementById('c'); HG.adStill.draw(big.getContext('2d'), big.width, big.height, a, img);
     [320, 200, 120, 80].forEach(w => { const f = document.createElement('figure'), c = document.createElement('canvas'), h = Math.round(w * 9 / 16); c.width = w * 2; c.height = h * 2; c.style.width = w + 'px'; c.style.height = h + 'px';
       HG.adStill.draw(c.getContext('2d'), c.width, c.height, a, img); f.appendChild(c); const t = document.createElement('figcaption'); t.textContent = '가로 ' + w + 'px'; f.appendChild(t); document.getElementById('far').appendChild(f); });
-    const v = document.getElementById('v'), vx = v.getContext('2d'), L = HG.adStill.len;
-    window.__frame = t => HG.adStill.frame(vx, v.width, v.height, a, img, t);   // 영상 파일로 뽑을 때 쓰는 한 장면
-    if (!q.get('vid')) { const t0 = performance.now(); (function loop() { window.__frame(((performance.now() - t0) / 1000) % (L + 1) > L ? L : ((performance.now() - t0) / 1000) % (L + 1)); requestAnimationFrame(loop); })(); }   // 6초 + 마지막 장면 1초 멈춤
-    else window.__frame(0);
     window.__ready = true;
   });
 })();

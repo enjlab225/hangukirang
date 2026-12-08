@@ -3,7 +3,7 @@
    - 바탕은 그림으로 그린 어두운 나무 판(사진 아님). 음식 위에는 상자·막을 얹지 않는다
    - 글자 위계: 메뉴명(가장 크게) → 가게명(한 단계 작게) → "연출 이미지"(아래 작게). 한글은 이미지에 굽지 않고 Pretendard로 얹는다
    - "가게 위치 보기"는 전광판을 누르면 열리는 상세 카드(town2.js)에만 둔다
-   - frame(t): 6초 무음 영상. 0~2초 음식 클로즈업, 2~6초 정지 컷과 같은 화면. 움직임은 사진의 느린 확대 한 가지
+   - frame(t): 6초 무음 영상용(아직 쓰지 않음). 정지 시안 확인 뒤 "메뉴명·가게명은 첫 화면부터, 사진은 한 방향 느린 확대 하나"로 다시 맞춘다
    - 사진이 아직 안 왔으면 호출하는 쪽이 기존 글자판을 그린다(정지 시안이 없어도 전광판은 돈다) */
 (function () {
 'use strict';
@@ -18,8 +18,8 @@ const rgb = (c, k, a) => 'rgba(' + c.map(v => Math.max(0, Math.min(255, Math.rou
 
 /* 어두운 나무 판: 가로로 놓인 널빤지 몇 장, 결, 이음매. 씨앗 고정이라 매번 같은 판이 나온다 */
 const woodCache = {};
-function wood(W, H, base, glow) {
-  const key = W + 'x' + H + base + (glow || ''); if (woodCache[key]) return woodCache[key];
+function wood(W, H, base, glow, shade) {
+  shade = shade == null ? .28 : shade; const key = W + 'x' + H + base + (glow || '') + shade; if (woodCache[key]) return woodCache[key];
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), col = hexRGB(base);
   let s = 7; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
   const n = 5, ph = H / n * 1.08, off = -ph * .3;
@@ -35,7 +35,7 @@ function wood(W, H, base, glow) {
     const sx = rnd() * W; x.fillRect(sx, y0, Math.max(1, H * .003), ph);                          // 짧은 쪽 이음매
   }
   const v = x.createRadialGradient(W * .72, H * .62, H * .1, W * .6, H * .55, W * .8); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.5)'); x.fillStyle = v; x.fillRect(0, 0, W, H);   // 가장자리를 낮춘다
-  const l = x.createLinearGradient(0, 0, W * .5, 0); l.addColorStop(0, 'rgba(0,0,0,.28)'); l.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = l; x.fillRect(0, 0, W * .5, H);                   // 글자 쪽(바탕)만 조금 더 어둡게
+  const l = x.createLinearGradient(0, 0, W * .5, 0); l.addColorStop(0, 'rgba(0,0,0,' + shade + ')'); l.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = l; x.fillRect(0, 0, W * .5, H);                   // 글자 쪽(바탕)만 조금 더 어둡게
   if (glow) { const gx = glow[0] * W, gy = glow[1] * H, g2 = x.createRadialGradient(gx, gy, 0, gx, gy, glow[2] * H); g2.addColorStop(0, glow[3]); g2.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g2; x.fillRect(0, 0, W, H); }   // 사진 뒤 바탕만 은은하게 밝힌다(음식 위가 아님)
   return (woodCache[key] = c);
 }
@@ -51,14 +51,14 @@ function words(x, W, H, a, alpha) {   // 크기·자리는 광고마다 바꿀 �
   text(x, a.menu, L, H * m.y, { w: 800, size: m.size * u, color: a.fg, maxW: W * m.maxW, alpha, shadow: 2 * u });
   text(x, a.shop, L, H * s.y, { w: 800, size: s.size * u, color: a.accent, maxW: W * s.maxW, alpha, shadow: 1.4 * u });
 }
-function mark(x, W, H, a) { if (a.mark) text(x, a.mark, W * .055, H * .93, { w: 600, size: 3.9 * H / 100, color: a.fg, maxW: W * .3, alpha: .78 }); }
+function mark(x, W, H, a) { if (a.mark) text(x, a.mark, W * .055, H * .93, { w: 600, size: 4.4 * H / 100, color: a.fg, maxW: W * .3, alpha: .86 }); }
 
 const LEN = 6;
 function draw(x, W, H, a, img) { frame(x, W, H, a, img, LEN); }
 /* 6초 영상의 t초 장면. 2초부터는 정지 컷과 같은 배치이고, t=6이 정지 컷 그대로다 */
 function frame(x, W, H, a, img, t) {
   const P = a.photo || {}, ph = P.h || 1.25;
-  x.drawImage(wood(W, H, a.wood || '#3A2519', a.glow), 0, 0);
+  x.drawImage(wood(W, H, a.wood || '#3A2519', a.glow, a.shade), 0, 0);
   if (t < 2) {   // 클로즈업: 접시 가운데 음식을 크게, 아주 천천히 다가간다(글자 없음, 연출 표시만)
     const z = P.close || 2, zz = ph * z * (1 + .05 * t / 2), fx = P.fx == null ? .5 : P.fx, fy = P.fy == null ? .5 : P.fy;
     if (img) { const h = H * zz, w = img.width * h / img.height; photo(x, W, H, img, W / 2 - (fx - .5) * w, H / 2 - (fy - .5) * h, zz); }
