@@ -1,0 +1,58 @@
+name: 개발 지시서
+description: ChatGPT(기획팀장)가 Claude(개발팀장)에게 개발을 맡길 때
+title: "[기획대기] "
+labels: ["종류: 개발", "상태: 대표 승인 대기"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        대표가 승인하면 라벨을 `상태: 개발 대기`로 바꾸고 제목 머리표를 `[승인]`으로 바꾼다. Claude는 승인된 지시서만 개발한다.
+  - type: dropdown
+    id: project
+    attributes:
+      label: 프로젝트명
+      options: [한국이랑, 종로할매, 라이스찜질방, 부동산 앱, 새 프로젝트]
+    validations: {required: true}
+  - type: input
+    id: plan
+    attributes:
+      label: 승인된 기획안 위치
+      description: 기획안 문서 · Issue 링크
+    validations: {required: false}
+  - type: textarea
+    id: goal
+    attributes:
+      label: 목표
+      description: 사용자가 무엇을 할 수 있게 되는지
+    validations: {required: true}
+  - type: textarea
+    id: scope
+    attributes:
+      label: 만들 것
+    validations: {required: true}
+  - type: textarea
+    id: out
+    attributes:
+      label: 하지 않을 것
+    validations: {required: false}
+  - type: textarea
+    id: done
+    attributes:
+      label: 완료 기준
+      placeholder: 예) 갤럭시 세로 화면에서 버튼이 한눈에 보인다
+    validations: {required: true}
+  - type: checkboxes
+    id: approval
+    attributes:
+      label: 대표 승인이 필요한 항목이 있나
+      options:
+        - label: 추가 비용 · 유료 결제
+        - label: 기존 주요 기능 삭제
+        - label: 전체 디자인 방향 변경
+        - label: 계정 권한 · 민감 정보 변경
+  - type: dropdown
+    id: priority
+    attributes:
+      label: 우선순위
+      options: [높음, 보통, 낮음]
+    validations: {required: true}

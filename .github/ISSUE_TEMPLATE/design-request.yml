@@ -1,0 +1,90 @@
+name: 디자인 요청
+description: Claude(개발팀장)가 ChatGPT(디자인팀장)에게 그림 · 아이콘 · 화면 디자인을 요청할 때
+title: "[디자인요청] "
+labels: ["종류: 디자인 요청", "상태: 디자인 요청"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        디자인 파일이 오기 전에는 저품질 그림을 직접 만들어 최종 결과물에 넣지 않는다.
+        임시 그림을 쓰면 파일 이름을 `TEMP-`로 시작하고 PR에 `임시 리소스` 라벨을 붙인다.
+  - type: dropdown
+    id: project
+    attributes:
+      label: 프로젝트명
+      options: [한국이랑, 종로할매, 라이스찜질방, 부동산 앱, 새 프로젝트(아래 사용 목적에 이름)]
+    validations: {required: true}
+  - type: input
+    id: title
+    attributes:
+      label: 디자인 요청 제목
+      placeholder: 예) 교보문고 입구 간판
+    validations: {required: true}
+  - type: textarea
+    id: purpose
+    attributes:
+      label: 사용 목적
+      description: 누가 어느 화면에서 보고, 무엇을 알아야 하는지
+    validations: {required: true}
+  - type: textarea
+    id: refs
+    attributes:
+      label: 참고 이미지
+      description: 링크나 첨부. 저작권이 있는 이미지는 분위기 참고로만 쓴다
+    validations: {required: false}
+  - type: textarea
+    id: style
+    attributes:
+      label: 디자인 스타일
+      placeholder: 예) 한지 #F8F2E7 바탕, 먹빛 #353A38 글자, 낮은 채도, Pretendard
+    validations: {required: true}
+  - type: input
+    id: size
+    attributes:
+      label: 이미지 크기 및 비율
+      placeholder: 예) 1024×512, 2:1
+    validations: {required: true}
+  - type: dropdown
+    id: format
+    attributes:
+      label: 파일 형식
+      multiple: true
+      options: [WebP, PNG, SVG, JPG, GIF, MP4(무음)]
+    validations: {required: true}
+  - type: dropdown
+    id: alpha
+    attributes:
+      label: 투명 배경 필요 여부
+      options: [필요, 필요 없음]
+    validations: {required: true}
+  - type: input
+    id: weight
+    attributes:
+      label: 모바일 최적화 용량
+      placeholder: 예) 장당 200KB 이하
+    validations: {required: true}
+  - type: input
+    id: path
+    attributes:
+      label: 저장 경로
+      description: 원본은 design-assets 아래. Claude가 줄여서 앱 경로로 옮긴다
+      placeholder: design-assets/hangukirang/<이 Issue 번호>-<짧은 이름>/
+    validations: {required: true}
+  - type: textarea
+    id: where
+    attributes:
+      label: 개발 적용 위치
+      placeholder: 예) seochon/js/town30.js 교보문고 입구 간판 자리, 브랜치 work/41-kyobo
+    validations: {required: true}
+  - type: dropdown
+    id: priority
+    attributes:
+      label: 우선순위
+      options: [높음, 보통, 낮음]
+    validations: {required: true}
+  - type: dropdown
+    id: temp
+    attributes:
+      label: 기다리는 동안 임시 리소스 사용
+      options: [쓰지 않음(그 부분 멈춤), "TEMP- 파일로 표시해서 씀"]
+    validations: {required: true}

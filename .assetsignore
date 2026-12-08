@@ -4,3 +4,6 @@
 wrangler.jsonc
 .wrangler
 node_modules
+.github
+collab
+design-assets

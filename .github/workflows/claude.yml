@@ -1,0 +1,51 @@
+# Claude 개발팀장 깨우기: Issue · PR 댓글에 @claude 라고 쓰면 GitHub 서버에서 Claude Code가 돈다(PC를 꺼도 됨).
+# 대표 Claude Max 구독 토큰(CLAUDE_CODE_OAUTH_TOKEN)을 쓴다. 토큰이 없으면 아무것도 하지 않고 끝난다.
+# 켜려면 대표 승인 후: 1) Claude GitHub 앱 설치 2) 터미널에서 'claude setup-token' 3) 저장소 Settings → Secrets에 등록.
+# 이 파일이 main에 있어야 댓글 이벤트로 실행된다.
+name: Claude 개발팀장
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  id-token: write
+  actions: read
+
+concurrency:
+  group: claude-${{ github.event.issue.number || github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  claude:
+    # 저장소 주인 · 협업자가 쓴 댓글만, 봇 댓글은 무시(무한 반복 방지). 공개 저장소라 외부인 호출을 막는다.
+    if: >-
+      contains(github.event.comment.body, '@claude') &&
+      github.event.comment.user.type != 'Bot' &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: 토큰 연결 확인
+        id: chk
+        env:
+          T: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [ -n "$T" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"
+          else echo "::warning::CLAUDE_CODE_OAUTH_TOKEN 이 아직 없음. 대표 승인 후 등록하면 동작함"; echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/checkout@v4
+        if: steps.chk.outputs.ok == 'true'
+        with:
+          fetch-depth: 1
+
+      - uses: anthropics/claude-code-action@v1
+        if: steps.chk.outputs.ok == 'true'
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_args: --max-turns 30

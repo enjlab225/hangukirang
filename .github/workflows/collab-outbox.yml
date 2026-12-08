@@ -1,0 +1,86 @@
+# Claude 우편함: main이 아닌 브랜치에 collab/outbox/ 파일이 새로 들어오면
+# 그 내용을 Issue · PR 댓글이나 새 Issue로 한 번 보낸다. 라벨 목록도 맞춘다.
+# 저장소 기본 토큰만 쓴다(추가 비용 없음, 공개 저장소 Actions 무료).
+name: 협업 우편함
+
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - 'collab/outbox/**'
+      - 'collab/labels.json'
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: collab-outbox
+  cancel-in-progress: false
+
+jobs:
+  deliver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BEFORE: ${{ github.event.before }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 라벨 맞추기
+        run: |
+          set -euo pipefail
+          jq -c '.[]' collab/labels.json | while read -r l; do
+            gh label create "$(jq -r .name <<<"$l")" \
+              --color "$(jq -r .color <<<"$l")" \
+              --description "$(jq -r .description <<<"$l")" --force
+          done
+
+      - name: 새로 넣은 편지 보내기
+        run: |
+          set -euo pipefail
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            git fetch -q origin main
+            BASE=$(git merge-base origin/main HEAD)
+          else
+            BASE=$BEFORE
+          fi
+          mapfile -t FILES < <(git diff --name-only --diff-filter=A "$BASE" HEAD -- collab/outbox \
+            | grep -E '^collab/outbox/(issue|pr|new)-[^/]+\.md$' || true)
+          echo "보낼 편지 ${#FILES[@]}개"
+          if [ "${#FILES[@]}" -gt 5 ]; then
+            echo "::error::한 번에 5개를 넘게 보내려 해서 멈춤(무한 반복 방지). 아무것도 보내지 않았음."
+            exit 1
+          fi
+          SHORT=${GITHUB_SHA:0:7}
+          for f in "${FILES[@]}"; do
+            name=$(basename "$f" .md)
+            body=$(mktemp)
+            cat "$f" > "$body"
+            printf '\n\n---\n<sub>Claude 개발팀장 · collab/outbox 경유 · 커밋 %s · 브랜치 %s</sub>\n' "$SHORT" "$GITHUB_REF_NAME" >> "$body"
+            case "$name" in
+              issue-*)
+                n=$(cut -d- -f2 <<<"$name")
+                gh issue comment "$n" --body-file "$body"
+                echo "Issue #$n 댓글: $f" ;;
+              pr-*)
+                n=$(cut -d- -f2 <<<"$name")
+                gh pr comment "$n" --body-file "$body"
+                echo "PR #$n 댓글: $f" ;;
+              new-*)
+                title=$(head -1 "$f" | sed 's/^# *//')
+                labels=$(grep -oP '<!-- labels: \K[^>]*(?= -->)' "$f" | head -1 || true)
+                args=(--title "$title" --body-file "$body")
+                if [ -n "$labels" ]; then
+                  IFS=',' read -ra L <<<"$labels"
+                  for x in "${L[@]}"; do args+=(--label "$(echo "$x" | xargs)"); done
+                fi
+                gh issue create "${args[@]}"
+                echo "새 Issue: $f" ;;
+            esac
+          done
