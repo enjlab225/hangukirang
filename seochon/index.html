@@ -86,6 +86,7 @@ button:focus-visible,canvas:focus-visible{outline:2px solid var(--ivory);outline
 #bar #b-coin{font-variant-numeric:tabular-nums}
 #bar #b-coin svg{stroke:var(--coin)}
 #bar #b-map svg{stroke:var(--bar-map)}
+#bar #b-move[aria-expanded="true"]::after{content:"";position:absolute;left:14px;right:14px;bottom:5px;height:2px;border-radius:2px;background:var(--bar-map)}
 #bar #b-snd[aria-pressed="false"] .wave{display:none}
 #bar #b-snd[aria-pressed="true"] .mute{display:none}
 #coin-d{position:absolute;right:2px;top:3px;font-size:10.5px;font-style:normal;color:var(--coin);opacity:0;
@@ -214,6 +215,10 @@ button:focus-visible,canvas:focus-visible{outline:2px solid var(--ivory);outline
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 3.5l4-1.5 5 1.5 4-1.5v10l-4 1.5-5-1.5-4 1.5z"/><path d="M5.5 2v10M10.5 3.5v10"/></svg>
       <span>지도</span>
     </button>
+    <button id="b-move" type="button" aria-expanded="false" aria-label="이동 방법 고르기: 걷기, 뛰기, 따릉이 타기">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="9.6" cy="2.6" r="1.4"/><path d="M8.6 5.2L6.4 8.6l2.6 1.8-1 4M6.4 8.6l-3 1.2M8.8 5.4l2.4 2.4 2.4-.6M9 10.4l2.6 3.4"/></svg>
+      <span>이동</span>
+    </button>
     <button id="b-coin" type="button" aria-label="엽전 지갑 열기">
       <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><rect x="5.9" y="5.9" width="4.2" height="4.2"/></svg>
       <span><span id="coin-n">0</span>냥</span>
@@ -251,6 +256,7 @@ button:focus-visible,canvas:focus-visible{outline:2px solid var(--ivory);outline
 <script src="js/town19.js"></script>
 <script src="js/town20.js"></script>
 <script src="js/town21.js"></script>
+<script src="js/town22.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>
