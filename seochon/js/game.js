@@ -207,8 +207,8 @@ const P = {
   mx: 0, mz: -1, path: [], pathRun: false, pending: null, mode: 'free', seat: null, tw: null, after: null, keyT: 0,
   carry: 0, sit: 0, atTable: false, pick: 0, eat: 0, eatHit: false, eatFn: null, eatKind: '', wave: 0, stir: 0, stirA: 0, lastSafe: { x: D.spawn.x, z: D.spawn.z }
 };
-const busyCourse = S.courses && Object.keys(S.courses).some(k => S.courses[k].on || S.courses[k].food);   // 크루와 가던 길이면 그 자리에서 잇는다
-if ((S.order || S.meal || S.bags.length || busyCourse) && S.pos && inWalk(S.pos.x, S.pos.z)) {
+const busyCourse = S.courses && Object.keys(S.courses).some(k => S.courses[k].on || S.courses[k].food);   // 크루와 가던 길이거나 따릉이로 가던 중이면 그 자리에서 잇는다
+if ((S.order || S.meal || S.bags.length || busyCourse || S.bikeTrip) && S.pos && inWalk(S.pos.x, S.pos.z)) {
   P.x = S.pos.x; P.z = S.pos.z; P.h = S.pos.h || 0;
   const rid = indoorAt(P.x, P.z); if (rid) { P.x = IN[rid].origin.x + IN[rid].doorX; P.z = IN[rid].origin.z - .75; P.h = Math.PI; }   // 실내에서 새로고침하면 문 안쪽에 선다
   P.lastSafe = { x: P.x, z: P.z };

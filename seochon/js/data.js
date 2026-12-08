@@ -254,7 +254,7 @@ HG.data = {
     [ { id: 'find-palace',  kind: 'arrive', place: 'palace',  name: '경복궁 관람 입구 찾아가기', how: '지도에서 경복궁을 찾아 길 따라가기로 관람 입구까지 걸어가요', guide: 'palace' },
       { id: 'find-station', kind: 'arrive', place: 'station', name: '경복궁역 찾아가기',         how: '지도나 광장 이정표에서 경복궁역을 골라 걸어가요',            guide: 'station' } ],
     [ { id: 'snack', kind: 'bagBite',   name: '포장마차 간식 한입',      how: '광장 포장마차에서 붕어빵이나 군고구마를 사서 앉아 한입 먹어요',      guide: 'yamcart' },
-      { id: 'bike',  kind: 'bikeDone',  name: '따릉이로 광화문 두 바퀴', how: '하단 이동 → 따릉이 타기. 거치대에서 빌려 두 바퀴를 다 돌아요',      guide: 'bikes' },
+      { id: 'bike',  kind: 'bikeDone',  name: '따릉이 타고 다른 동네 가기', how: '하단 이동 → 따릉이 타기에서 갈 동네를 골라 20냥을 내고 타고 가요', guide: 'bikes' },
       { id: 'lunch', kind: 'lunchBite', name: '통인시장 도시락 한입',    how: '통인시장에서 반찬 세 가지 도시락을 사서 공동 식탁에서 한입 먹어요', guide: 'market' } ],
     [ { id: 'pouch-sejong', kind: 'pouch', pouch: 'sejong', name: '세종마을 복주머니 찾기', how: '경복궁역 모퉁이 세종마을 간판 뒤에 숨은 복주머니를 열어 봐요', guide: { x: -71.9, z: -.55 } },
       { id: 'pouch-market', kind: 'pouch', pouch: 'market', name: '통인시장 복주머니 찾기', how: '통인시장 도시락 선반 귀퉁이에 숨은 복주머니를 열어 봐요',     guide: 'market' },
@@ -325,6 +325,9 @@ HG.data = {
   /* 따릉따릉: 광장 가장자리를 지나는 초록 공공자전거(풍경 + 대여: 10냥에 두 바퀴). 게임 속 이름이고 실제 공공자전거가 아니다.
      길은 광장 서쪽·남쪽 가장자리만 쓴다: 광화문 정면, 궁 입구, 서촌 쪽(사직로) 길목은 비운다 */
   /* 대여: 값, 바퀴 수, 속도, 한 바퀴 길(광장 서쪽 길 → 북쪽 → 가운데 길 → 남쪽), 타고 내리는 자리(거치대 남쪽 앞) */
+  /* 따릉이로 이동(하단 이동 → 따릉이 타기): 걷다가 힘들면 지금 자리에서 동네를 골라 20냥에 20초씩 타고 간다. 20초 안에 못 닿으면 그 자리에서 멈추고
+     20냥 더 내고 계속 타거나 내려서 걷는다. speed 7이면 20초에 약 140(광화문 → 통인시장 한 번, 광화문 → 수성동계곡 두 번) */
+  bikeTravel: { price: 20, sec: 20, speed: 7, dests: ['plaza', 'palace', 'station', 'food', 'market', 'daeo', 'valley', 'anguk', 'bukchon'] },
   bikes: { name: '따릉이', rack: { x: -8.0, z: 47.4 },
     rental: { price: 10, laps: 2, speed: 3.4, home: { x: -7.6, z: 48.8 }, loop: [ { x: -6.2, z: 48.8 }, { x: -6.2, z: 46.2 }, { x: -7.2, z: 44.4 }, { x: -7.2, z: 13.8 }, { x: -3.6, z: 13.8 }, { x: -3.6, z: 48.8 }, { x: -6.2, z: 48.8 } ] },
     riders: [
@@ -352,7 +355,7 @@ HG.data = {
     { id: 'jogye',     realMap: true, x: 76.25, z: 18.4,  face: 'N', to: ['plaza', 'anguk', 'bukchon'],   arrow: ['↓', '↓', '↓'] }
   ],
   /* 지금 미리보기가 어느 판인지 지갑 맨 아래에 적는다 */
-  build: '2026-12-08 17:42 운영 반영: 오늘의 미션 · 장소 카드 · 경복궁역 이정표 · 전광판 네 장',
+  build: '2026-12-08 18:20 미리보기: 따릉이로 다른 동네 가기(20냥에 20초씩)',
   /* 간판만 있는 가게(준비 중). 이용 가능으로 바꾸려면 입장부터 퇴장까지 직접 확인한 뒤에만 */
   soonShops: ['서촌탕', '편의점24', '삶의네칸'],
   /* 한국이랑 야간 산책(경복궁 안, 게임 속 연출. 실제 행사 일정이 아니다): 흥례문·영제교 → 근정전 마당 → 서쪽 행각 → 경회루 연못가 → 출구 */
