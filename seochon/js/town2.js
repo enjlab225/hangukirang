@@ -161,20 +161,32 @@ function updateSkate(dt) {
 }
 
 /* ----- 전광판: 건물 한 면에서만, 소리 없이 천천히 바뀐다 ----- */
-const BB = D.billboard, bbC = document.createElement('canvas'); bbC.width = 512; bbC.height = 312; const bbX = bbC.getContext('2d'), bbT = new THREE.CanvasTexture(bbC);
+const BB = D.billboard, bbC = document.createElement('canvas'); bbC.width = 768; bbC.height = 432; /* 16:9 */ const bbX = bbC.getContext('2d'), bbT = new THREE.CanvasTexture(bbC);
 const bbM = new THREE.Mesh(new THREE.PlaneGeometry(BB.w, BB.h), new THREE.MeshBasicMaterial({ map: bbT })); bbM.position.set(BB.x, BB.y, BB.z); bbM.rotation.y = BB.yaw; plazaG.add(bbM);
 const bbF = W.part(plazaG, W.uBox, 0x23262b, BB.x - Math.sin(BB.yaw) * .08, BB.y, BB.z - Math.cos(BB.yaw) * .08, BB.w + .3, BB.h + .3, .12); bbF.rotation.y = BB.yaw;
 let bbI = -1, bbClock = 0, bbNow = null;
 const adList = () => BB.ads.filter(a => (!a.requires || D.regionsOpen[a.requires]) && (!a.night || X.isNight()));
-function drawAd(a) {
-  const x = bbX, w = 512, h = 312, t1 = a.shop ? D.partners[a.shop].signName : a.t1;
-  x.fillStyle = a.bg; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.08)'; x.fillRect(0, h - 54, w, 54);
+function drawText(a) {
+  const x = bbX, w = 768, h = 432, k = h / 312, t1 = a.shop ? D.partners[a.shop].signName : a.t1;
+  x.fillStyle = a.bg; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.08)'; x.fillRect(0, h - 54 * k, w, 54 * k);
   x.fillStyle = a.fg; x.textAlign = 'center'; x.textBaseline = 'middle';
-  let fs = 84; x.font = '800 ' + fs + 'px "Pretendard Variable", "Malgun Gothic", sans-serif'; while (x.measureText(t1).width > w - 60 && fs > 40) { fs -= 4; x.font = '800 ' + fs + 'px "Pretendard Variable", "Malgun Gothic", sans-serif'; } x.fillText(t1, w / 2, 106);
-  fs = 34; x.font = '600 ' + fs + 'px "Pretendard Variable", "Malgun Gothic", sans-serif'; while (x.measureText(a.t2).width > w - 44 && fs > 20) { fs -= 2; x.font = '600 ' + fs + 'px "Pretendard Variable", "Malgun Gothic", sans-serif'; } x.fillText(a.t2, w / 2, 196);
-  x.globalAlpha = .75; x.font = '500 20px "Pretendard Variable", "Malgun Gothic", sans-serif'; x.fillText(a.note || '한국이랑 동네 광고', w / 2, h - 27); x.globalAlpha = 1;   // note: 실제 행사 안내로 헷갈리지 않게 작은 글씨
+  let fs = 84 * k; x.font = '800 ' + fs + 'px "Pretendard Variable", "Malgun Gothic", sans-serif'; while (x.measureText(t1).width > w - 60 && fs > 40 * k) { fs -= 4; x.font = '800 ' + fs + 'px "Pretendard Variable", "Malgun Gothic", sans-serif'; } x.fillText(t1, w / 2, 106 * k);
+  fs = 34 * k; x.font = '600 ' + fs + 'px "Pretendard Variable", "Malgun Gothic", sans-serif'; while (x.measureText(a.t2).width > w - 44 && fs > 20 * k) { fs -= 2; x.font = '600 ' + fs + 'px "Pretendard Variable", "Malgun Gothic", sans-serif'; } x.fillText(a.t2, w / 2, 196 * k);
+  x.globalAlpha = .75; x.font = '500 ' + (20 * k) + 'px "Pretendard Variable", "Malgun Gothic", sans-serif'; x.fillText(a.note || '한국이랑 동네 광고', w / 2, h - 27 * k); x.globalAlpha = 1;   // note: 실제 행사 안내로 헷갈리지 않게 작은 글씨
+}
+/* 정지 시안(art)이 있는 광고: 사진과 글꼴이 준비되면 시안으로, 아직이면 글자판으로 그린다 */
+const artImg = {}, artReady = {};
+function artOf(a) {
+  const r = a.art; if (!r || !HG.adStill) return null;
+  if (!artImg[a.id]) { const im = artImg[a.id] = new Image(); im.decoding = 'async'; im.onload = () => HG.adStill.fonts(r).then(() => { artReady[a.id] = true; if (bbNow === a) drawAd(a); }); im.src = r.img; }
+  return artReady[a.id] ? artImg[a.id] : null;
+}
+function drawAd(a) {
+  const im = artOf(a);
+  if (im) HG.adStill.draw(bbX, 768, 432, a.art, im); else drawText(a);
   bbT.needsUpdate = true; bbNow = a;
 }
+api.adArt = () => !!(bbNow && artReady[bbNow.id]);
 function nextAd() { const l = adList(); bbI = (bbI + 1) % l.length; drawAd(l[bbI]); }
 nextAd(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (bbNow) drawAd(bbNow); });
 api.ad = () => bbNow; api.ads = adList; api.nextAd = nextAd;
