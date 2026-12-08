@@ -12,7 +12,7 @@ const THREE = G.THREE, W = G.W, P = G.P, S = G.S(), D = G.D, hooks = G.hooks, el
 const Z = 'pal3';
 let seed = 20261208; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const HUNT = D.palaceHunt;
-const GH = { x1: -72, x2: -23, z1: -120, z2: -72 }, GHI = { x1: -52, x2: -29, z1: -99.5, z2: -84.5 };   // 경회루 연못과 누각 터(피한다)
+const GH = { x1: (D.realMap && D.realMap.on && D.realMap.links) ? -58.4 : -72, x2: -23, z1: -120, z2: -72 }, GHI = { x1: -52, x2: -29, z1: -99.5, z2: -84.5 };   // 경회루 연못과 누각 터(피한다)
 const HY = { x: -2, z: -172, r: 11, isl: 4.4 };
 
 /* ---------- 박석: 한 장(4칸)에 판석 여러 줄. 위아래·좌우가 이어지게 그린다 ---------- */
@@ -63,7 +63,7 @@ function willow(x, z, s, toward) {
     W.put(Z, W.gBox(), WIL[(rnd() * WIL.length) | 0], bx, y0 - len / 2, bz, .07, len, .07, a, (rnd() - .5) * .1, 0);
   }
 }
-const WILLOWS = [[-17.8, -109, 1, -Math.PI / 2], [-17.8, -128, .95, -Math.PI / 2], [-58, -121.5, 1.1, Math.PI], [-72.5, -100, 1.05, Math.PI / 2], [-34.5, -71.1, .95, Math.PI],
+const WILLOWS = [[-17.8, -109, 1, -Math.PI / 2], [-17.8, -128, .95, -Math.PI / 2], [-58, -121.5, 1.1, Math.PI], [-55.2, -71.4, 1.0, Math.PI], [-34.5, -71.1, .95, Math.PI],
   [-13.5, -165, 1, Math.PI * .8], [9.5, -166, .95, -Math.PI * .8]];
 WILLOWS.forEach(w => willow(w[0], w[1], w[2], w[3]));
 

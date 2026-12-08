@@ -88,10 +88,12 @@ W.sign(G.outG, '율곡로 동쪽 · 이번 미리보기 범위 밖', EA.yulEnd +
 W.sign(G.outG, '← 안국동사거리 · 광화문', EA.yulEnd + .51, 1.72, 8.6, 'W', { w: 3.0, h: .34, bg: INK, fg: HANJI });
 /* 두 길의 끝: 화분 한 줄과 '여기까지' 표지(도착한 사람이 읽는 쪽). 돌아가는 길은 이정표를 누르거나 온 길로 */
 const gmg = D.walk.find(r => r.id === 'gmg'), ujg = D.walk.find(r => r.id === 'ujg');
+if (!R.links) {   // 길 잇기 판(town27.js)에서는 감고당길이 정독도서관 앞까지 이어진다
 for (let x = gmg.x1 + .45; x <= gmg.x2 - .3; x += 1.0) planter(x, gmg.z1 - .5);
 post(X0 - 1.2, gmg.z1 - .5, 2.3);
 W.sign(G.outG, '공원 북쪽 끝 · 이번 미리보기는 여기까지', X0 - 1.2, 2.12, gmg.z1 - .46, 'S', { w: 3.2, h: .34, bg: 0xf4ecd8, fg: 0x3b2a20 });
 W.sign(G.outG, '돌아가는 길: 뒤로 → 안국동사거리 → 광화문', X0 - 1.2, 1.74, gmg.z1 - .46, 'S', { w: 3.2, h: .32, bg: INK, fg: HANJI });
+}
 for (let x = ujg.x1 + .45; x <= ujg.x2 - .3; x += 1.0) planter(x, ujg.z2 + .5);
 post(X0 - 1.2, ujg.z2 + .5, 2.3);
 W.sign(G.outG, '조계사 일주문 앞 · 이번 미리보기는 여기까지', X0 - 1.2, 2.12, ujg.z2 + .46, 'N', { w: 3.2, h: .34, bg: 0xf4ecd8, fg: 0x3b2a20 });
