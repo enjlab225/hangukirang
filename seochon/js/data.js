@@ -213,6 +213,18 @@ HG.data = {
       { id: 'dogrun',  name: '광화문 강아지런과 생크림 빵', how: '우유통을 차고 한 바퀴 돌아 생크림 빵 먹기', ready: true, realMapOff: true }
     ]
   },
+  /* 오늘의 미션(town23.js): 한국 시간 날짜마다 칸마다 하나씩 세 개. 첫 칸은 들어오자마자 끝낼 수 있는 장소 찾기, 둘째 칸은 기존 체험 한 번, 셋째 칸은 동네 물건 찾기.
+     보상은 미션마다 reward냥, 같은 날 같은 미션은 엽전 장부 id('daily-날짜-미션')로 한 번만. need: 'realMap'이면 실측 지도에서만 고른다.
+     guide: 지갑의 '길 안내' 단추가 데려가는 곳(장소 id 또는 {x,z}) */
+  daily: { reward: 30, slots: [
+    [ { id: 'find-palace',  kind: 'arrive', place: 'palace',  name: '경복궁 관람 입구 찾아가기', how: '지도에서 경복궁을 찾아 길 따라가기로 관람 입구까지 걸어가요', guide: 'palace' },
+      { id: 'find-station', kind: 'arrive', place: 'station', name: '경복궁역 찾아가기',         how: '지도나 광장 이정표에서 경복궁역을 골라 걸어가요',            guide: 'station' } ],
+    [ { id: 'snack', kind: 'bagBite',   name: '포장마차 간식 한입',      how: '광장 포장마차에서 붕어빵이나 군고구마를 사서 앉아 한입 먹어요',      guide: 'yamcart' },
+      { id: 'bike',  kind: 'bikeDone',  name: '따릉이로 광화문 두 바퀴', how: '하단 이동 → 따릉이 타기. 거치대에서 빌려 두 바퀴를 다 돌아요',      guide: 'bikes' },
+      { id: 'lunch', kind: 'lunchBite', name: '통인시장 도시락 한입',    how: '통인시장에서 반찬 세 가지 도시락을 사서 공동 식탁에서 한입 먹어요', guide: 'market' } ],
+    [ { id: 'pouch-sejong', kind: 'pouch', pouch: 'sejong', name: '세종마을 복주머니 찾기', how: '경복궁역 모퉁이 세종마을 간판 뒤에 숨은 복주머니를 열어 봐요', guide: { x: -71.9, z: -.55 } },
+      { id: 'pouch-market', kind: 'pouch', pouch: 'market', name: '통인시장 복주머니 찾기', how: '통인시장 도시락 선반 귀퉁이에 숨은 복주머니를 열어 봐요',     guide: 'market' },
+      { id: 'real-sign', kind: 'realShop', need: 'realMap', name: '오래된 가게 간판 찾기', how: '토속촌 삼계탕·대오서점·영화루·효자베이커리 중 한 곳의 간판을 눌러 봐요', guide: 'tosok' } ] ] },
   /* 크루 코스: 리더를 눌러 합류 → 경유지를 순서대로 지나며 구간 도장 → 끝. 건너뛰면 찍히지 않는다. 중간에 떠나도 마지막 도장부터 잇는다.
      지금은 게임이 움직이는 크루(NPC)와 간다. 실제 친구와 같은 크루로 가는 것은 실시간 연결 뒤에 붙인다 */
   courses: {
@@ -306,7 +318,7 @@ HG.data = {
     { id: 'jogye',     realMap: true, x: 76.25, z: 18.4,  face: 'N', to: ['plaza', 'anguk', 'bukchon'],   arrow: ['↓', '↓', '↓'] }
   ],
   /* 지금 미리보기가 어느 판인지 지갑 맨 아래에 적는다 */
-  build: '2026-12-08 13:30 안국·송현 보행 동선(실제 지도 대조)',
+  build: '2026-12-08 16:10 오늘의 미션 세 개 · 엽전 보상',
   /* 간판만 있는 가게(준비 중). 이용 가능으로 바꾸려면 입장부터 퇴장까지 직접 확인한 뒤에만 */
   soonShops: ['서촌탕', '편의점24', '삶의네칸'],
   /* 한국이랑 야간 산책(경복궁 안, 게임 속 연출. 실제 행사 일정이 아니다): 흥례문·영제교 → 근정전 마당 → 서쪽 행각 → 경회루 연못가 → 출구 */

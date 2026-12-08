@@ -65,7 +65,7 @@ function useBag(t) {
     P.pick = 1; G.noise(.12, 1800, 1.2, .06); return; }   /* 손을 뻗어 봉투 입구를 연다(아래 update에서 접힌 윗부분이 젖혀진다) */
   if (bag.left <= 0) { G.hint('다 먹었어요. 일어나면 빈 봉투는 치워져요'); return; }
   P.eat = 1; P.eatHit = false; P.eatKind = 'hand'; G.hideHint(); eating = { t, bag }; { const lk = shopOf(bag.shop).look; bite.material = W.lam(lk ? lk.col[0] : 0xb5612a); bite.scale.set(lk ? lk.s[0] : .04, lk ? lk.s[1] : .034, lk ? Math.min(lk.s[2], .055) : .04); }
-  P.eatFn = () => { bag.left--; G.sfx.crunch(); syncBags(); if (bag.left <= 0) G.hint(S.bags.some(b => b.left > 0) ? '한 봉 다 먹었어요' : '잘 먹었습니다. 바닥을 누르면 일어나요', 4200); G.saveNow(); };
+  P.eatFn = () => { bag.left--; G.sfx.crunch(); syncBags(); G.emit('bagBite', bag); if (bag.left <= 0) G.hint(S.bags.some(b => b.left > 0) ? '한 봉 다 먹었어요' : '잘 먹었습니다. 바닥을 누르면 일어나요', 4200); G.saveNow(); };
 }
 /* 봉투 열기와 한 점 집기: 손과 음식이 따로 놀지 않게, 집은 한 점은 오른손에 붙어 입까지 간다 */
 let opening = null, eating = null;
@@ -323,7 +323,7 @@ hooks.update.push(dt => {
     const pts = route.pts; let moved = false;
     for (let i = Math.min(pts.length - 1, route.from + 6); i >= route.from; i--) if (Math.hypot(P.x - pts[i].x, P.z - pts[i].z) < 1.5) { route.from = i + 1; moved = true; break; }
     const e = pts[pts.length - 1];
-    if (Math.hypot(P.x - e.x, P.z - e.z) < 1.6) endRoute(route.note ? '' : placeName(route.place) + '에 도착했어요'); else if (moved) drawRoute();
+    if (Math.hypot(P.x - e.x, P.z - e.z) < 1.6) { const pl = route.place, inner = route.note; endRoute(inner ? '' : placeName(pl) + '에 도착했어요'); if (!inner) G.emit('arrive', pl); } else if (moved) drawRoute();   // arrive: 오늘의 미션(town23)이 듣는다
   }
 });
 HG.town.parts.forEach(f => f(G, api, { isNight, treeOn, setApply: f => { applyNight = f; }, kstNow, syncBags }));

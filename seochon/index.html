@@ -92,6 +92,8 @@ button:focus-visible,canvas:focus-visible{outline:2px solid var(--ivory);outline
 #coin-d{position:absolute;right:2px;top:3px;font-size:10.5px;font-style:normal;color:var(--coin);opacity:0;
   text-shadow:0 1px 2px rgba(0,0,0,.6)}
 #coin-d.show{animation:coinUp 1.8s ease-out}
+#bar .mbadge{position:absolute;left:6px;top:4px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:#c8402f;color:#fff;font-size:10px;line-height:15px;text-align:center;font-weight:700;pointer-events:none}
+#bar .mbadge[hidden]{display:none}
 @keyframes coinUp{0%{opacity:0;transform:translateY(5px)}15%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
 </style>
 <style>
@@ -196,6 +198,12 @@ button:focus-visible,canvas:focus-visible{outline:2px solid var(--ivory);outline
   #sheet .res h3{margin:0 0 2px;font-family:var(--f-display);font-weight:400;font-size:17px}
   #sheet .res p{font-size:13.5px;line-height:1.45}
   #sheet .stamps{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+  #sheet .daily{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+  #sheet .daily h3{margin:0 0 2px;font-family:var(--f-display);font-weight:400;font-size:16px}
+  #sheet .daily p{margin:4px 0;font-size:13px;line-height:1.45}
+  #sheet .daily .st{color:var(--coin)}
+  #sheet .daily .done{opacity:.75}
+  #sheet .daily button.mini{min-height:36px;margin-left:6px;padding:0 10px;font-size:12.5px;vertical-align:middle}
   #sheet .stamps h3{margin:0 0 2px;font-family:var(--f-display);font-weight:400;font-size:16px}
   #sheet .stamps p{margin:3px 0;font-size:13px;line-height:1.4}
   #sheet .stamps .st{color:var(--coin)}
@@ -257,6 +265,7 @@ button:focus-visible,canvas:focus-visible{outline:2px solid var(--ivory);outline
 <script src="js/town20.js"></script>
 <script src="js/town21.js"></script>
 <script src="js/town22.js"></script>
+<script src="js/town23.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

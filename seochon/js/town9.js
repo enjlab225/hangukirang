@@ -92,7 +92,7 @@ hooks.drive = dt => {
   P.path = []; P.pending = null; ride.k = Math.min(1, ride.k + dt / .45);
   const t = ride.ending ? HOME : LOOP[ride.i], dx = t.x - P.x, dz = t.z - P.z, d = Math.hypot(dx, dz);
   if (d < (ride.ending ? .15 : .5)) {
-    if (ride.ending) { P.h += clamp(G.angDiff(Math.PI, P.h), -dt * 5, dt * 5); ride.v = 0; if (Math.abs(G.angDiff(Math.PI, P.h)) < .08) endRide('두 바퀴를 다 탔어요. ' + BK.name + '을 거치대에 세웠어요'); P.speed = 0; return true; }
+    if (ride.ending) { P.h += clamp(G.angDiff(Math.PI, P.h), -dt * 5, dt * 5); ride.v = 0; if (Math.abs(G.angDiff(Math.PI, P.h)) < .08) { endRide('두 바퀴를 다 탔어요. ' + BK.name + '을 거치대에 세웠어요'); G.emit('bikeDone'); } P.speed = 0; return true; }
     ride.i++; if (ride.i >= LOOP.length) { ride.i = 0; ride.lap++; if (S.bike) { S.bike.lap = ride.lap; G.saveNow(); } G.renderCtx(); if (ride.lap >= RT.laps) ride.ending = true; else G.tone(1320, .08, 'sine', .05); }
   } else {
     const hh = Math.atan2(dx, dz), vT = ride.k < 1 ? 0 : Math.min(RT.speed, Math.max(.9, d * 1.6)); ride.v += clamp(vT - ride.v, -dt * 5, dt * 2.4);

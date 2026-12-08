@@ -205,7 +205,7 @@ const pouches = D.pouches.map(p => {
   return o;
 });
 function openPouch(o) {
-  if (o.t >= 0) return; o.t = 0; P.pick = 1; G.sfx.coin(); G.tone(2100, .08, 'triangle', .06, .05); G.tone(2650, .14, 'triangle', .05, .13);
+  if (o.t >= 0) return; o.t = 0; P.pick = 1; G.emit('pouch', o.p.id); G.sfx.coin(); G.tone(2100, .08, 'triangle', .06, .05); G.tone(2650, .14, 'triangle', .05, .13);
   if (!S.pouches[o.p.id]) { S.pouches[o.p.id] = Date.now(); if (G.grant('pouch-' + o.p.id, D.pouchReward)) G.coinDelta('+' + D.pouchReward); G.hint('복주머니를 찾았어요 · +' + D.pouchReward + '냥', 2600); G.saveNow(); }
 }
 const prevWallet = hooks.wallet;
