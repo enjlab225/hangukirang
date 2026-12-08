@@ -187,7 +187,9 @@ function drawRoute() {
 function follow(p) {
   if (G.indoor()) { G.hint('먼저 문으로 나간 뒤 다시 눌러요', 4000); return false; }
   let at = p.at, note = ''; const inP = G.inPalace(P.x, P.z), DIN = D.doors.find(d => d.id === 'palace-in'), DOUT = D.doors.find(d => d.id === 'palace-out');
-  if (p.inside === 'palace' && !inP) { at = { x: DIN.ax, z: DIN.az }; note = '관람 입구까지 걸어가요. 입구에서 관람을 고른 뒤 안쪽 이정표를 눌러요'; }
+  const FCa = api.forecourt && api.forecourt.on && api.forecourt.inFC(P.x, P.z) ? D.realMap.links.forecourt : null;   // 흥례문 앞마당(town28): 궁 안 장소는 흥례문, 바깥 장소는 광화문 쪽 문까지
+  if (FCa) { at = p.inside === 'palace' ? { x: FCa.x, z: FCa.z - 9.6 } : { x: FCa.x, z: FCa.z + 9.2 }; note = p.inside === 'palace' ? '흥례문 앞까지 걸어가요. 관람권이 있으면 흥례문을 눌러 들어가요' : '광화문 안쪽이에요. 광화문을 눌러 나간 뒤 다시 눌러요'; }
+  else if (p.inside === 'palace' && !inP) { at = { x: DIN.ax, z: DIN.az }; note = '관람 입구까지 걸어가요. 입구에서 관람을 고른 뒤 안쪽 이정표를 눌러요'; }
   else if (p.inside !== 'palace' && inP) { const ex = D.nightWalk.exit, a = { x: ex.x, z: ex.z + .85 }, b = { x: DOUT.ax, z: DOUT.az }; at = Math.hypot(P.x - a.x, P.z - a.z) < Math.hypot(P.x - b.x, P.z - b.z) ? a : b; note = '궁 안이에요. 나가는 곳까지 걸어가요. 나간 뒤 다시 눌러요'; }
   if (!G.findPath(P.x, P.z, at.x, at.z).length) { G.hint('여기서는 걸어갈 길이 이어져 있지 않아요. 입구로 바로 가기를 눌러요', 4600); return false; }
   G.hooks.manual.forEach(f => f('route'));   // 다른 자동 이동(크루 동행)은 푼다
@@ -229,7 +231,7 @@ function townMap() {
   D.places.forEach(p => { if (p.id === 'plaza' || p.nomap || (!mapDetail && !p.major) || p.at.x < V[0] + 3 || p.at.x > V[0] + V[2] - 3) return; add('circle', { cx: p.at.x, cy: p.at.z, r: LKm ? 5.5 : 2.4, class: p.state === 'soon' ? 'pin soon' : 'pin' }); const q = POS[p.id] || [0, 0], side = q[0];
     add('text', { x: p.at.x + side * 4.5 + (side ? 0 : p.id === 'table' ? 4 : p.id === 'market' ? 5 : 0), y: p.at.z + (side ? 2.4 : q[1] ? 10 : -4.5), 'text-anchor': side > 0 ? 'start' : side < 0 ? 'end' : 'middle' }, SHORT[p.id] || placeName(p)); });
   const me = P.seat ? { x: P.seat.ax, z: P.seat.az } : { x: P.x, z: P.z }, cx = x => clamp(x, V[0] + 4, V[0] + V[2] - 4), cz = z => clamp(z, V[1] + 4, V[1] + V[3] - 4);
-  if (!G.indoor() && !G.inPalace(me.x, me.z)) add('circle', { cx: cx(me.x), cy: cz(me.z), r: LKm ? 7 : 3, class: 'me' }); else if (G.indoor()) { const st = G.IN[G.indoor()].street; add('circle', { cx: cx(st.ax), cy: cz(st.az), r: 3, class: 'me' }); } else add('circle', { cx: cx(clamp(me.x, -50, 40)), cy: cz(me.z), r: 3, class: 'me' });
+  if (!G.indoor() && !G.inPalace(me.x, me.z)) add('circle', { cx: cx(me.x), cy: cz(me.z), r: LKm ? 7 : 3, class: 'me' }); else if (G.indoor()) { const st = G.IN[G.indoor()].street; add('circle', { cx: cx(st.ax), cy: cz(st.az), r: 3, class: 'me' }); } else add('circle', { cx: cx(clamp(me.x, -50, 40)), cy: cz(me.z > 100 ? -8 : me.z), r: 3, class: 'me' });
   return sv;
 }
 const stateTag = p => el('span', p.state === 'soon' ? 'tag soon' : 'tag open', p.state === 'soon' ? '준비 중' : '이용 가능');
