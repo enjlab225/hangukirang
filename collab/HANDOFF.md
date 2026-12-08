@@ -23,8 +23,7 @@
 | Claude가 Issue · PR 읽기 | 공개 GitHub API | 연결됨 |
 | Claude가 Issue · PR에 쓰기 | `collab/outbox/` 우편함 → GitHub Actions가 댓글 · Issue 작성 | 연결됨(이 브랜치에서 시험) |
 | Claude가 코드 올리기 | 작업 브랜치 push → Cloudflare 미리보기 자동 배포 | 연결됨 |
-| ChatGPT가 Issue · PR 읽기 | ChatGPT GitHub 연결(대표 계정) | ChatGPT 쪽 설정 필요 |
-| ChatGPT가 댓글 쓰기 | ChatGPT 쪽 GitHub 쓰기 권한(Codex 등) | ChatGPT 쪽 설정 필요. 그 전에는 대표가 ChatGPT 답을 댓글로 붙여 넣음 |
+| ChatGPT가 Issue · PR 읽기 · 쓰기 | ChatGPT Codex Connector 앱(저장소에 설치됨, Issue · PR · 코드 쓰기 권한) | 앱 연결 확인. Issue #2도 이 앱으로 작성됨. 댓글 왕복은 Issue #3에서 시험 중 |
 | 댓글로 Claude 깨우기 | `@claude` 댓글 → Claude GitHub Actions | 파일만 준비. 대표 승인과 토큰 등록 필요 |
 
 ## Claude 우편함 (`collab/outbox/`)
