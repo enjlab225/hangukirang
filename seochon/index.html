@@ -87,11 +87,24 @@ button:focus-visible,canvas:focus-visible{outline:2px solid var(--ivory);outline
 #bar #b-coin{font-variant-numeric:tabular-nums}
 #bar #b-coin svg{stroke:var(--coin)}
 #bar #b-map svg{stroke:var(--bar-map)}
+#bar #b-move[aria-expanded="true"]::after{content:"";position:absolute;left:14px;right:14px;bottom:5px;height:2px;border-radius:2px;background:var(--bar-map)}
 #bar #b-snd[aria-pressed="false"] .wave{display:none}
 #bar #b-snd[aria-pressed="true"] .mute{display:none}
 #coin-d{position:absolute;right:2px;top:3px;font-size:10.5px;font-style:normal;color:var(--coin);opacity:0;
   text-shadow:0 1px 2px rgba(0,0,0,.6)}
 #coin-d.show{animation:coinUp 1.8s ease-out}
+#bar .mbadge{position:absolute;left:6px;top:4px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:#c8402f;color:#fff;font-size:10px;line-height:15px;text-align:center;font-weight:700;pointer-events:none}
+#bar .mbadge[hidden]{display:none}
+  #sheet .res .en{margin:-2px 0 4px;font-size:13px;opacity:.85;letter-spacing:.01em}
+  #sheet .card{margin:6px 0;padding:8px 10px;border:1px solid var(--line);border-radius:12px}
+  #sheet .card p{margin:3px 0}
+  #sheet .card .kv b{font-weight:600;opacity:.9}
+  #sheet .tag.own{background:#3d5a80;color:#fff}
+  #sheet .tag.test{background:#c8402f;color:#fff}
+  #sheet .coupons{margin:4px 0}
+  #sheet .coupon{margin:6px 0;padding:8px 10px;border:1px dashed var(--coin);border-radius:12px}
+  #sheet .coupon .benefit{font-size:15px;font-weight:600;margin:4px 0}
+  #sheet .row a.ext{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);font-size:14px;color:inherit;text-decoration:none}
 @keyframes coinUp{0%{opacity:0;transform:translateY(5px)}15%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
 </style>
 <style>
@@ -196,6 +209,12 @@ button:focus-visible,canvas:focus-visible{outline:2px solid var(--ivory);outline
   #sheet .res h3{margin:0 0 2px;font-family:var(--f-display);font-weight:400;font-size:17px}
   #sheet .res p{font-size:13.5px;line-height:1.45}
   #sheet .stamps{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+  #sheet .daily{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+  #sheet .daily h3{margin:0 0 2px;font-family:var(--f-display);font-weight:400;font-size:16px}
+  #sheet .daily p{margin:4px 0;font-size:13px;line-height:1.45}
+  #sheet .daily .st{color:var(--coin)}
+  #sheet .daily .done{opacity:.75}
+  #sheet .daily button.mini{min-height:36px;margin-left:6px;padding:0 10px;font-size:12.5px;vertical-align:middle}
   #sheet .stamps h3{margin:0 0 2px;font-family:var(--f-display);font-weight:400;font-size:16px}
   #sheet .stamps p{margin:3px 0;font-size:13px;line-height:1.4}
   #sheet .stamps .st{color:var(--coin)}
@@ -214,6 +233,10 @@ button:focus-visible,canvas:focus-visible{outline:2px solid var(--ivory);outline
     <button id="b-map" type="button" aria-label="지도 열기">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 3.5l4-1.5 5 1.5 4-1.5v10l-4 1.5-5-1.5-4 1.5z"/><path d="M5.5 2v10M10.5 3.5v10"/></svg>
       <span>지도</span>
+    </button>
+    <button id="b-move" type="button" aria-expanded="false" aria-label="이동 방법 고르기: 걷기, 뛰기, 따릉이 타기">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="9.6" cy="2.6" r="1.4"/><path d="M8.6 5.2L6.4 8.6l2.6 1.8-1 4M6.4 8.6l-3 1.2M8.8 5.4l2.4 2.4 2.4-.6M9 10.4l2.6 3.4"/></svg>
+      <span>이동</span>
     </button>
     <button id="b-coin" type="button" aria-label="엽전 지갑 열기">
       <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><rect x="5.9" y="5.9" width="4.2" height="4.2"/></svg>
@@ -253,6 +276,10 @@ button:focus-visible,canvas:focus-visible{outline:2px solid var(--ivory);outline
 <script src="js/town19.js"></script>
 <script src="js/town20.js"></script>
 <script src="js/town21.js"></script>
+<script src="js/town22.js"></script>
+<script src="js/town23.js"></script>
+<script src="../shared/placecard.js"></script>
+<script src="js/town24.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

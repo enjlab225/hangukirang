@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<meta name="naver-site-verification" content="dc02358927060423b491804778a7a4199d61cd00" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>한국이랑</title>
@@ -24,8 +25,12 @@
 <p>걷고 싶은 동네를 골라 주세요</p>
 <div class="cities">
   <a class="city" href="seochon/">서촌이랑<small>서울 서촌</small></a>
-  <div class="city soon">대전이랑<small>준비 중</small></div>
+  <div class="city soon" id="dj">대전이랑<small>준비 중</small></div>
   <div class="city soon">강릉이랑<small>준비 중</small></div>
 </div>
+<script>
+/* 미리보기 주소에서만 대전이랑 뼈대 화면으로 이어 준다. 운영 주소에서는 그대로 '준비 중' */
+if (/^preview-|^localhost$|^127\.0\.0\.1$/.test(location.hostname)) { var d = document.getElementById('dj'), a = document.createElement('a'); a.className = 'city'; a.href = 'daejeon/'; a.innerHTML = '대전이랑<small>미리보기 · 준비 중</small>'; d.replaceWith(a); }
+</script>
 </body>
 </html>

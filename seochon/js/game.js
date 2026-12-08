@@ -26,7 +26,7 @@ const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) 
 const kstDay = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 let storageOK = true;
 function readSave() {
-  try { localStorage.setItem('__hg_t', '1'); localStorage.removeItem('__hg_t'); const raw = localStorage.getItem(D.storageKey); return raw ? JSON.parse(raw) : null; }
+  try { localStorage.setItem('__hg_t', '1'); localStorage.removeItem('__hg_t'); let raw = localStorage.getItem(D.storageKey); if (!raw) raw = (D.oldStorageKeys || []).map(k => localStorage.getItem(k)).find(Boolean) || null; return raw ? JSON.parse(raw) : null; }   // 예전 저장 이름(운영 첫 판)의 기록을 이어 읽는다. 다음 저장부터는 새 이름
   catch (e) { storageOK = false; return null; }
 }
 function writeSave() { if (!storageOK) return; try { localStorage.setItem(D.storageKey, JSON.stringify(S)); } catch (e) { storageOK = false; } }
@@ -709,7 +709,7 @@ function setDestination(x, z, pending) {
   if (!path.length) { const n = nearestIn(rectsOf(P.x, P.z).map(i => R[i]), x, z); path = n ? [{ x: n.x, z: n.z }] : []; }
   if (hooks.route) { const r = hooks.route(path); if (r) path = detour(P.x, P.z, r); }   // 구역 문을 거쳐 가야 하는 길(대여 구역). 문 쪽으로 꺾는 점을 넣은 뒤에도 포장마차는 돌아간다
   const L = pathLen(P.x, P.z, path);
-  P.path = path; P.pending = pending || null; P.pathRun = L > T.runDistance; P.pace = 0; P.auto = L > 14;   // 긴 이동 중에만 작은 '멈추기'를 보인다
+  P.path = path; P.pending = pending || null; P.pathRun = S.move === 'run' ? true : S.move === 'walk' ? false : L > T.runDistance;   /* 하단 '이동'에서 고른 걷기·뛰기(고르기 전에는 먼 길만 달린다) */ P.pace = 0; P.auto = L > 14;   // 긴 이동 중에만 작은 '멈추기'를 보인다
   if (infoSpot) { infoSpot = null; renderCtx(); }
   return path;
 }
@@ -804,7 +804,7 @@ function updatePlayer(dt) {
     P.path = []; P.pending = null; P.keyT += dt; if (infoSpot) { infoSpot = null; renderCtx(); }
     const fx = Math.sin(cam.yaw), fz = Math.cos(cam.yaw), rx = -fz, rz = fx;
     dirX = fx * ky + rx * kx; dirZ = fz * ky + rz * kx; const l = Math.hypot(dirX, dirZ); dirX /= l; dirZ /= l;   // 대각선도 같은 속도
-    want = P.keyT > T.keyRunAfterMs / 1000 ? T.runSpeed : T.walkSpeed; hasDir = true;
+    want = S.move === 'run' || (S.move !== 'walk' && P.keyT > T.keyRunAfterMs / 1000) ? T.runSpeed : T.walkSpeed; hasDir = true;
   } else {
     P.keyT = 0;
     while (P.path.length) {

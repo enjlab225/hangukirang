@@ -5,6 +5,7 @@ window.HG = window.HG || {};
 HG.data = {
   version: 1,
   storageKey: 'hangukirang.v1',
+  oldStorageKeys: ['hangugirang.v1'],   // 2026-12-07 운영 판의 저장 이름. 기록이 없을 때만 한 번 읽어 온다
 
   /* 조정 가능한 이동·카메라 수치 */
   tune: {
@@ -213,6 +214,51 @@ HG.data = {
       { id: 'dogrun',  name: '광화문 강아지런과 생크림 빵', how: '우유통을 차고 한 바퀴 돌아 생크림 빵 먹기', ready: true, realMapOff: true }
     ]
   },
+  /* 오늘의 미션(town23.js): 한국 시간 날짜마다 칸마다 하나씩 세 개. 첫 칸은 들어오자마자 끝낼 수 있는 장소 찾기, 둘째 칸은 기존 체험 한 번, 셋째 칸은 동네 물건 찾기.
+     보상은 미션마다 reward냥, 같은 날 같은 미션은 엽전 장부 id('daily-날짜-미션')로 한 번만. need: 'realMap'이면 실측 지도에서만 고른다.
+     guide: 지갑의 '길 안내' 단추가 데려가는 곳(장소 id 또는 {x,z}) */
+  /* 외국인용 장소 카드(한국어·영어). 주소·출구는 2026-12-08 공개 자료와 OpenStreetMap 대조(C:/hgtest/out/경복궁역_실측조사.md).
+     walk: 실제 걷는 길 안내 상태. 'checking'이면 확정 안내로 보여 주지 않는다(지도 앱 길찾기를 권한다).
+     game: 게임 속 이동이 실제 길과 다른 점. exp: 게임 안 체험(없으면 null) */
+  cards: {
+    station: { ko: '경복궁역', en: 'Gyeongbokgung Station', line: '3호선 327 · Line 3', addr: '서울 종로구 사직로 지하 130 (적선동)', addrEn: '130 Sajik-ro (underground), Jongno-gu, Seoul',
+      exits: [ ['2번 Exit 2', '자하문로 서쪽 인도 · 세종마을 음식문화거리, 통인시장 쪽'], ['3번 Exit 3', '자하문로 동쪽 · 다이소, 대림미술관(통의동) 쪽'], ['5번 Exit 5', '국립고궁박물관 앞 · 경복궁'] ],
+      exitNote: '출구 위치는 지도 자료 기준이에요. 역 안 표지 문구는 아직 직접 확인하지 못했어요',
+      walk: 'checking', game: '게임에서는 거리를 줄였고, 출구 자리와 횡단보도는 실제 지도와 맞추는 중이에요',
+      exp: '안내소 · 해치 길잡이에게 지도와 오늘의 관람 안내 묻기', map: '경복궁역 3호선' },
+    food: { ko: '세종마을 음식문화거리', en: 'Sejong Village Food Street', line: '옛 금천교시장 · 2011년 이름', addr: '서울 종로구 자하문로1길 일대 (체부동)', addrEn: 'Jahamun-ro 1-gil, Chebu-dong, Jongno-gu, Seoul',
+      exits: [ ['경복궁역 2번 Exit 2', '자하문로를 따라 북쪽으로 몇 걸음, 첫 왼쪽 골목(자하문로1길)'] ],
+      walk: 'checking', game: '지금 게임에서는 역 모퉁이에서 바로 서쪽으로 들어가요. 실제 순서(2번 출구 북쪽 첫 골목)로 맞추는 중이에요',
+      exp: null, map: '세종마을 음식문화거리' },
+    market: { ko: '통인시장', en: 'Tongin Market', line: '골목 시장 · 엽전 도시락', addr: '서울 종로구 자하문로15길 18', addrEn: '18 Jahamun-ro 15-gil, Jongno-gu, Seoul',
+      exits: [ ['경복궁역 2번 Exit 2', '자하문로를 따라 북쪽으로 약 550m, 왼쪽 자하문로15길로. 걸어서 8분쯤'] ],
+      walk: 'checking', game: '게임에서는 거리를 줄였어요. 골목 순서는 실제 지도와 맞추는 중이에요',
+      exp: '엽전 도시락: 반찬 세 가지를 골라 공동 식탁에서 먹기(게임 속 엽전, 실제 값 아님)', map: '통인시장' }
+  },
+  /* 가게 카드: 가게 이름 · 위치 · 체험 여부 · 쿠폰. 지도 검색 결과와 가게 상태 목록에서 보인다.
+     own: 운영자 자체 사업(제휴·광고와 구분). link는 주소·링크를 확인한 뒤에만 넣는다(null이면 '연결 전') */
+  shopCards: {
+    market:   { exp: '엽전 도시락 · 공동 식탁', coupons: ['test-market'] },
+    tosok:    { exp: null }, daeo: { exp: null }, yeonghwa: { exp: null }, hyoja: { exp: null }, daiso: { exp: null },
+    gallery:  { exp: null }, joyongsa: { exp: null },
+    saju:     { own: true, intro: '운영자가 직접 하는 사주 풀이 가게예요(자체 사업). 게임 속 가게 자리는 주소를 확인한 뒤 열어요', link: null }
+  },
+  /* 쿠폰: 제공처 · 혜택 · 기간 · 조건 · 사용 방법.
+     test: true는 미리보기 주소에서만 '테스트용'으로 보인다(운영 주소에서는 숨김).
+     실제 쿠폰은 test: false, confirmed: true(제휴 확인) 둘 다일 때만 보인다 */
+  coupons: [
+    { id: 'test-market', shop: 'market', test: true, by: '한국이랑 (테스트)', benefit: '엽전 도시락 반찬 한 칸 더 (게임 속)', from: '2026-12-08', to: '2026-12-31',
+      cond: '미리보기에서 흐름을 확인하는 쿠폰이에요. 실제 통인시장 가게에서는 쓸 수 없어요', how: '지도에서 통인시장 → 가게 카드 → 혜택 보기까지만 확인해요' }
+  ],
+  daily: { reward: 30, slots: [
+    [ { id: 'find-palace',  kind: 'arrive', place: 'palace',  name: '경복궁 관람 입구 찾아가기', how: '지도에서 경복궁을 찾아 길 따라가기로 관람 입구까지 걸어가요', guide: 'palace' },
+      { id: 'find-station', kind: 'arrive', place: 'station', name: '경복궁역 찾아가기',         how: '지도나 광장 이정표에서 경복궁역을 골라 걸어가요',            guide: 'station' } ],
+    [ { id: 'snack', kind: 'bagBite',   name: '포장마차 간식 한입',      how: '광장 포장마차에서 붕어빵이나 군고구마를 사서 앉아 한입 먹어요',      guide: 'yamcart' },
+      { id: 'bike',  kind: 'bikeDone',  name: '따릉이로 광화문 두 바퀴', how: '하단 이동 → 따릉이 타기. 거치대에서 빌려 두 바퀴를 다 돌아요',      guide: 'bikes' },
+      { id: 'lunch', kind: 'lunchBite', name: '통인시장 도시락 한입',    how: '통인시장에서 반찬 세 가지 도시락을 사서 공동 식탁에서 한입 먹어요', guide: 'market' } ],
+    [ { id: 'pouch-sejong', kind: 'pouch', pouch: 'sejong', name: '세종마을 복주머니 찾기', how: '경복궁역 모퉁이 세종마을 간판 뒤에 숨은 복주머니를 열어 봐요', guide: { x: -71.9, z: -.55 } },
+      { id: 'pouch-market', kind: 'pouch', pouch: 'market', name: '통인시장 복주머니 찾기', how: '통인시장 도시락 선반 귀퉁이에 숨은 복주머니를 열어 봐요',     guide: 'market' },
+      { id: 'real-sign', kind: 'realShop', need: 'realMap', name: '오래된 가게 간판 찾기', how: '토속촌 삼계탕·대오서점·영화루·효자베이커리 중 한 곳의 간판을 눌러 봐요', guide: 'tosok' } ] ] },
   /* 크루 코스: 리더를 눌러 합류 → 경유지를 순서대로 지나며 구간 도장 → 끝. 건너뛰면 찍히지 않는다. 중간에 떠나도 마지막 도장부터 잇는다.
      지금은 게임이 움직이는 크루(NPC)와 간다. 실제 친구와 같은 크루로 가는 것은 실시간 연결 뒤에 붙인다 */
   courses: {
@@ -292,7 +338,7 @@ HG.data = {
   /* 이정표: 누르면 하단에 갈 곳이 뜨고, 고르면 실제 보행로를 따라 입구까지 걸어간다. face는 글자가 보이는 쪽(S 남쪽, E 동쪽) */
   signposts: [
     { id: 'plaza',   x: -6.4,  z: 38.6, face: 'S', to: ['palace', 'station', 'market', 'anguk'], arrow: ['↑', '←', '←', '→'] },
-    { id: 'station', x: -62.6, z: 1.2,  face: 'E', to: ['market', 'gallery', 'plaza'],   arrow: ['→', '→', '↓'] },
+    { id: 'station', x: -62.6, z: 1.2,  face: 'E', to: ['food', 'market', 'gallery', 'plaza'],   arrow: ['↑', '→', '→', '↓'] },   // 서쪽을 보고 읽는다: 정면 음식문화거리, 오른쪽(북) 자하문로 → 통인시장
     { id: 'palace',  x: -2.4,  z: -28.6, face: 'S', to: ['ghru', 'gjj'],                  arrow: ['↑', '↑'] },
     /* 궁 안 고정 이정표(발자국 대신): 근정전 마당과 경회루 연못가에서 다음 볼거리와 광화문 출구를 가리킨다 */
     { id: 'pgjj',    x: 2.7,   z: -52.4, face: 'S', to: ['ghru', 'pexit'],               arrow: ['←', '↓'] },
@@ -306,7 +352,7 @@ HG.data = {
     { id: 'jogye',     realMap: true, x: 76.25, z: 18.4,  face: 'N', to: ['plaza', 'anguk', 'bukchon'],   arrow: ['↓', '↓', '↓'] }
   ],
   /* 지금 미리보기가 어느 판인지 지갑 맨 아래에 적는다 */
-  build: '2026-12-08 13:30 안국·송현 보행 동선(실제 지도 대조)',
+  build: '2026-12-08 17:42 운영 반영: 오늘의 미션 · 장소 카드 · 경복궁역 이정표 · 전광판 네 장',
   /* 간판만 있는 가게(준비 중). 이용 가능으로 바꾸려면 입장부터 퇴장까지 직접 확인한 뒤에만 */
   soonShops: ['서촌탕', '편의점24', '삶의네칸'],
   /* 한국이랑 야간 산책(경복궁 안, 게임 속 연출. 실제 행사 일정이 아니다): 흥례문·영제교 → 근정전 마당 → 서쪽 행각 → 경회루 연못가 → 출구 */
@@ -630,11 +676,11 @@ HG.data = {
   places: [
     { id: 'gallery', major: true, name: '대림미술관', keys: ['대림미술관', '미술관', '통의동', '자하문로4길', '전시'], desc: '자하문로4길 21(통의동). 게임에서는 건물 겉모습과 간판만 있어요. 전시 일정은 미술관 공식 안내를 확인하세요', at: { x: -56, z: -23.4, h: Math.PI },
       real: { name: '대림미술관', text: '실제 대림미술관은 서울 종로구 자하문로4길 21(통의동). 경복궁역 3번 출구에서 자하문로를 따라 북쪽으로 가다 자하문로4길로 오른쪽(동쪽)으로 들어가요.' } },
-    { id: 'market', major: true, name: '통인시장', keys: ['통인시장', '시장', '도시락', '반찬', '닭강정', '떡볶이', '포장'], desc: '반찬 세 가지 도시락 10냥, 닭강정 포장 8냥', at: { x: -74.5, z: -45, h: -Math.PI / 2 },
-      real: { name: '통인시장', text: '실제 통인시장은 서울 종로구 자하문로15길 18. 경복궁역 2번 출구에서 걸어서 5분쯤, 길 왼편이에요.' } },
+    { id: 'market', major: true, name: '통인시장', keys: ['통인시장', '시장', '도시락', '반찬', '닭강정', '떡볶이', '포장', 'Tongin Market', 'market'], desc: '반찬 세 가지 도시락 10냥, 닭강정 포장 8냥', at: { x: -74.5, z: -45, h: -Math.PI / 2 },
+      real: { name: '통인시장', text: '실제 통인시장은 서울 종로구 자하문로15길 18. 경복궁역 2번 출구에서 자하문로를 따라 북쪽으로 약 550m(걸어서 8분쯤), 길 왼편이에요.' } },
     { id: 'table', name: '공동 식탁', keys: ['식탁', '공동 식탁', '앉'], desc: '사 온 음식을 펼쳐 놓고 먹는 자리', at: { x: -99, z: -45, h: -Math.PI / 2 } },
     { id: 'chinese', partner: 'chinese', keys: ['중국집', '짜장면', '짬뽕', '탕수육', '영화루'], desc: '짜장면 10냥. 면은 직접 비벼요', at: { x: -100.68, z: -0.85, h: Math.PI } },
-    { id: 'palace', major: true, name: '경복궁 관람 입구', keys: ['경복궁', '궁', '고궁', '관람', '야간', '근정전', '경회루', '산책'], desc: '관람 입구에서 낮 관람과 야간 산책을 골라요. 야간 산책은 게임 속 연출이에요(실제 행사 일정이 아니에요)', at: { x: 0, z: -3.2, h: Math.PI },
+    { id: 'palace', major: true, name: '경복궁 관람 입구', keys: ['경복궁', '궁', '고궁', '관람', '야간', '근정전', '경회루', '산책', 'Gyeongbokgung Palace', 'palace'], desc: '관람 입구에서 낮 관람과 야간 산책을 골라요. 야간 산책은 게임 속 연출이에요(실제 행사 일정이 아니에요)', at: { x: 0, z: -3.2, h: Math.PI },
       real: { name: '경복궁', text: '실제 경복궁은 서울 종로구 사직로 161. 표 확인은 흥례문에서 해요. 실제 야간 관람은 기간이 정해져 있으니 공식 안내를 확인하세요.' } },
     { id: 'caramel', partner: 'caramel', keys: ['카라멜커피', '카페', '커피', '라떼', '휘핑라떼', '에코백'], desc: '', at: { x: -93.18, z: 7.6, h: 0 } },
     { id: 'maru', partner: 'maru', keys: ['서촌 마루', '마루', '한옥', '한옥체험', '차', '소반'], desc: '대문을 열고 들어가 마루에 앉아 차 한 잔. 시장 포장을 가져와 먹어도 돼요', at: { x: -131.5, z: -71.2, h: Math.PI } },
@@ -659,7 +705,9 @@ HG.data = {
     { id: 'pexit', nomap: true, inside: 'palace', name: '광화문 출구', keys: ['출구', '나가는 곳', '광화문 출구'], desc: '경복궁 관람 입구 옆 나가는 곳. 나가면 광화문 앞이에요', at: { x: 2.5, z: -25.3, h: Math.PI / 2 } },
     { id: 'gjj', nomap: true, inside: 'palace', name: '근정전 마당', keys: ['근정전', '품계석'], desc: '경복궁 안 근정전 앞마당', at: { x: 0, z: -60, h: Math.PI } },
     { id: 'plaza', name: '광화문광장', keys: ['광화문', '광장', '스케이트', '트리', '전광판'], desc: '겨울 스케이트장과 동네 전광판', at: { x: 0, z: 40, h: Math.PI } },
-    { id: 'station', major: true, name: '경복궁역', keys: ['경복궁역', '역', '안내소', '해치', '출구', '2번 출구', '3번 출구'], desc: '사직로와 자하문로가 만나는 모퉁이. 2번 출구(자하문로 서쪽)로 나와 북쪽으로 가면 통인시장, 3번 출구 쪽이 통의동', at: { x: -55.4, z: 3.4, h: -Math.PI / 2 } },   /* 도착하면 크루·안내소가 앞쪽에 보이는 자리 */
+    { id: 'station', major: true, name: '경복궁역', keys: ['경복궁역', '역', '안내소', '해치', '출구', '2번 출구', '3번 출구', 'Gyeongbokgung Station', 'station', 'subway'], desc: '사직로와 자하문로가 만나는 모퉁이. 2번 출구(자하문로 서쪽)로 나와 북쪽으로 가면 통인시장, 3번 출구 쪽이 통의동', at: { x: -55.4, z: 3.4, h: -Math.PI / 2 } },   /* 도착하면 크루·안내소가 앞쪽에 보이는 자리 */
+    { id: 'food', major: true, name: '세종마을 음식문화거리', keys: ['음식문화거리', '세종마을', '먹자골목', '금천교시장', '자하문로1길', 'Sejong Village Food Street', 'food street'], desc: '경복궁역 2번 출구 쪽 골목 식당가. 게임 속 골목 가게는 실제 가게가 아니에요', at: { x: -72.5, z: 3.5, h: -Math.PI / 2 } },
+    { id: 'saju', own: true, state: 'soon', nomap: true, name: '종로할배 사주', keys: ['종로할배', '사주', '사주풀이', '운세', 'saju', 'fortune'], desc: '자체 운영 가게. 주소를 확인하기 전이라 지도 자리와 길 안내는 아직 없어요' },
     /* 실측 지도 미리보기에서 더한 실제 장소(겉모습·간판만. 조사표는 seochon/RESEARCH.md) */
     { id: 'hyw', nomap: true, inside: 'palace', name: '향원정 연못가', keys: ['향원정', '취향교', '건청궁', '연못'], desc: '경복궁 북쪽 연못 가운데 육각 정자. 경회루 동쪽 물가길을 따라 북쪽으로. 정자와 취향교는 특별관람 때만 들어가요', at: { x: -2, z: -157.8, h: Math.PI } },
     { id: 'anguk', major: true, name: '안국역', keys: ['안국역', '안국', '율곡로', '3호선'], desc: '율곡로 동쪽 끝. 6번 출구 쪽 우정국로로 내려가면 조계사, 2번 출구 쪽 북촌로로 올라가면 북촌', at: { x: 90, z: 3.5, h: Math.PI / 2 },

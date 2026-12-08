@@ -28,7 +28,7 @@ function facade(o) {
   const front = at(0, -1.3), pl = shopInfo(o.id);
   G.addThing({ id: 'real:' + o.id, label: o.name, aria: o.name + ' 간판 보기', x: at(-w * .26, 0).x, z: at(-w * .26, 0).z, ringY: .04, ringR: .45, hitY: 1.2, hit: [1.4, 2.4, 1.4], labelY: 2.4, reach: 10, solid: true,
     ax: front.x, az: front.z, ah: F === 'E' ? -Math.PI / 2 : F === 'W' ? Math.PI / 2 : Math.PI, enabled: () => true,
-    act: () => G.hint(o.name + ' · ' + (pl ? pl.desc : '게임에서는 겉모습과 간판만 있어요'), 6200) });
+    act: () => { G.hint(o.name + ' · ' + (pl ? pl.desc : '게임에서는 겉모습과 간판만 있어요'), 6200); G.emit('realShop', o.id); } });
 }
 R.shops.forEach(facade);
 

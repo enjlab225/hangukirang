@@ -65,7 +65,7 @@ function useBag(t) {
     P.pick = 1; G.noise(.12, 1800, 1.2, .06); return; }   /* 손을 뻗어 봉투 입구를 연다(아래 update에서 접힌 윗부분이 젖혀진다) */
   if (bag.left <= 0) { G.hint('다 먹었어요. 일어나면 빈 봉투는 치워져요'); return; }
   P.eat = 1; P.eatHit = false; P.eatKind = 'hand'; G.hideHint(); eating = { t, bag }; { const lk = shopOf(bag.shop).look; bite.material = W.lam(lk ? lk.col[0] : 0xb5612a); bite.scale.set(lk ? lk.s[0] : .04, lk ? lk.s[1] : .034, lk ? Math.min(lk.s[2], .055) : .04); }
-  P.eatFn = () => { bag.left--; G.sfx.crunch(); syncBags(); if (bag.left <= 0) G.hint(S.bags.some(b => b.left > 0) ? '한 봉 다 먹었어요' : '잘 먹었습니다. 바닥을 누르면 일어나요', 4200); G.saveNow(); };
+  P.eatFn = () => { bag.left--; G.sfx.crunch(); syncBags(); G.emit('bagBite', bag); if (bag.left <= 0) G.hint(S.bags.some(b => b.left > 0) ? '한 봉 다 먹었어요' : '잘 먹었습니다. 바닥을 누르면 일어나요', 4200); G.saveNow(); };
 }
 /* 봉투 열기와 한 점 집기: 손과 음식이 따로 놀지 않게, 집은 한 점은 오른손에 붙어 입까지 간다 */
 let opening = null, eating = null;
@@ -241,8 +241,10 @@ function statusList(pick) {
 function resultBlock(p) {
   const b = el('div', 'res'), h3 = el('h3', '', placeName(p) + ' '); h3.appendChild(stateTag(p)); b.appendChild(h3);
   const g = el('p'); g.appendChild(el('span', 'tag game', '한국이랑 안')); g.appendChild(document.createTextNode(' ' + p.desc)); b.appendChild(g);
-  if (p.real) { const r = el('p'); r.appendChild(el('span', 'tag real', '실제 장소')); r.appendChild(document.createTextNode(' ' + p.real.text)); b.appendChild(r); }
-  const row = el('div', 'row'); row.appendChild(btn('', '길 따라가기', () => { G.closeSheet(); follow(p); })); row.appendChild(btn('', '입구로 바로 가기', () => { G.closeSheet(); jump(p); })); b.appendChild(row);
+  if (p.real && !(api.card && api.card.has(p))) { const r = el('p'); r.appendChild(el('span', 'tag real', '실제 장소')); r.appendChild(document.createTextNode(' ' + p.real.text)); b.appendChild(r); }
+  const row = el('div', 'row'); if (p.at) { row.appendChild(btn('', '길 따라가기', () => { G.closeSheet(); follow(p); })); row.appendChild(btn('', '입구로 바로 가기', () => { G.closeSheet(); jump(p); })); }
+  if (api.card) api.card.decorate(p, b, row);   // 한영 장소 카드 · 가게 카드 · 쿠폰(town24)
+  b.appendChild(row);
   return b;
 }
 hooks.sheet = sheet => {
@@ -282,7 +284,7 @@ hooks.sheet = sheet => {
   const form = el('div', 'find'); inp = el('input'); inp.type = 'search'; inp.placeholder = '어디로 갈까요? 예: 미술관'; inp.setAttribute('aria-label', '장소 검색'); inp.autocomplete = 'off'; inp.enterKeyHint = 'search';
   inp.addEventListener('input', () => render(inp.value.trim())); inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') inp.blur(); if (e.key === 'Escape') G.closeSheet(); });
   form.appendChild(inp);
-  const quick = el('div', 'quick'); ['통인시장', '경복궁', '크루', '운동화'].forEach(k => quick.appendChild(btn('', k, () => { inp.value = k; render(k); })));
+  const quick = el('div', 'quick'); ['경복궁역', '음식문화거리', '통인시장', '경복궁', '크루', '운동화'].forEach(k => quick.appendChild(btn('', k, () => { inp.value = k; render(k); })));
   sheet.appendChild(form); sheet.appendChild(quick); sheet.appendChild(body); render('');
   api.type = q => { inp.value = q; render(q); };
 };
@@ -323,7 +325,7 @@ hooks.update.push(dt => {
     const pts = route.pts; let moved = false;
     for (let i = Math.min(pts.length - 1, route.from + 6); i >= route.from; i--) if (Math.hypot(P.x - pts[i].x, P.z - pts[i].z) < 1.5) { route.from = i + 1; moved = true; break; }
     const e = pts[pts.length - 1];
-    if (Math.hypot(P.x - e.x, P.z - e.z) < 1.6) endRoute(route.note ? '' : placeName(route.place) + '에 도착했어요'); else if (moved) drawRoute();
+    if (Math.hypot(P.x - e.x, P.z - e.z) < 1.6) { const pl = route.place, inner = route.note; endRoute(inner ? '' : placeName(pl) + '에 도착했어요'); if (!inner) G.emit('arrive', pl); } else if (moved) drawRoute();   // arrive: 오늘의 미션(town23)이 듣는다
   }
 });
 HG.town.parts.forEach(f => f(G, api, { isNight, treeOn, setApply: f => { applyNight = f; }, kstNow, syncBags }));
