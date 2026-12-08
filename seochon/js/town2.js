@@ -170,9 +170,9 @@ function drawAd(a) {
   const x = bbX, w = 512, h = 312, t1 = a.shop ? D.partners[a.shop].signName : a.t1;
   x.fillStyle = a.bg; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.08)'; x.fillRect(0, h - 54, w, 54);
   x.fillStyle = a.fg; x.textAlign = 'center'; x.textBaseline = 'middle';
-  let fs = 84; x.font = fs + 'px Jua, "Gowun Dodum", sans-serif'; while (x.measureText(t1).width > w - 60 && fs > 40) { fs -= 4; x.font = fs + 'px Jua, "Gowun Dodum", sans-serif'; } x.fillText(t1, w / 2, 106);
-  fs = 34; x.font = fs + 'px "Gowun Dodum", Jua, sans-serif'; while (x.measureText(a.t2).width > w - 44 && fs > 20) { fs -= 2; x.font = fs + 'px "Gowun Dodum", Jua, sans-serif'; } x.fillText(a.t2, w / 2, 196);
-  x.globalAlpha = .75; x.font = '20px "Gowun Dodum", sans-serif'; x.fillText(a.note || '한국이랑 동네 광고', w / 2, h - 27); x.globalAlpha = 1;   // note: 실제 행사 안내로 헷갈리지 않게 작은 글씨
+  let fs = 84; x.font = '800 ' + fs + 'px "Pretendard Variable", "Malgun Gothic", sans-serif'; while (x.measureText(t1).width > w - 60 && fs > 40) { fs -= 4; x.font = '800 ' + fs + 'px "Pretendard Variable", "Malgun Gothic", sans-serif'; } x.fillText(t1, w / 2, 106);
+  fs = 34; x.font = '600 ' + fs + 'px "Pretendard Variable", "Malgun Gothic", sans-serif'; while (x.measureText(a.t2).width > w - 44 && fs > 20) { fs -= 2; x.font = '600 ' + fs + 'px "Pretendard Variable", "Malgun Gothic", sans-serif'; } x.fillText(a.t2, w / 2, 196);
+  x.globalAlpha = .75; x.font = '500 20px "Pretendard Variable", "Malgun Gothic", sans-serif'; x.fillText(a.note || '한국이랑 동네 광고', w / 2, h - 27); x.globalAlpha = 1;   // note: 실제 행사 안내로 헷갈리지 않게 작은 글씨
   bbT.needsUpdate = true; bbNow = a;
 }
 function nextAd() { const l = adList(); bbI = (bbI + 1) % l.length; drawAd(l[bbI]); }
