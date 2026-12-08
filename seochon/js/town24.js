@@ -18,26 +18,11 @@ function couponsOf(id) {
   const ids = (SHOPS[id] && SHOPS[id].coupons) || [], d = kday();
   return COUPONS.filter(c => ids.indexOf(c.id) >= 0 && (c.test ? PREVIEW : c.confirmed === true) && (!c.to || d <= c.to) && (!c.from || d >= c.from));
 }
-function line(label, text, cls) { const p = el('p', cls || 'kv'); p.appendChild(el('b', '', label + ' ')); p.appendChild(document.createTextNode(text)); return p; }
-function mapLink(label, url) { const a = el('a', 'ext', label); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; }
+const HC = window.HGCard, line = HC.line, mapLink = HC.link;   // 공용 카드(shared/placecard.js). 대전이랑도 같이 쓴다
 
 /* 장소 카드 */
 function placeCard(p, c, b, row) {
-  const en = el('p', 'en', c.en + (c.line ? ' · ' + c.line : '')); en.lang = 'en'; b.insertBefore(en, b.children[1] || null);
-  const box = el('div', 'card');
-  box.appendChild(line('주소 Address', c.addr));
-  const ae = el('p', 'small', c.addrEn); ae.lang = 'en'; box.appendChild(ae);
-  c.exits.forEach(x => box.appendChild(line('출구 ' + x[0], x[1])));
-  if (c.exitNote) box.appendChild(el('p', 'small', c.exitNote));
-  box.appendChild(line('게임 체험 In-game', c.exp ? '있어요 · ' + c.exp : '없어요 · 겉모습과 간판만 있어요'));
-  const w = el('p', 'kv'); w.appendChild(el('span', c.walk === 'ok' ? 'tag open' : 'tag soon', c.walk === 'ok' ? '실제 걷는 길' : '실제 걷는 길 · 확인 중'));
-  w.appendChild(document.createTextNode(c.walk === 'ok' ? ' 위 출구에서 이 순서로 걸어가요' : ' 지도 앱과 대조하는 중이라 확정 안내가 아니에요. 실제로 갈 때는 아래 지도 앱 길찾기를 쓰세요. Real walking route is being verified: please use a map app.'));
-  box.appendChild(w);
-  const g = el('p', 'kv'); g.appendChild(el('span', 'tag game', '게임 속 이동')); g.appendChild(document.createTextNode(' ' + c.game + '. 게임 길은 실제 거리·시간과 달라요')); box.appendChild(g);
-  b.appendChild(box);
-  const q = encodeURIComponent(c.map || c.ko);
-  row.appendChild(mapLink('구글 지도 Google Maps', 'https://www.google.com/maps/search/?api=1&query=' + q));
-  row.appendChild(mapLink('네이버 지도', 'https://map.naver.com/p/search/' + q));
+  const k = HC.place(c); b.insertBefore(k.en, b.children[1] || null); b.appendChild(k.box); k.links.forEach(a => row.appendChild(a));
 }
 /* 가게 카드 · 쿠폰 */
 function shopCard(p, s, b, row) {
