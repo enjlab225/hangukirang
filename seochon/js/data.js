@@ -184,7 +184,41 @@ HG.data = {
     { id: 'mb1', kind: 'bench', own: true, ns: true, inner: true, label: '시장 나무 의자', x: -94.25, z: -47.42, h: 0, ax: -94.25, az: -46.45 },
     { id: 'peak1', kind: 'bench', custom: true, label: '전망 의자', x: -215.3, z: -85.2, h: Math.PI / 2, ax: -216.3, az: -85.2 },
     { id: 'peak2', kind: 'bench', custom: true, label: '전망 의자', x: -215.3, z: -86.9, h: Math.PI / 2, ax: -216.3, az: -86.9 }
+,
+    /* 경복궁 안 벤치(town25.js가 그린다). 물가 벤치는 물을, 마당 벤치는 마당 가운데를 본다 */
+    { id: 'pb1', kind: 'bench', custom: true, palace: true, label: '연못가 벤치', x: -19.85, z: -88,    h: -Math.PI / 2, ax: -20.8, az: -88 },
+    { id: 'pb2', kind: 'bench', custom: true, palace: true, label: '연못가 벤치', x: -19.85, z: -132,   h: -Math.PI / 2, ax: -20.8, az: -132 },
+    { id: 'pb3', kind: 'bench', custom: true, palace: true, ns: true, label: '향원정 앞 벤치', x: -8, z: -155.85, h: Math.PI, ax: -8, az: -156.8 },
+    { id: 'pb4', kind: 'bench', custom: true, palace: true, ns: true, label: '향원정 앞 벤치', x: 5,  z: -155.85, h: Math.PI, ax: 5,  az: -156.8 },
+    { id: 'pb5', kind: 'bench', custom: true, palace: true, label: '마당 벤치', x: -15.75, z: -58,  h: Math.PI / 2,  ax: -14.8, az: -58 },
+    { id: 'pb6', kind: 'bench', custom: true, palace: true, label: '마당 벤치', x: 15.75,  z: -66,  h: -Math.PI / 2, ax: 14.8,  az: -66 },
+    { id: 'pb7', kind: 'bench', custom: true, palace: true, label: '앞마당 벤치', x: -11.75, z: -29, h: Math.PI / 2,  ax: -10.8, az: -29 },
+    { id: 'pb8', kind: 'bench', custom: true, palace: true, ns: true, label: '경회루 앞 벤치', x: -44, z: -70.25, h: Math.PI, ax: -44, az: -69.3 }
   ],
+  /* 지하철 출구(town26.js): 계단 입구·덮개·번호판. dir은 계단을 올라와 바라보는 쪽. 3호선은 주황 */
+  subwayExits: [   // 보도 폭에 맞춘 작은 출구(안쪽 폭 1.7칸). 큰길 보도는 걷는 구역 끝이라 지나갈 자리가 남는다
+    { station: '경복궁역', no: 2, line: 3, x: -69.3, z: -11,  dir: 'N', sub: '통인시장 · 세종마을 음식문화거리' },
+    { station: '경복궁역', no: 3, line: 3, x: -58.6, z: .05,  dir: 'W', sub: '다이소 · 통의동 · 대림미술관' },
+    { station: '경복궁역', no: 4, line: 3, x: -46.5, z: .05,  dir: 'W', sub: '정부서울청사 별관' },
+    { station: '경복궁역', no: 6, line: 3, x: -46,   z: 6.95, dir: 'W', sub: '정부서울청사' },
+    { station: '경복궁역', no: 7, line: 3, x: -74,   z: 7.25, dir: 'E', sub: '세종마을 음식문화거리' },
+    { station: '안국역',   no: 1, line: 3, x: 84.7,  z: -3.4, dir: 'W', sub: '서울공예박물관' },
+    { station: '안국역',   no: 2, line: 3, x: 93.6,  z: -3.4, dir: 'W', sub: '북촌로 · 헌법재판소' },
+    { station: '안국역',   no: 6, line: 3, x: 84.4,  z: 10.2, dir: 'W', sub: '조계사' }
+  ],
+  /* 경복궁 안 숨은 물건 찾기: 10개를 모두 찾으면 한 번만 100냥(town25.js). x·z는 물건 자리, ax·az는 서서 줍는 자리 */
+  palaceHunt: { reward: 100, items: [
+    { id: 'gat',      name: '갓',          where: '금천 앞마당',       x: 11.5,  z: -31.5, y: 0,   ax: 10.7,  az: -31.2, desc: '조선 시대 어른 남자가 쓰던 검은 모자예요. 말총이나 대나무를 가늘게 엮어 만들어요' },
+    { id: 'norigae',  name: '노리개',      where: '근정문 앞',         x: -11.6, z: -39,   y: 0,   ax: -10.8, az: -39,   desc: '한복 저고리 고름이나 치마허리에 다는 장신구예요. 매듭과 술이 달려 있어요' },
+    { id: 'binyeo',   name: '비녀',        where: '근정전 마당',       x: -7.5,  z: -63.3, y: 0,   ax: -7.5,  az: -62.4, desc: '쪽진 머리를 고정하는 긴 장신구예요. 끝에 꽃이나 용 모양을 새기기도 해요' },
+    { id: 'beoseon',  name: '버선',        where: '근정전 마당',       x: 14.8,  z: -73.4, y: 0,   ax: 14,    az: -72.8, desc: '한복을 입을 때 신는 천 양말이에요. 앞코가 버선코처럼 살짝 올라가 있어요' },
+    { id: 'dadeumi',  name: '다듬이 방망이', where: '서쪽 행각 문',    x: -29.5, z: -67.6, y: 0,   ax: -29,   az: -66.6, desc: '빨래한 옷감을 다듬잇돌에 올려 두드려 펴는 나무 방망이예요. 똑딱똑딱 소리가 났어요' },
+    { id: 'buchae',   name: '부채',        where: '경회루 연못가',     x: -49.4, z: -61.2, y: 0,   ax: -48.6, az: -61.8, desc: '대나무 살에 한지를 붙인 부채예요. 태극 무늬 둥근 부채는 태극선이라고 해요' },
+    { id: 'jangseung', name: '장승',       where: '경회루 동쪽 물가길', x: -18.0, z: -107, y: 0,   ax: -19.9, az: -107,  desc: '마을 어귀에 세워 마을을 지키던 나무 기둥이에요. 천하대장군·지하여장군이라고 써요' },
+    { id: 'hahoe',    name: '하회탈',      where: '경회루 동쪽 물가길', x: -23.05, z: -143, y: .12, ax: -22.3, az: -143,  desc: '안동 하회마을 탈놀이에 쓰는 나무 탈이에요. 웃는 양반탈이 가장 잘 알려져 있어요' },
+    { id: 'yeon',     name: '방패연',      where: '향원정 연못가',     x: -13.5, z: -162.4, y: 1.5, ax: -13.5, az: -160.2, desc: '가운데 둥근 구멍이 뚫린 네모난 연이에요. 바람이 구멍으로 빠져 잘 날아요' },
+    { id: 'mapae',    name: '마패',        where: '향원정 동쪽 물가',   x: 13.6,  z: -185.4, y: .1, ax: 12.4,  az: -184.8, desc: '암행어사가 지니던 둥근 구리패예요. 새겨진 말의 수만큼 역에서 말을 빌릴 수 있었어요' }
+  ] },
   npcSeat: { x: -137.1, z: 3.5, h: Math.PI / 2 },
 
   /* 협업 가게 설정: 정식 협업이 되면 여기 간판 이름과 메뉴만 바꾸면 된다(가격은 기획 초안) */
@@ -355,7 +389,7 @@ HG.data = {
     { id: 'jogye',     realMap: true, x: 76.25, z: 18.4,  face: 'N', to: ['plaza', 'anguk', 'bukchon'],   arrow: ['↓', '↓', '↓'] }
   ],
   /* 지금 미리보기가 어느 판인지 지갑 맨 아래에 적는다 */
-  build: '2026-12-08 18:20 미리보기: 따릉이로 다른 동네 가기(20냥에 20초씩)',
+  build: '2026-12-08 18:53 미리보기: 경복궁 숨은 물건 10개 · 버드나무 · 잉어 · 박석 · 벤치, 진짜 지하철 출구, 소리 기본 켜짐, 에스힐 원장 사진',
   /* 간판만 있는 가게(준비 중). 이용 가능으로 바꾸려면 입장부터 퇴장까지 직접 확인한 뒤에만 */
   soonShops: ['서촌탕', '편의점24', '삶의네칸'],
   /* 한국이랑 야간 산책(경복궁 안, 게임 속 연출. 실제 행사 일정이 아니다): 흥례문·영제교 → 근정전 마당 → 서쪽 행각 → 경회루 연못가 → 출구 */
@@ -782,8 +816,8 @@ HG.data = {
                 locateNote: '가게 문 위치를 확인하는 중이라 아직 게임 속에서 바로 가지 않아요.' } },
       { id: 'shill', t1: '에스힐척척한의원', t2: '세종대로 23 · 창화빌딩 2층', bg: '#526454', fg: '#F8F2E7', link: '',
         pending: '에스힐척척의원한의원의 홈페이지·예약 주소를 아직 확인하지 못해서 연결하지 않았어요',
-        /* 의원 안내판. 원장 사진은 비공개 에셋(ads/private, 공개 저장소 제외) → private: 이 컴퓨터(localhost)에서만 불러오고, 미리보기·운영에서는 사진 없이 글자만 */
-        art: { layout: 'clinic', img: 'ads/private/doctor.webp', private: true, bg: '#F8F2E7', bg2: '#EFE6D6', fg: '#22324F', accent: '#9D5144',
+        /* 의원 안내판. 원장 사진(팔짱 낀 흰 가운)은 2026-12-08 사용자가 공개 사용을 허락함 → ads/shill-doctor.webp, 오른쪽에 둔다 */
+        art: { layout: 'clinic', img: 'ads/shill-doctor.webp', bg: '#F8F2E7', bg2: '#EFE6D6', fg: '#22324F', accent: '#9D5144',
                name: '에스힐척척의원한의원', role: '이인환 대표원장 · 의사·한의사', addr: '서울 중구 세종대로 23, 창화빌딩 2층' },
         card: { title: '에스힐척척의원한의원', menu: '서울 중구 세종대로 23, 창화빌딩 2층', place: '의사·한의사 진료', note: '공식 홈페이지와 예약 주소는 확인 중이라 아직 연결하지 않았어요.', locate: '가게 위치 보기' } },
       { id: 'nightpalace', t1: '경복궁 야간개장', t2: '광화문 → 경복궁 관람 입구', note: '게임 속 야간 산책', bg: '#1b2440', fg: '#DBA85F', go: { door: 'palace-in' },

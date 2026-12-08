@@ -404,7 +404,7 @@ bCoin.addEventListener('click', () => openSheet('wallet'));
 const bCheer = $('#cheer'); bCheer.addEventListener('click', () => { guardUntil = performance.now() + 300; openSheet('cheer'); });   /* 오른쪽 위 엽전: 응원 안내만 연다. 아래 엽전(지갑)과는 다른 것 */
 
 /* ----- 소리: 하단 소리 버튼으로만 켠다 ----- */
-let AC = null, sndOn = false, noiseBuf = null;
+let AC = null, sndOn = false, noiseBuf = null, sndWant = !S.soundOff;   // 소리는 기본으로 켠다. 브라우저는 첫 터치 전에는 소리를 막아서, 첫 터치·키 입력 때 바로 켠다
 function tone(f, dur, type, vol, when, slide) {
   if (!sndOn) return; const t = AC.currentTime + (when || 0), o = AC.createOscillator(), g = AC.createGain();
   o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
@@ -431,13 +431,21 @@ const sfx = {
   slurp() { noise(.22, 1400, 2.5, .07); noise(.07, 2200, 3, .05, .5); },
   crunch() { noise(.05, 3000, 2, .1); noise(.05, 2600, 2, .08, .16); }
 };
+function syncSnd() { bSnd.setAttribute('aria-pressed', String(sndWant)); bSnd.setAttribute('aria-label', sndWant ? '소리 끄기' : '소리 켜기'); const sp = bSnd.querySelector('span'); if (sp) sp.textContent = sndWant ? '소리 끄기' : '소리 켜기'; }
+function startSnd() {
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.resume) AC.resume(); sndOn = true; return true; }
+  catch (e) { return false; }
+}
+function unlockSnd() { if (sndWant && !sndOn) startSnd(); if (sndOn || !sndWant) ['pointerdown', 'touchend', 'keydown'].forEach(ev => window.removeEventListener(ev, unlockSnd, true)); }
+['pointerdown', 'touchend', 'keydown'].forEach(ev => window.addEventListener(ev, unlockSnd, true));
+if (sndWant) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'running') sndOn = true; } catch (e) { AC = null; } }   // 이미 허락된 브라우저면 바로 켜진다
 bSnd.addEventListener('click', () => {
-  if (!sndOn) {
-    try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.resume) AC.resume(); sndOn = true; sfx.pop(); }
-    catch (e) { hint('이 브라우저에서는 소리를 켤 수 없어요'); return; }
-  } else sndOn = false;
-  bSnd.setAttribute('aria-pressed', String(sndOn)); bSnd.setAttribute('aria-label', sndOn ? '소리 끄기' : '소리 켜기');
+  sndWant = !sndWant; S.soundOff = !sndWant;
+  if (sndWant) { if (!startSnd()) { sndWant = false; S.soundOff = true; hint('이 브라우저에서는 소리를 켤 수 없어요'); } else sfx.pop(); }
+  else sndOn = false;
+  syncSnd(); saveNow();
 });
+syncSnd();
 
 /* ================= 주문: 도시락판 → 반찬 세 가지 → 10냥 → 식탁 ================= */
 function saveNow() { S.pos = { x: P.seat ? P.seat.ax : P.x, z: P.seat ? P.seat.az : P.z, h: P.h, t: Date.now() }; writeSave(); }

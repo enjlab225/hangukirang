@@ -1,7 +1,7 @@
 /* 한국이랑 · 서촌이랑 동네 기능 21: 실측 지도 미리보기의 실제 장소들(data.js realMap).
    - 실제 가게: 간판과 겉모습만(문은 열리지 않는다). 누르면 주소·업력 한 줄. 제휴·실내 체험으로 오해할 문구는 쓰지 않는다
    - 율곡로 동쪽(실제 지도 대조): 안국동사거리, 감고당길·열린송현녹지광장, 우정국로·조계사, 안국역 출구(1·2·6), 범위 밖 길 입구 표지
-   - 경복궁역 6·7번 출구 표지, 자하문로5길 골목 표지
+   - 자하문로5길 골목 표지(지하철 출구는 town26.js)
    - 따릉이 대여소(서울시 공공자전거 목록의 실제 이름·번호). 게임 속 자리는 가까운 길가로 당겼다
    - 통인시장 입구: 게임 속 값(냥)과 실제 시장 엽전이 다르다는 안내 */
 (function () {
@@ -36,24 +36,12 @@ R.shops.forEach(facade);
 W.cyl(Z, -71.2, 0, -12.5, .05, 3.6, 0x4a4f57, 8); W.box(Z, -72.6, 3.55, -12.5, 2.8, .08, .08, 0x4a4f57);
 W.sign(G.outG, '← 자하문로5길 · 토속촌 삼계탕', -72.6, 3.2, -12.46, 'S', { w: 2.8, h: .46, bg: 0x2f4b6e, fg: 0xfff3d6 });
 
-/* ---------- 경복궁역 6·7번 출구 표지(사직로 남쪽) ---------- */
-W.sign(G.outG, '6번 출구', -44.16, 1.95, 8.75, 'E', { w: .9, h: .3, bg: 0xf08a24, fg: 0xffffff });
-W.cyl(Z, -76.6, 0, 8.6, .05, 2.5, 0x4a4f57, 8); W.sign(G.outG, '경복궁역 7번 출구', -76.52, 2.3, 8.6, 'E', { w: 1.9, h: .36, bg: 0xf08a24, fg: 0xffffff });
 
 /* ---------- 율곡로 동쪽(실제 지도 대조, data.js realMap.east) ----------
    안국동사거리에서 북쪽 감고당길(왼편 열린송현녹지광장)과 남쪽 우정국로(조계사 일주문)만 걷는다.
    범위 밖 길(삼청로·북촌로·율곡로 동쪽)은 입구를 화분으로 막고 표지로 알린다: 보이지 않는 벽이 생기지 않게 */
 const EA = R.east, X0 = EA.cross, PK = EA.park, MU = EA.museum;
 const GREY = 0x4a4f57, ALLEY = 0xd3ccbc, INK = 0x2f4b6e, HANJI = 0xfff3d6;
-function exitCanopy(x, z, side, label, sub) {   // side: 1이면 남쪽 보도(북쪽을 본다), -1이면 북쪽 보도
-  W.box(Z, x, 0, z, 3.0, 2.4, .1, C.glass); W.box(Z, x - 1.45, 0, z - side * .9, .1, 2.4, 1.8, C.glass); W.box(Z, x + 1.45, 0, z - side * .9, .1, 2.4, 1.8, C.glass);
-  W.box(Z, x, 2.4, z - side * .9, 3.4, .14, 2.3, GREY);
-  W.cyl(Z, x + 1.9, 0, z - side * .2, .05, 2.6, GREY, 8);
-  W.sign(G.outG, label, x + 1.9 + .04, 2.38, z - side * .2, 'E', { w: 1.6, h: .34, bg: 0xf08a24, fg: 0xffffff });
-  W.sign(G.outG, label, x + 1.9 - .04, 2.38, z - side * .2, 'W', { w: 1.6, h: .34, bg: 0xf08a24, fg: 0xffffff });
-  if (sub) W.sign(G.outG, sub, x + 1.9 + .04, 2.0, z - side * .2, 'E', { w: 1.6, h: .3, bg: INK, fg: HANJI });
-  if (sub) W.sign(G.outG, sub, x + 1.9 - .04, 2.0, z - side * .2, 'W', { w: 1.6, h: .3, bg: INK, fg: HANJI });
-}
 const planter = (x, z) => { W.cyl(Z, x, 0, z, .42, .55, 0x9c6b4a, 10, 1.15); W.ball(Z, x, .95, z, .55, .5, .55, C.leafD); };
 const post = (x, z, h) => { W.cyl(Z, x, 0, z, .05, h, GREY, 8); };
 /* 바닥: 율곡로 남쪽 보도, 우정국로(차도 가운데 줄), 감고당길(공원 북쪽 끝 너머까지 조금 더 보이게) */
@@ -75,7 +63,6 @@ W.bldg(Z, (MU.x1 + MU.x2) / 2, (MU.z1 + MU.z2) / 2, MU.x2 - MU.x1, MU.z2 - MU.z1
 W.sign(G.outG, '서울공예박물관', MU.x1 - .04, 3.2, -9.6, 'W', { w: 2.4, h: .4, bg: 0xf4f1ea, fg: 0x23262b, border: true });
 W.sign(G.outG, '서울공예박물관', (MU.x1 + MU.x2) / 2, 3.2, MU.z2 + .04, 'S', { w: 2.4, h: .4, bg: 0xf4f1ea, fg: 0x23262b, border: true });
 /* 안국역 출구(실제 순서: 1·6번은 안국동사거리 동쪽, 2번은 북촌로 서쪽) */
-EA.exits.forEach(e => exitCanopy(e.x, e.z, e.side, '안국역 ' + e.no + '번 출구', e.sub));
 /* 안국동사거리 북동쪽 모퉁이 길 안내(동쪽으로 걷는 사람은 서쪽 면, 서쪽으로 걷는 사람은 동쪽 면을 읽는다) */
 post(X0 + 2.5, -1.35, 3.0);
 W.sign(G.outG, '← 감고당길 · 열린송현녹지광장', X0 + 2.46, 2.7, -1.35, 'W', { w: 2.9, h: .38, bg: 0x2f5d50, fg: HANJI });
