@@ -241,8 +241,10 @@ function statusList(pick) {
 function resultBlock(p) {
   const b = el('div', 'res'), h3 = el('h3', '', placeName(p) + ' '); h3.appendChild(stateTag(p)); b.appendChild(h3);
   const g = el('p'); g.appendChild(el('span', 'tag game', '한국이랑 안')); g.appendChild(document.createTextNode(' ' + p.desc)); b.appendChild(g);
-  if (p.real) { const r = el('p'); r.appendChild(el('span', 'tag real', '실제 장소')); r.appendChild(document.createTextNode(' ' + p.real.text)); b.appendChild(r); }
-  const row = el('div', 'row'); row.appendChild(btn('', '길 따라가기', () => { G.closeSheet(); follow(p); })); row.appendChild(btn('', '입구로 바로 가기', () => { G.closeSheet(); jump(p); })); b.appendChild(row);
+  if (p.real && !(api.card && api.card.has(p))) { const r = el('p'); r.appendChild(el('span', 'tag real', '실제 장소')); r.appendChild(document.createTextNode(' ' + p.real.text)); b.appendChild(r); }
+  const row = el('div', 'row'); if (p.at) { row.appendChild(btn('', '길 따라가기', () => { G.closeSheet(); follow(p); })); row.appendChild(btn('', '입구로 바로 가기', () => { G.closeSheet(); jump(p); })); }
+  if (api.card) api.card.decorate(p, b, row);   // 한영 장소 카드 · 가게 카드 · 쿠폰(town24)
+  b.appendChild(row);
   return b;
 }
 hooks.sheet = sheet => {
@@ -282,7 +284,7 @@ hooks.sheet = sheet => {
   const form = el('div', 'find'); inp = el('input'); inp.type = 'search'; inp.placeholder = '어디로 갈까요? 예: 미술관'; inp.setAttribute('aria-label', '장소 검색'); inp.autocomplete = 'off'; inp.enterKeyHint = 'search';
   inp.addEventListener('input', () => render(inp.value.trim())); inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') inp.blur(); if (e.key === 'Escape') G.closeSheet(); });
   form.appendChild(inp);
-  const quick = el('div', 'quick'); ['통인시장', '경복궁', '크루', '운동화'].forEach(k => quick.appendChild(btn('', k, () => { inp.value = k; render(k); })));
+  const quick = el('div', 'quick'); ['경복궁역', '음식문화거리', '통인시장', '경복궁', '크루', '운동화'].forEach(k => quick.appendChild(btn('', k, () => { inp.value = k; render(k); })));
   sheet.appendChild(form); sheet.appendChild(quick); sheet.appendChild(body); render('');
   api.type = q => { inp.value = q; render(q); };
 };
