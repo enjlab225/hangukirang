@@ -306,7 +306,7 @@ function build(scene) {
   });
   /* 세종대로: 광장은 길 서쪽에 붙어 있고 차도는 광장 동쪽으로만 지난다(2022년 이후 실제 배치). 건물은 차도 건너편 */
   roadBand('plaza', 18, 31, 8.4, 70, 'z');
-  bldg('plaza', 31, 15, 13, 12, 22, 0xd6d2c8); bldg('plaza', 32, 30, 14, 13, 30, 0xc9cfd3); bldg('plaza', 31, 46, 12, 12, 18, 0xd9d0bf); bldg('plaza', 31, 60, 12, 12, 24, 0xcdd3d6);
+  bldg('plaza', 31, 15, 13, 12, 22, 0xd6d2c8); bldg('plaza', 32, 30, 14, 13, 30, 0xc9cfd3); bldg('plaza', 31, 46, 12, 12, 18, 0xd9d0bf); if (!(LK && LK.kyobo)) bldg('plaza', 31, 60, 12, 12, 24, 0xcdd3d6);   // 실측 판에서는 이 모퉁이가 교보생명빌딩(town30)
   bldg('plaza', -22.5, 60, 12, 12, 20, 0xd8d1c2);
   /* 광장 남쪽 끝: 세종로 사거리(청계광장 쪽) 횡단보도까지 */
   roadBand('plaza', 3, 69.5, 52, 6, 'x'); zebra('plaza', -2.6, 69.5, 4.4, 6, 'z');

@@ -196,7 +196,9 @@ function follow(p) {
   if (G.indoor()) { G.hint('먼저 문으로 나간 뒤 다시 눌러요', 4000); return false; }
   let at = p.at, note = ''; const inP = G.inPalace(P.x, P.z), DIN = D.doors.find(d => d.id === 'palace-in'), DOUT = D.doors.find(d => d.id === 'palace-out');
   const FCa = api.forecourt && api.forecourt.on && api.forecourt.inFC(P.x, P.z) ? D.realMap.links.forecourt : null;   // 흥례문 앞마당(town28): 궁 안 장소는 흥례문, 바깥 장소는 광화문 쪽 문까지
-  if (FCa) { at = p.inside === 'palace' ? { x: FCa.x, z: FCa.z - 9.6 } : { x: FCa.x, z: FCa.z + 9.2 }; note = p.inside === 'palace' ? '흥례문 앞까지 걸어가요. 관람권이 있으면 흥례문을 눌러 들어가요' : '광화문 안쪽이에요. 광화문을 눌러 나간 뒤 다시 눌러요'; }
+  const KBi = api.kyobo && api.kyobo.on && api.kyobo.inKB() ? D.realMap.links.kyobo.in : null;   // 교보문고 안(town30): 계단까지
+  if (KBi) { at = { x: KBi.x, z: KBi.z + 16.4 }; note = '서점 안이에요. 남쪽 계단까지 걸어가요. 나간 뒤 다시 눌러요'; }
+  else if (FCa) { at = p.inside === 'palace' ? { x: FCa.x, z: FCa.z - 9.6 } : { x: FCa.x, z: FCa.z + 9.2 }; note = p.inside === 'palace' ? '흥례문 앞까지 걸어가요. 관람권이 있으면 흥례문을 눌러 들어가요' : '광화문 안쪽이에요. 광화문을 눌러 나간 뒤 다시 눌러요'; }
   else if (p.inside === 'palace' && !inP) { at = { x: DIN.ax, z: DIN.az }; note = '관람 입구까지 걸어가요. 입구에서 관람을 고른 뒤 안쪽 이정표를 눌러요'; }
   else if (p.inside !== 'palace' && inP) { const ex = D.nightWalk.exit, a = { x: ex.x, z: ex.z + .85 }, b = { x: DOUT.ax, z: DOUT.az }; at = Math.hypot(P.x - a.x, P.z - a.z) < Math.hypot(P.x - b.x, P.z - b.z) ? a : b; note = '궁 안이에요. 나가는 곳까지 걸어가요. 나간 뒤 다시 눌러요'; }
   if (!G.findPath(P.x, P.z, at.x, at.z).length) { G.hint('여기서는 걸어갈 길이 이어져 있지 않아요. 입구로 바로 가기를 눌러요', 4600); return false; }
@@ -240,7 +242,8 @@ function townMap() {
   const POS = DSm ? { deoksu: [1, 0] } : mapDetail ? { gallery: [-1, 0], bath: [-1, 0], caramel: [-1, 0], station: [0, 1], maru: [1, 0], valley: [1, 0] } : east ? { palace: [1, 0], bukchon: [1, 0], joyongsa: [-1, 0], anguk: [1, 0] } : { gallery: [1, 0], palace: [-1, 0], station: [0, 1] };
   D.places.forEach(p => { if (p.id === 'plaza' || p.nomap || (!mapDetail && !p.major) || p.at.x < V[0] + 3 || p.at.x > V[0] + V[2] - 3 || p.at.z < V[1] + 3 || p.at.z > V[1] + V[3] - 3) return; add('circle', { cx: p.at.x, cy: p.at.z, r: LKm ? 5.5 : DSm ? 3.6 : 2.4, class: p.state === 'soon' ? 'pin soon' : 'pin' }); const q = POS[p.id] || [0, 0], side = q[0];
     add('text', { x: p.at.x + side * 4.5 + (side ? 0 : p.id === 'table' ? 4 : p.id === 'market' ? 5 : 0), y: p.at.z + (side ? 2.4 : q[1] ? 10 : -4.5), 'text-anchor': side > 0 ? 'start' : side < 0 ? 'end' : 'middle' }, SHORT[p.id] || placeName(p)); });
-  const me = P.seat ? { x: P.seat.ax, z: P.seat.az } : { x: P.x, z: P.z }, cx = x => clamp(x, V[0] + 4, V[0] + V[2] - 4), cz = z => clamp(z, V[1] + 4, V[1] + V[3] - 4);
+  const KBd = D.realMap && D.realMap.links && D.realMap.links.kyobo && D.realMap.links.kyobo.door, me0 = P.seat ? { x: P.seat.ax, z: P.seat.az } : { x: P.x, z: P.z };
+  const me = KBd && me0.z > 1300 ? { x: KBd.x, z: KBd.z } : me0, cx = x => clamp(x, V[0] + 4, V[0] + V[2] - 4), cz = z => clamp(z, V[1] + 4, V[1] + V[3] - 4);
   if (!G.indoor() && !G.inPalace(me.x, me.z)) add('circle', { cx: cx(me.x), cy: cz(me.z), r: LKm ? 7 : DSm ? 4.6 : 3, class: 'me' }); else if (G.indoor()) { const st = G.IN[G.indoor()].street; add('circle', { cx: cx(st.ax), cy: cz(st.az), r: 3, class: 'me' }); } else add('circle', { cx: cx(clamp(me.x, -50, 40)), cy: cz(me.z > 100 ? -8 : me.z), r: 3, class: 'me' });
   return sv;
 }
