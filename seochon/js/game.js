@@ -889,8 +889,9 @@ function doorLean(x, z) {
 }
 /* 길마다 바라보는 쪽: 광장·월대·궁·통의동 골목은 북쪽, 사직로와 음식문화거리·시장 안은 서쪽, 자하문로는 모퉁이를 돌며 북쪽 */
 function yawFor(x, z) {
-  if (z > 100 || inPalace(x, z)) return Math.PI;
+  if (inPalace(x, z)) return Math.PI;
   let f = faceOf(x, z); if (f !== null) return Math.PI + f * Math.PI / 2 + doorLean(x, z);
+  if (z > 100) return Math.PI;   // 가게 안 · 앞마당 같은 떨어진 자리. 덕수궁 쪽 길은 위에서 길마다 정한 쪽(f)을 본다
   if (z >= -1.2) f = sstep(1, -19, x) * sstep(13, 5, z);
   else if (x > -58) f = 0;
   else if (x > -70.2) f = sstep(-9, -1.5, z);
