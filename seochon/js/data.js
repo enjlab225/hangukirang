@@ -714,8 +714,11 @@ HG.data = {
        go.thing: 그 물건 앞에 서서 물건을 본다 / go.door: 그 문 앞 / link: 새 탭 / pending: 확인이 끝나지 않아 가지 않고 안내만 한다(임의의 링크·위치를 만들지 않는다) */
     ads: [
       { id: 'banchan', t1: '중앙전주반찬', t2: '통인시장 · 닭강정 좌판', bg: '#353A38', fg: '#F8F2E7', go: { thing: 'takeout:chicken' },
-        /* 정지 시안(js/adstill.js): 사진이 오기 전에는 위 글자판. bg는 단청 #9D5144를 낮은 채도로 어둡게 한 짙은 적갈색 */
-        art: { img: 'ads/chicken.webp', bg: '#4A2A24', glow: 'rgba(219,168,95,.12)', fg: '#F8F2E7', accent: '#DBA85F', shop: '중앙전주반찬', kicker: '통인시장에서 만나는', menu: '닭강정', mark: '연출 이미지' } },
+        /* 정지 시안(js/adstill.js): 사진이 오기 전에는 위 글자판. wood: 어두운 나무 판 바탕색, photo: 접시 가운데(x,y 화면 비율)·높이(h 화면 배수)·클로즈업 배율 */
+        art: { img: 'ads/chicken.webp', wood: '#3A2519', fg: '#F8F2E7', accent: '#DBA85F', menu: '닭강정', shop: '중앙전주반찬', mark: '연출 이미지',
+               photo: { x: .86, y: .74, h: 1.36, close: 1.7, fx: .5, fy: .5 } },
+        card: { menu: '닭강정', place: '통인시장 안 반찬 가게', note: '전광판 사진은 연출 이미지예요. 실제 담음새와 다를 수 있어요.', locate: '가게 위치 보기',
+                locateNote: '게임 속 통인시장 좌판으로 가요. 실제 가게 자리는 확인 중이에요.' } },
       { id: 'shill', t1: '에스힐척척한의원', t2: '서울역 인근 · 세종대로 23', bg: '#526454', fg: '#F8F2E7', link: '',
         pending: '에스힐척척한의원의 네이버 예약 주소를 아직 확인하지 못해서 연결하지 않았어요' },
       { id: 'inwang', t1: '인왕식당', t2: '서촌 · 필운대로6길 소머리국밥', bg: '#9D5144', fg: '#F8F2E7',

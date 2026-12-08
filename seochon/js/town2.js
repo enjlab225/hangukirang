@@ -190,7 +190,7 @@ api.adArt = () => !!(bbNow && artReady[bbNow.id]);
 function nextAd() { const l = adList(); bbI = (bbI + 1) % l.length; drawAd(l[bbI]); }
 nextAd(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (bbNow) drawAd(bbNow); });
 api.ad = () => bbNow; api.ads = adList; api.nextAd = nextAd;
-/* 전광판 누르기: 보이는 광고의 목적지로 바로 간다(선택 창 없음). 손가락을 댄 순간의 광고를 기억한다: 손을 떼기 전에 광고가 바뀌어도 처음 누른 광고로 간다.
+/* 전광판 누르기: 상세 카드가 있는 광고는 카드를 열고, 나머지는 보이는 광고의 목적지로 바로 간다. 손가락을 댄 순간의 광고를 기억한다: 손을 떼기 전에 광고가 바뀌어도 처음 누른 광고로 간다.
    게임 안 목적지는 짧은 페이드로 도착한다(카메라가 길을 따라 날아가지 않는다) */
 const press = { a: null, t: 0 };
 addEventListener('pointerdown', () => { press.a = bbNow; press.t = performance.now(); }, true);
@@ -201,9 +201,22 @@ function goAd(a) {
   if (a.link) { window.open(a.link, '_blank', 'noopener'); return; }
   if (a.pending) G.hint(a.pending, 5200);
 }
-G.addThing({ id: 'billboard', label: '전광판 광고', aria: '전광판 광고 · 누르면 광고한 곳으로 가요', x: BB.x, z: BB.z, ringY: .03, ringR: .001, hitY: BB.y, hit: [4.4, BB.h + .4, 4.4], labelY: BB.y + BB.h / 2 + .45,
+/* 상세 카드가 있는 광고(a.card): 누르면 바로 가지 않고 카드를 연다. "가게 위치 보기"는 이 카드에만 있다 */
+let cardAd = null;
+G.hooks.sheets = G.hooks.sheets || {};
+G.hooks.sheets.adcard = sheet => {
+  const a = cardAd, c = a && a.card; if (!c) return;
+  sheet.appendChild(G.sheetHead(a.art ? a.art.shop : a.t1));
+  sheet.appendChild(G.el('p', 'sub', c.menu + ' · ' + c.place));
+  sheet.appendChild(G.el('p', 'small', c.note));
+  const row = G.el('div', 'row'), b = G.btn('', c.locate, () => { G.closeSheet(); goAd(a); }); b.id = 'b-adlocate'; row.appendChild(b); sheet.appendChild(row);
+  if (c.locateNote) sheet.appendChild(G.el('p', 'small', c.locateNote));
+};
+function pressAd(a) { if (!a) return; if (a.card) { cardAd = a; api.lastAd = a.id; G.openSheet('adcard'); } else goAd(a); }
+api.cardAd = () => cardAd && cardAd.id;
+G.addThing({ id: 'billboard', label: '전광판 광고', aria: '전광판 광고 · 누르면 광고 안내가 열려요', x: BB.x, z: BB.z, ringY: .03, ringR: .001, hitY: BB.y, hit: [4.4, BB.h + .4, 4.4], labelY: BB.y + BB.h / 2 + .45,
   ax: BB.x, az: BB.z, ah: 0, local: true, solid: true, reach: 60, enabled: () => !G.indoor() && !G.inPalace(P.x, P.z),
-  act: () => goAd(press.a && performance.now() - press.t < 2500 ? press.a : bbNow) });
+  act: () => pressAd(press.a && performance.now() - press.t < 2500 ? press.a : bbNow) });
 api.goAd = goAd;
 
 /* ----- 광장 사람들 ----- */
