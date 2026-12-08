@@ -18,8 +18,8 @@ const rgb = (c, k, a) => 'rgba(' + c.map(v => Math.max(0, Math.min(255, Math.rou
 
 /* 어두운 나무 판: 가로로 놓인 널빤지 몇 장, 결, 이음매. 씨앗 고정이라 매번 같은 판이 나온다 */
 const woodCache = {};
-function wood(W, H, base) {
-  const key = W + 'x' + H + base; if (woodCache[key]) return woodCache[key];
+function wood(W, H, base, glow) {
+  const key = W + 'x' + H + base + (glow || ''); if (woodCache[key]) return woodCache[key];
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), col = hexRGB(base);
   let s = 7; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
   const n = 5, ph = H / n * 1.08, off = -ph * .3;
@@ -36,6 +36,7 @@ function wood(W, H, base) {
   }
   const v = x.createRadialGradient(W * .72, H * .62, H * .1, W * .6, H * .55, W * .8); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.5)'); x.fillStyle = v; x.fillRect(0, 0, W, H);   // 가장자리를 낮춘다
   const l = x.createLinearGradient(0, 0, W * .5, 0); l.addColorStop(0, 'rgba(0,0,0,.28)'); l.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = l; x.fillRect(0, 0, W * .5, H);                   // 글자 쪽(바탕)만 조금 더 어둡게
+  if (glow) { const gx = glow[0] * W, gy = glow[1] * H, g2 = x.createRadialGradient(gx, gy, 0, gx, gy, glow[2] * H); g2.addColorStop(0, glow[3]); g2.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g2; x.fillRect(0, 0, W, H); }   // 사진 뒤 바탕만 은은하게 밝힌다(음식 위가 아님)
   return (woodCache[key] = c);
 }
 
@@ -45,10 +46,10 @@ function photo(x, W, H, img, cx, cy, hh) {
   x.save(); x.imageSmoothingQuality = 'high'; x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = H * .05; x.shadowOffsetY = H * .015;   // 접시가 판 위에 놓인 그림자
   x.drawImage(img, cx - w / 2, cy - h / 2, w, h); x.restore();
 }
-function words(x, W, H, a, alpha) {
-  const u = H / 100, L = W * .055;
-  text(x, a.menu, L, H * .35, { w: 800, size: 20 * u, color: a.fg, maxW: W * .32, alpha, shadow: 2 * u });
-  text(x, a.shop, L, H * .51, { w: 800, size: 11.5 * u, color: a.accent, maxW: W * .335, alpha, shadow: 1.4 * u });
+function words(x, W, H, a, alpha) {   // 크기·자리는 광고마다 바꿀 수 있다(a.words). 기본값은 닭강정 기준
+  const u = H / 100, L = W * .055, m = Object.assign({ y: .35, size: 20, maxW: .32 }, a.words && a.words.menu), s = Object.assign({ y: .51, size: 11.5, maxW: .335 }, a.words && a.words.shop);
+  text(x, a.menu, L, H * m.y, { w: 800, size: m.size * u, color: a.fg, maxW: W * m.maxW, alpha, shadow: 2 * u });
+  text(x, a.shop, L, H * s.y, { w: 800, size: s.size * u, color: a.accent, maxW: W * s.maxW, alpha, shadow: 1.4 * u });
 }
 function mark(x, W, H, a) { if (a.mark) text(x, a.mark, W * .055, H * .93, { w: 600, size: 3.9 * H / 100, color: a.fg, maxW: W * .3, alpha: .78 }); }
 
@@ -57,7 +58,7 @@ function draw(x, W, H, a, img) { frame(x, W, H, a, img, LEN); }
 /* 6초 영상의 t초 장면. 2초부터는 정지 컷과 같은 배치이고, t=6이 정지 컷 그대로다 */
 function frame(x, W, H, a, img, t) {
   const P = a.photo || {}, ph = P.h || 1.25;
-  x.drawImage(wood(W, H, a.wood || '#3A2519'), 0, 0);
+  x.drawImage(wood(W, H, a.wood || '#3A2519', a.glow), 0, 0);
   if (t < 2) {   // 클로즈업: 접시 가운데 음식을 크게, 아주 천천히 다가간다(글자 없음, 연출 표시만)
     const z = P.close || 2, zz = ph * z * (1 + .05 * t / 2), fx = P.fx == null ? .5 : P.fx, fy = P.fy == null ? .5 : P.fy;
     if (img) { const h = H * zz, w = img.width * h / img.height; photo(x, W, H, img, W / 2 - (fx - .5) * w, H / 2 - (fy - .5) * h, zz); }
