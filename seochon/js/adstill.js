@@ -11,9 +11,9 @@ function text(x, s, X, Y, o) { x.save(); fit(x, s, o.w, o.size, o.maxW); x.fillS
 function draw(x, W, H, a, img) {
   const u = H / 100, L = W * .055, colW = W * .37;
   x.fillStyle = a.bg; x.fillRect(0, 0, W, H);
-  const g = x.createRadialGradient(W * .675, H * .52, H * .05, W * .675, H * .52, H * .8); g.addColorStop(0, a.glow); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);   // 바탕만 은은하게
-  if (img) { const h = H * .8, w = img.width * h / img.height; x.imageSmoothingQuality = 'high'; x.drawImage(img, W * .675 - w / 2, H * .52 - h / 2, w, h); }
-  text(x, a.shop, L, H * .25, { w: 800, size: 15 * u, color: a.accent, maxW: W * .47 });   // 가게명: 접시 왼쪽 위 빈 곳까지 넓게 써서 멀리서도 읽히게
+  const g = x.createRadialGradient(W * .7, H * .53, H * .05, W * .7, H * .53, H * .8); g.addColorStop(0, a.glow); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);   // 바탕만 은은하게
+  if (img) { const h = H * .76, w = img.width * h / img.height; x.imageSmoothingQuality = 'high'; x.drawImage(img, W * .7 - w / 2, H * .53 - h / 2, w, h); }   // 접시는 잘리지 않게, 오른쪽 여백 약 3%
+  text(x, a.shop, L, H * .25, { w: 800, size: 15 * u, color: a.accent, maxW: W * .46 });   // 가게명: 접시 왼쪽 위 빈 곳까지 넓게 써서 멀리서도 읽히게
   text(x, a.kicker, L, H * .48, { w: 600, size: 6.4 * u, color: a.fg, maxW: colW });
   text(x, a.menu, L, H * .73, { w: 800, size: 22 * u, color: a.fg, maxW: colW });
   if (a.mark) {
