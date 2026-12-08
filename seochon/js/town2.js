@@ -160,48 +160,62 @@ function updateSkate(dt) {
   } else if (!api.showOn()) { G.avatar.legL.rotation.z = 0; G.avatar.legR.rotation.z = 0; G.avatar.body.rotation.z = 0; }
 }
 
-/* ----- 전광판: 건물 한 면에서만, 소리 없이 천천히 바뀐다 ----- */
+/* ----- 전광판: 건물 한 면에서만, 소리 없이 정지 이미지가 everySec초마다 부드럽게 바뀐다 ----- */
 const BB = D.billboard, bbC = document.createElement('canvas'); bbC.width = 768; bbC.height = 432; /* 16:9 */ const bbX = bbC.getContext('2d'), bbT = new THREE.CanvasTexture(bbC);
 const bbM = new THREE.Mesh(new THREE.PlaneGeometry(BB.w, BB.h), new THREE.MeshBasicMaterial({ map: bbT })); bbM.position.set(BB.x, BB.y, BB.z); bbM.rotation.y = BB.yaw; plazaG.add(bbM);
 const bbF = W.part(plazaG, W.uBox, 0x23262b, BB.x - Math.sin(BB.yaw) * .08, BB.y, BB.z - Math.cos(BB.yaw) * .08, BB.w + .3, BB.h + .3, .12); bbF.rotation.y = BB.yaw;
 let bbI = -1, bbClock = 0, bbNow = null;
 const adList = () => BB.ads.filter(a => (!a.requires || D.regionsOpen[a.requires]) && (!a.night || X.isNight()));
-function drawText(a) {
-  const x = bbX, w = 768, h = 432, k = h / 312, t1 = a.shop ? D.partners[a.shop].signName : a.t1;
+function drawTextTo(x, a) {
+  const w = 768, h = 432, k = h / 312, t1 = a.shop ? D.partners[a.shop].signName : a.t1;
   x.fillStyle = a.bg; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.08)'; x.fillRect(0, h - 54 * k, w, 54 * k);
   x.fillStyle = a.fg; x.textAlign = 'center'; x.textBaseline = 'middle';
   let fs = 84 * k; x.font = '800 ' + fs + 'px "Pretendard Variable", "Malgun Gothic", sans-serif'; while (x.measureText(t1).width > w - 60 && fs > 40 * k) { fs -= 4; x.font = '800 ' + fs + 'px "Pretendard Variable", "Malgun Gothic", sans-serif'; } x.fillText(t1, w / 2, 106 * k);
   fs = 34 * k; x.font = '600 ' + fs + 'px "Pretendard Variable", "Malgun Gothic", sans-serif'; while (x.measureText(a.t2).width > w - 44 && fs > 20 * k) { fs -= 2; x.font = '600 ' + fs + 'px "Pretendard Variable", "Malgun Gothic", sans-serif'; } x.fillText(a.t2, w / 2, 196 * k);
   x.globalAlpha = .75; x.font = '500 ' + (20 * k) + 'px "Pretendard Variable", "Malgun Gothic", sans-serif'; x.fillText(a.note || '한국이랑 동네 광고', w / 2, h - 27 * k); x.globalAlpha = 1;   // note: 실제 행사 안내로 헷갈리지 않게 작은 글씨
 }
-/* 정지 시안(art)이 있는 광고: 사진과 글꼴이 준비되면 시안으로, 아직이면 글자판으로 그린다 */
+/* 정지 시안(art)이 있는 광고: 사진과 글꼴이 준비되면 시안으로, 아직이면 글자판으로 그린다.
+   art.private(의료기관 인물 사진 등 비공개 에셋): 이 컴퓨터(localhost)에서만 사진을 불러오고, 그 밖에서는 사진 없이 시안의 글자만 그린다 */
+const LOCAL = /^localhost$|^127\.0\.0\.1$/.test(location.hostname);
 const artImg = {}, artReady = {};
 function artOf(a) {
   const r = a.art; if (!r || !HG.adStill) return null;
-  if (!artImg[a.id]) { const im = artImg[a.id] = new Image(); im.decoding = 'async'; im.onload = () => HG.adStill.fonts(r).then(() => { artReady[a.id] = true; if (bbNow === a) drawAd(a); }); im.src = r.img; }
-  return artReady[a.id] ? artImg[a.id] : null;
+  if (!(a.id in artImg)) {
+    const done = () => HG.adStill.fonts(r).then(() => { artReady[a.id] = true; if (bbNow === a) drawAd(a, true); });
+    if (r.private && !LOCAL) { artImg[a.id] = null; done(); }
+    else { const im = artImg[a.id] = new Image(); im.decoding = 'async'; im.onload = done; im.onerror = () => { artImg[a.id] = null; done(); }; im.src = r.img; }
+  }
+  return artReady[a.id] ? { img: artImg[a.id] } : null;
 }
-function drawAd(a) {
-  const im = artOf(a); if (a !== bbNow) { reelT = 0; reelDrawn = -1; }
-  if (im) HG.adStill.draw(bbX, 768, 432, a.art, im); else drawText(a);
-  bbT.needsUpdate = true; bbNow = a;
+/* 바뀔 때는 앞 그림 위에 새 그림을 fadeSec 동안 겹쳐 올린다(정지 이미지만, 영상 없음). 그리는 동안에만 초당 30장 */
+const nxC = document.createElement('canvas'), pvC = document.createElement('canvas'); nxC.width = pvC.width = 768; nxC.height = pvC.height = 432;
+const nxX = nxC.getContext('2d'), pvX = pvC.getContext('2d');
+let bbPrev = null, fadeT = 1, fadeDrawn = -1;
+const fadeLen = () => BB.fadeSec || .8;
+function drawAd(a, refresh) {
+  const ok = artOf(a);
+  if (a !== bbNow && !refresh) { if (bbNow) { pvX.drawImage(bbC, 0, 0); bbPrev = bbNow; fadeT = 0; fadeDrawn = -1; } bbNow = a; }
+  if (ok) HG.adStill.draw(nxX, 768, 432, a.art, ok.img); else drawTextTo(nxX, a);
+  if (!(bbPrev && fadeT < fadeLen())) { bbX.drawImage(nxC, 0, 0); bbT.needsUpdate = true; } else fadeTick(0);
 }
-/* 6초 무음 영상(art.reel): 그림이 준비된 광고만 초당 20장으로 다시 그린다. 준비 전에는 위의 정지 컷(=첫 장면)이나 글자판이 그대로 있다. 6초가 지나면 마지막 장면에서 멈춘다 */
-let reelT = 0, reelDrawn = -1;
-function reelTick(dt) {
-  const a = bbNow; if (!a || !a.art || !a.art.reel || !artReady[a.id]) return; reelT += dt;
-  const t = Math.min(HG.adStill.len, reelT), f = Math.floor(t * 20); if (f === reelDrawn) return; reelDrawn = f;
-  HG.adStill.frame(bbX, 768, 432, a.art, artImg[a.id], t); bbT.needsUpdate = true;
+function fadeTick(dt) {
+  if (!bbPrev || fadeT >= fadeLen()) return; fadeT = Math.min(fadeLen(), fadeT + dt);
+  const f = Math.floor(fadeT * 30); if (f === fadeDrawn && fadeT < fadeLen()) return; fadeDrawn = f;
+  const k = fadeT / fadeLen(), e = k * k * (3 - 2 * k);
+  bbX.globalAlpha = 1; bbX.drawImage(pvC, 0, 0); bbX.globalAlpha = e; bbX.drawImage(nxC, 0, 0); bbX.globalAlpha = 1; bbT.needsUpdate = true;
+  if (fadeT >= fadeLen()) bbPrev = null;
 }
-api.reelT = () => reelT;
-api.adArt = () => !!(bbNow && artReady[bbNow.id]);
+/* 지금 눈에 더 많이 보이는 광고(겹치는 중이면 반을 넘긴 쪽) */
+const shownAd = () => (bbPrev && fadeT < fadeLen() / 2 ? bbPrev : bbNow);
+api.adArt = () => !!(bbNow && artReady[bbNow.id]); api.adPhoto = () => !!(bbNow && artImg[bbNow.id]);
+api.shownAd = () => shownAd() && shownAd().id; api.fading = () => !!(bbPrev && fadeT < fadeLen());
 function nextAd() { const l = adList(); bbI = (bbI + 1) % l.length; drawAd(l[bbI]); }
-nextAd(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (bbNow) drawAd(bbNow); });
-api.ad = () => bbNow; api.ads = adList; api.nextAd = nextAd;
+nextAd(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (bbNow) drawAd(bbNow, true); });
+api.ad = () => bbNow; api.ads = adList; api.nextAd = nextAd; api.skipFade = () => { fadeT = fadeLen() - 1e-6; fadeTick(1); };
 /* 전광판 누르기: 상세 카드가 있는 광고는 카드를 열고, 나머지는 보이는 광고의 목적지로 바로 간다. 손가락을 댄 순간의 광고를 기억한다: 손을 떼기 전에 광고가 바뀌어도 처음 누른 광고로 간다.
    게임 안 목적지는 짧은 페이드로 도착한다(카메라가 길을 따라 날아가지 않는다) */
 const press = { a: null, t: 0 };
-addEventListener('pointerdown', () => { press.a = bbNow; press.t = performance.now(); }, true);
+addEventListener('pointerdown', () => { press.a = shownAd(); press.t = performance.now(); }, true);
 function goAd(a) {
   if (!a) return; api.lastAd = a.id; if (a.go) G.hideHint();
   if (a.go && a.go.thing) { const t = G.things.find(k => k.id === a.go.thing); if (!t) return; G.warp({ x: t.ax, z: t.az, h: Math.atan2(t.x - t.ax, t.z - t.az) }); return; }
@@ -214,7 +228,7 @@ let cardAd = null;
 G.hooks.sheets = G.hooks.sheets || {};
 G.hooks.sheets.adcard = sheet => {
   const a = cardAd, c = a && a.card; if (!c) return;
-  sheet.appendChild(G.sheetHead(a.art ? a.art.shop : a.t1));
+  sheet.appendChild(G.sheetHead(c.title || (a.art && a.art.shop) || a.t1));
   sheet.appendChild(G.el('p', 'sub', c.menu + ' · ' + c.place));
   sheet.appendChild(G.el('p', 'small', c.note));
   const row = G.el('div', 'row'), b = G.btn('', c.locate, () => { G.closeSheet(); goAd(a); }); b.id = 'b-adlocate'; row.appendChild(b); sheet.appendChild(row);
@@ -224,7 +238,7 @@ function pressAd(a) { if (!a) return; if (a.card) { cardAd = a; api.lastAd = a.i
 api.cardAd = () => cardAd && cardAd.id;
 G.addThing({ id: 'billboard', label: '전광판 광고', aria: '전광판 광고 · 누르면 광고 안내가 열려요', x: BB.x, z: BB.z, ringY: .03, ringR: .001, hitY: BB.y, hit: [4.4, BB.h + .4, 4.4], labelY: BB.y + BB.h / 2 + .45,
   ax: BB.x, az: BB.z, ah: 0, local: true, solid: true, reach: 60, enabled: () => !G.indoor() && !G.inPalace(P.x, P.z),
-  act: () => pressAd(press.a && performance.now() - press.t < 2500 ? press.a : bbNow) });
+  act: () => pressAd(press.a && performance.now() - press.t < 2500 ? press.a : shownAd()) });
 api.goAd = goAd;
 
 /* ----- 광장 사람들 ----- */
@@ -309,7 +323,7 @@ let slow = 0, wasPalace = false, chime = 4;
 hooks.update.push(dt => {
   updateGuards(dt); updateSkate(dt); updateCrowd(dt);
   slow += dt; if (slow > 1) { slow = 0; applyNight(false); api.treeLights(); rinkG.visible = rinkOpen(); }
-  if (crowdG.visible) { bbClock += dt; if (bbClock > BB.everySec) { bbClock = 0; nextAd(); } reelTick(dt); if (treeLit()) twinkles.forEach((t, i) => { t.scale.setScalar(.06 + .05 * Math.abs(Math.sin(P.time * 2.2 + i * 1.3))); }); }
+  if (crowdG.visible) { bbClock += dt; if (bbClock > BB.everySec) { bbClock = 0; nextAd(); } fadeTick(dt); if (treeLit()) twinkles.forEach((t, i) => { t.scale.setScalar(.06 + .05 * Math.abs(Math.sin(P.time * 2.2 + i * 1.3))); }); }
   const inP = G.inPalace(P.x, P.z);
   if (inP && !wasPalace && night) { /* 안내 한 줄은 관람을 고른 뒤 town7.js가 띄운다(낮 관람을 골랐는데 밤 안내가 뜨던 것을 없앰) */ }
   wasPalace = inP;

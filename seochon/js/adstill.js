@@ -4,6 +4,7 @@
    - 글자 위계: 메뉴명(가장 크게) → 가게명(한 단계 작게) → "연출 이미지"(아래 작게). 한글은 이미지에 굽지 않고 Pretendard로 얹는다
    - "가게 위치 보기"는 전광판을 누르면 열리는 상세 카드(town2.js)에만 둔다
    - frame(t): 6초 무음 영상. 메뉴명·가게명은 첫 화면부터 그대로, 움직임은 사진의 한 방향 느린 확대 하나. 정지 컷 = 첫 장면
+   - layout 'clinic': 의원 안내(한지색 바탕·남색 글자, 인물 사진은 비공개 에셋이라 이 컴퓨터에서만)
    - layout 'poster': 글자까지 들어 있는 받은 그림 한 장(경복궁 야간개장). 높이에 맞추고 오른쪽 끝만 잘림, 움직임은 느린 확대만
    - 사진이 아직 안 왔으면 호출하는 쪽이 기존 글자판을 그린다(정지 시안이 없어도 전광판은 돈다) */
 (function () {
@@ -60,6 +61,7 @@ function draw(x, W, H, a, img) { frame(x, W, H, a, img, 0); }   // 정지 컷 = 
 function frame(x, W, H, a, img, t) {
   const k = ease(Math.max(0, Math.min(1, t / LEN)));
   if (a.layout === 'poster') { poster(x, W, H, a, img, k); return; }
+  if (a.layout === 'clinic') { clinic(x, W, H, a, img); return; }
   const P = a.photo || {}, ph = P.h || 1.25, z = 1 + (P.zoom == null ? .06 : P.zoom) * k, ax = (P.ax == null ? .4 : P.ax) * W, ay = (P.ay == null ? .6 : P.ay) * H;
   x.drawImage(wood(W, H, a.wood || '#3A2519', a.glow, a.shade), 0, 0);
   photo(x, W, H, img, ax + ((P.x || .8) * W - ax) * z, ay + ((P.y || .7) * H - ay) * z, ph * z);   // 접시 왼쪽(글자 쪽)을 기준점으로 커져서 글자 쪽으로 다가오지 않는다
@@ -74,10 +76,21 @@ function poster(x, W, H, a, img, k) {
   x.save(); x.imageSmoothingQuality = 'high'; x.drawImage(img, ax - ax * z, ay - ay * z, w, h); x.restore();
   if (a.note) { x.save(); const u = H / 100; x.font = '600 ' + (3.6 * u) + 'px ' + F; x.textAlign = 'right'; x.textBaseline = 'alphabetic'; x.fillStyle = 'rgba(248,242,231,.9)'; x.shadowColor = 'rgba(0,0,0,.8)'; x.shadowBlur = 1.4 * u; x.fillText(a.note, W - 3.2 * u, H - 3.2 * u); x.restore(); }
 }
+/* 의원 안내(지하철 광고풍): 한지색 바탕, 남색 글자, 오른쪽에 인물 사진(있을 때만). 이름 > 직함 > 주소. 효능·가격 같은 문구는 넣지 않는다.
+   인물 사진은 비공개 에셋이라 공개 미리보기에는 없다 → 사진·원장 이름 줄 없이 의원 이름과 주소만 넓게 쓴다 */
+function clinic(x, W, H, a, img) {
+  const u = H / 100, L = W * .06, g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, a.bg || '#F8F2E7'); g.addColorStop(1, a.bg2 || '#EFE6D6'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = a.accent || '#9D5144'; x.fillRect(L, H * .25, 9 * u, 1.2 * u);   // 짧은 단청색 선
+  if (img) { const h = H * 1.0, w = img.width * h / img.height; x.save(); x.imageSmoothingQuality = 'high'; x.drawImage(img, W * .78 - w / 2, H - h, w, h); x.restore(); }
+  const wide = img ? 1 : 1.6;
+  text(x, a.name, L, H * .42, { w: 800, size: 9.6 * u * (img ? 1 : 1.25), color: a.fg || '#22324F', maxW: W * .5 * wide });
+  if (img) text(x, a.role, L, H * .56, { w: 600, size: 5.6 * u, color: a.fg2 || '#3E4C66', maxW: W * .5 });   // 원장 이름 줄은 사진과 함께(비공개 시안)에서만
+  text(x, a.addr, L, H * (img ? .69 : .58), { w: 600, size: 4.4 * u * (img ? 1 : 1.25), color: a.fg3 || '#5E6470', maxW: W * .5 * wide });
+}
 /* 웹 글꼴(Pretendard 동적 부분집합)은 글자 묶음별로 늦게 받아진다. 그리기 전에 쓰는 글자를 굵기별로 미리 받는다 */
 function fonts(a) {
   if (!document.fonts || !document.fonts.load) return Promise.resolve();
-  const s = [a.shop, a.menu, a.mark, a.note].filter(Boolean).join('');
+  const s = [a.shop, a.menu, a.mark, a.note, a.name, a.role, a.addr].filter(Boolean).join('');
   return Promise.all(['800', '600'].map(w => document.fonts.load(w + ' 40px "Pretendard Variable"', s))).catch(() => {});
 }
 HG.adStill = { draw, frame, fonts, len: LEN };
