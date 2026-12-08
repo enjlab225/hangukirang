@@ -182,10 +182,18 @@ function artOf(a) {
   return artReady[a.id] ? artImg[a.id] : null;
 }
 function drawAd(a) {
-  const im = artOf(a);
+  const im = artOf(a); if (a !== bbNow) { reelT = 0; reelDrawn = -1; }
   if (im) HG.adStill.draw(bbX, 768, 432, a.art, im); else drawText(a);
   bbT.needsUpdate = true; bbNow = a;
 }
+/* 6초 무음 영상(art.reel): 그림이 준비된 광고만 초당 20장으로 다시 그린다. 준비 전에는 위의 정지 컷(=첫 장면)이나 글자판이 그대로 있다. 6초가 지나면 마지막 장면에서 멈춘다 */
+let reelT = 0, reelDrawn = -1;
+function reelTick(dt) {
+  const a = bbNow; if (!a || !a.art || !a.art.reel || !artReady[a.id]) return; reelT += dt;
+  const t = Math.min(HG.adStill.len, reelT), f = Math.floor(t * 20); if (f === reelDrawn) return; reelDrawn = f;
+  HG.adStill.frame(bbX, 768, 432, a.art, artImg[a.id], t); bbT.needsUpdate = true;
+}
+api.reelT = () => reelT;
 api.adArt = () => !!(bbNow && artReady[bbNow.id]);
 function nextAd() { const l = adList(); bbI = (bbI + 1) % l.length; drawAd(l[bbI]); }
 nextAd(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (bbNow) drawAd(bbNow); });
@@ -301,7 +309,7 @@ let slow = 0, wasPalace = false, chime = 4;
 hooks.update.push(dt => {
   updateGuards(dt); updateSkate(dt); updateCrowd(dt);
   slow += dt; if (slow > 1) { slow = 0; applyNight(false); api.treeLights(); rinkG.visible = rinkOpen(); }
-  if (crowdG.visible) { bbClock += dt; if (bbClock > BB.everySec) { bbClock = 0; nextAd(); } if (treeLit()) twinkles.forEach((t, i) => { t.scale.setScalar(.06 + .05 * Math.abs(Math.sin(P.time * 2.2 + i * 1.3))); }); }
+  if (crowdG.visible) { bbClock += dt; if (bbClock > BB.everySec) { bbClock = 0; nextAd(); } reelTick(dt); if (treeLit()) twinkles.forEach((t, i) => { t.scale.setScalar(.06 + .05 * Math.abs(Math.sin(P.time * 2.2 + i * 1.3))); }); }
   const inP = G.inPalace(P.x, P.z);
   if (inP && !wasPalace && night) { /* 안내 한 줄은 관람을 고른 뒤 town7.js가 띄운다(낮 관람을 골랐는데 밤 안내가 뜨던 것을 없앰) */ }
   wasPalace = inP;

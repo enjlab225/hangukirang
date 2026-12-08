@@ -3,7 +3,8 @@
    - 바탕은 그림으로 그린 어두운 나무 판(사진 아님). 음식 위에는 상자·막을 얹지 않는다
    - 글자 위계: 메뉴명(가장 크게) → 가게명(한 단계 작게) → "연출 이미지"(아래 작게). 한글은 이미지에 굽지 않고 Pretendard로 얹는다
    - "가게 위치 보기"는 전광판을 누르면 열리는 상세 카드(town2.js)에만 둔다
-   - frame(t): 6초 무음 영상용(아직 쓰지 않음). 정지 시안 확인 뒤 "메뉴명·가게명은 첫 화면부터, 사진은 한 방향 느린 확대 하나"로 다시 맞춘다
+   - frame(t): 6초 무음 영상. 메뉴명·가게명은 첫 화면부터 그대로, 움직임은 사진의 한 방향 느린 확대 하나. 정지 컷 = 첫 장면
+   - layout 'poster': 글자까지 들어 있는 받은 그림 한 장(경복궁 야간개장). 높이에 맞추고 오른쪽 끝만 잘림, 움직임은 느린 확대만
    - 사진이 아직 안 왔으면 호출하는 쪽이 기존 글자판을 그린다(정지 시안이 없어도 전광판은 돈다) */
 (function () {
 'use strict';
@@ -53,26 +54,30 @@ function words(x, W, H, a, alpha) {   // 크기·자리는 광고마다 바꿀 �
 }
 function mark(x, W, H, a) { if (a.mark) text(x, a.mark, W * .055, H * .93, { w: 600, size: 4.4 * H / 100, color: a.fg, maxW: W * .3, alpha: .86 }); }
 
-const LEN = 6;
-function draw(x, W, H, a, img) { frame(x, W, H, a, img, LEN); }
-/* 6초 영상의 t초 장면. 2초부터는 정지 컷과 같은 배치이고, t=6이 정지 컷 그대로다 */
+const LEN = 6, ease = k => k * k * (3 - 2 * k);
+function draw(x, W, H, a, img) { frame(x, W, H, a, img, 0); }   // 정지 컷 = 영상 첫 장면
+/* 6초 무음 영상의 t초 장면. 글자는 첫 장면부터 그대로 있고, 움직임은 그림의 느린 확대 한 가지(한 방향)뿐이다 */
 function frame(x, W, H, a, img, t) {
-  const P = a.photo || {}, ph = P.h || 1.25;
+  const k = ease(Math.max(0, Math.min(1, t / LEN)));
+  if (a.layout === 'poster') { poster(x, W, H, a, img, k); return; }
+  const P = a.photo || {}, ph = P.h || 1.25, z = 1 + (P.zoom == null ? .06 : P.zoom) * k, ax = (P.ax == null ? .4 : P.ax) * W, ay = (P.ay == null ? .6 : P.ay) * H;
   x.drawImage(wood(W, H, a.wood || '#3A2519', a.glow, a.shade), 0, 0);
-  if (t < 2) {   // 클로즈업: 접시 가운데 음식을 크게, 아주 천천히 다가간다(글자 없음, 연출 표시만)
-    const z = P.close || 2, zz = ph * z * (1 + .05 * t / 2), fx = P.fx == null ? .5 : P.fx, fy = P.fy == null ? .5 : P.fy;
-    if (img) { const h = H * zz, w = img.width * h / img.height; photo(x, W, H, img, W / 2 - (fx - .5) * w, H / 2 - (fy - .5) * h, zz); }
-  } else {       // 정지 컷 화면: 사진이 아주 조금 커지다가 6초에 정지 컷 크기에서 멈춘다
-    const k = Math.min(1, (t - 2) / 4), z = 1 - .035 * (1 - k * (2 - k)), fade = Math.min(1, (t - 2) / .5);
-    photo(x, W, H, img, (P.x || .8) * W, (P.y || .7) * H, ph * z);
-    words(x, W, H, a, fade);
-  }
+  photo(x, W, H, img, ax + ((P.x || .8) * W - ax) * z, ay + ((P.y || .7) * H - ay) * z, ph * z);   // 접시 왼쪽(글자 쪽)을 기준점으로 커져서 글자 쪽으로 다가오지 않는다
+  words(x, W, H, a, 1);
   mark(x, W, H, a);
+}
+/* 받은 그림을 통째로 쓰는 광고(글자가 그림에 들어 있다). 화면 높이에 맞추고 왼쪽(제목 쪽)을 붙여, 16:9보다 넓은 만큼은 오른쪽 끝만 잘린다.
+   확대는 기준점(anchor: 그림 속 제목 쪽)을 중심으로 해서 제목이 화면 밖으로 밀려나지 않는다 */
+function poster(x, W, H, a, img, k) {
+  x.fillStyle = a.bg || '#000'; x.fillRect(0, 0, W, H); if (!img) return;
+  const z = 1 + (a.zoom == null ? .05 : a.zoom) * k, an = a.anchor || [.08, .3], h = H * z, w = img.width * h / img.height, ax = an[0] * W, ay = an[1] * H;
+  x.save(); x.imageSmoothingQuality = 'high'; x.drawImage(img, ax - ax * z, ay - ay * z, w, h); x.restore();
+  if (a.note) { x.save(); const u = H / 100; x.font = '600 ' + (3.6 * u) + 'px ' + F; x.textAlign = 'right'; x.textBaseline = 'alphabetic'; x.fillStyle = 'rgba(248,242,231,.9)'; x.shadowColor = 'rgba(0,0,0,.8)'; x.shadowBlur = 1.4 * u; x.fillText(a.note, W - 3.2 * u, H - 3.2 * u); x.restore(); }
 }
 /* 웹 글꼴(Pretendard 동적 부분집합)은 글자 묶음별로 늦게 받아진다. 그리기 전에 쓰는 글자를 굵기별로 미리 받는다 */
 function fonts(a) {
   if (!document.fonts || !document.fonts.load) return Promise.resolve();
-  const s = [a.shop, a.menu, a.mark].filter(Boolean).join('');
+  const s = [a.shop, a.menu, a.mark, a.note].filter(Boolean).join('');
   return Promise.all(['800', '600'].map(w => document.fonts.load(w + ' 40px "Pretendard Variable"', s))).catch(() => {});
 }
 HG.adStill = { draw, frame, fonts, len: LEN };
