@@ -73,7 +73,7 @@ let rackOpen = false;
 const rackT = G.addThing({ id: 'bikerack', label: BK.name + ' 거치대', aria: BK.name + ' 빌리기 · 광화문 두 바퀴 ' + RT.price + '냥', x: BK.rack.x, z: BK.rack.z, ringY: .03, ringR: 1.1, hitY: .7, hit: [3.0, 1.5, 1.1], labelY: 1.35, ax: HOME.x, az: HOME.z, ah: Math.PI,
   enabled: () => !ride.on, act: () => { rackOpen = true; G.hideHint(); G.renderCtx(); } });
 function startRide(resume) {
-  ride.on = true; ride.i = 0; ride.v = 0; ride.k = 0; ride.ending = false; rackOpen = false; P.path = []; P.pending = null; myBike.visible = true;
+  ride.on = true; P.rideLift = 0; ride.i = 0; ride.v = 0; ride.k = 0; ride.ending = false; rackOpen = false; P.path = []; P.pending = null; myBike.visible = true;
   G.tone(1320, .09, 'sine', .06); G.tone(1320, .12, 'sine', .06, .16); G.renderCtx();
   G.hint(resume ? BK.name + jo(BK.name, '을', '를') + ' 타던 중이었어요. 남은 바퀴를 이어 타요' : '광화문을 두 바퀴 돌고 거치대로 돌아와요. 자동으로 가요', 4800);
 }
@@ -84,8 +84,24 @@ function rent() {
   if (r === 'short') { G.hint(G.shortMsg(RT.price, BK.name + ' 두 바퀴'), 5200); return; } if (r !== 'ok') return;
   G.coinDelta('-' + RT.price); G.sfx.coin(); G.stopAuto('ride'); S.bike = { id: id, lap: 0 }; ride.id = id; ride.lap = 0; G.saveNow(); startRide(false);
 }
-function endRide(msg) { ride.on = false; myBike.visible = false; P.sit = 0; P.reachL = P.reachR = 0; P.speed = 0; P.path = []; P.pending = null; P.lastSafe = { x: P.x, z: P.z }; G.avatar.body.position.z = 0; S.bike = null; G.saveNow(); G.renderCtx(); G.hint(msg, 4600); }
-function quitRide() { if (!ride.on) return; if (!G.inWalk(P.x, P.z)) { const c = G.clampToWalk(P.x, P.z); P.x = c.x; P.z = c.z; } endRide('그 자리에서 내렸어요. ' + BK.name + jo(BK.name, '은', '는') + ' 거치대로 돌아갔어요'); }
+function landOnFoot() {
+  // Both bicycle routes use a single grounded transition and clear the saddle pose immediately.
+  myBike.visible = false;
+  const land = G.inWalk(P.x, P.z) ? P : G.clampToWalk(P.x, P.z);
+  const safe = land && G.inWalk(land.x, land.z) ? land : HOME;
+  P.x = safe.x; P.z = safe.z;
+  P.mode = 'free'; P.seat = null; P.atTable = false; P.sit = 0; P.rideLift = 0;
+  P.reachL = P.reachR = 0; P.speed = 0; P.gait = 0; P.path = []; P.pending = null; P.auto = false;
+  P.lastSafe = { x: P.x, z: P.z };
+  const A = G.avatar;
+  A.root.position.set(P.x, G.groundY(P.x, P.z), P.z);
+  W.poseAvatar(A, P);
+}
+function endRide(msg) {
+  ride.on = false; ride.k = 0; ride.v = 0; ride.ending = false;
+  landOnFoot(); S.bike = null; G.saveNow(); G.renderCtx(); G.hint(msg, 4600);
+}
+function quitRide() { if (ride.on) endRide('그 자리에서 내렸어요. ' + BK.name + '은 거치대로 돌아갔어요'); }
 const prevDrive = hooks.drive;
 hooks.drive = dt => {
   if (trip.on) return tripDrive(dt);
@@ -101,7 +117,7 @@ hooks.drive = dt => {
     P.x += Math.sin(P.h) * st * (off > 1.2 ? .4 : 1) + (off > 1.2 ? dx / d * st * .6 : 0); P.z += Math.cos(P.h) * st * (off > 1.2 ? .4 : 1) + (off > 1.2 ? dz / d * st * .6 : 0);
     P.phase += ride.v * dt * 2; G.stats.dist += st;
   }
-  P.speed = 0; P.gait = 0; P.sit = ride.k; P.reachL = P.reachR = .5 * ride.k;
+  P.speed = 0; P.gait = 0; P.rideLift = ride.k; P.sit = ride.k; P.reachL = P.reachR = .5 * ride.k;
   return true;
 };
 hooks.tap.push(() => { if (trip.on) { G.hint(trip.paused ? '아래에서 계속 탈지, 내려서 걸을지 골라요' : '따릉이로 가는 중이에요. 내리려면 아래 "그만 타기"를 눌러요', 3000); return true; } if (!ride.on) return false; G.hint('타는 중이에요. 내리려면 아래 "그만 타기"를 눌러요', 3000); return true; });
@@ -120,8 +136,6 @@ hooks.ctx.push(ctx => {
 });
 hooks.update.push(() => {
   if (rackOpen && Math.hypot(P.x - HOME.x, P.z - HOME.z) > 2.8) { rackOpen = false; G.renderCtx(); }
-  if (ride.on) { const b = G.avatar.body; b.position.y += .5 * ride.k; b.position.z = -.16 * ride.k; }   /* 안장 높이로 올려 앉힌다 */
-  if (trip.on) { const b = G.avatar.body; b.position.y += .5 * trip.k; b.position.z = -.16 * trip.k; }
 });
 if (S.bike && S.bike.id) {   /* 타던 중 새로고침: 다시 계산하지 않고 거치대에서 남은 바퀴를 이어 탄다 */
   if (S.bike.lap >= RT.laps || G.indoor()) { S.bike = null; }
@@ -151,7 +165,7 @@ function payId() { return 'biketrip-' + Date.now().toString(36) + '-' + Math.flo
 function pay(what) { const id = payId(), r = G.charge(id, TV.price); if (r === 'short') { G.hint(G.shortMsg(TV.price, what), 5200); return null; } if (r !== 'ok') return null; G.coinDelta('-' + TV.price); G.sfx.coin(); return id; }
 function beginTrip(p, path, t0, resume) {
   G.hooks.manual.forEach(f => f('ride')); G.stopAuto('ride');
-  trip.on = true; trip.dest = p; trip.path = path.slice(); trip.t = t0 || 0; trip.v = 0; trip.k = 0; trip.paused = false; P.path = []; P.pending = null; myBike.visible = true;
+  trip.on = true; P.rideLift = 0; trip.dest = p; trip.path = path.slice(); trip.t = t0 || 0; trip.v = 0; trip.k = 0; trip.paused = false; P.path = []; P.pending = null; myBike.visible = true;
   S.bikeTrip = { id: trip.id, dest: p.id, t: trip.t }; G.saveNow();
   G.tone(1320, .09, 'sine', .06); G.tone(1320, .12, 'sine', .06, .16); G.renderCtx();
   G.hint(resume ? (trip.t >= TV.sec ? BK.name + jo(BK.name, '을', '를') + ' ' + TV.sec + '초 다 탄 자리예요. 더 탈지, 내려서 걸을지 골라요' : BK.name + jo(BK.name, '을', '를') + ' 타던 중이었어요. 남은 ' + Math.ceil(TV.sec - trip.t) + '초를 이어 타요') : p.name + '까지 ' + BK.name + '로 가요. ' + TV.sec + '초 동안 자동으로 달려요', 4200);
@@ -165,7 +179,10 @@ function startTrip(id) {
   trip.id = pid; beginTrip(p, path, 0, false); return true;
 }
 function payMore() { if (!trip.on || !trip.paused) return; const pid = pay(BK.name + ' ' + TV.sec + '초 더'); if (!pid) return; trip.id = pid; trip.t = 0; trip.paused = false; trip.path = pathTo(trip.dest).length ? pathTo(trip.dest) : trip.path; S.bikeTrip = { id: pid, dest: trip.dest.id, t: 0 }; G.saveNow(); G.renderCtx(); G.hint(trip.dest.name + '까지 이어서 달려요', 3000); }
-function endTrip(msg) { trip.on = false; trip.paused = false; myBike.visible = false; P.sit = 0; P.reachL = P.reachR = 0; P.speed = 0; P.path = []; P.pending = null; if (!G.inWalk(P.x, P.z)) { const c = G.clampToWalk(P.x, P.z); P.x = c.x; P.z = c.z; } P.lastSafe = { x: P.x, z: P.z }; G.avatar.body.position.z = 0; S.bikeTrip = null; G.saveNow(); G.renderCtx(); if (msg) G.hint(msg, 4200); }
+function endTrip(msg) {
+  trip.on = false; trip.paused = false; trip.k = 0; trip.v = 0;
+  landOnFoot(); S.bikeTrip = null; G.saveNow(); G.renderCtx(); if (msg) G.hint(msg, 4200);
+}
 /* 내려서 걷기(walk=true): 내린 뒤 같은 곳까지 걸어서 길 따라가기 */
 function stopTrip(walk) { if (!trip.on) return; const p = trip.dest; endTrip(walk ? '' : '그 자리에서 내렸어요. ' + BK.name + jo(BK.name, '은', '는') + ' 가까운 대여소에 반납했어요'); if (walk && api.follow) api.follow(p.id); }
 let tripSave = 0;
@@ -175,7 +192,7 @@ function tripDrive(dt) {
     const w = trip.path[0];
     if (!w) {   // 도착: 장소 방향으로 돌아서 내린다
       const h = trip.dest.at.h == null ? P.h : trip.dest.at.h; P.h += clamp(G.angDiff(h, P.h), -dt * 5, dt * 5); trip.v = 0;
-      if (Math.abs(G.angDiff(h, P.h)) < .08) { const p = trip.dest; endTrip(p.name + '에 도착했어요. ' + BK.name + jo(BK.name, '은', '는') + ' 가까운 대여소에 반납했어요'); G.emit('bikeDone'); G.emit('arrive', p); }
+      if (Math.abs(G.angDiff(h, P.h)) < .08) { const p = trip.dest; endTrip(p.name + '에 도착했어요. ' + BK.name + jo(BK.name, '은', '는') + ' 가까운 대여소에 반납했어요'); G.emit('bikeDone'); G.emit('arrive', p); return false; }
     } else {
       const dx = w.x - P.x, dz = w.z - P.z, d = Math.hypot(dx, dz), last = trip.path.length === 1;
       if (d < (last ? .2 : .6)) trip.path.shift();
@@ -190,7 +207,7 @@ function tripDrive(dt) {
       }
     }
   } else trip.v = 0;
-  P.speed = 0; P.gait = 0; P.sit = trip.k; P.reachL = P.reachR = .5 * trip.k;
+  P.speed = 0; P.gait = 0; P.rideLift = trip.k; P.sit = trip.k; P.reachL = P.reachR = .5 * trip.k;
   return true;
 }
 if (S.bikeTrip && S.bikeTrip.id && !S.bike) {   /* 타던 중 새로고침: 다시 계산하지 않고 남은 초로 이어 탄다 */

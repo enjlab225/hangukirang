@@ -919,7 +919,8 @@ function poseAvatar(A, s) {
   if (!st) { A.legL.rotation.z = 0; A.legR.rotation.z = 0; }
   A.legL.rotation.x = lL; A.legR.rotation.x = lR;
   A.armL.rotation.set(aLx, 0, aLz); A.armR.rotation.set(aRx, 0, aRz);
-  A.body.position.y = by; A.body.rotation.x = lean; A.head.rotation.x = hx;
+  const rl = s.rideLift || 0;   /* 따릉이 안장 높이: 타는 동안만 s.rideLift(0~1)가 있고, 내리면 0이라 몸이 바로 땅으로 돌아온다 */
+  A.body.position.y = by + .5 * rl; A.body.position.z = -.16 * rl; A.body.rotation.x = lean; A.head.rotation.x = hx;
 }
 
 /* ---------- 반찬과 도시락판 ---------- */

@@ -1167,6 +1167,7 @@ HG.game = {
   trayOnTable: () => trayOnTable, setInfo: v => { infoSpot = v; }, stats, isSnd: () => sndOn
 };
 if (HG.town) HG.town(HG.game);
+if (HG.winterMusic) HG.winterMusic(HG.game, bSnd);
 
 /* 시작: 창 없이 바로 광화문 앞 */
 if (S.order) { holdTray(); renderTray(); }
