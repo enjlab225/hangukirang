@@ -10,7 +10,7 @@ const THREE = G.THREE, D = G.D, W = G.W, P = G.P, el = G.el, btn = G.btn;
 const URL_OFFICIAL = 'https://www.thesalvationarmy.or.kr/kettle/2026';
 const yi = D.statues.find(s => s.id === 'yi'); if (!yi) return;
 const KX = yi.x + 2.9, KZ = yi.z - 1.0;   // 이순신 동상 받침 동쪽 옆 약 1.7m(받침 x 1.25 끝), 첫 화면(동상 서쪽 옆에서 북쪽을 봄)에서 동상 오른쪽에 함께 보이는 자리
-const g = new THREE.Group(); g.position.set(KX, 0, KZ); G.outG.add(g);
+const g = new THREE.Group(); g.position.set(KX, 0, KZ); g.scale.setScalar(1.4); G.outG.add(g);   // 폰 화면에서 작아 놓치기 쉬워 1.4배(받침·판은 동상 받침 바깥 0.6m 이상 유지)
 const dark = 0x2d2f33, red = 0xc8402f, redD = 0x9c2f23, wood = 0x8a6a45;
 // 삼각대: 세 다리가 위에서 모인다
 for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3 + .5, leg = W.part(g, W.uCyl, dark, Math.sin(a) * .28, .78, Math.cos(a) * .28, .026, 1.62, .026); leg.rotation.set(Math.cos(a) * .2, 0, -Math.sin(a) * .2); }
