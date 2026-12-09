@@ -277,6 +277,19 @@ HG.data = {
     gallery:  { exp: null }, joyongsa: { exp: null },
     saju:     { own: true, intro: '운영자가 직접 하는 사주 풀이 가게예요(자체 사업). 게임 속 가게 자리는 주소를 확인한 뒤 열어요', link: null }
   },
+  /* 가게 카드의 바깥 링크 두 가지(town24.js). 둘 다 비워 둘 수 있고, 비어 있으면 아무것도 보이지 않는다
+     shopCards[id].naver = { url, checked: { name, branch, addr, on }, couponSeen, infoLink }
+       url: 공식 네이버 장소 주소만(https://map.naver.com/p/entry/place/숫자 또는 https://m.place.naver.com/종류/숫자). 검색·단축 주소 안 됨
+       checked: 네이버 장소의 상호 · 지점 · 주소를 실제 가게와 대조한 내용과 날짜(YYYY-MM-DD). 하나라도 비면 숨긴다
+       couponSeen: 네이버에서 쿠폰 노출을 직접 본 날. 14일이 지나면 '매장 정보 보기'로 돌아간다. infoLink: false면 그때는 생략
+     shopCards[id].buy = { via, url, issued }
+       via: 아래 affiliates 키. url: 그 채널에서 운영자가 발급받은 제휴 상품 링크 원문(고치지 않는다). issued: 발급받은 날
+       공식 몰의 일반 주소는 넣지 않는다. 게임 속 가상 가게 · 자체 운영 가게에는 붙지 않는다 */
+  affiliates: {
+    // 운영자가 공식 승인받은 채널만 approved: true. notice는 그 업체가 정한 필수 문구 원문. hosts는 발급 링크의 도메인. linkRe는 발급 링크 형식(알면)
+    oliveyoung: { name: '올리브영', guide: 'https://m.oliveyoung.co.kr/m/mtn/affiliate/guide', approved: false, hosts: [], notice: '', linkRe: '' }   // 승인 · 발급 전이라 비워 둔다
+    // 다이소몰 · 네이버 플레이스 쿠폰 수수료 · 실매장 정산: 조건 미확인이라 채널을 만들지 않는다(활성화 금지)
+  },
   /* 쿠폰: 제공처 · 혜택 · 기간 · 조건 · 사용 방법.
      test: true는 미리보기 주소에서만 '테스트용'으로 보인다(운영 주소에서는 숨김).
      실제 쿠폰은 test: false, confirmed: true(제휴 확인) 둘 다일 때만 보인다 */
@@ -389,7 +402,7 @@ HG.data = {
     { id: 'jogye',     realMap: true, x: 76.25, z: 18.4,  face: 'N', to: ['plaza', 'anguk', 'bukchon'],   arrow: ['↓', '↓', '↓'] }
   ],
   /* 지금 미리보기가 어느 판인지 지갑 맨 아래에 적는다 */
-  build: '2026-12-09 10:12 미리보기: 윤보선길(안국역 1번 출구 옆 → 덕성여고 · 헌법재판소 뒤편 · 재동 백송 · 윤보선가 → 북촌로5길) · 교보문고 광화문 · 덕수궁 · 경복궁 흥례문 앞마당 · 막힌 길 잇기',
+  build: '2026-12-09 16:05 로컬 작업본: 가게 카드에 네이버 매장 링크 · 온라인 제휴 구매 칸(데이터는 비어 있음) · 윤보선길 판 기준',
   /* 간판만 있는 가게(준비 중). 이용 가능으로 바꾸려면 입장부터 퇴장까지 직접 확인한 뒤에만 */
   soonShops: ['서촌탕', '편의점24', '삶의네칸'],
   /* 한국이랑 야간 산책(경복궁 안, 게임 속 연출. 실제 행사 일정이 아니다): 흥례문·영제교 → 근정전 마당 → 서쪽 행각 → 경회루 연못가 → 출구 */
