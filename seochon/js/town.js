@@ -7,6 +7,7 @@
    game.js가 만든 이동·계산·착석·한입 기능을 그대로 빌려 쓴다. */
 (function () {
 'use strict';
+const FS = 1.6;   /* 포장 먹거리(붕어빵·군고구마·군밤 등)가 폰 화면에서 너무 작아 보여 1.6배로 키운다 */
 window.HG = window.HG || {};
 HG.town = function (G) {
 const THREE = G.THREE, D = G.D, W = G.W, P = G.P, TX = G.TX, S = G.S(), hooks = G.hooks, el = G.el, btn = G.btn;
@@ -51,7 +52,7 @@ function syncBags() {
   handBags.forEach((h, i) => { h.g.visible = i < n; });
   tableBags.forEach((t, i) => {
     const bag = placedOn ? carried[i] : null; t.bag = bag || null; t.g.visible = !!bag; if (!bag) return;
-    const m = shopOf(bag.shop), lk = m.look, un = m.unit || '점'; t.top.visible = !bag.open; t.pcs.forEach((p, k) => { p.visible = bag.open && k < bag.left; p.material = W.lam(lk ? lk.col[k % lk.col.length] : (k % 2 ? 0x9c4a1f : 0xb5612a)); if (lk) p.scale.set(lk.s[0], lk.s[1], lk.s[2]); else p.scale.set(.034, .028, .034); });
+    const m = shopOf(bag.shop), lk = m.look, un = m.unit || '점'; t.top.visible = !bag.open; t.pcs.forEach((p, k) => { p.visible = bag.open && k < bag.left; p.material = W.lam(lk ? lk.col[k % lk.col.length] : (k % 2 ? 0x9c4a1f : 0xb5612a)); if (lk) p.scale.set(lk.s[0] * FS, lk.s[1] * FS, lk.s[2] * FS); else p.scale.set(.034 * FS, .028 * FS, .034 * FS); });
     t.thing.chip.textContent = bag.open ? (bag.left > 0 ? m.item + ' ' + bag.left + un : '빈 봉투') : m.item + ' 봉투';
     t.thing.chip.setAttribute('aria-label', bag.open ? m.item + ' 한 ' + un + ' 먹기, ' + bag.left + un + ' 남음' : m.item + ' 봉투 열기'); t.thing.chipW = 0;
   });
@@ -71,11 +72,12 @@ function useBag(t) {
   if (!bag.open) { if (opening) { if (opening.t === t) opening.then = true; return; } opening = { t, bag, k: 0 };   /* 여는 중에 한 번 더 누르면, 다 열린 뒤 바로 한 점 집는다 */
     P.pick = 1; G.noise(.12, 1800, 1.2, .06); return; }   /* 손을 뻗어 봉투 입구를 연다(아래 update에서 접힌 윗부분이 젖혀진다) */
   if (bag.left <= 0) { G.hint('다 먹었어요. 일어나면 빈 봉투는 치워져요'); return; }
-  P.eat = 1; P.eatHit = false; P.eatKind = 'hand'; G.hideHint(); eating = { t, bag }; { const lk = shopOf(bag.shop).look; bite.material = W.lam(lk ? lk.col[0] : 0xb5612a); bite.scale.set(lk ? lk.s[0] : .04, lk ? lk.s[1] : .034, lk ? Math.min(lk.s[2], .055) : .04); }
+  P.eat = 1; P.eatHit = false; P.eatKind = 'hand'; G.hideHint(); eating = { t, bag }; { const lk = shopOf(bag.shop).look; bite.material = W.lam(lk ? lk.col[0] : 0xb5612a); bite.scale.set((lk ? lk.s[0] : .04) * FS, (lk ? lk.s[1] : .034) * FS, (lk ? Math.min(lk.s[2], .055) : .04) * FS); }
   P.eatFn = () => { bag.left--; G.sfx.crunch(); syncBags(); G.emit('bagBite', bag); if (bag.left <= 0) G.hint(S.bags.some(b => b.left > 0) ? '한 봉 다 먹었어요' : '잘 먹었습니다. 바닥을 누르면 일어나요', 4200); G.saveNow(); };
 }
 /* 봉투 열기와 한 점 집기: 손과 음식이 따로 놀지 않게, 집은 한 점은 오른손에 붙어 입까지 간다 */
 let opening = null, eating = null;
+const _bm = new G.THREE.Vector3();
 const bite = W.part(G.avatar.armR, W.uSphLo, 0xb5612a, 0, -.292, .03, .04, .034, .04); bite.visible = false;
 hooks.update.push(dt => {
   bagHand();
@@ -83,7 +85,8 @@ hooks.update.push(dt => {
     if (o.k >= 1) { o.t.top.rotation.x = 0; o.t.top.position.set(0, .185, 0); o.bag.open = true; opening = null; syncBags(); G.hint(TX.bagOpen, 3600); G.saveNow(); if (o.then) useBag(o.t); } }
   if (eating) { const w = 1 - P.eat, e = eating, pc = e.t.pcs[e.bag.left - 1];
     if (P.eat <= 0 || P.eatKind !== 'hand') { bite.visible = false; eating = null; syncBags(); }
-    else { const held = w > .26 && !P.eatHit; bite.visible = held; if (pc && !P.eatHit) pc.visible = e.bag.open && !held; } }
+    else { const held = w > .26 && !P.eatHit; bite.visible = held;
+      if (held) { bite.position.set(0, -.292, .03); const k = G.sstep(.3, .4, w) * (1 - G.sstep(.5, .55, w)); if (k > .01) { G.avatar.mouth.getWorldPosition(_bm); G.avatar.armR.worldToLocal(_bm); bite.position.lerp(_bm, .9 * k); } }   /* 한 입이 입 앞에서 멈추지 않고 입까지 닿는다 */ if (pc && !P.eatHit) pc.visible = e.bag.open && !held; } }
 });
 hooks.sat.push(seat => {
   if (seat.kind === 'maru' && seat.indoor === 'joyongsa') { if (S.bags.length) placeBags(seat); G.hint('경상 위의 책을 누르면 오늘의 한 문장을 따라 써요', 5200); return true; }

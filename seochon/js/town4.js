@@ -175,6 +175,7 @@ G.addThing({ id: 'peakwater', label: '온수기', aria: '온수기에서 컵라�
 const handCup = new THREE.Group(); handCup.position.set(0, -.3, .08); handCup.visible = false; G.avatar.armL.add(handCup); W.part(handCup, W.uCyl, 0xf4f1ea, 0, 0, 0, .06, .1, .06); W.part(handCup, W.uCyl, 0xc8322a, 0, .0, 0, .062, .04, .062);
 api.leftCup = () => handCup.visible; G.hooks.leftHold.push(() => handCup.visible);
 const cupG = new THREE.Group(), sideG = new THREE.Group(); [cupG, sideG].forEach(g => { g.visible = false; G.outG.add(g); });
+cupG.scale.setScalar(1.7); sideG.scale.setScalar(1.6); handCup.scale.setScalar(1.4);   /* 정상 쉼터에서 폰 화면으로 잘 안 보여 컵라면·김밥을 키운다 */
 W.part(cupG, W.uCyl, 0xf4f1ea, 0, .06, 0, .075, .12, .075); W.part(cupG, W.uCyl, 0xc8322a, 0, .06, 0, .077, .05, .077); const soup = W.part(cupG, W.uCyl, 0xd9742f, 0, .118, 0, .066, .008, .066), lid = W.part(cupG, W.uCyl, 0xe6dfcf, 0, .125, 0, .08, .008, .08);
 const stm = new THREE.Mesh(W.uSphLo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .25, depthWrite: false })); cupG.add(stm);
 const sidePcs = [0, 1].map(i => W.part(sideG, W.uCyl, 0x2b2b2b, (i - .5) * .1, .03, 0, .042, .06, .042)); sidePcs.forEach(m => { m.rotation.x = Math.PI / 2; W.part(m, W.uCyl, 0xf4f1ea, 0, 0, 0, .8, 1.02, .8); });

@@ -10,16 +10,25 @@ const THREE = G.THREE, D = G.D, W = G.W, P = G.P, el = G.el, btn = G.btn;
 const URL_OFFICIAL = 'https://www.thesalvationarmy.or.kr/kettle/2026';
 const yi = D.statues.find(s => s.id === 'yi'); if (!yi) return;
 const KX = yi.x + 2.9, KZ = yi.z - 1.0;   // 이순신 동상 받침 동쪽 옆 약 1.7m(받침 x 1.25 끝), 첫 화면(동상 서쪽 옆에서 북쪽을 봄)에서 동상 오른쪽에 함께 보이는 자리
-const g = new THREE.Group(); g.position.set(KX, 0, KZ); g.scale.setScalar(1.4); G.outG.add(g);   // 폰 화면에서 작아 놓치기 쉬워 1.4배(받침·판은 동상 받침 바깥 0.6m 이상 유지)
-const dark = 0x2d2f33, red = 0xc8402f, redD = 0x9c2f23, wood = 0x8a6a45;
-// 삼각대: 세 다리가 위에서 모인다
-for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3 + .5, leg = W.part(g, W.uCyl, dark, Math.sin(a) * .28, .78, Math.cos(a) * .28, .026, 1.62, .026); leg.rotation.set(Math.cos(a) * .2, 0, -Math.sin(a) * .2); }
-W.part(g, W.uCyl, dark, 0, 1.58, 0, .05, .05, .05);
-W.part(g, W.uCyl, dark, 0, 1.3, 0, .008, .6, .008);   // 걸이 사슬
-// 냄비: 붉은 몸통, 어두운 테두리와 뚜껑, 동전 구멍 자리
-W.part(g, W.uSphLo, red, 0, .86, 0, .34, .26, .34); W.part(g, W.uCyl, dark, 0, 1.07, 0, .3, .03, .3); W.part(g, W.uSphLo, redD, 0, 1.1, 0, .22, .07, .22); W.part(g, W.uBox, dark, 0, 1.15, .1, .1, .018, .03);
-// 알림판: 나무 말뚝과 붉은 판(글자는 누르면 아래 줄에 나온다)
-W.part(g, W.uCyl, wood, -.62, .42, .34, .03, .84, .03); W.part(g, W.uBox, red, -.62, .92, .34, .42, .24, .035); W.part(g, W.uBox, 0xfff3d6, -.62, .92, .362, .32, .11, .01);
+const g = new THREE.Group(); g.position.set(KX, 0, KZ); g.scale.setScalar(1.2); G.outG.add(g);   // 폰 화면에서 작아 놓치기 쉬워 1.2배(받침·판은 동상 받침 바깥 0.6m 이상 유지)
+const dark = 0x2d2f33, red = 0xd9453a, redD = 0xa8332a, wood = 0x8a6a45, gold = 0xe8b84a, cream = 0xfff3d6, pink = 0xf59aa0;
+// 삼각대: 통통한 검은 다리 셋이 위에서 모인다
+for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3 + .5, leg = W.part(g, W.uCyl, dark, Math.sin(a) * .36, .72, Math.cos(a) * .36, .035, 1.5, .035); leg.rotation.set(Math.cos(a) * .27, 0, -Math.sin(a) * .27); }
+W.part(g, W.uSph, dark, 0, 1.46, 0, .08, .08, .08);
+W.part(g, W.uCyl, dark, 0, 1.28, 0, .012, .36, .012);   // 걸이 사슬
+// 냄비: 동글동글 통통한 붉은 몸통, 검은 테두리, 흰 털 둘레와 금빛 동전 구멍(산타 모자 같은 느낌)
+W.part(g, W.uSph, red, 0, .72, 0, .5, .46, .5); W.part(g, W.uCyl, dark, 0, .99, 0, .44, .07, .44); W.part(g, W.uCyl, dark, 0, .5, 0, .5, .035, .5);   // 검은 테두리와 배 둘레 띠(솥 느낌)
+ W.part(g, W.uCyl, dark, 0, 1.1, 0, .012, .2, .012); W.part(g, W.uSph, cream, 0, 1.03, 0, .3, .08, .3); W.part(g, W.uBox, gold, 0, 1.1, .02, .16, .03, .05);
+W.part(g, W.uSph, cream, 0, 1.17, 0, .07, .07, .07);   // 위쪽 작은 방울
+// 얼굴: 까만 눈 둘, 분홍 볼, 작은 웃음 (앞은 남쪽, 첫 화면에서 보이는 쪽)
+W.part(g, W.uSph, dark, -.17, .78, .45, .05, .055, .03); W.part(g, W.uSph, dark, .17, .78, .45, .05, .055, .03);
+W.part(g, W.uSph, pink, -.3, .67, .4, .08, .045, .03); W.part(g, W.uSph, pink, .3, .67, .4, .08, .045, .03);
+W.part(g, W.uBox, dark, 0, .64, .49, .1, .02, .02);
+// 금빛 방울 하나를 다리에 단다
+W.part(g, W.uSph, gold, .3, .95, .2, .06, .06, .06);
+// 알림판: 나무 말뚝과 크림색 판, 붉은 하트(글자는 누르면 아래 줄에 나온다)
+W.part(g, W.uCyl, wood, -.75, .42, .34, .03, .84, .03); W.part(g, W.uBox, cream, -.75, .95, .34, .44, .3, .035);
+W.part(g, W.uSph, red, -.81, .97, .364, .06, .06, .02); W.part(g, W.uSph, red, -.69, .97, .364, .06, .06, .02); W.part(g, W.uBox, red, -.75, .91, .364, .09, .09, .02).rotation.z = Math.PI / 4;
 // 바닥 받침(눈에 띄는 작은 원)
 const pad = new THREE.Mesh(new THREE.CircleGeometry(.75, 20), new THREE.MeshBasicMaterial({ color: 0xd8cbb7, transparent: true, opacity: .55, depthWrite: false })); pad.rotation.x = -Math.PI / 2; pad.position.y = .035; g.add(pad);
 const ax = KX + .3, az = KZ + 2.0;   // 가까이 서는 자리: 냄비 남쪽 보행 공간(동상 받침 바깥)

@@ -223,16 +223,18 @@ const strands = [0, 1, 2, 3, 4].map(i => { const m = new THREE.Mesh(W.uCyl, food
 const foodKnot = new THREE.Mesh(W.uSphLo, foodMat); stickFood.add(foodKnot);
 const stickState = { len: 0, lump: false };
 /* 손으로 집어 먹는 가게 음식(빵 한 조각): 접시로 손이 간 뒤 입까지 손에 붙어 간다 */
-const handBite = new THREE.Mesh(W.uSphLo, new THREE.MeshLambertMaterial({ color: 0xb5762f })); handBite.position.set(0, -.3, .05); handBite.scale.set(.045, .034, .04); handBite.visible = false; avatar.armR.add(handBite);
+const handBite = new THREE.Mesh(W.uSphLo, new THREE.MeshLambertMaterial({ color: 0xb5762f })); handBite.position.set(0, -.3, .05); handBite.scale.set(.065, .05, .058); handBite.visible = false; avatar.armR.add(handBite);
 function updateHandBite() {
   const f = P.eatFood, w = 1 - P.eat, on = P.eat > 0 && P.eatKind === 'hand' && !!f && !!f.hand && w > .24 && !P.eatHit; handBite.visible = on; if (dishOn && dishOn.pick) dishOn.pick(on); if (!on) return;
   const arm = P.eatLeft ? avatar.armL : avatar.armR; if (handBite.parent !== arm) arm.add(handBite); if (handBite.material.color.getHex() !== f.col) handBite.material.color.setHex(f.col);
+  handBite.position.set(0, -.3, .05); const k = sstep(.3, .4, w) * (1 - sstep(.5, .55, w)); if (k > .01) { avatar.mouth.getWorldPosition(_mb); arm.worldToLocal(_mb); handBite.position.lerp(_mb, .9 * k); }   // 한 입이 입 앞에서 멈추지 않고 입까지 닿는다
 }
 function updateStickFood() {
   const f = P.eatFood, w = 1 - P.eat;
   if (!f) { stickFood.visible = false; stickState.len = 0; return; }
   const on = sstep(.24, .34, w) * (1 - sstep(.52, .68, w)); stickFood.visible = on > .02; stickState.len = f.lump ? 0 : .15 * on; stickState.lump = !!f.lump && on > .02; if (!stickFood.visible) return;
   if (foodMat.color.getHex() !== f.col) foodMat.color.setHex(f.col);
+  if (!stickFood.userData.base) stickFood.userData.base = stickFood.position.clone(); stickFood.position.copy(stickFood.userData.base); { const k = sstep(.4, .48, w) * (1 - sstep(.54, .6, w)); if (k > .01 && stickFood.parent) { avatar.mouth.getWorldPosition(_mb); stickFood.parent.worldToLocal(_mb); stickFood.position.lerp(_mb, .85 * k); } }   // 젓가락 끝 음식이 입 앞에서 멈추지 않고 입까지 닿는다
   handSticks.getWorldQuaternion(_fq); stickFood.quaternion.copy(_fq).invert();   // 가닥은 팔이 어떻게 움직여도 바닥을 향해 늘어진다
   if (f.lump) { strands.forEach(m => { m.visible = false; }); foodKnot.visible = true; foodKnot.position.set(0, -.012, 0); foodKnot.scale.set(f.flat ? .03 : .028, f.flat ? .01 : .022, .026); return; }
   foodKnot.visible = true; foodKnot.position.set(0, -.004, 0); foodKnot.scale.set(.027, .016, .02);
@@ -1031,10 +1033,13 @@ function pickAt(cx, cy) {
    - 손가락 하나로 옆으로 끌면 '둘러보기': 카메라만 아바타 둘레를 돈다. 걷지 않는다
    - 위아래로 끌거나 두 손가락을 대면 아무 일도 하지 않는다(확대는 나중에)
    버튼·지도·안내판 위에서 끄는 것은 캔버스가 받지 않으므로 화면이 돌지 않는다 */
-const TAPPX = 12, ROTK = 2.6;
+const TAPPX = 16, ROTK = 1.7;   // 살짝 스친 손가락으로 화면이 돌지 않게 끌기 기준을 키우고 돌아가는 양을 줄였다
 const touch = { id: null, sx: 0, sy: 0, lx: 0, lt: 0, mode: '', v: 0 };
 const canLook = () => !indoor && !mix.on;
-function lookBy(da) { cam.free += da; cam.yaw = cam.free; cam.lookT = P.time; cam.turning = false; }   /* 옆으로 민 만큼만 돈다. 손을 떼면 그 방향 그대로(관성 없음) */
+function lookBy(da) {
+  /* 길 방향에서 52도 넘게는 더 돌리지 않는다(뒤쪽·빈 공간으로 돌아가 어지러운 것을 막는다). 이미 넘어 있으면 되돌리는 쪽만 허용 */
+  if (!indoor && !cam.seatView) { const au = yawFor(P.x, P.z), d0 = angDiff(cam.free, au), d1 = angDiff(cam.free + da, au); if (Math.abs(d1) > .9 && Math.abs(d1) > Math.abs(d0)) da = 0; }
+  cam.free += da; cam.yaw = cam.free; cam.lookT = P.time; cam.turning = false; }   /* 옆으로 민 만큼만 돈다. 손을 떼면 그 방향 그대로(관성 없음) */
 function tapAt(x, y) {
   const hit = pickAt(x, y); hideHint();
   if (menuOpen && !(hit.thing && hit.thing.id.indexOf('menu:') === 0)) { menuOpen = null; renderCtx(); if (!hit.thing) return; }
