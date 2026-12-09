@@ -25,6 +25,7 @@
   .row a,a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);color:inherit;text-decoration:none;background:#fff}
   ol,ul{padding-left:1.3rem;margin:4px 0} li{margin:3px 0}
   .lock{opacity:.6}
+  a.go3d{background:#2f7d6b;color:#fff;border-color:#2f7d6b;font-weight:600}
 </style>
 </head>
 <body>
@@ -32,10 +33,12 @@
   <h1>대전이랑</h1>
   <span class="draft">미리보기 · 준비 중</span>
   <p class="small">서촌이랑의 지도 · 장소 카드 · 오늘의 미션 · 엽전 보상 화면을 그대로 쓰고, 대전 장소와 길만 따로 붙일 예정이에요. 아래 내용은 아직 확인 전이에요.</p>
+  <div class="row"><a class="btn go3d" href="../seochon/?city=daejeon">대전 원도심 3D로 걸어 보기 →</a></div>
+  <p class="small">대전역 서광장에서 시작해 중앙시장 · 목척교 · 으능정이 · 옛 충남도청까지 걸어요. 서촌이랑과 같은 엽전 지갑을 써요. 게임 속 거리와 크기는 줄였어요.</p>
   <div id="course"></div>
   <h2>장소 카드 Places</h2>
   <div id="cards"></div>
-  <h2>오늘의 미션 (첫 판 예정)</h2>
+  <h2>오늘의 미션</h2>
   <div id="daily"></div>
   <h2>공개 전에 확인할 지점</h2>
   <ul id="verify"></ul>
@@ -53,8 +56,8 @@
   co.legs.forEach(l => cw.appendChild(mk('p', 'small', C.cards[l[0]].ko + ' → ' + C.cards[l[1]].ko + ': ' + l[2])));
   co.landmarks.forEach(m => cw.appendChild(mk('p', 'small', '길잡이 후보 · ' + m.ko + ' · ' + m.where + ' (' + m.note + ')')));
   co.order.forEach(id => { const c = C.cards[id], k = HGCard.place(c), w = mk('div'); w.appendChild(mk('h3', '', c.ko)); w.appendChild(k.en); w.appendChild(k.box); const r = mk('div', 'row'); k.links.forEach(a => r.appendChild(a)); w.appendChild(r); $('cards').appendChild(w); });
-  C.daily.slots.forEach((s, i) => { const m = s[0], p = mk('p', 'lock'); p.textContent = '○ ' + (i + 1) + '. ' + m.name + ' · ' + C.daily.reward + '냥 — ' + m.how; $('daily').appendChild(p); });
-  $('daily').appendChild(mk('p', 'small', '길과 입구를 확인한 뒤 열어요. 서촌처럼 한국 시간 날짜마다 바뀌고, 같은 미션 보상은 하루 한 번이에요. 광고를 보지 않아도 받아요.'));
+  C.daily.slots.forEach((s, i) => { const m = s[0], p = mk('p', ''); p.textContent = '○ ' + (i + 1) + '. ' + m.name + ' · ' + C.daily.reward + '냥 — ' + m.how; $('daily').appendChild(p); });
+  $('daily').appendChild(mk('p', 'small', '3D 걷기에서 할 수 있어요(미션 칸마다 날짜에 따라 하나). 서촌처럼 한국 시간 날짜마다 바뀌고, 같은 미션 보상은 하루 한 번이에요. 광고를 보지 않아도 받아요.'));
   C.verify.forEach(v => $('verify').appendChild(mk('li', '', v)));
 })();
 </script>
