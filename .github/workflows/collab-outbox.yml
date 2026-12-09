@@ -1,0 +1,55 @@
+# Claude 우편함: main이 아닌 브랜치에 collab/outbox/ 파일이 새로 들어오면
+# 그 내용을 Issue · PR 댓글이나 새 Issue로 한 번 보낸다. 라벨 목록도 맞춘다.
+# 재실행해도 중복으로 보내지 않는다(.github/scripts/outbox-deliver.sh: 보낸 표시 확인).
+# 저장소 기본 토큰만 쓴다(추가 비용 없음, 공개 저장소 Actions 무료).
+name: 협업 우편함
+
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - 'collab/outbox/**'
+      - 'collab/labels.json'
+      - '.github/scripts/outbox-deliver.sh'
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: collab-outbox
+  cancel-in-progress: false
+
+jobs:
+  deliver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BEFORE: ${{ github.event.before }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 라벨 맞추기
+        run: |
+          set -euo pipefail
+          jq -c '.[]' collab/labels.json | while read -r l; do
+            gh label create "$(jq -r .name <<<"$l")" \
+              --color "$(jq -r .color <<<"$l")" \
+              --description "$(jq -r .description <<<"$l")" --force
+          done
+
+      - name: 새로 넣은 편지 보내기(이미 보낸 것은 건너뜀)
+        run: |
+          set -euo pipefail
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            git fetch -q origin main
+            BASE=$(git merge-base origin/main HEAD)
+          else
+            BASE=$BEFORE
+          fi
+          bash .github/scripts/outbox-deliver.sh "$BASE"
