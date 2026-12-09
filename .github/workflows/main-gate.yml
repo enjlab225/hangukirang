@@ -57,3 +57,12 @@ jobs:
             exit 1
           fi
           echo "비밀값 모양 문자열 없음"
+
+  outbox-test:
+    name: 우편함 중복 방지 시험
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: 가짜 gh로 두 번 돌려 보기(진짜 GitHub에 쓰지 않음)
+        run: bash .github/scripts/outbox-deliver.test.sh

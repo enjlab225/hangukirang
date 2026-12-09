@@ -23,11 +23,12 @@ concurrency:
 
 jobs:
   claude:
-    # 저장소 주인 · 협업자가 쓴 댓글만, 봇 댓글은 무시(무한 반복 방지). 공개 저장소라 외부인 호출을 막는다.
+    # 첫 시험 기간: 대표 계정(enjlab225)이 쓴 댓글만 받는다. 봇 댓글은 무시(무한 반복 방지). 공개 저장소라 외부인 호출을 막는다.
+    # 시험이 끝나 협업자까지 열 때는 아래 login 줄을 author_association 검사(OWNER · MEMBER · COLLABORATOR)로 바꾼다(대표 승인 후).
     if: >-
       contains(github.event.comment.body, '@claude') &&
-      github.event.comment.user.type != 'Bot' &&
-      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+      github.event.comment.user.login == 'enjlab225' &&
+      github.event.comment.user.type != 'Bot'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
