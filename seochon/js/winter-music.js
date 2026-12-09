@@ -12,7 +12,8 @@
     document.body.appendChild(audio);
     let index = 0, playingRequest = false, armed = false, wanted = false;
     let unavailable = 0;
-    const current = () => './audio/track-0' + (index + 1) + '.mp3';
+    const base = window.HG_AUDIO_BASE || './audio/'; /* 음원 위치: 비공개 저장소 주소가 정해지면 이 값만 바꾼다 */
+    const current = () => base + 'track-0' + (index + 1) + '.mp3';
     const eligible = () => !document.hidden && !G.indoor() && !G.S().soundOff &&
       G.P.x >= zone.x1 - .2 && G.P.x <= zone.x2 + .2 &&
       G.P.z >= zone.z1 - .2 && G.P.z <= zone.z2 + .2;
