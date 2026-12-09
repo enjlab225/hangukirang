@@ -863,7 +863,7 @@ const arrive = (T.runSpeed / (T.decelMs / 1000)) * .5;
 const stats = { steps: 0, dist: 0, frames: 0, slow: 0, looks: 0, stucks: 0, rescues: 0 };
 
 /* ================= 카메라: 고정 높이, 살짝 비스듬한 3인칭 ================= */
-const cam = { free: Math.PI, keepFree: false, gy: 0, yaw: Math.PI, fx: P.x, fz: P.z, d: 8.2, h: 5, side: 0, ahead: 4.5, lookY: 1.1, mk: 0, user: 0, hold: false, holdYaw: Math.PI, holdD: 0, spin: 0, pull: 0, px: P.x, pz: P.z, seatView: false, cut: 0 };
+const cam = { free: Math.PI, keepFree: false, gy: 0, yaw: Math.PI, fx: P.x, fz: P.z, d: 8.2, h: 5, side: 0, ahead: 4.5, lookY: 1.1, mk: 0, user: 0, hold: false, holdYaw: Math.PI, holdD: 0, spin: 0, pull: 0, px: P.x, pz: P.z, seatView: false, cut: 0, lookT: -99, turning: false };
 /* 걷는 구역에서 m미터 안쪽인가: 둘러볼 때 카메라가 건물 속으로 들어가지 않게 하는 데 쓴다 */
 const camOpen = D.camOpen || [];
 function camFree(x, z) { if (nearWalk(x, z, .3)) return true; for (let i = 0; i < camOpen.length; i++) { const r = camOpen[i]; if (x >= r.x1 && x <= r.x2 && z >= r.z1 && z <= r.z2) return true; } return false; }
@@ -908,7 +908,7 @@ function updateCamera(dt) {
      속도·동행에 따른 확대·축소, 흔들림, 기울기도 없다 */
   const auto = seatedTable ? P.seat.h + Math.PI : yawFor(P.x, P.z);   // 순간이동 직후 처음 맞출 방향으로만 쓴다
   if (indoor) cam.spin = 0;
-  const ty = seatedTable ? auto : cam.free;
+  let ty = seatedTable ? auto : cam.free;
   const tm = (!indoor && inMarket(P.x, P.z) && !seatedTable && !(hooks.lean && hooks.lean()) && Math.sin(cam.yaw) < -.7) ? 1 : 0;   // 시장 안에서 서쪽을 볼 때만 카메라를 통로 가운데로 당겨 좌판 차양이 앞을 가리지 않게 한다
   if (camSnap) {
     cam.spin = 0; cam.pull = 0; cam.gy = groundY(P.x, P.z);
@@ -919,7 +919,14 @@ function updateCamera(dt) {
     const ex = P.x - cam.fx, ez = P.z - cam.fz, ed = Math.hypot(ex, ez), DZ = T.camDead || .8;
     if (ed > DZ) { const m = (ed - DZ) / ed; cam.fx += ex * m; cam.fz += ez * m; }
     cam.gy += (groundY(P.x, P.z) - cam.gy) * (1 - Math.exp(-dt / .45));
-    cam.yaw = ty;
+    /* 코너 따라 돌기: 직진 중에는 돌지 않는다. 길 방향(auto)과 20도 넘게 어긋난 채 걷고 있을 때만 새 골목 쪽으로 초당 36도 이하로 천천히 돌고,
+       거의 맞으면(1도) 멈춘다. 손가락으로 민 뒤 4초 동안, 서 있을 때, 실내·식탁에서는 돌지 않는다(손을 떼면 시점 회전이 멈춘다) */
+    if (!seatedTable && !indoor && P.speed > .3 && P.time - cam.lookT > 4) {
+      const dy = angDiff(auto, cam.free);
+      if (Math.abs(dy) > .35) cam.turning = true; else if (Math.abs(dy) < .02) cam.turning = false;
+      if (cam.turning) cam.free += clamp(dy * (1 - Math.exp(-dt / .7)), -.63 * dt, .63 * dt);
+    } else cam.turning = false;
+    cam.yaw = ty = cam.free;
     const ks = 1 - Math.exp(-dt / (reduceMotion ? .12 : .6));   // 시장 출입 같은 구역 바뀜에서만 거리·높이가 천천히 바뀐다
     const cx = hooks.camX ? hooks.camX() : 0; td2 = td; th2 = th; ta2 = ta;
     cam.d += (td2 + cx - cam.d) * ks; cam.h += (th2 + cx * .45 - cam.h) * ks; cam.ahead += (ta2 - cam.ahead) * ks; cam.side += (ts - cam.side) * ks; cam.lookY += (tl - cam.lookY) * ks; cam.mk += (tm - cam.mk) * ks;
@@ -929,11 +936,11 @@ function updateCamera(dt) {
   let pull = 0; const off = seatedTable ? 0 : Math.min(1, Math.abs(angDiff(cam.yaw, auto)) / .35);
   if (off > 0 && !indoor) {
     let ok = cam.d; const n = Math.ceil(cam.d / .5);
-    for (let i = 1; i <= n; i++) { const t = Math.min(cam.d, i * .5); if (!camFree(cam.fx - fx * t, cam.fz - fz * t)) { ok = Math.max(.3, t - .5); break; } }   /* 벽에 바짝 붙어 있으면 거의 머리 위에서 내려다본다 */
+    for (let i = 1; i <= n; i++) { const t = Math.min(cam.d, i * .5); if (!camFree(cam.fx - fx * t, cam.fz - fz * t)) { ok = Math.max(1.6, t - .5); break; } }   /* 벽에 바짝 붙어도 아바타 바로 위로 올라가지 않는다 */
     pull = (cam.d - ok) * off;
   }
   cam.pull += (pull - cam.pull) * (1 - Math.exp(-dt / .28)); if (cam.pull < .01 && !pull) cam.pull = 0;
-  const cd = cam.d - cam.pull, ch = cam.h + cam.pull * .55, ca = cam.ahead - cam.pull * .6;
+  const cd = cam.d - cam.pull, ch = seatedTable ? cam.h : Math.min(cam.h, Math.max(2.4, cam.h * cd / cam.d)), ca = cam.ahead - cam.pull * .6;   // 벽에 가까우면 위로 올라가지 않고 아바타 쪽으로 당긴다(높이도 같이 낮춰 내려다보는 각도를 지킨다)
   camera.position.set(cam.fx - fx * cd + rx * cam.side, ch + cam.gy, cam.fz - fz * cd + rz * cam.side);
   const mz = cam.mk > .001 ? (MKZ - cam.fz) * .65 * cam.mk : 0;   // 시선 방향은 그대로 두고 통로 가운데 쪽으로 나란히 옮긴다
   camera.position.z += mz;
@@ -1007,7 +1014,7 @@ function pickAt(cx, cy) {
 const TAPPX = 12, ROTK = 2.6;
 const touch = { id: null, sx: 0, sy: 0, lx: 0, lt: 0, mode: '', v: 0 };
 const canLook = () => !indoor && !mix.on;
-function lookBy(da) { cam.free += da; cam.yaw = cam.free; }   /* 옆으로 민 만큼만 돈다. 손을 떼면 그 방향 그대로(관성 없음) */
+function lookBy(da) { cam.free += da; cam.yaw = cam.free; cam.lookT = P.time; cam.turning = false; }   /* 옆으로 민 만큼만 돈다. 손을 떼면 그 방향 그대로(관성 없음) */
 function tapAt(x, y) {
   const hit = pickAt(x, y); hideHint();
   if (menuOpen && !(hit.thing && hit.thing.id.indexOf('menu:') === 0)) { menuOpen = null; renderCtx(); if (!hit.thing) return; }
