@@ -389,7 +389,7 @@ HG.data = {
     { id: 'jogye',     realMap: true, x: 76.25, z: 18.4,  face: 'N', to: ['plaza', 'anguk', 'bukchon'],   arrow: ['↓', '↓', '↓'] }
   ],
   /* 지금 미리보기가 어느 판인지 지갑 맨 아래에 적는다 */
-  build: '2026-12-09 10:12 미리보기: 윤보선길(안국역 1번 출구 옆 → 덕성여고 · 헌법재판소 뒤편 · 재동 백송 · 윤보선가 → 북촌로5길) · 교보문고 광화문 · 덕수궁 · 경복궁 흥례문 앞마당 · 막힌 길 잇기',
+  build: '2026-12-09 18:51 로컬: 실제 가게 두 곳(카멜커피 서촌점 · 살로몬 트레일런 서울) 실제 자리 · 게임 속 체험',
   /* 간판만 있는 가게(준비 중). 이용 가능으로 바꾸려면 입장부터 퇴장까지 직접 확인한 뒤에만 */
   soonShops: ['서촌탕', '편의점24', '삶의네칸'],
   /* 한국이랑 야간 산책(경복궁 안, 게임 속 연출. 실제 행사 일정이 아니다): 흥례문·영제교 → 근정전 마당 → 서쪽 행각 → 경회루 연못가 → 출구 */
@@ -467,7 +467,10 @@ HG.data = {
     samgye: { collab: false, signName: '삼계촌',                                    // 가상의 삼계탕집. 값은 임시(prices에서 바꾼다)
       menu: [ { id: 'samgyetang', name: '삼계탕', price: 150, dish: 'samgyetang', bites: 4 } ] },
     hanbok: { collab: false, signName: '오늘도 한복' },                             // 가상의 한복 대여점. 규칙은 placeRules.wear, 한복은 hanbokShop
-    bakery: { collab: false, signName: '효녀빵집' },                                // 가상의 동네 빵집. 빵은 bakeryBreads, 값은 prices(임시값)
+    bakery: { collab: false, signName: '효녀빵집' },
+    /* 2026-12-09 실제 가게 두 곳: 이름 · 주소만 실제(공식 누리집 확인). 협업 · 제휴 아님. 게임 속 가상 가게(카라멜커피 · 살로만)와 따로 둔다 */
+    camelcoffee: { collab: false, real: true, signName: '카멜커피 서촌점' },
+    salomontr:   { collab: false, real: true, signName: '살로몬 트레일런 서울' },                                // 가상의 동네 빵집. 빵은 bakeryBreads, 값은 prices(임시값)
     bath: { collab: false, signName: '서촌탕', oldNames: ['서촌 온탕', '온탕'] },   // 80년대 동네 목욕탕. 이전 기획 이름 ‘서촌 온탕’
     maru: { collab: false, signName: '서촌 마루' },                               // 가상의 한옥 한 채
     joyongsa: { collab: false, signName: '조용사' }                               // 가상의 작은 절(실제 사찰이 아니다)
@@ -528,6 +531,29 @@ HG.data = {
       ],
       board: { x: -0.4, z: -5.95, ax: -0.2, az: -5.0 },
       staff: { home: { x: 1.75, z: -4.6, h: Math.PI / 2 }, kitchen: { x: 1.75, z: -5.35 }, aisle: { x: 0.15, z: -4.95 }, cookSec: 1.4, speed: 1.5, serveLine: '나왔습니다', top: 0x3f5a4a, apron: 0xc98a3a }
+    },
+    /* 실제 가게 두 곳의 게임 속 실내(shops33.js가 꾸미고 town33.js가 체험을 맡는다). 길 쪽 문은 효자로 · 자하문로10길(실측 지도 판) */
+    camelcoffee: {
+      partner: 'camelcoffee', palette: 'camel', noSide: true, selfServe: true,
+      origin: { x: -69, z: 1020 },
+      street: { x: -64.55, z: -110.4, ax: -63.1, az: -110.4, ah: -Math.PI / 2, exitH: Math.PI / 2 },   // 효자로 서쪽 면의 문(영추문 맞은편)
+      size: { w: 7.2, d: 7 }, doorX: -2.4,
+      walk: [ { x1: -2.1, x2: 2.85, z1: -4.85, z2: -0.35 }, { x1: -2.85, x2: -1.95, z1: -0.95, z2: -0.35 } ],   // 둘째: 문 안쪽 디딤(창가 바 앞)
+      seats: [
+        { id: 'w1', kind: 'cafe', label: '창가 자리', x: -2.45, z: -2.5, h: -Math.PI / 2, ax: -1.8 },
+        { id: 'w2', kind: 'cafe', label: '창가 자리', x: -2.45, z: -4.2, h: -Math.PI / 2, ax: -1.8 }
+      ],
+      counter: { x: 1.9, z: -5.75, ax: 1.9, az: -4.6 }, barista: { x: 1.9, z: -6.45, h: 0 }
+    },
+    salomontr: {
+      partner: 'salomontr', palette: 'trail', noSide: true, selfServe: true,
+      origin: { x: -75, z: 1080 },
+      street: { x: -75.3, z: -124.45, ax: -75.3, az: -125.5, ah: 0, exitH: Math.PI },   // 자하문로10길 남쪽 면의 문
+      size: { w: 7.6, d: 9 }, doorX: -2.6,
+      walk: [ { x1: -3.25, x2: 3.25, z1: -7.75, z2: -0.35 } ],
+      seats: [],
+      shelf: [ { x: -2.55, z: -8.45 }, { x: -0.85, z: -8.45 }, { x: 0.85, z: -8.45 }, { x: 2.55, z: -8.45 } ], clerk: { x: -3.0, z: -6.2, h: Math.PI / 2 },
+      trail: [ { x: 2.3, z: -1.4, ground: 'wood' }, { x: 2.3, z: -3.2, ground: 'wood' }, { x: 2.55, z: -4.9, ground: 'soil' }, { x: 2.2, z: -6.6, ground: 'stone' }, { x: 0.3, z: -6.9, ground: 'stone' } ]
     },
     /* 오늘도 한복: 거울·옷걸이·계산대(반납 데스크). 앉는 자리와 차림표가 없다(selfServe). 입어 보기·빌리기·사기는 town18.js */
     hanbok: {
@@ -682,6 +708,7 @@ HG.data = {
         { id: 'cs',   name: '창성동 골목 · 효자로 길목', x1: -70.4, x2: -47.9, z1: -60, z2: -56, f: -1 },
         { id: 'hyS',  name: '효자로 · 경복궁 서쪽 담', x1: -51.6, x2: -47.9, z1: -60, z2: -.8, f: 0 },
         { id: 'hyN',  name: '효자로 · 경복궁 서쪽 담', x1: -63.6, x2: -59.7, z1: -199, z2: -56, f: 0 },
+        { id: 'zh10', name: '자하문로10길', x1: -80.4, x2: -63.4, z1: -126.7, z2: -124.3, f: -1 },   // 2026-12-09 OSM way 221435152: 효자로에서 서쪽으로. 살로몬 트레일런 서울(통의동 4)이 골목 남쪽(게임은 앞 17칸만)
         { id: 'cwr',  name: '청와대로', x1: -63.6, x2: 54.2, z1: -200, z2: -195.6, f: -1 },
         { id: 'fnt',  name: '청와대 앞 분수대 광장', x1: -80, x2: -63.4, z1: -207, z2: -195.8, f: 0 },
         { id: 'cwf',  name: '청와대 정문 앞', x1: -20, x2: 0, z1: -207, z2: -199.8, f: 0 },
@@ -698,7 +725,7 @@ HG.data = {
       ],
       /* 실제 장소(겉모습만, 안에는 못 들어간다). face: 정면이 보는 쪽 */
       sites: [
-        { id: 'boan',    name: '보안여관', note: '옛 여관 건물 · 지금은 전시 공간', x: -67.0, z: -112, w: 5.4, d: 6, h: 4.2, face: 'E', style: 'old' },
+        { id: 'boan',    name: '보안여관', note: '옛 여관 건물 · 지금은 전시 공간', x: -67.0, z: -120, w: 5.4, d: 6, h: 4.2, face: 'E', style: 'old' },   // 2026-12-09 OSM: 영추문 맞은편은 카멜커피 서촌점, 보안여관은 그 북쪽 약 36m
         { id: 'sarang',  name: '청와대 사랑채', x: -71.8, z: -176, w: 11, d: 12, h: 5.5, face: 'E', style: 'hall' },
         { id: 'leesang', name: '이상의 집', note: '시인 이상이 어린 시절을 보낸 집터', x: -99.8, z: -16.5, w: 4.6, d: 5, h: 2.6, face: 'W', style: 'hanok' },
         { id: 'hong',    name: '체부동 홍종문 가옥', x: -99.8, z: -29, w: 5, d: 6, h: 2.6, face: 'W', style: 'hanok' },
@@ -807,6 +834,10 @@ HG.data = {
       real: { name: '안국역', text: '실제 안국역(3호선)은 율곡로 지하 62. 조계사는 6번 출구, 북촌한옥마을은 2번 출구 쪽이에요. 경복궁 동십자각에서 율곡로를 따라 동쪽으로 약 540m.' } },
     { id: 'bukchon', name: '북촌로 입구', keys: ['북촌', '북촌로', '북촌한옥마을', '한옥마을'], desc: '안국역 2번 출구 쪽에서 북쪽으로 오르는 길', at: { x: 98, z: -6, h: Math.PI } },
     { id: 'daiso', name: '다이소 경복궁역점', keys: ['다이소', '생활용품'], desc: '자하문로2길 4. 경복궁역 3번 출구 바로 옆(사직로 북쪽). 게임에서는 간판만 있어요', at: { x: -57.6, z: -5.6, h: Math.PI } },
+    { id: 'camelcoffee', partner: 'camelcoffee', keys: ['카멜커피', '카멜', '서촌 카페', '커피', '헤리티지라떼', '카멜말차', '카멜초코', '바나나 브레드', 'Camel Coffee'],
+      desc: '효자로 31(1·2층). 경복궁 영추문 맞은편. 게임에서는 1층 안에서 음료 주문 체험(게임 엽전)만 해요', at: { x: -63.1, z: -110.4, h: -Math.PI / 2 } },
+    { id: 'salomontr', partner: 'salomontr', keys: ['살로몬', '트레일런', '트레일 러닝', '등산화', '운동화', 'Salomon'],
+      desc: '통의동 4. 효자로에서 자하문로10길로 들어가 왼쪽(남쪽). 게임에서는 신발 모형 신어 보기와 짧은 게임 트레일만 있어요', at: { x: -75.3, z: -125.5, h: 0 } },
     { id: 'tosok', name: '토속촌 삼계탕', keys: ['토속촌', '삼계탕', '자하문로5길'], desc: '자하문로5길 5. 1983년 문을 열었어요. 자하문로에서 서쪽 골목으로. 게임에서는 겉모습과 간판만 있어요', at: { x: -77.6, z: -14.1, h: -Math.PI / 2 } },
     { id: 'daeo', name: '대오서점', keys: ['대오서점', '서점', '헌책방', '책방'], desc: '자하문로7길 55. 1951년 문을 연 서울에서 가장 오래된 서점(지금은 카페·문화공간). 게임에서는 겉모습과 간판만 있어요', at: { x: -114.2, z: -33.6, h: Math.PI / 2 } },
     { id: 'yeonghwa', name: '영화루', keys: ['영화루', '중국집', '짜장면', '간짜장'], desc: '자하문로7길 65. 1970년대부터 이어 온 중국집. 게임에서는 겉모습과 간판만 있어요', at: { x: -117.6, z: -38.5, h: -Math.PI / 2 } },
