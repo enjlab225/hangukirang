@@ -629,7 +629,7 @@ HG.data = {
      jogyesa.gate: 조계사 일주문 자리(우정국로 서쪽, 동쪽을 본다). 예전 ‘조용사’ 골목 모형을 통째로 돌려 옮긴다 */
   realMap: {
     on: true,
-    hide: ['nine', 'adis', 'salo', 'hanbok', 'bogeul', 'samgye', 'bakery', 'chinese', 'caramel', 'bath', 'maru', '편의점24', '삶의네칸', '소주마을', '서촌다락집'],
+    hide: ['bath', '편의점24', '삶의네칸', '소주마을', '서촌다락집'],   /* 2026-12-10 대표 지시로 빵집·중국집·카페·한복·분식·삼계탕·운동화·서촌 마루를 다시 연다(가게마다 들어가기→사기→나오기 확인 뒤) */
     exteriorOnly: ['gallery', 'joyongsa'],
     marketHide: ['mandu', 'gangjeong'],
     rename: { gallery: '대림미술관', joyongsa: '조계사' },
