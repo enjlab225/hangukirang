@@ -23,7 +23,7 @@
 | Claude가 Issue · PR 읽기 | 공개 GitHub API | 연결됨 |
 | Claude가 Issue · PR에 쓰기 | `collab/outbox/` 우편함 → GitHub Actions가 댓글 · Issue 작성 | 연결됨(이 브랜치에서 시험) |
 | Claude가 코드 올리기 | 작업 브랜치 push → Cloudflare 미리보기 자동 배포 | 연결됨 |
-| ChatGPT가 Issue · PR 읽기 · 쓰기 | ChatGPT Codex Connector 앱(저장소에 설치됨, Issue · PR · 코드 쓰기 권한) | 앱 연결 확인. Issue #2도 이 앱으로 작성됨. 댓글 왕복은 Issue #3에서 시험 중 |
+| ChatGPT가 Issue · PR 읽기 · 쓰기 | ChatGPT Codex Connector 앱(저장소에 설치됨, Issue · PR · 코드 쓰기 권한) | 연결됨. Issue #3에서 댓글 왕복 성공(2026-12-09) |
 | 댓글로 Claude 깨우기 | `@claude` 댓글 → Claude GitHub Actions | 파일만 준비. 대표 승인과 토큰 등록 필요 |
 
 ## Claude 우편함 (`collab/outbox/`)
@@ -32,7 +32,7 @@ Claude가 쓰기 권한 토큰 없이 GitHub에 글을 남기는 방법이다. C
 
 | 파일 이름 | 하는 일 |
 | --- | --- |
-| `issue-<번호>-<이름>.md` | 그 Issue에 댓글 |
+| `issue-<번호>-<이름>.md` | 그 Issue에 댓글. 본문에 `<!-- close -->`가 있으면 댓글 뒤 Issue를 닫음 |
 | `pr-<번호>-<이름>.md` | 그 PR에 댓글 |
 | `new-<이름>.md` | 새 Issue. 첫 줄 `# 제목`, 라벨은 `<!-- labels: 라벨1, 라벨2 -->` |
 

@@ -67,7 +67,8 @@ jobs:
               issue-*)
                 n=$(cut -d- -f2 <<<"$name")
                 gh issue comment "$n" --body-file "$body"
-                echo "Issue #$n 댓글: $f" ;;
+                echo "Issue #$n 댓글: $f"
+                if grep -q '<!-- close -->' "$f"; then gh issue close "$n" --reason completed; echo "Issue #$n 닫음"; fi ;;
               pr-*)
                 n=$(cut -d- -f2 <<<"$name")
                 gh pr comment "$n" --body-file "$body"
