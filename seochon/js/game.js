@@ -355,7 +355,7 @@ function openSheet(kind) {
   else if (kind === 'map') {
     sheetEl.appendChild(sheetHead('한국이랑')); sheetEl.appendChild(el('p', 'sub', '서울 골목부터 대전 빵집까지'));
     const NS = 'http://www.w3.org/2000/svg', px = lon => (lon - 125.9) * 40, py = lat => (38.75 - lat) * 46;
-    const sv = document.createElementNS(NS, 'svg'); sv.setAttribute('class', 'kmap'); sv.setAttribute('viewBox', '0 0 185 258'); sv.setAttribute('role', 'img'); sv.setAttribute('aria-label', '한국 지도. 서촌이랑이 열려 있고 다른 여행지는 준비 중입니다.');
+    const sv = document.createElementNS(NS, 'svg'); sv.setAttribute('class', 'kmap'); sv.setAttribute('viewBox', '0 0 185 258'); sv.setAttribute('role', 'img'); sv.setAttribute('aria-label', '한국 지도. 서촌이랑과 대전이랑이 열려 있습니다. 대전이랑 별을 누르면 기차로 갑니다. 다른 여행지는 준비 중입니다.');
     const land = document.createElementNS(NS, 'polygon'); land.setAttribute('class', 'land'); land.setAttribute('points', D.mapCoast.map(p => px(p[0]).toFixed(1) + ',' + py(p[1]).toFixed(1)).join(' ')); sv.appendChild(land);
     const jeju = document.createElementNS(NS, 'ellipse'); jeju.setAttribute('class', 'land'); jeju.setAttribute('cx', px(126.55)); jeju.setAttribute('cy', py(33.38)); jeju.setAttribute('rx', 17); jeju.setAttribute('ry', 7); sv.appendChild(jeju);
     D.mapStars.forEach(s => {
@@ -364,13 +364,16 @@ function openSheet(kind) {
       const st = document.createElementNS(NS, 'polygon'); st.setAttribute('class', 'star'); st.setAttribute('points', pts.join(' ')); g.appendChild(st);
       const tx = document.createElementNS(NS, 'text'); const left = s.id === 'busan';
       tx.setAttribute('x', left ? x - r - 3 : x + r + 3); tx.setAttribute('y', s.id === 'gangneung' ? y - 3 : s.id === 'pyeongchang' ? y + 13 : y + 5); if (left) tx.setAttribute('text-anchor', 'end');
-      tx.textContent = s.name; g.appendChild(tx); sv.appendChild(g);
+      tx.textContent = s.name; g.appendChild(tx);
+      if (s.travel && hooks.travel) { g.setAttribute('class', 'go'); g.setAttribute('role', 'button'); g.setAttribute('tabindex', '0'); g.setAttribute('aria-label', s.name + '으로 기차 타고 가기'); g.style.cursor = 'pointer';   // 서울 → 대전: 기차 한 컷(train.js)
+        const ride = () => hooks.travel(s.id); g.addEventListener('click', ride); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ride(); } }); }
+      sv.appendChild(g);
     });
     const cols = el('div', 'cols'), side = el('div'); cols.appendChild(sv); cols.appendChild(side); sheetEl.appendChild(cols);
     side.appendChild(el('p', '', '지금 있는 곳'));
     side.appendChild(el('p', 'here', '서촌이랑 · ' + (P.seat ? zoneName(P.seat.ax, P.seat.az) : zoneName(P.x, P.z)).replace('경복궁 · ', '경복궁 ')));
     const row = el('div', 'row'); D.returns.forEach(r => row.appendChild(btn('', r.go, () => { closeSheet(); warp(r); }))); side.appendChild(row);
-    side.appendChild(el('p', 'small', '별이 채워진 곳만 열려 있어요. 나머지는 준비 중이에요.'));
+    side.appendChild(el('p', 'small', '별이 채워진 곳만 열려 있어요. 대전이랑 별을 누르면 기차로 가요. 나머지는 준비 중이에요.'));
     if (hooks.sheet) side.appendChild(btn('', '서촌 동네 지도로', () => { koreaView = false; sheetOpen = null; openSheet('map'); }));
   } else if (hooks.sheets && hooks.sheets[kind]) { hooks.sheets[kind](sheetEl);
   } else if (kind === 'cheer') {

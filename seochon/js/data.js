@@ -916,7 +916,7 @@ HG.data = {
   /* 전국 지도(경도·위도). 완성된 곳만 열림 */
   mapStars: [
     { id: 'seochon',   name: '서촌이랑', lon: 126.97, lat: 37.58, open: true },
-    { id: 'daejeon',   name: '대전이랑', lon: 127.38, lat: 36.35, open: false },
+    { id: 'daejeon',   name: '대전이랑', lon: 127.38, lat: 36.35, open: true, travel: true },
     { id: 'gangneung', name: '강릉이랑', lon: 128.88, lat: 37.75, open: false },
     { id: 'pyeongchang', name: '평창이랑', lon: 128.39, lat: 37.37, open: false },
     { id: 'busan',     name: '부산이랑', lon: 129.08, lat: 35.18, open: false }
