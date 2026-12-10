@@ -52,6 +52,6 @@ e0bb7f10ffe978db5dc803a7c020108a51dbebe72611ffbc3ee76aeb9adf547a *./js/town8.js
 916d3f4ec2bbec897981beee4202fdfc8b415d1f9a4518ae695b7c39314c4edb *./js/town9.js
 eeb45812a10d1711705ac3313ab92d20947b3427f4b52e3d871f6d601f509ee0 *./js/travel-search.js
 568baea680f63ed828976f0ffe485efc64c34a58b45572e71fa5434257aacf3f *./js/winter-music.js
-0747dbc89074a2ce30c575c44189bd31adb12102d663affeaa40cab93e318f63 *./js/world.js
+e0798c81b0c3aabe813331414ca0d025abf2093eefdd3ed0efff775f01858174 *./js/world.js
 7dddf7c5b8fd10ee654db8857d75d104b5557889aa5a91fc4ca545ea7c07062f *./vendor/three.LICENSE.txt
 9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2 *./vendor/three.min.js

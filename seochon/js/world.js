@@ -13,7 +13,7 @@ const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Eule
    밝게 빛나는 묶음(MeshBasic: 창 불빛·간판 둘레)에는 쓰지 않는다 */
 const AO = { on: !/[?&]flat=1/.test(location.search), foot: .34, reach: 1.5, tall: .1 };
 class Batch {
-  constructor() { this.p = []; this.n = []; this.c = []; this.a = []; }
+  constructor() { this.p = []; this.n = []; this.c = []; this.a = []; this.w = []; }
   add(g, m, color, vc) {   // vc: 꼭짓점마다 색(r,g,b 배열). CC0 소품 모형에 쓴다
     const pa = g.attributes.position.array, na = g.attributes.normal.array, p0 = this.p.length;
     _n3.getNormalMatrix(m); _c.set(color);
@@ -22,6 +22,7 @@ class Batch {
       _v.set(pa[i], pa[i + 1], pa[i + 2]).applyMatrix4(m); this.p.push(_v.x, _v.y, _v.z); if (_v.y < y0) y0 = _v.y; if (_v.y > y1) y1 = _v.y;
       _v.set(na[i], na[i + 1], na[i + 2]).applyMatrix3(_n3).normalize(); this.n.push(_v.x, _v.y, _v.z);
       if (vc) this.c.push(vc[i], vc[i + 1], vc[i + 2]); else this.c.push(_c.r, _c.g, _c.b);
+      this.w.push(WFLAG.v);
     }
     const h = y1 - y0, grounded = AO.on && h >= .3 && y0 < .2, R = Math.min(AO.reach, h * .6);
     for (let i = p0 + 1; i < this.p.length; i += 3) {
@@ -35,12 +36,14 @@ class Batch {
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
     if (!(mat && mat.isMeshBasicMaterial)) for (let i = 0; i < this.a.length; i++) { const f = this.a[i]; this.c[i * 3] *= f; this.c[i * 3 + 1] *= f; this.c[i * 3 + 2] *= f; }
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
+    if (this.w.some(f => f)) g.setAttribute('hgWin', new THREE.Float32BufferAttribute(this.w, 1));   // 작은 창(1 꺼진 창, 2 밤에 켜지는 창). surfaceDetail이 읽는다
     g.computeBoundingSphere();
     const m = new THREE.Mesh(g, mat); m.matrixAutoUpdate = false; m.updateMatrix();
     return m;
   }
 }
 const zones = {};
+const WFLAG = { v: 0 };   // 지금 넣는 면이 작은 창인지(put이 정한다)
 const Zb = n => zones[n] || (zones[n] = new Batch());
 
 const G = {};
@@ -67,8 +70,17 @@ const OFF = { x: 0, z: 0 };
 const SH = []; const shade = (x, z, w, d, y) => SH.push([x + OFF.x, y || .02, z + OFF.z, w, d]);   // 덩어리째 옮겨 짓는 구역(통인시장)에서 쓰는 밀어내기 값
 function put(zn, g, col, x, y, z, sx, sy, sz, ry, rx, rz) {
   _e.set(rx || 0, ry || 0, rz || 0, 'YXZ'); _q.setFromEuler(_e);
-  _m.compose(_p.set(x + OFF.x, y, z + OFF.z), _q, _s.set(sx, sy, sz)); Zb(zn).add(g, _m, recolor(zn, col));
+  _m.compose(_p.set(x + OFF.x, y, z + OFF.z), _q, _s.set(sx, sy, sz));
+  if (col === WIN_SMALL && DETAIL.on && !indoorZone(zn)) {   /* 실측 지도 가게·빌라의 작은 창: 칸마다 밤 불빛 여부를 정하고 십자 창살을 붙인다 */
+    WFLAG.v = hash01(x * 1.7 + y * 3.1, z * 1.3 - y) > .42 ? 2 : 1; Zb(zn).add(g, _m, recolor(zn, col)); WFLAG.v = 0;
+    const thinX = sx < sz, fc = 0xd9d2c4;
+    if (thinX) { put(zn, g, fc, x, y, z, sx + .03, sy, .06, ry, rx, rz); put(zn, g, fc, x, y, z, sx + .03, .06, sz, ry, rx, rz); }
+    else { put(zn, g, fc, x, y, z, .06, sy, sz + .03, ry, rx, rz); put(zn, g, fc, x, y, z, sx, .06, sz + .03, ry, rx, rz); }
+    return;
+  }
+  Zb(zn).add(g, _m, recolor(zn, col));
 }
+const WIN_SMALL = 0x5d6a6e;   // 실측 지도 건물(town27·29·37)이 쓰는 창 색
 const box = (zn, x, y0, z, w, h, d, col, ry) => put(zn, gBox(), col, x, y0 + h / 2, z, w, h, d, ry);
 const cyl = (zn, x, y0, z, r, h, col, seg, top) => put(zn, gCyl(seg || 10, top === undefined ? 1 : top), col, x, y0 + h / 2, z, r, h, r);
 const ball = (zn, x, y, z, rx, ry, rz, col) => put(zn, gSph(10, 8), col, x, y, z, rx, ry, rz);
@@ -169,14 +181,15 @@ const DETAIL = { on: !/[?&]flat=1/.test(location.search) };   // ?flat=1 이면 
    창틀 세로살·위아래 밝기 차이를 그리고, 밤에는 칸마다 절반쯤 불을 켠다(꼭짓점·드로콜 추가 없음) */
 const WINC = new THREE.Color(PAL.glass !== undefined ? PAL.glass : C.glassD).lerp(new THREE.Color(0x9fb6c8), .4).getHex();
 const DU = { night: { value: 0 }, win: { value: new THREE.Color(WINC) } };
-function surfaceDetail(mat) {
+function surfaceDetail(mat, winOnly) {   // winOnly: 판석·얼룩 없이 창 표현만(동네 기능 파일이 따로 짓는 건물 묶음)
   if (!DETAIL.on) return mat;
+  if (winOnly) mat.defines = Object.assign(mat.defines || {}, { HG_WIN_ONLY: '' });
   mat.onBeforeCompile = sh => {
     sh.uniforms.hgNight = DU.night; sh.uniforms.hgWin = DU.win;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHgW; varying float vHgUp; varying float vHgD; varying float vHgNx;')
-      .replace('#include <fog_vertex>', '#include <fog_vertex>\nvHgW = (modelMatrix * vec4(transformed, 1.0)).xyz; vec3 hgN = normalize(mat3(modelMatrix) * objectNormal); vHgUp = hgN.y; vHgNx = hgN.x; vHgD = -mvPosition.z;');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHgW; varying float vHgUp; varying float vHgD; varying float vHgNx; attribute float hgWin; varying float vHgWf;')
+      .replace('#include <fog_vertex>', '#include <fog_vertex>\nvHgW = (modelMatrix * vec4(transformed, 1.0)).xyz; vec3 hgN = normalize(mat3(modelMatrix) * objectNormal); vHgUp = hgN.y; vHgNx = hgN.x; vHgD = -mvPosition.z; vHgWf = hgWin;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vHgW; varying float vHgUp; varying float vHgD; varying float vHgNx; uniform float hgNight; uniform vec3 hgWin;
+varying vec3 vHgW; varying float vHgUp; varying float vHgD; varying float vHgNx; varying float vHgWf; uniform float hgNight; uniform vec3 hgWin;
 float hgH(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float hgN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hgH(i), hgH(i + vec2(1., 0.)), f.x), mix(hgH(i + vec2(0., 1.)), hgH(i + vec2(1., 1.)), f.x), f.y); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -192,7 +205,11 @@ float hgN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); 
     k *= 1. + paved * near * ((hgH(floor(t)) - .5) * .07 - (1. - smoothstep(.012, .035, e)) * .1);
   } else {
     k = 1. + (hgN(vec2(vHgW.x + vHgW.z, vHgW.y * 1.6) * .35) - .5) * .08;
-    if (dot(normalize(diffuseColor.rgb + 1e-6), normalize(hgWin)) > .99997) {   /* 건물 유리띠 */
+    if (vHgWf > .5) {   /* 작은 창: 밤엔 정해 둔 칸만 불, 나머지는 어둡게 */
+      float lit = step(1.5, vHgWf);
+      diffuseColor.rgb *= 1. - hgNight * .4 * (1. - lit);
+      totalEmissiveRadiance += vec3(1., .72, .4) * .5 * hgNight * lit;
+    } else if (dot(normalize(diffuseColor.rgb + 1e-6), normalize(hgWin)) > .99997) {   /* 건물 유리띠 */
       bool ew = abs(vHgNx) > .5;
       float u = (ew ? vHgW.z : vHgW.x) / 1.7, side = floor((ew ? vHgW.x : vHgW.z) * 2.);
       float fu = fract(u), yy = clamp(mod(vHgW.y - 2.4, 2.6) / 1.2, 0., 1.);
@@ -205,10 +222,13 @@ float hgN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); 
       totalEmissiveRadiance += vec3(1., .72, .4) * (.42 + .12 * pane) * hgNight * lit * (.75 + .25 * yy);
     }
   }
+#ifdef HG_WIN_ONLY
+  k = 1.;
+#endif
   diffuseColor.rgb *= k;
 }`);
   };
-  mat.customProgramCacheKey = () => 'hgDetail';
+  mat.customProgramCacheKey = () => winOnly ? 'hgDetailW' : 'hgDetail';
   return mat;
 }
 
@@ -339,6 +359,7 @@ function bldg(zn, x, z, w, d, h, col) {
   box(zn, x, 0, z, w, h, d, col);
   const win = DETAIL.on ? WINC : C.glassD;
   for (let y = 2.4; y < h - 1.4; y += 2.6) box(zn, x, y, z, w + .05, 1.2, d + .05, win);
+  Zb(zn).winc = true;
   if (!DETAIL.on) return;
   box(zn, x, 0, z, w + .08, .42, d + .08, new THREE.Color(col).multiplyScalar(.78).getHex());   // 밑돌: 길과 벽 사이 짙은 띠
   box(zn, x, h - .02, z, w + .24, .2, d + .24, new THREE.Color(col).lerp(new THREE.Color(0x353a38), .45).getHex());   // 옥상 난간 머리
@@ -1073,7 +1094,9 @@ function buildTray() {
 /* 실내처럼 나중에 만드는 구역을 메시로 바꾼다 */
 function flushZone(zn, basic) {
   const b = zones[zn]; if (!b) return null; delete zones[zn];
-  return b.mesh(basic ? new THREE.MeshBasicMaterial({ vertexColors: true }) : new THREE.MeshLambertMaterial({ vertexColors: true }));
+  if (basic) return b.mesh(new THREE.MeshBasicMaterial({ vertexColors: true }));
+  const lam = new THREE.MeshLambertMaterial({ vertexColors: true });
+  return b.mesh(b.winc || b.w.some(f => f) ? surfaceDetail(lam, true) : lam);   // 작은 창이 든 묶음만 창 셰이더(밤 불빛)
 }
 /* 바닥 빛 웅덩이용 둥근 번짐(가운데 밝고 가장자리로 사라짐). 밤 길빛·좌판빛 원판에 map으로 붙인다 */
 const poolMap = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
