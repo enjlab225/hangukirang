@@ -199,7 +199,7 @@ if (document.fonts && document.fonts.load) {
 }
 
 /* ================= 아바타 ================= */
-if (!D.outfits[S.outfit]) S.outfit = 'hwangto';
+if (!D.outfits[S.outfit] || S.outfit === 'basic') S.outfit = 'hwangto';   // 한복이 아닌 옛 기본 옷(basic)으로 저장돼 있어도 첫 등장은 한복
 const avatar = W.buildAvatar(Object.assign({}, D.outfits.hwangto, { wardrobe: true })); if (S.outfit !== 'hwangto') W.dressAvatar(avatar, D.outfits[S.outfit]);
 scene.add(avatar.root);
 const P = {

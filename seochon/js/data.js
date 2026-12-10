@@ -327,7 +327,7 @@ HG.data = {
   },
   /* 링크 자동 피겨 공연. tricks를 켜면 활주 뒤에 트리플 악셀 → 착지 → 스핀 → 인사가 붙는다 */
   /* 스케이트 대여 구역: 광장 쪽 문 → 데스크 → 링크 입구(북쪽 가장자리) → 링크. 빌리기 전에는 링크에, 반납 전에는 광장에 못 나간다 */
-  rinkZone: { laneZ: 23.55, gate: { x: 2.75, z: 24.4 }, home: { x: 5.7, z: 24.45 }, entrance: { x: 5.7, z: 25.2 } },
+  rinkZone: { laneZ: 41.0, gate: { x: 4.3, z: 41.0 }, home: { x: 6.5, z: 40.45 }, entrance: { x: 5.7, z: 39.35 } },   // 2026-12-10: 걸어오는 남쪽에 문. 문(왼쪽) → 오른쪽 데스크 → 가운데 링크 입구
   rinkShow: { tricks: true, speed: 3.0, jumpHeight: .78, jumpSec: .95, landSec: .9, spinSec: 1.9, bowSec: 1.7, glideTurn: .8 },
   /* 링크 옆 작은 블럭월드 체험대(스케이트 시즌에만) */
   /* 켜고 끄는 기능. blocks: 광장 블럭놀이(작은 체험대·본행사·지도 버튼). 실측 지도 미리보기에서는 끈다 */
@@ -937,7 +937,7 @@ HG.data = {
       spring: { name: '봄 벚꽃 산책', ready: false }, summer: { name: '여름 야외 수영장', ready: false }, autumn: { name: '가을 빈백 독서', ready: false }
     }
   },
-  rink: { x1: 2.8, x2: 8.6, z1: 25.2, z2: 41, stand: { x: 5.7, z: 22.9 }, skates: [ { id: 'sky', name: '하늘색', color: 0x8fd0f0, x: 5.1 }, { id: 'pink', name: '핑크색', color: 0xf5a3c0, x: 6.3 } ] },
+  rink: { x1: 2.8, x2: 8.6, z1: 25.2, z2: 39.35, stand: { x: 7.1, z: 41.6 }, skates: [ { id: 'sky', name: '하늘색', color: 0x8fd0f0, x: 6.5 }, { id: 'pink', name: '핑크색', color: 0xf5a3c0, x: 7.7 } ] },
   tree: { x: 7.7, z: 19.3, r: 1.25, from: '2026-12-06', to: '2026-12-25' },   // 한국 시간 기준 이 기간에만 켠다
 
   /* 광장 사람들(연출용. 실제 접속자 수에 넣지 않는다). route: [x, z, 멈추는 초] */
@@ -950,8 +950,8 @@ HG.data = {
     { id: 'hb1',     label: '한복 입은 여행자', hanbok: true, detail: true, bun: true, top: 0xf6dfe6, pants: 0xc8456b, skirt: 0xc8456b, tie: 0x8a2f4b, hair: 0x2a2320, act: 'selfie', grp: 'hb', at: [-3.2, 25.6, 0], delay: 1.6 },
     { id: 'hb2',     label: '한복 입은 여행자', hanbok: true, detail: true, bun: true, top: 0xf4edd2, pants: 0x2f4b7c, skirt: 0x2f4b7c, tie: 0xc8456b, hair: 0x4a3426, act: 'pose', grp: 'hb', at: [-2.52, 25.68, -.12], delay: 2.4 },
     { id: 'hb3',     label: '갓 쓴 여행자',     hanbok: true, detail: true, gat: true, top: 0x5b6fa8, pants: 0xe9dcc0, tie: 0x2f3f66, hair: 0x2a2320, speed: 1.0, delay: 3.0, route: [[0.9, 23.5, 2.5], [0.8, 14.8, 3], [2.0, 9.4, 4.5], [2.0, 20, 0]] },
-    { id: 'staff',   label: '스케이트 대여 직원', hat: 0x2f7d6b, top: 0x2f7d6b, pants: 0x2d3340, hair: 0x5a4a42, act: 'staff', at: [7.2, 23.2, 0], delay: 1.2 },
-    { id: 'skater',  label: '초보 손님',       top: 0xe58a2a, pants: 0x4a5568, hair: 0x3a2a22, act: 'skate', speed: 1.1, delay: .4, route: [[4, 28, 0], [7.6, 30, .6], [7.2, 38, 0], [4.2, 39, 1.2], [3.8, 33, 0]] },
+    { id: 'staff',   label: '스케이트 대여 직원', hat: 0x2f7d6b, top: 0x2f7d6b, pants: 0x2d3340, hair: 0x5a4a42, act: 'staff', at: [7.1, 42.25, Math.PI], delay: 1.2 },
+    { id: 'skater',  label: '초보 손님',       top: 0xe58a2a, pants: 0x4a5568, hair: 0x3a2a22, act: 'skate', speed: 1.1, delay: .4, route: [[4, 28, 0], [7.6, 30, .6], [7.2, 36.5, 0], [4.2, 37.5, 1.2], [3.8, 33, 0]] },
     { id: 'errand',  label: '시장 심부름꾼',   top: 0x8a5d3b, pants: 0x3a3f47, hair: 0x2a2320, speed: 1.9, delay: 2.6, bag: true, route: [[-8.2, 7.2, 0], [-2.2, 7.2, 2], [-2.2, 20, 0], [-8.2, 20, 4]] },
     { id: 'dogwalk', label: '강아지 산책객',   top: 0x9aa7c7, pants: 0x5a5f66, hair: 0x6b4d36, speed: 1.2, delay: 1.5, dog: true, route: [[-2.6, 46, 0], [-3.2, 30, 2.5], [-7.5, 22, 0], [-7.5, 44, 1]] },
     { id: 'sitter',  label: '벤치에 앉은 사람', top: 0xc9b458, pants: 0x4a4f57, hair: 0x8c8782, act: 'sit', at: [-9.75, 37.5, Math.PI / 2], delay: 0 },
@@ -983,7 +983,7 @@ HG.data = {
                 locateNote: '가게 문 위치를 확인하는 중이라 아직 게임 속에서 바로 가지 않아요.' } },
       { id: 'shill', t1: '에스힐척척한의원', t2: '서울역 3번 출구에서 172m', bg: '#526454', fg: '#F8F2E7', link: '',
         pending: '에스힐척척의원한의원의 홈페이지·예약 주소를 아직 확인하지 못해서 연결하지 않았어요',
-        /* 의원 안내판. 2026-12-10 대표 지시(초상권·사진 저작권): 실사 원장 사진(ads/shill-doctor.webp, 파일은 그대로 둠) 대신 자체 일러스트 의사 캐릭터(adstill.js doctor)를 오른쪽에 그린다 */
+        /* 의원 안내판. 2026-12-10 대표 지시(초상권·사진 저작권): 실사 원장 사진(파일은 대표 허락으로 저장소에서 지움) 대신 자체 일러스트 의사 캐릭터(adstill.js doctor)를 오른쪽에 그린다 */
         art: { layout: 'clinic', illust: 'doctor', bg: '#F8F2E7', bg2: '#EFE6D6', fg: '#22324F', accent: '#9D5144',
                name: '에스힐척척의원한의원', role: '이인환 대표원장 · 의사·한의사', addr: '서울역 3번 출구에서 172m' },
         card: { title: '에스힐척척의원한의원', menu: '서울역 3번 출구에서 172m', place: '의사·한의사 진료', note: '공식 홈페이지와 예약 주소는 확인 중이라 아직 연결하지 않았어요.', locate: '가게 위치 보기' } },
@@ -994,7 +994,7 @@ HG.data = {
   },
   /* 옷차림. 성별 선택 없이 누구나 황토색 개량한복으로 시작하고, 나중에 머리·옷·소품을 고르면 저장된 것이 먼저다 */
   outfits: {
-    hwangto: { name: '황토 개량한복', top: 0xc79a4b, pants: 0xa9803e, shoe: 0xf7f3ea, hair: 0x3a2a22, collar: 0xf7f3ea, tie: 0x8a4a2e },
+    hwangto: { name: '황토 저고리 한복', top: 0xc79a4b, pants: 0xf1e6cc, shoe: 0xf7f3ea, hair: 0x3a2a22, collar: 0xf7f3ea, tie: 0x9d5144, cuff: 0x9d5144 },   // 2026-12-10 대표: 첫 등장부터 누가 봐도 한복. 뒤에서 봐도 보이게 흰 바지 · 단청색 고름과 대님
     /* 오늘도 한복에서 입어 보고 빌리거나 사는 한복(광장의 한복 여행자와 같은 세 벌) */
     dopo:   { name: '쪽빛 도포와 갓', short: '쪽빛 도포', top: 0x5b6fa8, pants: 0xe9dcc0, collar: 0xf7f3ea, tie: 0x2f3f66, gat: true },
     dahong: { name: '다홍 치마저고리', short: '다홍 치마', top: 0xf6dfe6, pants: 0xc8456b, collar: 0xf7f3ea, tie: 0x8a2f4b, skirt: 0xc8456b },
