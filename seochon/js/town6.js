@@ -9,6 +9,16 @@ const RK = D.rink, SH = D.rinkShow, A = G.avatar;
 const cx = (RK.x1 + RK.x2) / 2, cz = (RK.z1 + RK.z2) / 2, orx = (RK.x2 - RK.x1) / 2 - 1.0, orz = (RK.z2 - RK.z1) / 2 - 1.7;
 const show = { on: false, a: 0, blend: 1, sx: 0, sz: 0, ph: 'glide', t: 0, rot: 0, y: 0, v: 0, lapA: 0, laps: 0, shows: 0, leaving: false, ex: 0, ez: 0, cool: 0, cam: 0, pose: 0 };
 const oval = a => ({ x: cx + orx * Math.sin(a), z: cz + orz * Math.cos(a) });
+/* 머리 위 남은 시간 막대(2026-12-10 대표): 스케이트 · 노천탕이 같이 쓴다. set(주인, 0~1) / clear(주인) */
+const TB = (() => { const d = document.createElement('div'); d.className = 'hgtimebar'; d.setAttribute('aria-hidden', 'true');
+  d.style.cssText = 'position:fixed;left:0;top:0;width:64px;height:9px;border-radius:5px;background:rgba(53,58,56,.72);border:1.5px solid #f8f2e7;box-shadow:0 1px 3px rgba(0,0,0,.25);pointer-events:none;z-index:5;display:none;transform:translate(-50%,-50%)';
+  const f = document.createElement('div'); f.style.cssText = 'height:100%;width:100%;border-radius:4px;background:#dba85f;transform-origin:left center'; d.appendChild(f); document.body.appendChild(d);
+  const v = new THREE.Vector3(); let owner = null, frac = 0;
+  hooks.update.push(() => { if (!owner) { d.style.display = 'none'; return; } G.avatar.head.getWorldPosition(v); v.y += .62; v.project(G.camera);
+    if (v.z > 1) { d.style.display = 'none'; return; } d.style.display = 'block'; d.style.left = ((v.x + 1) / 2 * innerWidth).toFixed(1) + 'px'; d.style.top = ((1 - v.y) / 2 * innerHeight).toFixed(1) + 'px';
+    f.style.transform = 'scaleX(' + Math.max(0, Math.min(1, frac)).toFixed(3) + ')'; f.style.background = frac < .25 ? '#9d5144' : '#dba85f'; });
+  return { set(o, k) { owner = o; frac = k; }, clear(o) { if (owner === o) owner = null; }, get owner() { return owner; } }; })();
+api.timeBar = TB;
 function begin() {
   show.on = true; show.a = Math.atan2((P.x - cx) / orx, (P.z - cz) / orz); show.blend = 0; show.sx = P.x; show.sz = P.z; show.ph = 'glide'; show.t = 0; show.rot = 0; show.y = 0; show.v = Math.min(P.speed, SH.speed); show.lapA = 0; show.leaving = false; show.ride = 0;
   P.path = []; P.pending = null; show.want = null; G.hint(SH.tricks ? '자동으로 ' + (SH.maxSec || 20) + '초 타요. 내 아바타를 누르면 묘기, 입구 쪽 나가기를 누르면 내려와요' : '자동으로 타요. 나가기를 누르면 가장자리로 내려와요', 5600);
@@ -22,12 +32,12 @@ function askTrick() {
 }
 const straight = a => { const c = Math.cos(a), sn = Math.sin(a); return (c < -.2 && c > -.75 && sn > 0) || (c > .2 && c < .75 && sn < 0); };
 function toExit() { show.ph = 'exit'; show.t = 0; show.ex = D.rinkZone.entrance.x; show.ez = RK.z2 - .6; }   // 입구 쪽(남쪽 가운데)으로 가서 대여 구역(데스크 앞)으로 나온다
-function finish() { show.on = false; show.cool = 1.2; show.rot = 0; show.y = 0; P.speed = 0; P.path = []; P.pending = null; P.lastSafe = { x: P.x, z: P.z }; G.hint('링크에서 나왔어요. 반납은 데스크에서 해요', 4200); G.saveNow(); }
+function finish() { TB.clear('skate'); show.on = false; show.cool = 1.2; show.rot = 0; show.y = 0; P.speed = 0; P.path = []; P.pending = null; P.lastSafe = { x: P.x, z: P.z }; G.hint('링크에서 나왔어요. 반납은 데스크에서 해요', 4200); G.saveNow(); }
 const next = (ph) => { show.ph = ph; show.t = 0; };
 hooks.drive = dt => {
   if (!show.on) return false;
   P.path = []; P.pending = null; show.t += dt;
-  show.ride = (show.ride || 0) + dt; if (show.ride > (SH.maxSec || 20) && !show.leaving) { requestExit(); G.hint((SH.maxSec || 20) + '초를 다 탔어요. 입구로 나가요', 3600); }   // 12-10 대표: 한 번에 최대 20초
+  show.ride = (show.ride || 0) + dt; TB.set('skate', 1 - show.ride / (SH.maxSec || 20)); if (show.ride > (SH.maxSec || 20) && !show.leaving) { requestExit(); G.hint((SH.maxSec || 20) + '초를 다 탔어요. 입구로 나가요', 3600); }   // 12-10 대표: 한 번에 최대 20초
   let vT = SH.speed, onOval = true; const ph = show.ph;
   if (ph === 'glide') {
     show.y = 0; show.rot += (0 - show.rot) * Math.min(1, dt * 5);
@@ -118,6 +128,7 @@ api.showOn = () => show.on; api.show = show; api.rinkExit = requestExit; api.tri
 const meT = G.addThing({ id: 'skateme', label: '', aria: '내 아바타 · 누르면 묘기', x: P.x, z: P.z, ringY: .03, ringR: .001, hitY: .7, hit: [.9, 1.5, .9], labelY: 1.5, local: true, enabled: () => show.on && !show.leaving, act: askTrick });
 meT.chip.style.display = 'none';
 hooks.update.push(dt => {
+  if (!show.on) TB.clear('skate');
   zoneRules();
   if (show.cool > 0) show.cool -= dt;
   if (!show.on) {
