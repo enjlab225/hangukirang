@@ -49,7 +49,7 @@ if (!Array.isArray(S.walked)) S.walked = [];
 if (!Array.isArray(S.bags)) S.bags = [];
 if (!S.outfit) S.outfit = 'hwangto';   // 저장된 옷이 없으면 황토색 개량한복. 나중에 고른 옷이 저장돼 있으면 그것이 먼저다
 /* 다른 파일(town.js)이 끼어드는 자리 */
-const hooks = { update: [], ctx: [], sat: [], stand: [], place: [], sheet: null, cam: null, tap: [], on: [], manual: [] };   // manual: 내가 직접 바닥을 누르거나 멈췄을 때(동행·길 따라가기를 푼다)
+const hooks = { update: [], ctx: [], sat: [], stand: [], place: [], sheet: null, cam: null, tap: [], on: [], manual: [], leftHold: [] };   // leftHold: 왼손에 봉투 · 컵을 들고 있으면 true(그때는 오른손으로 먹는다)   // manual: 내가 직접 바닥을 누르거나 멈췄을 때(동행·길 따라가기를 푼다)
 const emit = (name, a, b) => { for (let i = 0; i < hooks.on.length; i++) hooks.on[i](name, a, b); };
 const posFresh = S.pos && (Date.now() - S.pos.t < 30 * 60e3);
 if (S.order && (S.order.done || (!S.order.paid && !posFresh))) S.order = null;
@@ -177,7 +177,8 @@ renderer.setPixelRatio(pixelRatio);
 const scene = new THREE.Scene();
 (function sky() {
   const c = document.createElement('canvas'); c.width = 4; c.height = 256; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256);
-  g.addColorStop(0, '#86bce0'); g.addColorStop(.14, '#bfdcea'); g.addColorStop(.26, '#ece5d2'); g.addColorStop(1, '#ece5d2');
+  const hz = (D.palette && D.palette.day && D.palette.day.fog) || '#ece5d2';   // 지평선은 안개색과 같게 해 먼 산·건물이 하늘에 자연스럽게 묻히게
+  g.addColorStop(0, '#6fa9d6'); g.addColorStop(.12, '#9fc8e3'); g.addColorStop(.24, '#d3e2e6'); g.addColorStop(.34, hz); g.addColorStop(1, hz);
   x.fillStyle = g; x.fillRect(0, 0, 4, 256); scene.background = new THREE.CanvasTexture(c);
 })();
 const skyTex = scene.background, roomBg = new THREE.Color(0x2e241d);
@@ -199,7 +200,7 @@ if (document.fonts && document.fonts.load) {
 }
 
 /* ================= 아바타 ================= */
-if (!D.outfits[S.outfit]) S.outfit = 'hwangto';
+if (!D.outfits[S.outfit] || S.outfit === 'basic') S.outfit = 'hwangto';   // 한복이 아닌 옛 기본 옷(basic)으로 저장돼 있어도 첫 등장은 한복
 const avatar = W.buildAvatar(Object.assign({}, D.outfits.hwangto, { wardrobe: true })); if (S.outfit !== 'hwangto') W.dressAvatar(avatar, D.outfits[S.outfit]);
 scene.add(avatar.root);
 const P = {
@@ -207,8 +208,8 @@ const P = {
   mx: 0, mz: -1, path: [], pathRun: false, pending: null, mode: 'free', seat: null, tw: null, after: null, keyT: 0,
   carry: 0, sit: 0, atTable: false, pick: 0, eat: 0, eatHit: false, eatFn: null, eatKind: '', wave: 0, stir: 0, stirA: 0, lastSafe: { x: D.spawn.x, z: D.spawn.z }
 };
-const busyCourse = S.courses && Object.keys(S.courses).some(k => S.courses[k].on || S.courses[k].food);   // 크루와 가던 길이면 그 자리에서 잇는다
-if ((S.order || S.meal || S.bags.length || busyCourse) && S.pos && inWalk(S.pos.x, S.pos.z)) {
+const busyCourse = S.courses && Object.keys(S.courses).some(k => S.courses[k].on || S.courses[k].food);   // 크루와 가던 길이거나 따릉이로 가던 중이면 그 자리에서 잇는다
+if ((S.order || S.meal || S.bags.length || busyCourse || S.bikeTrip) && S.pos && inWalk(S.pos.x, S.pos.z)) {
   P.x = S.pos.x; P.z = S.pos.z; P.h = S.pos.h || 0;
   const rid = indoorAt(P.x, P.z); if (rid) { P.x = IN[rid].origin.x + IN[rid].doorX; P.z = IN[rid].origin.z - .75; P.h = Math.PI; }   // 실내에서 새로고침하면 문 안쪽에 선다
   P.lastSafe = { x: P.x, z: P.z };
@@ -223,16 +224,18 @@ const strands = [0, 1, 2, 3, 4].map(i => { const m = new THREE.Mesh(W.uCyl, food
 const foodKnot = new THREE.Mesh(W.uSphLo, foodMat); stickFood.add(foodKnot);
 const stickState = { len: 0, lump: false };
 /* 손으로 집어 먹는 가게 음식(빵 한 조각): 접시로 손이 간 뒤 입까지 손에 붙어 간다 */
-const handBite = new THREE.Mesh(W.uSphLo, new THREE.MeshLambertMaterial({ color: 0xb5762f })); handBite.position.set(0, -.3, .05); handBite.scale.set(.045, .034, .04); handBite.visible = false; avatar.armR.add(handBite);
+const handBite = new THREE.Mesh(W.uSphLo, new THREE.MeshLambertMaterial({ color: 0xb5762f })); handBite.position.set(0, -.3, .05); handBite.scale.set(.065, .05, .058); handBite.visible = false; avatar.armR.add(handBite);
 function updateHandBite() {
   const f = P.eatFood, w = 1 - P.eat, on = P.eat > 0 && P.eatKind === 'hand' && !!f && !!f.hand && w > .24 && !P.eatHit; handBite.visible = on; if (dishOn && dishOn.pick) dishOn.pick(on); if (!on) return;
   const arm = P.eatLeft ? avatar.armL : avatar.armR; if (handBite.parent !== arm) arm.add(handBite); if (handBite.material.color.getHex() !== f.col) handBite.material.color.setHex(f.col);
+  handBite.position.set(0, -.3, .05); const k = sstep(.3, .4, w) * (1 - sstep(.5, .55, w)); if (k > .01) { avatar.mouth.getWorldPosition(_mb); arm.worldToLocal(_mb); handBite.position.lerp(_mb, .9 * k); }   // 한 입이 입 앞에서 멈추지 않고 입까지 닿는다
 }
 function updateStickFood() {
   const f = P.eatFood, w = 1 - P.eat;
   if (!f) { stickFood.visible = false; stickState.len = 0; return; }
   const on = sstep(.24, .34, w) * (1 - sstep(.52, .68, w)); stickFood.visible = on > .02; stickState.len = f.lump ? 0 : .15 * on; stickState.lump = !!f.lump && on > .02; if (!stickFood.visible) return;
   if (foodMat.color.getHex() !== f.col) foodMat.color.setHex(f.col);
+  if (!stickFood.userData.base) stickFood.userData.base = stickFood.position.clone(); stickFood.position.copy(stickFood.userData.base); { const k = sstep(.4, .48, w) * (1 - sstep(.54, .6, w)); if (k > .01 && stickFood.parent) { avatar.mouth.getWorldPosition(_mb); stickFood.parent.worldToLocal(_mb); stickFood.position.lerp(_mb, .85 * k); } }   // 젓가락 끝 음식이 입 앞에서 멈추지 않고 입까지 닿는다
   handSticks.getWorldQuaternion(_fq); stickFood.quaternion.copy(_fq).invert();   // 가닥은 팔이 어떻게 움직여도 바닥을 향해 늘어진다
   if (f.lump) { strands.forEach(m => { m.visible = false; }); foodKnot.visible = true; foodKnot.position.set(0, -.012, 0); foodKnot.scale.set(f.flat ? .03 : .028, f.flat ? .01 : .022, .026); return; }
   foodKnot.visible = true; foodKnot.position.set(0, -.004, 0); foodKnot.scale.set(.027, .016, .02);
@@ -242,7 +245,7 @@ function updateStickFood() {
 const _ma = new THREE.Vector3(), _mb = new THREE.Vector3();
 const mouthDist = obj => { obj.getWorldPosition(_ma); avatar.mouth.getWorldPosition(_mb); return _ma.distanceTo(_mb); };   // 검사용: 손에 든 것과 입 사이 거리
 /* 가게 안 자리에서는 카메라가 남쪽에 있다. 서쪽을 보고 앉으면 오른손이 몸 뒤로 가려지므로 카메라 쪽 손(왼손)으로 먹는다 */
-const eatSide = () => !!indoor && !!P.seat && P.seat.kind === 'shop' && Math.sin(P.h) < -.3;
+const eatSide = () => !!indoor && !!P.seat && P.seat.kind === 'shop' && Math.sin(P.h) < -.3 && !hooks.leftHold.some(f => f());   /* 카메라 쪽(왼손)으로 먹되, 왼손에 봉투를 들고 있으면 빈 오른손으로 */
 const cupUp = () => { const w = 1 - P.eat; return P.eat > 0 && P.eatKind === 'cup' && w > .2 && w < .92; };
 /* 공동 식탁의 동네 손님(연출용 인물. 실제 접속자가 아니다) */
 const npcA = W.buildAvatar({ top: 0xd9a441, pants: 0x5a6672, shoe: 0x3a2a22, hair: 0x8c8782, bun: false });
@@ -404,7 +407,7 @@ bCoin.addEventListener('click', () => openSheet('wallet'));
 const bCheer = $('#cheer'); bCheer.addEventListener('click', () => { guardUntil = performance.now() + 300; openSheet('cheer'); });   /* 오른쪽 위 엽전: 응원 안내만 연다. 아래 엽전(지갑)과는 다른 것 */
 
 /* ----- 소리: 하단 소리 버튼으로만 켠다 ----- */
-let AC = null, sndOn = false, noiseBuf = null;
+let AC = null, sndOn = false, noiseBuf = null, sndWant = !S.soundOff;   // 소리는 기본으로 켠다. 브라우저는 첫 터치 전에는 소리를 막아서, 첫 터치·키 입력 때 바로 켠다
 function tone(f, dur, type, vol, when, slide) {
   if (!sndOn) return; const t = AC.currentTime + (when || 0), o = AC.createOscillator(), g = AC.createGain();
   o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
@@ -431,13 +434,21 @@ const sfx = {
   slurp() { noise(.22, 1400, 2.5, .07); noise(.07, 2200, 3, .05, .5); },
   crunch() { noise(.05, 3000, 2, .1); noise(.05, 2600, 2, .08, .16); }
 };
+function syncSnd() { bSnd.setAttribute('aria-pressed', String(sndWant)); bSnd.setAttribute('aria-label', sndWant ? '소리 끄기' : '소리 켜기'); const sp = bSnd.querySelector('span'); if (sp) sp.textContent = sndWant ? '소리 끄기' : '소리 켜기'; }
+function startSnd() {
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.resume) AC.resume(); sndOn = true; return true; }
+  catch (e) { return false; }
+}
+function unlockSnd() { if (sndWant && !sndOn) startSnd(); if (sndOn || !sndWant) ['pointerdown', 'touchend', 'keydown'].forEach(ev => window.removeEventListener(ev, unlockSnd, true)); }
+['pointerdown', 'touchend', 'keydown'].forEach(ev => window.addEventListener(ev, unlockSnd, true));
+if (sndWant) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'running') sndOn = true; } catch (e) { AC = null; } }   // 이미 허락된 브라우저면 바로 켜진다
 bSnd.addEventListener('click', () => {
-  if (!sndOn) {
-    try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.resume) AC.resume(); sndOn = true; sfx.pop(); }
-    catch (e) { hint('이 브라우저에서는 소리를 켤 수 없어요'); return; }
-  } else sndOn = false;
-  bSnd.setAttribute('aria-pressed', String(sndOn)); bSnd.setAttribute('aria-label', sndOn ? '소리 끄기' : '소리 켜기');
+  sndWant = !sndWant; S.soundOff = !sndWant;
+  if (sndWant) { if (!startSnd()) { sndWant = false; S.soundOff = true; hint('이 브라우저에서는 소리를 켤 수 없어요'); } else sfx.pop(); }
+  else sndOn = false;
+  syncSnd(); saveNow();
 });
+syncSnd();
 
 /* ================= 주문: 도시락판 → 반찬 세 가지 → 10냥 → 식탁 ================= */
 function saveNow() { S.pos = { x: P.seat ? P.seat.ax : P.x, z: P.seat ? P.seat.az : P.z, h: P.h, t: Date.now() }; writeSave(); }
@@ -480,7 +491,7 @@ function react(kind) {
   if (kind === 'wave') { P.wave = 1.5; setTimeout(() => { npc.wave = 1.5; }, 600); }
   else { say(() => headPos(avatar), '맛있게 드세요', 2200); setTimeout(() => { npc.wave = 1.4; say(() => headPos(npcA), '맛있게 드세요!', 2200); }, 700); }
 }
-function readSpot(s) { if (S.walked.indexOf(s.id) < 0) { S.walked.push(s.id); writeSave(); if (S.walked.length === D.walkSpots.length) hint('고궁 산책 다섯 곳을 모두 둘러봤어요', 4200); } infoSpot = s; renderCtx(); }
+function readSpot(s) { if (S.walked.indexOf(s.id) < 0) { S.walked.push(s.id); writeSave(); if (S.walked.length === D.walkSpots.length) hint('고궁 산책 다섯 곳을 모두 둘러봤어요', 4200); } infoSpot = s; renderCtx(); emit('spot', s); }   // spot: 월간 도장 대신 칸(town3)이 마지막에 도장 안내를 띄운다
 
 /* ================= 가게 실내: 문 → 자리 → 차림표 주문 → 서빙 → 먹기 → 문 =================
    통인 도시락과 같은 부품을 쓴다: charge()로 한 주문에 한 번만 차감, startSit()/standUp()으로 착석, P.eat으로 한입.
@@ -514,7 +525,7 @@ function shopSit(seat) {
   const id = seat.indoor, m = S.meal && S.meal.shop === id ? S.meal : null, room = rooms[id], sd = room.seats[seat.key].side, t = sideT[id];
   t.x = sd.x; t.z = sd.z; syncThing(t);
   Object.keys(room.seats).forEach(k => room.seats[k].slices.forEach(sl => { sl.visible = true; }));
-  if (m && m.state !== 'ordered') { showDish(seat.key); const it = menuItem(m); hint(m.state === 'done' ? TX.mealDone : (it.mixTurns && m.mix < 1 ? (it.mix ? it.mix.hint : TX.mixHint) : it.hand ? '접시의 ' + it.name + '을 누르면 한입 먹어요' : TX.eatBowl), 4600); }
+  if (m && m.state !== 'ordered') { showDish(seat.key); const it = menuItem(m); hint(m.state === 'done' ? TX.mealDone : (it.mixTurns && m.mix < 1 ? (it.mix ? it.mix.hint : TX.mixHint) : it.hand ? '접시의 ' + it.name + '을 누르면 한입 먹어요' : it.drink ? '잔을 누르면 한 모금 마셔요' : TX.eatBowl), 4600); }
   else hint(m ? TX.ordered : TX.shopSeat, 4600);
 }
 function shopStand(seat) {
@@ -628,7 +639,7 @@ function updateStaff(n, dt) {
     n.t += dt; bow = .32 * Math.sin(Math.PI * clamp(n.t / .95, 0, 1)); reach = bow * 2;
     if (n.holding && n.t > .45) {
       n.holding = false;
-      if (m) { m.state = 'served'; showDish(s.id); const it = menuItem(m); say(() => headPos(n.A), it.name + ' ' + sd.serveLine, 2000); hint(it.mixTurns ? (it.mix ? it.mix.hint : TX.mixHint) : it.hand ? '접시의 ' + it.name + '을 누르면 한입 먹어요' : TX.eatBowl, 5200); sfx.cup(); saveNow(); renderCtx(); }
+      if (m) { m.state = 'served'; showDish(s.id); const it = menuItem(m); say(() => headPos(n.A), it.name + ' ' + sd.serveLine, 2000); hint(it.mixTurns ? (it.mix ? it.mix.hint : TX.mixHint) : it.hand ? '접시의 ' + it.name + '을 누르면 한입 먹어요' : it.drink ? '잔을 누르면 한 모금 마셔요' : TX.eatBowl, 5200); sfx.cup(); saveNow(); renderCtx(); }
     }
     if (n.t > 1.05) staffGo(n, [at(sd.aisle), at(sd.home)], 'idle');
   }
@@ -716,6 +727,7 @@ function setDestination(x, z, pending) {
 const isLocal = t => typeof t.local === 'function' ? t.local() : !!t.local;
 function activate(t) {
   if (!t.enabled() || P.mode === 'warp') return;
+  if (!t.snapped) { t.snapped = true; if (!isLocal(t) && !inWalk(t.ax, t.az)) { const c = clampToWalk(t.ax, t.az); if (c && Math.hypot(c.x - t.ax, c.z - t.az) < 6) { t.ax = c.x; t.az = c.z; } } }   // 서는 자리가 길 밖(잔디·담 안)이면 가장 가까운 길바닥으로: 그대로 두면 길 끝에서 멈추고 아무 일도 안 일어난다
   hideHint(); if (sheetOpen) closeSheet();
   if (isLocal(t)) { t.act(); return; }
   if (P.mode === 'sit') { standUp(() => setDestination(t.ax, t.az, t)); return; }
@@ -863,7 +875,7 @@ const arrive = (T.runSpeed / (T.decelMs / 1000)) * .5;
 const stats = { steps: 0, dist: 0, frames: 0, slow: 0, looks: 0, stucks: 0, rescues: 0 };
 
 /* ================= 카메라: 고정 높이, 살짝 비스듬한 3인칭 ================= */
-const cam = { free: Math.PI, keepFree: false, gy: 0, yaw: Math.PI, fx: P.x, fz: P.z, d: 8.2, h: 5, side: 0, ahead: 4.5, lookY: 1.1, mk: 0, user: 0, hold: false, holdYaw: Math.PI, holdD: 0, spin: 0, pull: 0, px: P.x, pz: P.z, seatView: false, cut: 0 };
+const cam = { free: Math.PI, keepFree: false, gy: 0, yaw: Math.PI, fx: P.x, fz: P.z, d: 8.2, h: 5, side: 0, ahead: 4.5, lookY: 1.1, mk: 0, user: 0, hold: false, holdYaw: Math.PI, holdD: 0, spin: 0, pull: 0, px: P.x, pz: P.z, seatView: false, cut: 0, lookT: -99, turning: false };
 /* 걷는 구역에서 m미터 안쪽인가: 둘러볼 때 카메라가 건물 속으로 들어가지 않게 하는 데 쓴다 */
 const camOpen = D.camOpen || [];
 function camFree(x, z) { if (nearWalk(x, z, .3)) return true; for (let i = 0; i < camOpen.length; i++) { const r = camOpen[i]; if (x >= r.x1 && x <= r.x2 && z >= r.z1 && z <= r.z2) return true; } return false; }
@@ -881,8 +893,9 @@ function doorLean(x, z) {
 }
 /* 길마다 바라보는 쪽: 광장·월대·궁·통의동 골목은 북쪽, 사직로와 음식문화거리·시장 안은 서쪽, 자하문로는 모퉁이를 돌며 북쪽 */
 function yawFor(x, z) {
-  if (z > 100 || inPalace(x, z)) return Math.PI;
+  if (inPalace(x, z)) return Math.PI;
   let f = faceOf(x, z); if (f !== null) return Math.PI + f * Math.PI / 2 + doorLean(x, z);
+  if (z > 100) return Math.PI;   // 가게 안 · 앞마당 같은 떨어진 자리. 덕수궁 쪽 길은 위에서 길마다 정한 쪽(f)을 본다
   if (z >= -1.2) f = sstep(1, -19, x) * sstep(13, 5, z);
   else if (x > -58) f = 0;
   else if (x > -70.2) f = sstep(-9, -1.5, z);
@@ -908,7 +921,7 @@ function updateCamera(dt) {
      속도·동행에 따른 확대·축소, 흔들림, 기울기도 없다 */
   const auto = seatedTable ? P.seat.h + Math.PI : yawFor(P.x, P.z);   // 순간이동 직후 처음 맞출 방향으로만 쓴다
   if (indoor) cam.spin = 0;
-  const ty = seatedTable ? auto : cam.free;
+  let ty = seatedTable ? auto : cam.free;
   const tm = (!indoor && inMarket(P.x, P.z) && !seatedTable && !(hooks.lean && hooks.lean()) && Math.sin(cam.yaw) < -.7) ? 1 : 0;   // 시장 안에서 서쪽을 볼 때만 카메라를 통로 가운데로 당겨 좌판 차양이 앞을 가리지 않게 한다
   if (camSnap) {
     cam.spin = 0; cam.pull = 0; cam.gy = groundY(P.x, P.z);
@@ -919,7 +932,14 @@ function updateCamera(dt) {
     const ex = P.x - cam.fx, ez = P.z - cam.fz, ed = Math.hypot(ex, ez), DZ = T.camDead || .8;
     if (ed > DZ) { const m = (ed - DZ) / ed; cam.fx += ex * m; cam.fz += ez * m; }
     cam.gy += (groundY(P.x, P.z) - cam.gy) * (1 - Math.exp(-dt / .45));
-    cam.yaw = ty;
+    /* 코너 따라 돌기: 직진 중에는 돌지 않는다. 길 방향(auto)과 20도 넘게 어긋난 채 걷고 있을 때만 새 골목 쪽으로 초당 36도 이하로 천천히 돌고,
+       거의 맞으면(1도) 멈춘다. 손가락으로 민 뒤 4초 동안, 서 있을 때, 실내·식탁에서는 돌지 않는다(손을 떼면 시점 회전이 멈춘다) */
+    if (!seatedTable && !indoor && P.speed > .3 && P.time - cam.lookT > 4) {
+      const dy = angDiff(auto, cam.free);
+      if (Math.abs(dy) > .35) cam.turning = true; else if (Math.abs(dy) < .02) cam.turning = false;
+      if (cam.turning) cam.free += clamp(dy * (1 - Math.exp(-dt / .7)), -.63 * dt, .63 * dt);
+    } else cam.turning = false;
+    cam.yaw = ty = cam.free;
     const ks = 1 - Math.exp(-dt / (reduceMotion ? .12 : .6));   // 시장 출입 같은 구역 바뀜에서만 거리·높이가 천천히 바뀐다
     const cx = hooks.camX ? hooks.camX() : 0; td2 = td; th2 = th; ta2 = ta;
     cam.d += (td2 + cx - cam.d) * ks; cam.h += (th2 + cx * .45 - cam.h) * ks; cam.ahead += (ta2 - cam.ahead) * ks; cam.side += (ts - cam.side) * ks; cam.lookY += (tl - cam.lookY) * ks; cam.mk += (tm - cam.mk) * ks;
@@ -929,11 +949,11 @@ function updateCamera(dt) {
   let pull = 0; const off = seatedTable ? 0 : Math.min(1, Math.abs(angDiff(cam.yaw, auto)) / .35);
   if (off > 0 && !indoor) {
     let ok = cam.d; const n = Math.ceil(cam.d / .5);
-    for (let i = 1; i <= n; i++) { const t = Math.min(cam.d, i * .5); if (!camFree(cam.fx - fx * t, cam.fz - fz * t)) { ok = Math.max(.3, t - .5); break; } }   /* 벽에 바짝 붙어 있으면 거의 머리 위에서 내려다본다 */
+    for (let i = 1; i <= n; i++) { const t = Math.min(cam.d, i * .5); if (!camFree(cam.fx - fx * t, cam.fz - fz * t)) { ok = Math.max(1.6, t - .5); break; } }   /* 벽에 바짝 붙어도 아바타 바로 위로 올라가지 않는다 */
     pull = (cam.d - ok) * off;
   }
   cam.pull += (pull - cam.pull) * (1 - Math.exp(-dt / .28)); if (cam.pull < .01 && !pull) cam.pull = 0;
-  const cd = cam.d - cam.pull, ch = cam.h + cam.pull * .55, ca = cam.ahead - cam.pull * .6;
+  const cd = cam.d - cam.pull, ch = seatedTable ? cam.h : Math.min(cam.h, Math.max(2.4, cam.h * cd / cam.d)), ca = cam.ahead - cam.pull * .6;   // 벽에 가까우면 위로 올라가지 않고 아바타 쪽으로 당긴다(높이도 같이 낮춰 내려다보는 각도를 지킨다)
   camera.position.set(cam.fx - fx * cd + rx * cam.side, ch + cam.gy, cam.fz - fz * cd + rz * cam.side);
   const mz = cam.mk > .001 ? (MKZ - cam.fz) * .65 * cam.mk : 0;   // 시선 방향은 그대로 두고 통로 가운데 쪽으로 나란히 옮긴다
   camera.position.z += mz;
@@ -982,6 +1002,17 @@ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 const rip = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xfff6e0, transparent: true, opacity: 0, depthWrite: false })); rip.rotation.x = -Math.PI / 2; rip.visible = false; rip.renderOrder = 3; scene.add(rip);
 let ripT = 0;
 function ripple(p) { if (!p) return; rip.position.set(p.x, .04 + groundY(p.x, p.z), p.z); rip.visible = true; ripT = 1; }
+/* 이름표끼리 겹치면 위(아래 이름표는 아래)로 비켜 띄운다. 겹친 채 두면 손가락이 엉뚱한 단추를 누른다 */
+const chipBoxes = [];
+function unclash(cx, y, w, h, below) {
+  const box = () => below ? [cx - w / 2, y + 10, cx + w / 2, y + 10 + h] : [cx - w / 2, y - h, cx + w / 2, y];
+  for (let k = 0; k < 6; k++) {
+    const b = box(), hit = chipBoxes.find(o => b[0] < o[2] + 4 && b[2] > o[0] - 4 && b[1] < o[3] + 4 && b[3] > o[1] - 4);
+    if (!hit) break;
+    y = below ? hit[3] + 4 - 10 + 1 : hit[1] - 4 - 1;
+  }
+  chipBoxes.push(box()); return y;
+}
 function pickAt(cx, cy) {
   const r = canvas.getBoundingClientRect(); ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
@@ -1004,10 +1035,13 @@ function pickAt(cx, cy) {
    - 손가락 하나로 옆으로 끌면 '둘러보기': 카메라만 아바타 둘레를 돈다. 걷지 않는다
    - 위아래로 끌거나 두 손가락을 대면 아무 일도 하지 않는다(확대는 나중에)
    버튼·지도·안내판 위에서 끄는 것은 캔버스가 받지 않으므로 화면이 돌지 않는다 */
-const TAPPX = 12, ROTK = 2.6;
+const TAPPX = 16, ROTK = 1.7;   // 살짝 스친 손가락으로 화면이 돌지 않게 끌기 기준을 키우고 돌아가는 양을 줄였다
 const touch = { id: null, sx: 0, sy: 0, lx: 0, lt: 0, mode: '', v: 0 };
 const canLook = () => !indoor && !mix.on;
-function lookBy(da) { cam.free += da; cam.yaw = cam.free; }   /* 옆으로 민 만큼만 돈다. 손을 떼면 그 방향 그대로(관성 없음) */
+function lookBy(da) {
+  /* 길 방향에서 52도 넘게는 더 돌리지 않는다(뒤쪽·빈 공간으로 돌아가 어지러운 것을 막는다). 이미 넘어 있으면 되돌리는 쪽만 허용 */
+  if (!indoor && !cam.seatView) { const au = yawFor(P.x, P.z), d0 = angDiff(cam.free, au), d1 = angDiff(cam.free + da, au); if (Math.abs(d1) > .9 && Math.abs(d1) > Math.abs(d0)) da = 0; }
+  cam.free += da; cam.yaw = cam.free; cam.lookT = P.time; cam.turning = false; }   /* 옆으로 민 만큼만 돈다. 손을 떼면 그 방향 그대로(관성 없음) */
 function tapAt(x, y) {
   const hit = pickAt(x, y); hideHint();
   if (menuOpen && !(hit.thing && hit.thing.id.indexOf('menu:') === 0)) { menuOpen = null; renderCtx(); if (!hit.thing) return; }
@@ -1087,6 +1121,7 @@ function update(dt) {
   updateCamera(dt); updateOccluder(dt);
   /* 가까운 물건만 살짝 강조하고 이름표를 띄운다 */
   const pulse = reduceMotion ? .6 : .45 + .3 * Math.sin(P.time * 3.2);
+  chipBoxes.length = 0;
   for (let i = 0; i < things.length; i++) {
     const t = things[i], dist = Math.hypot(P.x - t.x, P.z - t.z);
     /* 바깥 물건은 가까이 갔을 때만, 실내 물건은 그 가게 안에 있을 때 눌린다. 실내 이름표는 바로 앞이거나 앉아서 쓰는 것만 띄운다 */
@@ -1096,7 +1131,7 @@ function update(dt) {
     let show = lab;
     if (lab) { const s = project(t.x, t.labelY + (t.gy || 0), t.z), pin = (P.mode === 'sit' && isLocal(t)) || !!t.pin; if (t.pin && !s.ok) { s.ok = true; s.x = 0; s.y = window.innerHeight * .55; }   // pin: 화면 밖이어도 꼭 보여야 하는 이름표(링크의 나가기)   // 앉아서 쓰는 물건(차림표·그릇·단무지)의 이름표는 화면 밖으로 나가도 가장자리에 붙여 둔다
       if (pin && s.ok && !t.below) { s.x = clamp(s.x, 31, window.innerWidth - 31); s.y = clamp(s.y, 62, window.innerHeight - 112); }
-      show = s.ok && s.x > 30 && s.x < window.innerWidth - 30 && s.y > 30 && s.y < window.innerHeight - (t.below ? 88 : 110); if (show) { if (t.chip.hidden) { t.chip.hidden = false; t.chipW = t.chip.offsetWidth; } const hw = (t.chipW || 80) / 2 + 8; t.chip.style.transform = 'translate(' + clamp(s.x, hw, window.innerWidth - hw).toFixed(1) + 'px,' + s.y.toFixed(1) + 'px) ' + (t.below ? 'translate(-50%,10px)' : 'translate(-50%,-100%)'); } }
+      show = s.ok && s.x > 30 && s.x < window.innerWidth - 30 && s.y > 30 && s.y < window.innerHeight - (t.below ? 88 : 110); if (show) { if (t.chip.hidden) { t.chip.hidden = false; t.chipW = t.chip.offsetWidth; t.chipH = t.chip.offsetHeight; } const hw = (t.chipW || 80) / 2 + 8, cx = clamp(s.x, hw, window.innerWidth - hw), cy = unclash(cx, s.y, t.chipW || 80, t.chipH || 34, !!t.below); t.chip.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px) ' + (t.below ? 'translate(-50%,10px)' : 'translate(-50%,-100%)'); } }
     if (!show && !t.chip.hidden) t.chip.hidden = true;
   }
   const now = performance.now();
@@ -1139,6 +1174,7 @@ HG.game = {
   trayOnTable: () => trayOnTable, setInfo: v => { infoSpot = v; }, stats, isSnd: () => sndOn
 };
 if (HG.town) HG.town(HG.game);
+if (HG.winterMusic) HG.winterMusic(HG.game, bSnd);
 
 /* 시작: 창 없이 바로 광화문 앞 */
 if (S.order) { holdTray(); renderTray(); }

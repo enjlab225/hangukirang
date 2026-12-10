@@ -18,6 +18,7 @@
   .city small { display: block; margin-top: .3rem; font-family: 'Gowun Dodum', sans-serif; font-size: .8rem; opacity: .6; }
   a.city:hover { transform: translateY(-2px); }
   .soon { opacity: .45; }
+  .legal { margin: 2.2rem 0 0; font-size: .8rem; opacity: .7; } .legal a { color: inherit; }
 </style>
 </head>
 <body>
@@ -28,6 +29,7 @@
   <div class="city soon" id="dj">대전이랑<small>준비 중</small></div>
   <div class="city soon">강릉이랑<small>준비 중</small></div>
 </div>
+<p class="legal"><a href="ad-disclosure.html">광고·제휴 고지</a> · <a href="privacy.html">개인정보처리방침</a></p>
 <script>
 /* 미리보기 주소에서만 대전이랑 뼈대 화면으로 이어 준다. 운영 주소에서는 그대로 '준비 중' */
 if (/^preview-|^localhost$|^127\.0\.0\.1$/.test(location.hostname)) { var d = document.getElementById('dj'), a = document.createElement('a'); a.className = 'city'; a.href = 'daejeon/'; a.innerHTML = '대전이랑<small>미리보기 · 준비 중</small>'; d.replaceWith(a); }

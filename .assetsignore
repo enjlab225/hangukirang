@@ -7,3 +7,10 @@ node_modules
 .github
 collab
 design-assets
+captures
+seochon/ads/shill-doctor.webp
+worker
+tools
+.dev.vars
+.dev.vars.*
+docs

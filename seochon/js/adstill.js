@@ -62,11 +62,46 @@ function frame(x, W, H, a, img, t) {
   const k = ease(Math.max(0, Math.min(1, t / LEN)));
   if (a.layout === 'poster') { poster(x, W, H, a, img, k); return; }
   if (a.layout === 'clinic') { clinic(x, W, H, a, img); return; }
+  if (a.layout === 'light') { light(x, W, H, a, img, k); return; }
   const P = a.photo || {}, ph = P.h || 1.25, z = 1 + (P.zoom == null ? .06 : P.zoom) * k, ax = (P.ax == null ? .4 : P.ax) * W, ay = (P.ay == null ? .6 : P.ay) * H;
   x.drawImage(wood(W, H, a.wood || '#3A2519', a.glow, a.shade), 0, 0);
   photo(x, W, H, img, ax + ((P.x || .8) * W - ax) * z, ay + ((P.y || .7) * H - ay) * z, ph * z);   // 접시 왼쪽(글자 쪽)을 기준점으로 커져서 글자 쪽으로 다가오지 않는다
   words(x, W, H, a, 1);
   mark(x, W, H, a);
+}
+/* 밝은 바탕 음식 광고(2026-12-10 대표: 검정 대신 흰 바탕, 깔끔한 여백의 감성 레이아웃. 남의 이미지를 따라 하지 않고 직접 그린 구성).
+   - 한지보다 한 톤 흰 종이 바탕 + 아주 옅은 종이결, 음식 뒤에 큰 원(돌담색 옅게)과 작은 호박빛 원 하나
+   - 음식은 접시 전체가 보이게 오른쪽에(투명 PNG를 키워 놓기만), 바닥에 부드러운 타원 그림자
+   - 왼쪽 글자: 작은 꼬리표(장소) → 짧은 선 → 메뉴명(가장 크게, 먹빛 800) → 가게명(600) → 아래 "연출 이미지"
+   art.light: { tag, photo: {x, y, h}, ring: [cx, cy, r] } */
+const paperCache = {};
+function paper(W, H, c1, c2) {
+  const key = W + 'x' + H + c1 + c2; if (paperCache[key]) return paperCache[key];
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, W * .4, H); g.addColorStop(0, c1); g.addColorStop(1, c2); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  let s = 11; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  for (let i = 0; i < W * H / 260; i++) { x.fillStyle = rnd() < .5 ? 'rgba(120,100,70,.035)' : 'rgba(255,255,255,.25)'; x.fillRect(rnd() * W, rnd() * H, 1 + rnd() * 1.5, 1 + rnd() * 1.5); }   // 종이결(아주 옅게)
+  return (paperCache[key] = c);
+}
+function light(x, W, H, a, img, k) {
+  const u = H / 100, L = a.light || {}, P = L.photo || {}, R = L.ring || [.71, .52, .43];
+  x.drawImage(paper(W, H, L.bg || '#FFFDF8', L.bg2 || '#F6F0E4'), 0, 0);
+  /* 음식 뒤 큰 원과 작은 호박빛 원(겹친 종이 오린 느낌) */
+  x.save(); x.fillStyle = L.ringColor || '#EFE5D3'; x.beginPath(); x.arc(R[0] * W, R[1] * H, R[2] * H, 0, Math.PI * 2); x.fill();
+  x.globalAlpha = .9; x.fillStyle = L.dot || '#F1D9AE'; x.beginPath(); x.arc(R[0] * W - R[2] * H * .78, R[1] * H + R[2] * H * .62, R[2] * H * .17, 0, Math.PI * 2); x.fill(); x.restore();
+  if (img) {
+    const z = 1 + (P.zoom == null ? .04 : P.zoom) * k, h = H * (P.h || .82) * z, w = img.width * h / img.height, cx = (P.x || .71) * W, cy = (P.y || .54) * H;
+    x.save(); const sg = x.createRadialGradient(cx, cy + h * .44, 0, cx, cy + h * .44, w * .5); sg.addColorStop(0, 'rgba(70,50,30,.28)'); sg.addColorStop(1, 'rgba(70,50,30,0)');
+    x.translate(0, 0); x.fillStyle = sg; x.save(); x.translate(cx, cy + h * .44); x.scale(1, .22); x.translate(-cx, -(cy + h * .44)); x.beginPath(); x.arc(cx, cy + h * .44, w * .5, 0, Math.PI * 2); x.fill(); x.restore();   // 바닥 그림자(납작한 타원)
+    x.imageSmoothingQuality = 'high'; x.shadowColor = 'rgba(60,40,20,.22)'; x.shadowBlur = H * .035; x.shadowOffsetY = H * .012; x.drawImage(img, cx - w / 2, cy - h / 2, w, h); x.restore();
+  }
+  const X0 = W * .07, ink = L.fg || '#2B2F2D', acc = L.accent || '#9D5144';   // 어두운 판용 a.fg·a.accent·a.words는 쓰지 않는다
+  if (L.tag) text(x, L.tag, X0, H * .3, { w: 600, size: 4.2 * u, color: acc, maxW: W * .36 });
+  x.fillStyle = ink; x.globalAlpha = .85; x.fillRect(X0, H * .345, 7 * u, .55 * u); x.globalAlpha = 1;
+  const m = Object.assign({ y: .5, size: 15, maxW: .36 }, L.menu), sh = Object.assign({ y: .615, size: 6.2, maxW: .36 }, L.shop);
+  text(x, a.menu, X0, H * m.y, { w: 800, size: m.size * u, color: ink, maxW: W * m.maxW });
+  text(x, a.shop, X0, H * sh.y, { w: 600, size: sh.size * u, color: L.fg2 || '#5B5F58', maxW: W * sh.maxW });
+  if (a.mark) text(x, a.mark, X0, H * .9, { w: 500, size: 3.4 * u, color: '#8C8579', maxW: W * .3 });
 }
 /* 받은 그림을 통째로 쓰는 광고(글자가 그림에 들어 있다). 화면 높이에 맞추고 왼쪽(제목 쪽)을 붙여, 16:9보다 넓은 만큼은 오른쪽 끝만 잘린다.
    확대는 기준점(anchor: 그림 속 제목 쪽)을 중심으로 해서 제목이 화면 밖으로 밀려나지 않는다 */
@@ -76,21 +111,56 @@ function poster(x, W, H, a, img, k) {
   x.save(); x.imageSmoothingQuality = 'high'; x.drawImage(img, ax - ax * z, ay - ay * z, w, h); x.restore();
   if (a.note) { x.save(); const u = H / 100; x.font = '600 ' + (3.6 * u) + 'px ' + F; x.textAlign = 'right'; x.textBaseline = 'alphabetic'; x.fillStyle = 'rgba(248,242,231,.9)'; x.shadowColor = 'rgba(0,0,0,.8)'; x.shadowBlur = 1.4 * u; x.fillText(a.note, W - 3.2 * u, H - 3.2 * u); x.restore(); }
 }
-/* 의원 안내(지하철 광고풍): 한지색 바탕, 남색 글자, 오른쪽에 인물 사진(있을 때만). 이름 > 직함 > 주소. 효능·가격 같은 문구는 넣지 않는다.
+/* 의원 안내(지하철 광고풍): 한지색 바탕, 남색 글자, 오른쪽에 자체 일러스트 캐릭터(art.illust) 또는 인물 사진(art.img, 비공개 시안에서만). 이름 > 직함 > 주소. 효능·가격 같은 문구는 넣지 않는다.
    인물 사진은 비공개 에셋이라 공개 미리보기에는 없다 → 사진·원장 이름 줄 없이 의원 이름과 주소만 넓게 쓴다 */
 function clinic(x, W, H, a, img) {
   const u = H / 100, L = W * .06, g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, a.bg || '#F8F2E7'); g.addColorStop(1, a.bg2 || '#EFE6D6'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   x.fillStyle = a.accent || '#9D5144'; x.fillRect(L, H * .25, 9 * u, 1.2 * u);   // 짧은 단청색 선
+  const pic = !!img || !!a.illust;
   if (img) { const h = H * 1.0, w = img.width * h / img.height; x.save(); x.imageSmoothingQuality = 'high'; x.drawImage(img, W * .78 - w / 2, H - h, w, h); x.restore(); }
-  const wide = img ? 1 : 1.6;
-  text(x, a.name, L, H * .42, { w: 800, size: 9.6 * u * (img ? 1 : 1.25), color: a.fg || '#22324F', maxW: W * .5 * wide });
-  if (img) text(x, a.role, L, H * .56, { w: 600, size: 5.6 * u, color: a.fg2 || '#3E4C66', maxW: W * .5 });   // 원장 이름 줄은 사진과 함께(비공개 시안)에서만
-  text(x, a.addr, L, H * (img ? .69 : .58), { w: 600, size: 4.4 * u * (img ? 1 : 1.25), color: a.fg3 || '#5E6470', maxW: W * .5 * wide });
+  else if (a.illust) doctor(x, W * .78, H, H, a);
+  const wide = pic ? 1 : 1.6;
+  text(x, a.name, L, H * .42, { w: 800, size: 9.6 * u * (pic ? 1 : 1.25), color: a.fg || '#22324F', maxW: W * .5 * wide });
+  if (pic) text(x, a.role, L, H * .56, { w: 600, size: 5.6 * u, color: a.fg2 || '#3E4C66', maxW: W * .5 });
+  text(x, a.addr, L, H * (pic ? .69 : .58), { w: 600, size: 4.4 * u * (pic ? 1 : 1.25), color: a.fg3 || '#5E6470', maxW: W * .5 * wide });
+}
+/* 자체 일러스트 의사 캐릭터(실제 인물 사진·초상을 쓰지 않는다. 특정인을 닮게 그리지 않은 동그란 게임 캐릭터).
+   흰 가운에 팔짱, 청진기, 웃는 얼굴. cx: 가운데, by: 발밑(아래 끝), h: 높이 */
+function doctor(x, cx, by, h, a) {
+  const s = h / 100, ink = '#353A38', skin = '#F4D2B4', coat = '#FFFFFF', coatL = '#E6E1D8', shirt = a.accent || '#9D5144', hair = '#2F2A28';
+  x.save(); x.lineJoin = 'round'; x.lineCap = 'round';
+  const P = (f) => { x.beginPath(); f(); };
+  /* 몸통(가운): 아래가 화면 밖으로 이어지는 둥근 어깨 */
+  P(() => { x.moveTo(cx - 30 * s, by); x.lineTo(cx - 30 * s, by - 34 * s); x.quadraticCurveTo(cx - 30 * s, by - 50 * s, cx - 14 * s, by - 52 * s); x.lineTo(cx + 14 * s, by - 52 * s); x.quadraticCurveTo(cx + 30 * s, by - 50 * s, cx + 30 * s, by - 34 * s); x.lineTo(cx + 30 * s, by); x.closePath(); });
+  x.fillStyle = coat; x.fill(); x.lineWidth = 1.6 * s; x.strokeStyle = coatL; x.stroke();
+  /* 셔츠 V와 옷깃 */
+  P(() => { x.moveTo(cx - 9 * s, by - 52 * s); x.lineTo(cx, by - 38 * s); x.lineTo(cx + 9 * s, by - 52 * s); x.closePath(); }); x.fillStyle = shirt; x.fill();
+  P(() => { x.moveTo(cx - 10 * s, by - 52 * s); x.lineTo(cx - 3 * s, by - 34 * s); x.lineTo(cx - 14 * s, by - 40 * s); x.closePath(); x.moveTo(cx + 10 * s, by - 52 * s); x.lineTo(cx + 3 * s, by - 34 * s); x.lineTo(cx + 14 * s, by - 40 * s); x.closePath(); }); x.fillStyle = coatL; x.fill();
+  /* 청진기 */
+  x.strokeStyle = ink; x.lineWidth = 1.4 * s; P(() => { x.moveTo(cx - 9 * s, by - 51 * s); x.quadraticCurveTo(cx - 15 * s, by - 34 * s, cx - 6 * s, by - 28 * s); }); x.stroke();
+  x.fillStyle = '#9AA3AB'; P(() => x.arc(cx - 6 * s, by - 27 * s, 2.4 * s, 0, Math.PI * 2)); x.fill();
+  /* 팔짱: 두 팔이 가슴 앞에서 겹친다 */
+  x.fillStyle = '#F6F2EA'; x.strokeStyle = '#C9C1B4'; x.lineWidth = 1.6 * s;
+  P(() => { x.moveTo(cx - 29 * s, by - 30 * s); x.quadraticCurveTo(cx, by - 14 * s, cx + 24 * s, by - 24 * s); x.lineTo(cx + 24 * s, by - 16 * s); x.quadraticCurveTo(cx, by - 6 * s, cx - 29 * s, by - 20 * s); x.closePath(); }); x.fill(); x.stroke();
+  P(() => { x.moveTo(cx + 29 * s, by - 28 * s); x.quadraticCurveTo(cx + 4 * s, by - 18 * s, cx - 20 * s, by - 26 * s); x.lineTo(cx - 20 * s, by - 18 * s); x.quadraticCurveTo(cx + 4 * s, by - 9 * s, cx + 29 * s, by - 18 * s); x.closePath(); }); x.fill(); x.stroke();
+  x.fillStyle = skin; P(() => x.arc(cx + 23 * s, by - 20 * s, 3.4 * s, 0, Math.PI * 2)); x.fill(); P(() => x.arc(cx - 20 * s, by - 22 * s, 3.4 * s, 0, Math.PI * 2)); x.fill();
+  /* 목·얼굴 */
+  x.fillStyle = skin; x.fillRect(cx - 5 * s, by - 58 * s, 10 * s, 8 * s);
+  P(() => x.ellipse(cx, by - 72 * s, 16 * s, 17 * s, 0, 0, Math.PI * 2)); x.fill();
+  P(() => x.ellipse(cx - 16 * s, by - 71 * s, 3 * s, 4 * s, 0, 0, Math.PI * 2)); x.fill(); P(() => x.ellipse(cx + 16 * s, by - 71 * s, 3 * s, 4 * s, 0, 0, Math.PI * 2)); x.fill();
+  /* 머리카락: 짧고 둥근 앞머리 */
+  x.fillStyle = hair; P(() => { x.moveTo(cx - 16.5 * s, by - 70 * s); x.quadraticCurveTo(cx - 18 * s, by - 92 * s, cx, by - 91 * s); x.quadraticCurveTo(cx + 18 * s, by - 92 * s, cx + 16.5 * s, by - 70 * s); x.quadraticCurveTo(cx + 14 * s, by - 80 * s, cx + 4 * s, by - 81 * s); x.quadraticCurveTo(cx - 6 * s, by - 79 * s, cx - 16.5 * s, by - 70 * s); x.closePath(); }); x.fill();
+  /* 웃는 눈(∩)·볼·입 */
+  x.strokeStyle = ink; x.lineWidth = 1.6 * s;
+  P(() => x.arc(cx - 6 * s, by - 70 * s, 2.6 * s, Math.PI * 1.1, Math.PI * 1.9)); x.stroke(); P(() => x.arc(cx + 6 * s, by - 70 * s, 2.6 * s, Math.PI * 1.1, Math.PI * 1.9)); x.stroke();
+  x.fillStyle = 'rgba(232,140,130,.45)'; P(() => x.ellipse(cx - 10 * s, by - 65 * s, 3.2 * s, 2 * s, 0, 0, Math.PI * 2)); x.fill(); P(() => x.ellipse(cx + 10 * s, by - 65 * s, 3.2 * s, 2 * s, 0, 0, Math.PI * 2)); x.fill();
+  P(() => x.arc(cx, by - 64 * s, 4 * s, Math.PI * .15, Math.PI * .85)); x.stroke();
+  x.restore();
 }
 /* 웹 글꼴(Pretendard 동적 부분집합)은 글자 묶음별로 늦게 받아진다. 그리기 전에 쓰는 글자를 굵기별로 미리 받는다 */
 function fonts(a) {
   if (!document.fonts || !document.fonts.load) return Promise.resolve();
-  const s = [a.shop, a.menu, a.mark, a.note, a.name, a.role, a.addr].filter(Boolean).join('');
+  const s = [a.shop, a.menu, a.mark, a.note, a.name, a.role, a.addr, a.light && a.light.tag].filter(Boolean).join('');
   return Promise.all(['800', '600'].map(w => document.fonts.load(w + ' 40px "Pretendard Variable"', s))).catch(() => {});
 }
 HG.adStill = { draw, frame, fonts, len: LEN };

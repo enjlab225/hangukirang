@@ -1,0 +1,19 @@
+# 작업 기록
+
+| 시각(KST) | 누가 | 도구 | 파일 | 내용 |
+|---|---|---|---|---|
+| 2026-12-10 02:50 | Claude | Claude 클라우드 세션 | CLAUDE.md, ops/*, .github/workflows/check.yml | 무인 운영 원칙·대기열·보류·점검 워크플로 추가 |
+| 2026-12-10 03:00 | Claude | git push(일반) | claude/issue-6-20261209-0148 | 78606d1→b6b430e 푸시. 기존 Workers Builds가 자동 배포. 실제 주소에서 town33.js·world.js 수정·새 제목 확인, 음원 5곡은 저장소에 없어 404(의도됨) |
+| 2026-12-10 03:05 | Claude | 편집 | seochon/js/winter-music.js | 음원 위치를 한 줄(HG_AUDIO_BASE)로 바꿀 수 있게 준비. 기본값은 기존과 동일 |
+| 2026-12-10 03:20 | Claude | 작업용 브라우저 시험(rt.js bk10) | (코드 변경 없음) | 따릉이 승하차 10회 반복(두 바퀴 5·이동 5): 전부 통과. 내린 뒤 y<0.06, z=0, 앉음 0, 바로 걷기 |
+| 2026-12-10 03:22 | Claude | 예약 작업 2건 | (Claude 계정) | 한국 시간 08:44, 17:44 업무보고 예약 생성. Notion 비공개 페이지 + 요약 전송 |
+| 2026-12-10 04:50 | Claude | Cloudflare 연결(R2 목록) | ops/HOLD.md | R2 사용 불가(10042, 계정에서 R2 꺼짐). 음원 보류 유지 |
+| 2026-12-10 05:00 | Claude | 편집 | seochon/js/town33.js | 냄비가 폰 화면에서 작아 1.4배로 키움. 냄비 시험(kt1) 전부 통과 |
+| 2026-12-10 05:25 | Claude | 편집+작업용 브라우저 시험 | seochon/js/town33.js | 구세군 냄비를 동글동글 귀여운 얼굴 냄비로 새로 그림(1.2배). 시험 kt1 통과 |
+| 2026-12-10 05:25 | Claude | 편집+시험 | seochon/js/game.js | 화면 밀기: 길 방향 52도 안으로 제한, 밀기 민감도 낮춤, 12→16px. sw1 통과 |
+| 2026-12-10 05:25 | Claude | 편집+시험 | seochon/js/game.js, town.js, town4.js | 손·젓가락 한 입이 입까지 닿게(손 9.5cm→1.1cm, 젓가락 6cm→0.9cm, 포장 2.8cm). 포장 먹거리 1.6배, 컵라면·김밥 1.4~1.7배. hm1·hm2·bag1·g3 통과 |
+| 2026-12-10 11:15 | Claude | 편집+작업용 브라우저 시험(Galaxy S9+ 크기) | seochon/js/town30.js, data.js, town4.js, index.html | 교보문고 안 빈백 쉼터·신간 10권 2줄 진열·교보문고 링크(PR #10, 390a9da). 미리보기 36b3bf88 배포·새 코드 확인. 인왕산 안내 오표시 수정. 실기기 미검증 |
+| 2026-12-10 13:30 | Claude | 편집+작업용 브라우저 시험(412×915) | seochon/js/affiliate.js·shopgoods.js·town38.js(새), benefits.html(새), data.js, town37.js, index.html, RESEARCH.md 14절 | 실제 가게 대표 메뉴 입간판 5곳, 다이소·올리브영(새) 두 줄 진열대, 살로몬 베스트 모델로 교체, 서촌 혜택 모음 안내판·페이지, 제휴 링크 설정 한 곳. 콘솔 오류 0. 실기기 미검증 |
+| 2026-12-10 13:00 | Claude | 편집+node 시험+로컬 wrangler dev(견본)·Galaxy S9+ 크기 캡처 | worker/coupang.js(새)·index.js, wrangler.jsonc, shared/coupang.js(새), seochon/benefits.html·js/affiliate.js, docs/coupang-partners.md, tools/test-coupang.mjs | 쿠팡 파트너스 검색·수익 링크·가격·이미지·고지. 키는 Worker 비밀 환경변수(대표가 직접 입력, 미입력). 검색 시간당 8회·1시간 저장. 실제 쿠팡 응답·실기기 미검증 |
+| 2026-12-10 14:20 | Claude | 편집+node 시험+Playwright(384×832) | seochon/js/affiliate.js·town39.js(새)·benefits.html·index.html, privacy.html(새), ad-disclosure.html(새), index.html, docs/affiliate-system.md(새), tools/test-affiliate.mjs(새) | 통합 제휴 구조: 13개 업체 상태·켜짐 스위치(승인+on만), 장소 카드 '광고' 칸(켜진 링크 없으면 안 보임), 쿠팡 상자도 같은 스위치, 개인정보처리방침·광고 고지. 시험 8개·화면 18항목 통과. 실기기 미검증 |
+| 2026-12-10 13:25 | Claude | 편집+node 시험 | seochon/js/affiliate.js, tools/test-affiliate.mjs, docs/coupang-partners.md | 쿠팡 키 입력(테스트 주소) 확인돼 coupang.on=true로 켬. 혜택 모음 쿠팡 상자 다시 보이게 |

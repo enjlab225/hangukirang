@@ -9,21 +9,31 @@ const D = HG.data;
 /* ---------- 한 번에 그리는 정적 배치(구역별 1 드로콜) ---------- */
 const _v = new THREE.Vector3(), _c = new THREE.Color(), _n3 = new THREE.Matrix3();
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _p = new THREE.Vector3();
+/* 바닥에 닿은 부분이 어둑해지는 가짜 음영(꼭짓점 색). 그림자 계산 없이 벽·기둥·나무줄기 밑동이 땅에 붙어 보이게 한다.
+   밝게 빛나는 묶음(MeshBasic: 창 불빛·간판 둘레)에는 쓰지 않는다 */
+const AO = { on: !/[?&]flat=1/.test(location.search), foot: .34, reach: 1.5, tall: .1 };
 class Batch {
-  constructor() { this.p = []; this.n = []; this.c = []; }
+  constructor() { this.p = []; this.n = []; this.c = []; this.a = []; }
   add(g, m, color) {
-    const pa = g.attributes.position.array, na = g.attributes.normal.array;
+    const pa = g.attributes.position.array, na = g.attributes.normal.array, p0 = this.p.length;
     _n3.getNormalMatrix(m); _c.set(color);
+    let y0 = Infinity, y1 = -Infinity;
     for (let i = 0; i < pa.length; i += 3) {
-      _v.set(pa[i], pa[i + 1], pa[i + 2]).applyMatrix4(m); this.p.push(_v.x, _v.y, _v.z);
+      _v.set(pa[i], pa[i + 1], pa[i + 2]).applyMatrix4(m); this.p.push(_v.x, _v.y, _v.z); if (_v.y < y0) y0 = _v.y; if (_v.y > y1) y1 = _v.y;
       _v.set(na[i], na[i + 1], na[i + 2]).applyMatrix3(_n3).normalize(); this.n.push(_v.x, _v.y, _v.z);
       this.c.push(_c.r, _c.g, _c.b);
+    }
+    const h = y1 - y0, grounded = AO.on && h >= .3 && y0 < .2, R = Math.min(AO.reach, h * .6);
+    for (let i = p0 + 1; i < this.p.length; i += 3) {
+      let f = 1; if (grounded) { const k = Math.min(1, (this.p[i] - y0) / R); f = 1 - AO.foot * (1 - k) * (1 - k); if (h > 2) f *= 1 - AO.tall + AO.tall * Math.min(1, (this.p[i] - y0) / h); }
+      this.a.push(f);
     }
   }
   mesh(mat) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
+    if (!(mat && mat.isMeshBasicMaterial)) for (let i = 0; i < this.a.length; i++) { const f = this.a[i]; this.c[i * 3] *= f; this.c[i * 3 + 1] *= f; this.c[i * 3 + 2] *= f; }
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
     g.computeBoundingSphere();
     const m = new THREE.Mesh(g, mat); m.matrixAutoUpdate = false; m.updateMatrix();
@@ -111,6 +121,40 @@ let signScene = null;   // 지금 짓고 있는 장면(간판 색 바꿈에 쓴�
 const indoorZone = zn => typeof zn === 'string' && (zn.indexOf('in:') === 0 || zn.indexOf('inglow:') === 0);
 const recolor = (zn, col) => { if (typeof col !== 'number' || indoorZone(zn)) return col; const sc = ZSCENE[zn]; let n = sc ? RC[sc].get(col) : undefined; if (n === undefined) n = RC.all.get(col); return n === undefined ? col : n; };
 
+/* ---------- 바닥 판석·벽 얼룩(셰이더 몇 줄, 텍스처·후처리 없음) ----------
+   바깥 정적 묶음의 Lambert 재질에만 붙인다. 밝은 돌바닥(높이 0 근처)에는 엇갈린 판석 줄과 돌마다 조금 다른 밝기,
+   모든 면에는 아주 큰 얼룩을 얹어 넓은 면이 한 가지 색으로 납작해 보이지 않게 한다. 줄은 멀어지면 사라진다(깜빡임 방지) */
+const DETAIL = { on: !/[?&]flat=1/.test(location.search) };   // ?flat=1 이면 예전처럼(비교·성능 확인용)
+function surfaceDetail(mat) {
+  if (!DETAIL.on) return mat;
+  mat.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHgW; varying float vHgUp; varying float vHgD;')
+      .replace('#include <fog_vertex>', '#include <fog_vertex>\nvHgW = (modelMatrix * vec4(transformed, 1.0)).xyz; vHgUp = normalize(mat3(modelMatrix) * objectNormal).y; vHgD = -mvPosition.z;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vHgW; varying float vHgUp; varying float vHgD;
+float hgH(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+float hgN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hgH(i), hgH(i + vec2(1., 0.)), f.x), mix(hgH(i + vec2(0., 1.)), hgH(i + vec2(1., 1.)), f.x), f.y); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+{
+  float k;
+  if (vHgUp > .85) {
+    float big = hgN(vHgW.xz * .07) * .6 + hgN(vHgW.xz * .29) * .4;
+    k = 1. + (big - .5) * .1;
+    float lum = dot(diffuseColor.rgb, vec3(.3, .59, .11)), near = 1. - smoothstep(14., 38., vHgD);
+    vec2 t = vHgW.xz * vec2(1. / 1.2, 1. / .8); t.x += floor(t.y) * .5;
+    vec2 f = fract(t); float e = min(min(f.x, 1. - f.x) * 1.2, min(f.y, 1. - f.y) * .8);
+    float paved = step(.45, lum) * step(lum, .91) * step(vHgW.y, .25);   // 아주 흰 면(횡단보도·차선)은 빼고
+    k *= 1. + paved * near * ((hgH(floor(t)) - .5) * .07 - (1. - smoothstep(.012, .035, e)) * .1);
+  } else {
+    k = 1. + (hgN(vec2(vHgW.x + vHgW.z, vHgW.y * 1.6) * .35) - .5) * .08;
+  }
+  diffuseColor.rgb *= k;
+}`);
+  };
+  mat.customProgramCacheKey = () => 'hgDetail';
+  return mat;
+}
+
 /* ---------- 간판(캔버스 글자) ---------- */
 const signs = [];
 const css = n => '#' + ('000000' + n.toString(16)).slice(-6);
@@ -159,9 +203,14 @@ function sign(scene, text, x, y, z, face, o) {
 
 /* ---------- 반복 소품 ---------- */
 function tree(zn, x, z, s) {
-  s = s || 1; cyl(zn, x, 0, z, .16 * s, 2.3 * s, C.trunk, 8);
-  ball(zn, x, 3.1 * s, z, 1.5 * s, 1.25 * s, 1.5 * s, C.leaf); ball(zn, x + .55 * s, 3.9 * s, z - .3 * s, 1.0 * s, .9 * s, 1.0 * s, C.leafD);
+  s = s || 1; cyl(zn, x, 0, z, .16 * s, 2.3 * s, C.trunk, 8); if (!indoorZone(zn)) shade(x + .25 * s, z + .2 * s, 3.2 * s, 3.2 * s);   // 잎 그늘(가짜 원형 그림자)
+  /* 잎 덩어리 셋: 아래 큰 덩어리는 짙게, 위·옆 작은 덩어리는 해 쪽이 밝게. 자리마다 조금씩 돌려서 나무가 똑같이 찍혀 보이지 않게 */
+  const r = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453, j = r - Math.floor(r), a = j * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+  const lf = recolor(zn, C.leaf), lfD = recolor(zn, C.leafD), lfL = _c.set(lf).lerp(_cL.set(0xf3e7b8), .16 + j * .08).getHex();
+  ball(zn, x, 3.0 * s, z, 1.5 * s, 1.2 * s, 1.5 * s, lfD); ball(zn, x + .55 * s, 3.9 * s, z - .3 * s, 1.0 * s, .9 * s, 1.0 * s, lf);
+  ball(zn, x + (ca * .6 - .2) * s, 3.55 * s, z + (sa * .6 + .35) * s, .85 * s, .75 * s, .85 * s, lfL);
 }
+const _cL = new THREE.Color();
 function haechi(zn, x, z) {
   const ST = 0xcfc8b6, STD = 0xb1aa98, STL = 0xe1dbcc, DK = 0x8a8375;
   box(zn, x, 0, z, 1.55, .26, 2.55, STD); box(zn, x, .26, z, 1.3, .6, 2.25, ST); box(zn, x, .86, z, 1.45, .12, 2.4, STD);
@@ -220,7 +269,7 @@ function statues() {
   box(Z, x, y + 3.5, z - .2, .64, .2, .6, GDD); box(Z, x, y + 3.66, z - .38, .52, .3, .3, GDD); [-.17, .17].forEach(d => box(Z, x + d, y + 3.92, z - .5, .16, .17, .06, GDD));   // 익선관(뒤가 솟고 작은 뿔 둘)
 }
 function pine(zn, x, z, s) {
-  s = s || 1; cyl(zn, x, 0, z, .12 * s, 1.3 * s, C.trunk, 8);
+  s = s || 1; cyl(zn, x, 0, z, .12 * s, 1.3 * s, C.trunk, 8); if (!indoorZone(zn)) shade(x + .15 * s, z + .15 * s, 2.3 * s, 2.3 * s);
   cyl(zn, x, 1.1 * s, z, 1.05 * s, 1.7 * s, C.pine, 8, .05); cyl(zn, x, 2.2 * s, z, .78 * s, 1.4 * s, C.pine, 8, .05);
 }
 function bldg(zn, x, z, w, d, h, col) {
@@ -266,17 +315,20 @@ function zebra(zn, cx, cz, w, d, axis) {
 /* ---------- 장면 ---------- */
 function build(scene) {
   const RM = !!(D.realMap && D.realMap.on);   // 실측 지도 미리보기: 가상 가게 이름은 길 안내판에서 뺀다
+  const LK = RM && D.realMap.links;            // 막혀 있던 길 끝을 잇는 판(town27.js가 새 길을 짓는다)
   const out = { arches: [] };
   /* 바탕 땅 */
   box('base', -60, -.6, 0, 560, .57, 460, C.base);
 
   /* 먼 산: 북악산(북쪽), 인왕산(서쪽) */
-  put('far', gCyl(16, .06), 0x8ea79b, 18, 32, -215, 115, 64, 100);
-  put('far', gCyl(14, .1), 0x9db2a6, -105, 21, -230, 120, 42, 90);
-  put('far', gCyl(14, .1), 0xa3b7ab, 140, 19, -240, 120, 38, 90);
-  put('far', gCyl(16, .08), 0x97ada2, -352, 29, -75, 110, 58, 120);
+  const FZ = LK ? -150 : 0;   // 새 길(청와대로)이 산자락에 묻히지 않게 북쪽으로 민다
+  put('far', gCyl(16, .06), 0x8ea79b, 18, LK ? 44 : 32, -215 + FZ, 115, LK ? 88 : 64, 100);
+  put('far', gCyl(14, .1), 0x9db2a6, -105, LK ? 30 : 21, -230 + FZ, 120, LK ? 60 : 42, 90);
+  put('far', gCyl(14, .1), 0xa3b7ab, 140, LK ? 27 : 19, -240 + FZ, 120, LK ? 54 : 38, 90);
+  const FX = LK ? LK.shift.dx : 0;   // 인왕산 배경도 계곡 묶음과 같이 서쪽으로
+  put('far', gCyl(16, .08), 0x97ada2, -352 + FX, 29, -75, 110, 58, 120);
   put('far', gCyl(14, .12), 0xa5b9ae, -275, 18, 60, 100, 36, 110);
-  put('far', gCyl(10, .2), 0xc3cbc0, -272, 50, -70, 26, 16, 30);
+  put('far', gCyl(10, .2), 0xc3cbc0, -272 + FX, LK ? 24 : 50, -70, 26, LK ? 18 : 16, 30);   // 실측 판: 산자락에 얹는다(공중에 뜨지 않게)
 
   /* ===== 광화문광장 ===== */
   signScene = ZSCENE.plaza ? 'gw' : null;
@@ -303,7 +355,7 @@ function build(scene) {
   });
   /* 세종대로: 광장은 길 서쪽에 붙어 있고 차도는 광장 동쪽으로만 지난다(2022년 이후 실제 배치). 건물은 차도 건너편 */
   roadBand('plaza', 18, 31, 8.4, 70, 'z');
-  bldg('plaza', 31, 15, 13, 12, 22, 0xd6d2c8); bldg('plaza', 32, 30, 14, 13, 30, 0xc9cfd3); bldg('plaza', 31, 46, 12, 12, 18, 0xd9d0bf); bldg('plaza', 31, 60, 12, 12, 24, 0xcdd3d6);
+  bldg('plaza', 31, 15, 13, 12, 22, 0xd6d2c8); bldg('plaza', 32, 30, 14, 13, 30, 0xc9cfd3); bldg('plaza', 31, 46, 12, 12, 18, 0xd9d0bf); if (!(LK && LK.kyobo)) bldg('plaza', 31, 60, 12, 12, 24, 0xcdd3d6);   // 실측 판에서는 이 모퉁이가 교보생명빌딩(town30)
   bldg('plaza', -22.5, 60, 12, 12, 20, 0xd8d1c2);
   /* 광장 남쪽 끝: 세종로 사거리(청계광장 쪽) 횡단보도까지 */
   roadBand('plaza', 3, 69.5, 52, 6, 'x'); zebra('plaza', -2.6, 69.5, 4.4, 6, 'z');
@@ -382,11 +434,7 @@ function build(scene) {
   box('st2', -55.3, -.2, 3.5, 30.6, .2, 9.6, 0xcbc3b4);
   box('st2', -50.4, -.2, -4.2, 20.8, .22, 5.8, 0xbfb8a8); box('st2', -55.3, -.2, 10.9, 30.6, .22, 5.2, 0xbfb8a8);
   bldg('st2', -64.3, 16.6, 13.4, 5, 7.5, 0xd3ccbd);   // 앞줄은 운동화 매장 세 곳(shops)이 선다
-  /* 지하철 출입구 */
-  box('st2', -46, 0, 11.2, 3.2, 2.5, .12, C.glass); box('st2', -47.55, 0, 10.2, .12, 2.5, 2.1, C.glass); box('st2', -44.45, 0, 10.2, .12, 2.5, 2.1, C.glass);
-  box('st2', -46, 2.5, 10.2, 3.6, .16, 2.6, 0x4a4f57); box('st2', -46, 0, 10.3, 2.9, .5, 1.8, 0x3d4046);
-  cyl('st2', -44.2, 0, 8.75, .05, 2.3, 0x4a4f57, 8);
-  sign(scene, '경복궁역', -44.18, 3.35, 8.75, 'E', { w: .72, h: 2.0, bg: 0xf08a24, fg: 0xffffff, vertical: true });
+  /* 지하철 출구는 town26.js(계단·덮개·번호판) */
 
   /* ===== 세종마을 음식문화거리 ===== */
   box('st3', -87.7, -.2, 3.5, 34.2, .2, 9.6, 0xcdbfa9);
@@ -398,7 +446,7 @@ function build(scene) {
   bldg(Wz, -109, 12.4, 8.4, 6.6, 4.6, 0xdcd2c0);
   box(Wz, -115.9, -.2, -26.5, 6.6, .2, 70, 0xc9c4b8); for (let z = 2; z >= -56; z -= 4) box(Wz, -115.9, 0, z, .1, .012, 1.5, C.cap);
   [-118, -115.9, -113.8].forEach(x => planter(x, 8.7)); bldg(Wz, -116, 13.6, 8, 8, 5.5, 0xcfd3d6);
-  bldg(Wz, -108.2, -22.6, 8.6, 31, 4.6, 0xe2d8c4); [-49.3, -40.7].forEach(z => box(Wz, -112.3, 0, z, .5, 3.2, 3.6, C.wall));   // 가운데는 통인시장 서쪽 입구(필운대로 쪽) bldg(Wz, -107, -56.6, 11, 9, 4.2, 0xd3cbbb);
+  if (LK) bldg(Wz, -109.05, -22.6, 6.9, 31, 4.6, 0xe2d8c4); else bldg(Wz, -108.2, -22.6, 8.6, 31, 4.6, 0xe2d8c4);   // 실측 판: 동쪽 옆으로 체부동 골목 [-49.3, -40.7].forEach(z => box(Wz, -112.3, 0, z, .5, 3.2, 3.6, C.wall));   // 가운데는 통인시장 서쪽 입구(필운대로 쪽) bldg(Wz, -107, -56.6, 11, 9, 4.2, 0xd3cbbb);
   bldg(Wz, -123.8, -10, 9, 36, 5.6, 0xd8cfbf); bldg(Wz, -123.8, -41.6, 9, 26.8, 4.4, 0xe6dcc6);
   [-6, -18, -34, -46].forEach((z, i) => { put(Wz, gBox(), [C.o3, C.o1, C.o4, C.o2][i], -119.05, 2.35, z, .8, .05, 2.6, 0, 0, -.3); box(Wz, -119.38, .7, z, .05, 1.3, 2.2, C.glass); });
   [-10, -30, -50].forEach(z => [-112.75, -119.05].forEach(x => { cyl(Wz, x, 0, z, .05, 3.4, 0x4a4f57, 8); ball('glow', x, 3.5, z, .17, .17, .17, 0xfff0c4); }));
@@ -413,6 +461,7 @@ function build(scene) {
   [-139, -148].forEach(x => { box(Wz, x, 0, -66.4, 7.4, 2.2, 6, C.plaster); ridge(Wz, x, 2.2, -66.4, 8.4, 1.1, 7, .8, C.tile); });
   arch('archMaru', -127.4, -61, -55.4, 3.5, RM ? '↑ 수성동계곡 · 인왕산' : '오른쪽 골목 끝 → ' + D.partners.maru.signName, 0x5f3f2b, 0xfff3d6, .6);
   /* ===== 수성동계곡 입구와 인왕산 길: 계곡 → 숲길 → 성곽 → 정상 (거리는 줄이고 방향만 실제처럼) ===== */
+  if (LK) OFF.x = LK.shift.dx;   // 계곡 · 인왕산 묶음을 통째로 서쪽으로(옥인길이 실제 비율만큼 길어진다)
   const M = 'mt', dirt = 0xcbb894, grn = 0x8fb07a, grnD = 0x7da06c, rock = 0xb9b3a6;
   const pineY = (x, y, z, s) => { cyl(M, x, y, z, .14 * s, 1.1 * s, C.trunk, 6); cyl(M, x, y + 1.0 * s, z, 1.0 * s, 1.6 * s, C.pine, 8, .08); cyl(M, x, y + 2.0 * s, z, .72 * s, 1.4 * s, C.pine, 8, .06); };
   box(M, -157, -.2, -58.2, 10.6, .2, 6.2, 0xd3ccbc); box(M, -166, -.25, -58, 30, .2, 26, grn);
@@ -434,12 +483,15 @@ function build(scene) {
   for (let z = -92.4; z <= -79.4; z += 2.6) cyl(M, -213.95, 26, z, .05, .9, 0x5f3f2b, 6); box(M, -213.95, 26.8, -85.9, .06, .06, 13.4, 0x5f3f2b);
   box(M, -215.3, 26.3, -86.05, .5, .08, 3.4, C.wood); [-87.5, -86.05, -84.6].forEach(z => box(M, -215.3, 26, z, .44, .3, .08, 0x4a4f57));
   /* 게임 속 쉼터 편의점과 온수기 */
+  OFF.x = 0;   // 편의점 자리(data peakShop)는 이미 옮겨 둔 값
   const PS = D.peakShop;
   box(M, PS.x, 26, PS.z - .9, 3.0, 2.3, 1.6, 0xf2e3c2); box(M, PS.x, 26.9, PS.z - .12, 2.6, .06, .5, C.wood); put(M, gBox(), 0x2f7d6b, PS.x, 28.3, PS.z + .1, 3.3, .06, 1.4, 0, .28);
   [0xc8553d, 0xe2b33c, 0x3f6aa8, 0xc8553d].forEach((c, i) => cyl(M, PS.x - .9 + i * .6, 26.96, PS.z - .12, .12, .22, c, 10, 1.15));
   sign(scene, PS.name, PS.x, 28.75, PS.z + .82, 'S', { w: 2.9, h: .4, bg: 0x2f7d6b, fg: 0xffffff }); sign(scene, '게임 속 가게 · 실제 정상에는 매점이 없어요', PS.x, 26.55, PS.z - .06, 'S', { w: 2.8, h: .3, bg: 0xf4ecd8, fg: 0x3b2a20 });
   box(M, PS.water.x, 26, PS.water.z - .5, .6, 1.3, .5, C.steel); box(M, PS.water.x, 26.75, PS.water.z - .22, .12, .1, .1, 0xc8322a); box(M, PS.water.x, 26.4, PS.water.z - .24, .5, .04, .2, 0x4a4f57);
+  if (LK) OFF.x = LK.shift.dx;
   [[-181, 2.2, -63.4, 1.2], [-177, .6, -63, 1], [-184, 5, -52.5, 1.1], [-193.5, 6, -66, 1.3], [-193.8, 9, -76, 1.2], [-182.6, 6, -70, 1.1], [-182.4, 9.5, -80, 1], [-196, 14, -92.5, 1.2], [-205, 17, -80.6, 1.1], [-210, 21, -91.6, 1], [-230, 23.6, -78, 1.2], [-231, 23.6, -92, 1.3], [-170, 0, -64, 1.3], [-164, 0, -66, 1.1], [-160, 0, -50, 1.2]].forEach(a => pineY(a[0], a[1], a[2], a[3]));
+  OFF.x = 0;
 
   /* ===== 강아지런 길: 율곡로와 경복궁 동쪽(삼청로·삼청동·북촌·인사동 쪽). 한옥 지붕은 낮게 ===== */
   const E = 'east', hanokB = (x, z, w, d) => { box(E, x, 0, z, w, 2.0, d, C.plaster); ridge(E, x, 2.0, z, w + .8, .9, d + .8, .8, C.tile); };
@@ -462,8 +514,8 @@ function build(scene) {
   box(Wz, -131.5, -.2, -66.6, 3.7, .2, 11.4, 0xd3ccbc);
   [-133.5, -129.5].forEach(x => { box(Wz, x, 0, -67, .3, 1.8, 11.2, C.wall); box(Wz, x, 1.8, -67, .5, .14, 11.4, C.tile); });
   [-64, -68.5].forEach(z => planter(-130.3, z));
-  box(Wz, -131.5, 0, -73, 4.4, 2.3, .3, C.wall); box(Wz, -131.5, 0, -72.8, 1.7, 2.0, .12, C.woodD); [-.42, .42].forEach(k => box(Wz, -131.5 + k, .1, -72.72, .78, 1.8, .05, 0x7a4f33));
-  ridge(Wz, -131.5, 2.3, -72.9, 3.2, .7, 1.6, .8, C.tile); ridge(Wz, -131.5, 2.6, -78.4, 11, 1.6, 6.5, .8, C.tile); box(Wz, -131.5, 0, -78.4, 9.6, 2.6, 5.4, C.plaster);
+  if (!LK) { box(Wz, -131.5, 0, -73, 4.4, 2.3, .3, C.wall); box(Wz, -131.5, 0, -72.8, 1.7, 2.0, .12, C.woodD); [-.42, .42].forEach(k => box(Wz, -131.5 + k, .1, -72.72, .78, 1.8, .05, 0x7a4f33));
+  ridge(Wz, -131.5, 2.3, -72.9, 3.2, .7, 1.6, .8, C.tile); } ridge(Wz, -131.5, 2.6, -78.4, 11, 1.6, 6.5, .8, C.tile); box(Wz, -131.5, 0, -78.4, 9.6, 2.6, 5.4, C.plaster);
   if (!RM) sign(scene, D.partners.maru.signName, -131.5, 2.62, -72.0, 'S', { w: 1.5, h: .38, bg: 0x3b2a20, fg: 0xf1d9a0, border: true });
   function arch(zn, x, zA, zB, h, text, bg, fg, sh) {
     box(zn, x, 0, zA, .36, h, .36, bg); box(zn, x, 0, zB, .36, h, .36, bg);
@@ -484,8 +536,6 @@ function build(scene) {
   box('jaha', K.x + .15, 0, K.z + 1.2, .5, .22, .5, C.stoneD); ball('jaha', K.x + .15, .47, K.z + 1.2, .22, .22, .26, 0x8fc0c9); ball('jaha', K.x + .22, .78, K.z + 1.2, .2, .19, .2, 0x8fc0c9);
   ball('jaha', K.x + .22, .98, K.z + 1.2, .05, .08, .05, 0xf1d98a); ball('jaha', K.x + .39, .8, K.z + 1.12, .03, .035, .02, 0x2b2320); ball('jaha', K.x + .39, .8, K.z + 1.28, .03, .035, .02, 0x2b2320); box('jaha', K.x + .2, .62, K.z + 1.2, .34, .06, .34, 0xc8553d);
   cyl('jaha', -60.5, 0, -1.55, .05, 3.5, 0x4a4f57, 8);
-  sign(scene, '경복궁역 3번 출구', -60.42, 2.34, -1.55, 'E', { w: 1.9, h: .36, bg: 0xf08a24, fg: 0xffffff });
-  cyl('st2', -46.4, 0, -1.55, .05, 2.6, 0x4a4f57, 8); sign(scene, '경복궁역 4번 출구', -46.32, 2.4, -1.55, 'E', { w: 1.9, h: .36, bg: 0xf08a24, fg: 0xffffff });
   sign(scene, '→ 통인시장 · 대림미술관', -60.42, 3.3, -1.55, 'E', { w: 2.7, h: .42, bg: 0x2f4b6e, fg: 0xfff3d6 });
   sign(scene, '↑ 세종마을 음식문화거리', -60.42, 2.82, -1.55, 'E', { w: 2.7, h: .42, bg: 0x7b2d22, fg: 0xfff3d6 });
 
@@ -502,17 +552,19 @@ function build(scene) {
   box('jaha', -61.7, 3.95, -19.4, 2.4, .08, .08, 0x4a4f57); sign(scene, '자하문로4길 · 대림미술관 →', -61.75, 3.6, -19.36, 'S', { w: 2.2, h: .5, bg: 0x2a2018, fg: 0xf4ecd8 });
   box('jaha', -69.8, 3.95, -40.6, 2.4, .08, .08, 0x4a4f57); sign(scene, '← 통인시장', -69.75, 3.6, -40.56, 'S', { w: 2.2, h: .5, bg: 0x2f5d50, fg: 0xfff3d6 });
   /* 북쪽 끝은 막아 둔다 */
+  if (!LK) {
   [-69.3, -67.4, -65.5, -63.6, -61.9].forEach(x => { cyl('jaha', x, 0, -52.5, .42, .55, 0x9c6b4a, 10, 1.15); ball('jaha', x, .95, -52.5, .55, .5, .55, C.leafD); });
   sign(scene, '청운효자동 방향 · 준비 중', -65.7, 1.9, -53.1, 'S', { w: 3.4, h: .46, bg: 0xf4ecd8, fg: 0x4a3a2c, border: true });
   bldg('jaha', -65.7, -60.5, 13, 9, 9.5, 0xcfd3d6);
+  }
 
   /* ===== 통의동: 자하문로4길 골목과 전시관 ===== */
   const T = 'tong';
   box(T, -55.9, 0, -11.6, 9.4, 3.0, 7.6, 0xe9e6df); box(T, -55.9, 3.0, -11.6, 9.6, .25, 7.8, 0x8f8a80);   // 사직로 북쪽 모퉁이(3번 출구 옆): 낮은 상가 건물(다이소 경복궁역점)   // 골목 남쪽은 낮은 한옥: 카메라가 넘겨다본다
   box(T, -55.9, -.2, -17.6, 9.4, .23, 4.0, C.grass); box(T, -55.9, 0, -19.55, 9.4, .5, .3, C.wall); box(T, -55.9, .5, -19.55, 9.6, .1, .42, C.stoneD);
   box(T, -56.3, -.2, -22, 10, .2, 4.8, 0xcfc6b4);
-  [-23.4, -22, -20.6].forEach(z => { cyl(T, -51.0, 0, z, .36, .5, 0x9c6b4a, 10, 1.15); ball(T, -51.0, .85, z, .45, .42, .45, C.leafD); });
-  sign(scene, '효자로 방향 · 준비 중', -52.5, 1.5, -24.5, 'S', { w: 1.7, h: .34, bg: 0xf4ecd8, fg: 0x4a3a2c });
+  if (!LK) { [-23.4, -22, -20.6].forEach(z => { cyl(T, -51.0, 0, z, .36, .5, 0x9c6b4a, 10, 1.15); ball(T, -51.0, .85, z, .45, .42, .45, C.leafD); });
+  sign(scene, '효자로 방향 · 준비 중', -52.5, 1.5, -24.5, 'S', { w: 1.7, h: .34, bg: 0xf4ecd8, fg: 0x4a3a2c }); }
   /* 전시관(협업 전 이름은 설정에서) */
   const GS = D.interiors.gallery.street;
   box(T, -55.75, 0, -28.9, 8.5, 5.6, 8.6, 0xe9e6df); box(T, -55.75, 5.6, -28.9, 8.7, .25, 8.8, 0x3a3f47);
@@ -643,7 +695,7 @@ function build(scene) {
   /* 경회루 가는 길과 연못 */
   box(P, -24, -.2, -66.2, 15.6, .2, 4.2, 0xd3ccbc); box(P, -40.5, -.2, -65.5, 19.4, .2, 10.4, 0xd3ccbc);
   box(P, -34, -.2, -50.5, 30, .23, 19, C.grass); box(P, -23.75, -.2, -75.5, 11.5, .23, 9, C.grass);   /* 연못은 난간 바로 앞까지 물 */
-  box(P, -44, -.3, -96, 56, .285, 48, C.water); box(P, -19.5, -.2, -96, 7, .24, 48, C.grass);
+  if (LK) box(P, -37.2, -.3, -96, 42.4, .285, 48, C.water); else box(P, -44, -.3, -96, 56, .285, 48, C.water);   // 실측 판: 서쪽 담(효자로) 안쪽까지만 box(P, -19.5, -.2, -96, 7, .24, 48, C.grass);
   box(P, -40.5, -.2, -71.75, 22, .26, .5, C.stoneD);
   box(P, -40.5, -.3, -92, 22, .55, 14, 0xd6d0c1); box(P, -26.3, -.3, -92, 6.6, .5, 1.6, C.stoneL);
   for (let ix = 0; ix < 7; ix++) for (let iz = 0; iz < 4; iz++) box(P, -49.5 + ix * 3, .25, -97 + iz * 3.33, .5, 3.0, .5, 0xcfc8b6);
@@ -652,9 +704,10 @@ function build(scene) {
   [-93.9, -90.1].forEach(z => { cyl(P, -49.5, 3.6, z, .2, 2.6, C.redD, 8); cyl(P, -31.5, 3.6, z, .2, 2.6, C.redD, 8); });
   box(P, -40.5, 3.6, -85.6, 21, .5, .08, C.red); box(P, -40.5, 6.2, -92, 21.4, .45, 13.4, C.green);
   box(P, -40.5, 6.62, -92, 26.4, .1, 17.9, C.cap); ridge(P, -40.5, 6.65, -92, 26, 4.2, 17.5, .55, C.tile); box(P, -40.5, 10.85, -92, 14, .3, .55, C.cap);
-  ball(P, -62, .3, -104, 4, .9, 3, C.grass); pine(P, -62.5, -104, 1.2); pine(P, -60, -103, .9);
-  [[-54.5, -66], [-55, -60], [-27, -76.5], [-24.5, -58], [-53.5, -74]].forEach(a => tree(P, a[0], a[1], 1.1));
-  [[-70, -74], [-74, -90]].forEach(a => pine(P, a[0], a[1], 1.6));   // 동쪽 물가에 있던 소나무 둘은 물가길(town20)로 옮겼다
+  if (LK) { ball(P, -50, .3, -111, 3.2, .9, 2.4, C.grass); pine(P, -50.5, -111, 1.2); pine(P, -48.4, -110.2, .9); }   // 실측 판: 줄인 연못 안으로(연못 섬)
+  else { ball(P, -62, .3, -104, 4, .9, 3, C.grass); pine(P, -62.5, -104, 1.2); pine(P, -60, -103, .9); }
+  [[-54.5, -66], [-55, -60], [-27, -76.5], [-24.5, -58], [-53.5, LK ? -68.6 : -74]].forEach(a => tree(P, a[0], a[1], 1.1));
+  (LK ? [[-56.6, -63.2], [-50.6, -61.6]] : [[-70, -74], [-74, -90]]).forEach(a => pine(P, a[0], a[1], 1.6));   // 동쪽 물가에 있던 소나무 둘은 물가길(town20)로 옮겼다
   [[20, -30], [22, -42], [-22, -30], [24, -70], [28, -86]].forEach(a => tree(P, a[0], a[1], 1.3));
   /* 안내판과 나가는 곳 */
   D.walkSpots.forEach(s => infoPost(P, s.x, s.z));
@@ -662,13 +715,13 @@ function build(scene) {
   sign(scene, '나가는 곳', 3.4, 1.75, -25.28, 'S', { w: 1.15, h: .36, bg: 0x2f4b6e, fg: 0xfff3d6, border: true });
 
   /* ---------- 배치를 메시로 ---------- */
-  const lit = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const lit = surfaceDetail(new THREE.MeshLambertMaterial({ vertexColors: true }));
   const far = new THREE.MeshLambertMaterial({ vertexColors: true, fog: false });
   const glow = new THREE.MeshBasicMaterial({ vertexColors: true });
   out.meshes = {};
   Object.keys(zones).forEach(n => {
     let mat = n === 'far' ? far : n === 'glow' ? glow : lit;
-    if (n === 'gjm' || n.indexOf('arch') === 0 || n.indexOf('statue') === 0 || n === 'mk' || n === 'court') mat = new THREE.MeshLambertMaterial({ vertexColors: true });   /* 동상은 밤에 따로 밝힌다 */
+    if (n === 'gjm' || n.indexOf('arch') === 0 || n.indexOf('statue') === 0 || n === 'mk' || n === 'court') mat = surfaceDetail(new THREE.MeshLambertMaterial({ vertexColors: true }));   /* 동상은 밤에 따로 밝힌다 */
     const m = zones[n].mesh(mat); if (n === 'base' || n === 'far') m.frustumCulled = false;
     scene.add(m); out.meshes[n] = m;
   });
@@ -915,7 +968,8 @@ function poseAvatar(A, s) {
   if (!st) { A.legL.rotation.z = 0; A.legR.rotation.z = 0; }
   A.legL.rotation.x = lL; A.legR.rotation.x = lR;
   A.armL.rotation.set(aLx, 0, aLz); A.armR.rotation.set(aRx, 0, aRz);
-  A.body.position.y = by; A.body.rotation.x = lean; A.head.rotation.x = hx;
+  const rl = s.rideLift || 0;   /* 따릉이 안장 높이: 타는 동안만 s.rideLift(0~1)가 있고, 내리면 0이라 몸이 바로 땅으로 돌아온다 */
+  A.body.position.y = by + .5 * rl; A.body.position.z = -.16 * rl; A.body.rotation.x = lean; A.head.rotation.x = hx;
 }
 
 /* ---------- 반찬과 도시락판 ---------- */

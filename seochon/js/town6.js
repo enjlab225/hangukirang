@@ -21,7 +21,7 @@ function askTrick() {
   show.want = nextTrick; nextTrick = nextTrick === 'spin' ? 'axel' : 'spin'; G.sfx.pop(); G.hint(show.want === 'spin' ? '다음 직선에서 한 바퀴 돌아요' : '다음 직선에서 트리플 악셀!', 2600); return true;
 }
 const straight = a => { const c = Math.cos(a), sn = Math.sin(a); return (c < -.2 && c > -.75 && sn > 0) || (c > .2 && c < .75 && sn < 0); };
-function toExit() { show.ph = 'exit'; show.t = 0; show.ex = D.rinkZone.entrance.x; show.ez = RK.z1 + .6; }   // 입구 쪽으로 가서 대여 구역(데스크 앞)으로 나온다
+function toExit() { show.ph = 'exit'; show.t = 0; show.ex = D.rinkZone.entrance.x; show.ez = RK.z2 - .6; }   // 입구 쪽(남쪽 가운데)으로 가서 대여 구역(데스크 앞)으로 나온다
 function finish() { show.on = false; show.cool = 1.2; show.rot = 0; show.y = 0; P.speed = 0; P.path = []; P.pending = null; P.lastSafe = { x: P.x, z: P.z }; G.hint('링크에서 나왔어요. 반납은 데스크에서 해요', 4200); G.saveNow(); }
 const next = (ph) => { show.ph = ph; show.t = 0; };
 hooks.drive = dt => {
@@ -39,7 +39,7 @@ hooks.drive = dt => {
   else if (ph === 'spin') { const u = clamp(show.t / (SH.twirlSec || 1.2), 0, 1); vT = 1.5; show.rot = 4 * Math.PI * ease(u); if (u >= 1) { show.rot = 0; show.shows++; next('glide'); } }   /* 짧은 회전: 천천히 미끄러지며 두 바퀴 */
   else if (ph === 'bow') { const u = clamp(show.t / SH.bowSec, 0, 1), k = Math.sin(Math.PI * u); vT = 0; show.rot = angDiff(0, P.h) * k; if (u >= 1 || (show.leaving && u > .3)) { if (u >= 1) show.shows++; show.lapA = 0; next('glide'); } }
   else if (ph === 'exit') {
-    onOval = false; const stepOut = show.t > 0 && Math.hypot(P.x - show.ex, P.z - show.ez) < .25 || show.out; if (stepOut && !show.out) { show.out = true; show.ez = RK.z1 - .75; }
+    onOval = false; const stepOut = show.t > 0 && Math.hypot(P.x - show.ex, P.z - show.ez) < .25 || show.out; if (stepOut && !show.out) { show.out = true; show.ez = RK.z2 + .75; }
     const dx = show.ex - P.x, dz = show.ez - P.z, d = Math.hypot(dx, dz); vT = show.out ? 1.5 : 2.4; show.rot += (0 - show.rot) * Math.min(1, dt * 6);
     if (d < .12) { if (show.out) { show.out = false; finish(); return true; } }
     else { P.h += clamp(angDiff(Math.atan2(dx, dz), P.h), -dt * 7, dt * 7); const s = Math.min(d, show.v * dt); P.x += dx / d * s; P.z += dz / d * s; }
@@ -57,62 +57,58 @@ hooks.drive = dt => {
 hooks.camX = () => 0;   /* 공연 중에도 카메라는 물러나거나 다가가지 않는다(멀미 줄이기) */
 hooks.tap.push((x, z) => { if (!show.on) return false; if (!api.onIce(x, z)) requestExit(); return true; });
 const exitT = G.addThing({ id: 'rinkexit', reach: 18, pin: true, label: '나가기', aria: '링크에서 나가기', x: RK.x1 - .25, z: cz, ringY: .03, ringR: .001, hitY: .9, hit: [1.5, 1.8, 3.2], labelY: 1.5, local: true, enabled: () => show.on && !show.leaving, act: requestExit });
-/* ----- 대여 구역: 광장 쪽 문 → 데스크 → 링크 입구. 빌리기 전에는 링크에, 반납 전에는 광장에 못 나간다 ----- */
-const RZ = D.rinkZone, LZ = RZ.laneZ, GX = RZ.gate.x, EX = RZ.entrance.x, TX = G.TX, zoneOn = () => api.plazaMode() === 'rink';
-const region = (x, z) => !(x > GX && x < 9.01 && z > LZ && z < RK.z2) ? 'out' : z <= RK.z1 ? 'lane' : 'rink';
+/* ----- 스케이트장(2026-12-10 대표: 문은 '스케이트장 입구' 하나만). 걸어와서 오른쪽 데스크에서 빌리고 가운데 입구로 링크에 들어간다.
+   빌리기 전에는 링크에 못 들어가고, 신은 채 링크 앞을 떠나면 데스크에 돌려준 것으로 한다 ----- */
+const RZ = D.rinkZone, EX = RZ.entrance.x, zE = RK.z2, TX = G.TX, zoneOn = () => api.plazaMode() === 'rink';
+const region = (x, z) => (x > RK.x1 - .05 && x < RK.x2 + .05 && z > RK.z1 - .05 && z < zE) ? 'rink' : 'out';
 (function fences() {
   const z = 'rinkfence', post = (x, zz) => W.cyl(z, x, 0, zz, .045, .95, 0x4a4f57, 6), rail = (x1, z1, x2, z2) => { W.box(z, (x1 + x2) / 2, .86, (z1 + z2) / 2, Math.abs(x2 - x1) + .05, .05, Math.abs(z2 - z1) + .05, 0xf7f3ea); W.box(z, (x1 + x2) / 2, .45, (z1 + z2) / 2, Math.abs(x2 - x1) + .03, .03, Math.abs(z2 - z1) + .03, 0xf7f3ea); };
-  rail(RK.x1, RK.z1, RK.x1, RK.z2); rail(RK.x1, RK.z2, RK.x2, RK.z2); rail(RK.x2, RK.z1, RK.x2, RK.z2); rail(RK.x1, RK.z1, EX - .85, RK.z1); rail(EX + .85, RK.z1, RK.x2, RK.z1);
-  rail(GX, LZ, 4.35, LZ); rail(7.05, LZ, 8.95, LZ); rail(8.95, LZ, 8.95, RK.z1);
-  for (let zz = RK.z1; zz <= RK.z2 + .01; zz += 3.16) { post(RK.x1, zz); post(RK.x2, zz); } [RK.x1 + 2.9, RK.x2 - 2.9].forEach(x => post(x, RK.z2)); [GX, 4.35, 7.05, 8.95].forEach(x => post(x, LZ));
-  [EX - .85, EX + .85].forEach(x => W.cyl(z, x, 0, RK.z1, .06, 2.3, 0x2f7d6b, 8)); W.box(z, EX, 2.3, RK.z1, 1.9, .1, .1, 0x2f7d6b); [LZ, RK.z1].forEach(zz => W.cyl(z, GX, 0, zz, .06, 2.1, 0x2f7d6b, 8)); W.box(z, GX, 2.1, (LZ + RK.z1) / 2, .1, .1, RK.z1 - LZ + .1, 0x2f7d6b);
+  rail(RK.x1, RK.z1, RK.x1, zE); rail(RK.x1, RK.z1, RK.x2, RK.z1); rail(RK.x2, RK.z1, RK.x2, zE); rail(RK.x1, zE, EX - .85, zE); rail(EX + .85, zE, RK.x2, zE);
+  for (let zz = RK.z1; zz <= zE + .01; zz += 2.83) { post(RK.x1, zz); post(RK.x2, zz); } [RK.x1 + 2.9, RK.x2 - 2.9].forEach(x => post(x, RK.z1));
+  [EX - .85, EX + .85].forEach(x => W.cyl(z, x, 0, zE, .06, 2.3, 0x2f7d6b, 8)); W.box(z, EX, 2.3, zE, 1.9, .1, .1, 0x2f7d6b);
   const m = W.flushZone(z); if (m) api.rinkG.add(m);
-  W.sign(api.rinkG, '링크 입구', EX, 2.62, RK.z1 + .02, 'S', { w: 1.5, h: .36, bg: 0x2f7d6b, fg: 0xffffff }); W.sign(api.rinkG, '나가기 · 반납은 데스크', EX + 2.0, 1.2, RK.z1 + .04, 'S', { w: 1.9, h: .3, bg: 0xf7f3ea, fg: 0x2f7d6b });
-  W.sign(api.rinkG, '스케이트장 드나드는 문', GX - .04, 2.42, RK.z1 + .02, 'S', { w: 1.9, h: .32, bg: 0x2f7d6b, fg: 0xffffff });
+  W.sign(api.rinkG, '스케이트장 입구', EX, 2.62, zE + .02, 'S', { w: 1.7, h: .36, bg: 0x2f7d6b, fg: 0xffffff }); W.sign(api.rinkG, '나가기 · 반납은 데스크', EX, 2.62, zE - .04, 'N', { w: 1.9, h: .3, bg: 0xf7f3ea, fg: 0x2f7d6b });
 })();
 const arrow = W.part(api.rinkG, W.uCyl, 0xf08a24, RK.stand.x, 3.0, RK.stand.z, .22, .5, .22); arrow.rotation.x = Math.PI; arrow.geometry = new THREE.ConeGeometry(1, 1, 10); arrow.material = new THREE.MeshBasicMaterial({ color: 0xf08a24 }); arrow.visible = false;
 let arrowT = 0, toldT = -9; const tell = (msg, desk) => { if (P.time - toldT < 1.6) return; toldT = P.time; G.hint(msg, 2800); if (desk) arrowT = 4; };
-const needSkate = () => tell(TX.needSkate, true), needReturn = () => tell(TX.needReturn, true);
-/* 링크 입구와 광장 쪽 문: 누르면 조건을 한 줄로 알려 준다 */
-G.addThing({ id: 'rinkgate', label: '링크 입구', aria: '링크 입구로 들어가기', x: EX, z: RK.z1, ringY: .03, ringR: .7, hitY: 1.1, hit: [1.7, 2.2, .9], labelY: 2.2, ax: EX, az: RK.z1 - .55, ah: 0, enabled: () => zoneOn() && !show.on, act: () => { if (!api.skate()) { needSkate(); return; } G.setDestination(EX, RK.z1 + 1.6); } });
-const gateT = G.addThing({ id: 'zonegate', label: '스케이트장 입구', aria: '스케이트장 드나드는 문', x: GX, z: RZ.gate.z, ringY: .03, ringR: .6, hitY: 1.0, hit: [.9, 2.0, 1.7], labelY: 1.9, ax: GX - .7, az: RZ.gate.z, ah: Math.PI / 2, enabled: () => zoneOn() && !show.on, act: () => {
-  const inside = region(P.x, P.z) !== 'out'; if (inside && api.skate()) { needReturn(); return; } G.setDestination(inside ? GX - .9 : GX + .9, RZ.gate.z); } });
-/* 문을 거쳐 가는 길: 광장과 대여 구역 사이, 링크와 데스크 앞 사이 */
+const needSkate = () => tell(TX.needSkate, true);
+/* 하나뿐인 입구: 누르면 빌렸는지에 따라 들어가거나 데스크를 알려 준다 */
+G.addThing({ id: 'rinkgate', label: '스케이트장 입구', aria: '스케이트장 입구로 들어가기', x: EX, z: zE, ringY: .03, ringR: .7, hitY: 1.1, hit: [1.7, 2.2, .9], labelY: 2.2, ax: EX, az: zE + .55, ah: Math.PI, enabled: () => zoneOn() && !show.on, act: () => { if (!api.skate()) { needSkate(); return; } G.setDestination(EX, zE - 1.6); } });
+/* 입구를 거쳐 가는 길과, 링크를 가로지르는 길은 옆으로 돌아간다 */
 const cuts = (a, b) => { const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / .35); for (let i = 1; i < n; i++) { const t = i / n; if (region(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t) !== 'out') return true; } return false; };
-const Go = () => ({ x: GX - .7, z: RZ.gate.z }), Gi = () => ({ x: GX + .7, z: RZ.gate.z }), En = () => ({ x: EX, z: RK.z1 - .35 }), Ei = () => ({ x: EX, z: RK.z1 + .55 }), side = p => ({ x: GX - .6, z: clamp(p.z, LZ - .7, RK.z2 + .7) });
+const En = () => ({ x: EX, z: zE + .45 }), Ei = () => ({ x: EX, z: zE - .55 }), side = p => ({ x: RK.x1 - .7, z: clamp(p.z, RK.z1 - .7, zE + .7) });
 hooks.route = path => {
   if (!zoneOn() || !path.length) return null; const out = []; let a = { x: P.x, z: P.z };
+  const around = (p, q) => { if (!cuts(p, q)) return; const sp = side(p), sq = side(q); if (cuts(p, sp)) out.push({ x: p.x, z: p.z < RK.z1 ? RK.z1 - .7 : zE + .7 }); out.push(sp); out.push(sq); if (cuts(sq, q)) out.push({ x: q.x, z: q.z < RK.z1 ? RK.z1 - .7 : zE + .7 }); };
   path.forEach(b => {
     const ra = region(a.x, a.z), rb = region(b.x, b.z);
-    if (ra === 'out' && rb === 'out') { if (cuts(a, b)) { out.push(side(a)); out.push(side(b)); } }
-    else if (ra === 'out') { if (cuts(a, Go())) out.push(side(a)); out.push(Go()); out.push(Gi()); if (rb === 'rink') { out.push(En()); out.push(Ei()); } }
-    else if (rb === 'out') { if (ra === 'rink') { out.push(Ei()); out.push(En()); } out.push(Gi()); out.push(Go()); if (cuts(Go(), b)) out.push(side(b)); }
-    else if (ra !== rb) { if (ra === 'rink') { out.push(Ei()); out.push(En()); } else { out.push(En()); out.push(Ei()); } }
+    if (ra === 'out' && rb === 'out') around(a, b);
+    else if (ra === 'out') { around(a, En()); out.push(En()); out.push(Ei()); }
+    else if (rb === 'out') { out.push(Ei()); out.push(En()); around(En(), b); }
     out.push(b); a = b;
   });
   return out;
 };
-/* 지도 이동 같은 다른 길로도 반납 전에는 구역을 벗어나지 못한다 */
-hooks.guard = () => { if (!zoneOn() || !api.skate()) return false; if (show.on) requestExit(); if (G.sheetOpen()) G.closeSheet(); toldT = -9; needReturn(); return true; };
-/* 대여 상태 저장과 복구: 빌린 채 접속이 끊겼으면 데스크 앞 반납 자리에서 다시 시작한다 */
-if (S.rental && zoneOn()) { api.wearSkate(S.rental, true); P.x = RZ.home.x; P.z = RZ.home.z; P.h = Math.PI; P.path = []; P.lastSafe = { x: P.x, z: P.z }; setTimeout(() => G.hint('빌린 스케이트를 신고 있어요. 데스크에서 반납하거나 링크 입구로 들어가요', 5200), 1400); }
+/* 링크 앞을 떠나면(지도 이동 포함) 신은 스케이트는 데스크에 돌려준 것으로 한다 */
+const returnSkate = () => { if (!api.skate()) return; api.takeOffSkate(); G.hint('스케이트는 데스크에 반납했어요', 3200); };
+const nearRink = (x, z) => x > RK.x1 - 2.5 && x < RK.x2 + 2.5 && z > RK.z1 - 2.5 && z < RK.stand.z + 2.2;
+hooks.guard = () => { if (!zoneOn() || !api.skate()) return false; if (show.on) { show.on = false; show.leaving = false; } if (G.sheetOpen()) G.closeSheet(); returnSkate(); return false; };
+/* 대여 상태 저장과 복구: 빌린 채 접속이 끊겼으면 데스크 앞에서 다시 시작한다 */
+if (S.rental && zoneOn()) { api.wearSkate(S.rental, true); P.x = RZ.home.x; P.z = RZ.home.z; P.h = 0; P.path = []; P.lastSafe = { x: P.x, z: P.z }; setTimeout(() => G.hint('빌린 스케이트를 신고 있어요. 스케이트장 입구로 들어가요', 5200), 1400); }
 else if (S.rental) { S.rental = null; } else if (zoneOn() && region(P.x, P.z) === 'rink') { P.x = RZ.home.x; P.z = RZ.home.z; }
 let prev = { x: P.x, z: P.z };
 function zoneRules() {
   const sk = api.skate() || null; if ((S.rental || null) !== sk) { S.rental = sk; G.saveNow(); }
   if (!zoneOn() || G.indoor()) { prev.x = P.x; prev.z = P.z; return; }
   const ra = region(prev.x, prev.z), rb = region(P.x, P.z), jump = Math.hypot(P.x - prev.x, P.z - prev.z) > 1.2;
-  if (jump) {   // 순간 이동으로 들어온 경우에도 같은 조건을 적용한다
-    if ((rb === 'rink' && !sk) || (rb === 'out' && sk)) { P.x = RZ.home.x; P.z = RZ.home.z; P.path = []; P.pending = null; P.speed = 0; if (sk) needReturn(); else needSkate(); }
-  } else if (ra !== rb) {
-    let ok = false, why = null; const o = ra === 'out' ? prev : P;
-    if (ra === 'out' || rb === 'out') { const atGate = o.x <= GX + .02 && o.z > LZ && o.z <= RK.z1 && (ra === 'rink' || rb === 'rink' ? false : true); ok = atGate && !(rb === 'out' && sk); if (atGate && !ok) why = needReturn; }
-    else { const atDoor = Math.abs(P.x - EX) < .85 && Math.abs(prev.x - EX) < .85; ok = atDoor && (rb === 'lane' || !!sk); if (rb === 'rink' && !sk) why = needSkate; }
-    if (!ok && !(show.on && rb === 'lane')) { P.x = prev.x; P.z = prev.z; P.path = []; P.pending = null; P.speed = 0; for (const k in G.keys) G.keys[k] = G.keys[k]; if (why) why(); }
+  if (rb === 'rink' && !sk && !show.on) {   // 빌리지 않고는 링크에 들어가지 못한다(순간 이동 포함)
+    if (jump) { P.x = RZ.home.x; P.z = RZ.home.z; } else { P.x = prev.x; P.z = prev.z; } P.path = []; P.pending = null; P.speed = 0; needSkate();
+  } else if (ra !== rb && !jump && !show.on) {   // 링크 울타리는 입구로만 드나든다
+    const atDoor = Math.abs(P.x - EX) < .85 && Math.abs(prev.x - EX) < .85; if (!atDoor) { P.x = prev.x; P.z = prev.z; P.path = []; P.pending = null; P.speed = 0; }
   }
+  if (sk && !show.on && region(P.x, P.z) === 'out' && !nearRink(P.x, P.z)) returnSkate();
   prev.x = P.x; prev.z = P.z;
   if (arrowT > 0) { arrowT -= 1 / 60; arrow.visible = true; arrow.position.y = 3.0 + Math.sin(P.time * 6) * .14; } else arrow.visible = false;
-  const inside = region(P.x, P.z) !== 'out'; if (gateT.inside !== inside) { gateT.inside = inside; gateT.ax = inside ? GX + .7 : GX - .7; gateT.ah = inside ? -Math.PI / 2 : Math.PI / 2; gateT.chip.textContent = inside ? '광장 쪽 출구' : '스케이트장 입구'; gateT.chipW = 0; }
 }
 api.zone = { region, rules: zoneRules };
 api.showOn = () => show.on; api.show = show; api.rinkExit = requestExit; api.trick = askTrick;
