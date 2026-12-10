@@ -282,6 +282,7 @@ function updateCrowd(dt) {
     n.time += dt; n.clock += dt; if (n.wave > 0) n.wave = Math.max(0, n.wave - dt); if (n.eat > 0) n.eat = Math.max(0, n.eat - dt / 1.6);
     const pd = Math.hypot(P.x - n.x, P.z - n.z);
     let reachL = 0, reachR = 0, bow = 0, look = 0, headY = 0, sweep = 0, spd = 0;
+    if (c.act === 'skate') { const ex = n.x - P.x, ez = n.z - P.z, ed = Math.hypot(ex, ez), R = .8; if (api.rinkFigures) api.rinkFigures().forEach(f => { const fx = n.x - f.x, fz = n.z - f.z, fd = Math.hypot(fx, fz); if (fd < .7 && fd > 1e-3 && onIce(f.x + fx / fd * .7, f.z + fz / fd * .7)) { n.x = f.x + fx / fd * .7; n.z = f.z + fz / fd * .7; } }); if (ed < R) { const ux = ed > 1e-3 ? ex / ed : 1, uz = ed > 1e-3 ? ez / ed : 0, qx = P.x + ux * R, qz = P.z + uz * R; if (onIce(qx, qz)) { n.x = qx; n.z = qz; } } }   // 나를 뚫고 지나가지 않게 비켜 선다(12-10 대표 제보)
     if (c.route) {
       if (n.wait > 0) { n.wait -= dt; headY = Math.sin(n.time * .9) * .5; if (c.act === 'skate') { bow = .18; reachL = reachR = .3; } }
       else {

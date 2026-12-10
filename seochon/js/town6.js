@@ -44,6 +44,7 @@ hooks.drive = dt => {
     if (d < .12) { if (show.out) { show.out = false; finish(); return true; } }
     else { P.h += clamp(angDiff(Math.atan2(dx, dz), P.h), -dt * 7, dt * 7); const s = Math.min(d, show.v * dt); P.x += dx / d * s; P.z += dz / d * s; }
   }
+  if (onOval && (W.people || []).some(r => { if (r === G.avatar.root || !r.visible || !r.parent) return false; const dx = r.position.x - P.x, dz = r.position.z - P.z, d = Math.hypot(dx, dz); return d > .01 && d < 1.4 && dx * Math.sin(P.h) + dz * Math.cos(P.h) > .2 && api.onIce(r.position.x, r.position.z); })) vT = Math.min(vT, .4);   // 앞에 다른 손님이 있으면 천천히(뚫고 지나가지 않게)
   show.v += (vT - show.v) * Math.min(1, dt * (vT < show.v ? 3.2 : 2.2));
   if (onOval) {
     const sa = Math.sin(show.a), ca = Math.cos(show.a), da = show.v * dt / Math.hypot(orx * ca, orz * sa); show.a += da; show.lapA += da; if (show.lapA > Math.PI * 2) { show.lapA -= Math.PI * 2; show.laps++; }
@@ -138,6 +139,47 @@ hooks.update.push(dt => {
   A.legL.rotation.x = T.ll; A.legR.rotation.x = T.lr; A.legL.rotation.z = T.lz; A.legR.rotation.z = -T.lz;
   A.armL.rotation.set(T.ax, 0, T.az); A.armR.rotation.set(T.ax, 0, -T.az); A.body.rotation.x = T.bx; A.body.rotation.z = ph === 'glide' ? sw * .05 * mv : 0; A.body.position.y = Math.max(0, T.by);
   A.root.position.y += Math.max(0, show.y); A.root.rotation.y = P.h + show.rot;
+});
+/* ----- 링크의 피겨 손님 넷(2026-12-10 대표: 서너 명 더, 트리플 악셀·회전). 바깥 줄 둘·안쪽 줄 둘이 서로 반대편에서 같은 방향으로 돈다.
+   앞에 사람(나·초보 손님·다른 피겨 손님)이 가까우면 속도를 줄여 뚫고 지나가지 않는다. 직선에 들어설 때 가끔 트리플 악셀(3바퀴 반) 또는 제자리 회전 */
+const FIG = [
+  { top: 0x2f4b6e, pants: 0x23262b, hair: 0x2a2320, lane: 1, a: 0, trick: 'axel' },
+  { top: 0xd9667e, pants: 0xf4f1ea, hair: 0x3a2a22, bun: true, lane: 1, a: Math.PI, trick: 'spin' },
+  { top: 0x4f8f5b, pants: 0x2d3340, hair: 0x5a4a42, lane: 0, a: Math.PI / 2, trick: 'spin' },
+  { top: 0xe2b33c, pants: 0x3a3f47, hair: 0x23201e, bun: true, lane: 0, a: -Math.PI / 2, trick: 'axel' } ];
+const LANE = [[Math.max(.9, orx - .75), Math.max(2.4, orz - 2.0)], [Math.min(orx + .55, (RK.x2 - RK.x1) / 2 - .45), Math.min(orz + 1.0, (RK.z2 - RK.z1) / 2 - .5)]];
+const figs = FIG.map((f, i) => {
+  const A = W.buildAvatar({ top: f.top, pants: f.pants, shoe: 0xf4f1ea, hair: f.hair, lite: true, bun: !!f.bun });
+  [A.legL, A.legR].forEach(g => W.part(g, W.uBox, 0xc9ced4, 0, -.345, .04, .02, .03, .2));   // 스케이트 날
+  G.outG.add(A.root); return { f, A, a: f.a, v: 1.6, ph: 'glide', t: 0, y: 0, rot: 0, x: 0, z: 0, h: 0, phase: i, next: 6 + i * 3.1, speed: 0, gait: 0, time: i * 1.3, wave: 0, look: 0, headY: 0, sweep: 0, reachL: 0, reachR: 0, bow: 0 };
+});
+const figPos = (n, a) => { const [rx, rz] = LANE[n.f.lane]; return { x: cx + rx * Math.sin(a), z: cz + rz * Math.cos(a) }; };
+api.rinkFigures = () => figs.filter(n => n.A.root.visible).map(n => ({ x: n.x, z: n.z }));
+hooks.update.push(dt => {
+  const on = api.plazaMode() === 'rink' && !G.indoor(); figs.forEach(n => { n.A.root.visible = on; }); if (!on) return;
+  const others = [{ x: P.x, z: P.z, me: true }]; (G.W.people || []).forEach(r => { if (r !== G.avatar.root && r.visible && r.parent && api.onIce(r.position.x, r.position.z)) others.push({ x: r.position.x, z: r.position.z, r }); });
+  figs.forEach(n => {
+    n.t += dt; n.time += dt; n.next -= dt; const [rx, rz] = LANE[n.f.lane];
+    let vT = 1.7;
+    if (n.ph === 'glide') { n.y = 0; n.rot *= Math.max(0, 1 - dt * 6); if (n.next <= 0 && straight(n.a)) { n.ph = n.f.trick === 'axel' ? 'prep' : 'spin'; n.t = 0; n.next = 9 + Math.random() * 6; } }
+    else if (n.ph === 'prep') { if (n.t > .45) { n.ph = 'jump'; n.t = 0; } }
+    else if (n.ph === 'jump') { const u = clamp(n.t / SH.jumpSec, 0, 1); n.y = 4 * SH.jumpHeight * u * (1 - u); n.rot = 7 * Math.PI * (u * u * (3 - 2 * u)); if (u >= 1) { n.y = 0; n.ph = 'land'; n.t = 0; } }
+    else if (n.ph === 'land') { const u = clamp(n.t / SH.landSec, 0, 1); n.rot = 7 * Math.PI + Math.PI * ease(u); vT = lerp(1.7, 1.2, u); if (u >= 1) { n.rot = 0; n.ph = 'glide'; n.t = 0; } }
+    else if (n.ph === 'spin') { const u = clamp(n.t / SH.spinSec, 0, 1); vT = .15; n.rot = 6 * Math.PI * ease(u); if (u >= 1) { n.rot = 0; n.ph = 'glide'; n.t = 0; } }
+    /* 앞에 누가 있으면 천천히(점프 중엔 이미 떠 있어 그대로) */
+    const fx = rx * Math.cos(n.a), fz = -rz * Math.sin(n.a), fl = Math.hypot(fx, fz) || 1;
+    if (n.ph !== 'jump') { const blocked = others.some(o => { const dx = o.x - n.x, dz = o.z - n.z, d = Math.hypot(dx, dz); return d > .01 && d < 1.5 && (dx * fx + dz * fz) / fl > .25; }) || figs.some(o => { if (o === n) return false; const dx = o.x - n.x, dz = o.z - n.z, d = Math.hypot(dx, dz); return d < 1.4 && (dx * fx + dz * fz) / fl > .25; }); if (blocked) vT = Math.min(vT, .2); }
+    n.v += (vT - n.v) * Math.min(1, dt * (vT < n.v ? 4 : 2.2));
+    n.a += n.v * dt / Math.hypot(rx * Math.cos(n.a), rz * Math.sin(n.a));
+    const o = figPos(n, n.a); n.x = o.x; n.z = o.z; n.h = Math.atan2(fx, fz);
+    n.speed = n.v; n.phase += n.v * dt * 1.5;
+    n.A.root.position.set(n.x, G.groundY(n.x, n.z) + Math.max(0, n.y), n.z); n.A.root.rotation.y = n.h; W.poseAvatar(n.A, n);
+    const A = n.A, sw = Math.sin(n.phase * .5), mv = clamp(n.v / 2, 0, 1);
+    let ll = -sw * .3 * mv, lr = sw * .3 * mv, ax = sw * .12 * mv, az = .5, bx = .08 * mv;
+    if (n.ph === 'prep') { ll = .25; lr = -.5; bx = .34; az = .45; ax = .5; } else if (n.ph === 'jump') { ll = .06; lr = -.06; ax = -1.25; az = .12; bx = 0; } else if (n.ph === 'land') { ll = -.15; lr = 1.15; bx = .3; az = 1.25; } else if (n.ph === 'spin') { ll = 0; lr = -.9; ax = -2.6; az = .25; bx = 0; }
+    A.legL.rotation.x = ll; A.legR.rotation.x = lr; A.armL.rotation.set(ax, 0, az); A.armR.rotation.set(ax, 0, -az); A.body.rotation.x = bx;
+    A.root.rotation.y = n.h + n.rot;
+  });
 });
 api.onPlazaMode(m => { if (m !== 'rink' && show.on) { show.on = false; show.cool = 1; show.rot = 0; show.y = 0; } if (m !== 'rink' && S.rental) { S.rental = null; G.saveNow(); } });
 

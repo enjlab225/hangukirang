@@ -42,7 +42,11 @@ const seen = new Set((d.walk || []).concat(d.camOpen || []));
     if (RK.stand && RZ && RZ.entrance) { const sx = RZ.entrance.x + 1.75, sz = RK.z2 + 1.45; RK.stand.x = sx; RK.stand.z = sz; RK.faceS = true;
       (RK.skates || []).forEach((k, i) => { k.x = sx + (i ? .42 : -.42); }); if (RZ.home) { RZ.home.x = sx - .42; RZ.home.z = sz + 1.15; }
       const stf = (d.crowd || []).find(c => c.act === 'staff'); if (stf) { stf.at = [sx, sz - .6, 0]; seen.add(stf.at); } }
+    /* 링크 위 손님(act 'skate') 길도 같은 거리만큼: 점마다 늘이면 링크 밖(난간·매대·사람)으로 미끄러져 다녔다(12-10 대표 제보) */
+    (d.crowd || []).filter(c => c.act === 'skate' && c.route).forEach(c => { c.route.forEach(t => { t[1] += dz; seen.add(t); }); seen.add(c.route); });
     HG.plazaMap.rinkDz = dz; } }
+/* 전광판 건물과 판은 한 덩어리로(점마다 늘이면 판이 건물에서 떨어진다) */
+{ const B = d.billboard; if (B && typeof B.bz === 'number' && inX(B.bx)) { const dz = mapZ(B.bz) - B.bz; B.bz += dz; B.z += dz; seen.add(B); } }
 const skip = new Set(['walk', 'camOpen', 'interiors', 'palaceTrail', 'nightWalk', 'outfits', 'tune', 'text', 'prices', 'partners']);
 function mv(o) {
   if (!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o);
@@ -58,9 +62,5 @@ function mv(o) {
   Object.keys(o).forEach(k => { if (!skip.has(k)) mv(o[k]); });
 }
 mv(d);
-/* 전광판(2026-12-10 대표): 실제 광화문의 큰 전광판은 세종대로 건너편 KT 광화문빌딩 West 외벽(세종문화회관을 마주 보는 'KT-스퀘어').
-   실제 자리(37.5719, 126.9775)를 같은 변환에 넣으면 z ≈ 108. 광장 동쪽 차도 건너 건물 줄(x 31)에 두고 판은 서쪽(광장)을 본다.
-   예전 자리(광장 서쪽 건물)에는 남기지 않는다. 돌리는 그림 · 순서는 그대로 */
-const B = d.billboard;
-if (B) Object.assign(B, { bx: 31, bz: 112, bw: 12, bd: 12, bh: 26, x: 24.5, z: 118.5, y: 12, w: 9.6, h: 5.4, yaw: -Math.PI / 4, kt: true });   // 12-10 대표 '전광판이 안 보여': 서쪽만 보던 판을 남서 모서리에 비스듬히(광장을 북쪽으로 걸을 때 앞에 보이게, 예전 판과 같은 45도)
+/* 전광판: 12-10 대표 '원래 그 자리 그대로' → KT 빌딩으로 옮겼던 것을 되돌림. 원래 자리(광장 서쪽 건물 모서리)는 위 묶음 이동에서 건물과 판을 함께 옮긴다 */
 })();
