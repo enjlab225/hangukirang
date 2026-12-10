@@ -7,7 +7,7 @@
   - `GET /api/coupang/search?keyword=핫팩&limit=6` → 상품명 · 가격 · 쿠팡 이미지 주소 · **수익 링크**(검색 결과의 링크가 이미 파트너스 추적 링크)
   - `POST /api/coupang/deeplink` `{ "urls": ["https://www.coupang.com/vp/products/..."] }` → 쿠팡 상품 주소를 파트너스 짧은 링크(`link.coupang.com/a/...`)로. 한 번에 20개까지
 - `shared/coupang.js`: 화면 상자(검색어 버튼 · 검색창 · 상품 카드 · 공정위 문구). 혜택 모음(`seochon/benefits.html`)에 붙어 있음
-- `seochon/js/affiliate.js`: 쿠팡 문구와 추천 검색어(`programs.coupang.keywords`)를 여기서 고침
+- `seochon/js/affiliate.js`: 쿠팡 문구와 추천 검색어(`programs.coupang.keywords`)를 여기서 고침. 혜택 모음 쿠팡 상자는 `programs.coupang`이 `status: 'approved'` + `on: true`일 때만 보인다(끄려면 `on: false`)
 
 ## 키 넣기 (대표가 직접. 키를 채팅 · 파일 · 커밋에 붙여 넣지 않는다)
 

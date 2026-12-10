@@ -12,9 +12,9 @@ function load(host = 'hangukirang.com', search = '') {
 }
 let n = 0; const t = (name, f) => { f(); n++; console.log('ok', name); };
 
-t('기본값: 켜진 업체 없음, 추천 없음, 키 같은 비밀값 없음', () => {
+t('기본값: 추천 없음, 켜진 업체는 승인된 것뿐, 키 같은 비밀값 없음', () => {
   const A = load();
-  assert.equal(A.anyOn(), false);
+  for (const k of Object.keys(A.programs)) if (A.isOn(k)) assert.equal(A.programs[k].status, 'approved', k);
   assert.equal(A.offersFor({ place: 'station' }).length, 0);
   assert.ok(!/\b(secret|secretKey|accessKey|apiKey|token|password)\s*:\s*['"][^'"]+['"]/i.test(src), '키처럼 보이는 값이 파일에 있음');
 });
@@ -54,7 +54,7 @@ t('다른 도메인 · http · 기간 지남 · 오류 · 판매 종료는 안 �
 });
 t('쿠팡 상품 링크: 켜면 aff, 끄면 공식 링크', () => {
   const A = load(); A.links['g1'] = { program: 'coupang', url: 'https://link.coupang.com/a/abc' };
-  const item = { key: 'g1', url: 'https://www.daiso.co.kr' };
+  const item = { key: 'g1', url: 'https://www.daiso.co.kr' }; A.programs.coupang.on = false;
   assert.equal(A.linkFor(item).kind, 'official');
   A.programs.coupang.on = true; assert.equal(A.linkFor(item).kind, 'aff');
   A.programs.coupang.status = 'paused'; assert.equal(A.linkFor(item).kind, 'official');

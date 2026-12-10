@@ -15,10 +15,10 @@ HG.affiliate = {
   checked: '2026-12-10',   // 아래 상태를 마지막으로 확인한 날(대표가 바꾸면 같이 고친다)
   programs: {
     /* ---- 쇼핑 ---- */
-    coupang: { name: '쿠팡 파트너스', group: 'shopping', status: 'approved', on: false,
+    coupang: { name: '쿠팡 파트너스', group: 'shopping', status: 'approved', on: true,
       join: 'https://partners.coupang.com', hosts: ['link.coupang.com'],
       auto: 'api', apiNote: '공식 Open API(상품 검색 · 딥링크). 서버 /api/coupang, 키는 Worker 비밀 환경변수',
-      memo: '가입됨(최종 승인 전에도 링크 발급 가능). API 키 입력 대기',
+      memo: '가입됨. API 키 입력 완료(테스트 주소, 2026-12-10). 운영 키는 최종 컨펌 뒤',
       notice: '이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.',
       /* 혜택 모음의 '쿠팡에서 찾아보기' 상자가 아래 검색어를 버튼으로 보여 준다(한 번 누를 때마다 검색 1회, 같은 검색어는 1시간 저장) */
       api: '/api/coupang',
