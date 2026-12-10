@@ -86,10 +86,17 @@ EA.stubs.forEach(b => {
   W.sign(G.outG, b.name, (b.x1 + b.x2) / 2, 2.05, -2.36, 'S', { w: 2.0, h: .38, bg: INK, fg: HANJI });
   W.sign(G.outG, b.note, (b.x1 + b.x2) / 2, 1.66, -2.36, 'S', { w: Math.max(2.0, .3 + b.note.length * .17), h: .3, bg: 0xf4ecd8, fg: 0x3b2a20 });
 });
+if (EA.yulBar) {   // 12-10: 율곡로는 안국역 사거리를 지나 동쪽(창덕궁 쪽)으로 이어진다. 사거리 바로 동쪽에서 범위 밖
+  const B = EA.yulBar; for (let k = -3.2; k <= 3.2; k += 1.05) planter(B.x + k * .5, B.z - k * .86);
+  post(B.x + 2.2, B.z - 3.4, 2.3);
+  W.sign(G.outG, '율곡로 동쪽 · 이번 미리보기 범위 밖', B.x + 2.16, 2.1, B.z - 3.4, 'W', { w: 3.0, h: .34, bg: 0xf4ecd8, fg: 0x3b2a20 });
+  W.sign(G.outG, '← 안국역 · 광화문', B.x + 2.16, 1.72, B.z - 3.4, 'W', { w: 3.0, h: .34, bg: INK, fg: HANJI });
+} else {
 for (let z = -.55; z <= 7.7; z += 1.05) planter(EA.yulEnd + .55, z);         // 율곡로 동쪽 끝
 post(EA.yulEnd + .55, 8.6, 2.3);
 W.sign(G.outG, '율곡로 동쪽 · 이번 미리보기 범위 밖', EA.yulEnd + .51, 2.1, 8.6, 'W', { w: 3.0, h: .34, bg: 0xf4ecd8, fg: 0x3b2a20 });
 W.sign(G.outG, '← 안국동사거리 · 광화문', EA.yulEnd + .51, 1.72, 8.6, 'W', { w: 3.0, h: .34, bg: INK, fg: HANJI });
+}
 /* 두 길의 끝: 화분 한 줄과 '여기까지' 표지(도착한 사람이 읽는 쪽). 돌아가는 길은 이정표를 누르거나 온 길로 */
 if (!R.links) {   // 길 잇기 판(town27.js)에서는 감고당길이 정독도서관 앞까지 이어진다
 for (let x = gmg.x1 + .45; x <= gmg.x2 - .3; x += 1.0) planter(x, gmg.z1 - .5);

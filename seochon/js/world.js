@@ -538,7 +538,7 @@ function build(scene) {
   box('gate', 26.3, -.2, -3.9, 35.4, .26, 5.2, C.grass);
   box('st1', -24.6, -.2, 10.6, 30.8, .24, 4.6, 0xbfb8a8);
   /* 사직로·율곡로 차도(가운데)와 보도(양옆). 광장 북쪽 끝 ↔ 월대, 경복궁역 앞은 횡단보도로 건넌다 */
-  roadBand('st1', -30.6, 3.5, 79.2, 4.4, 'x'); roadBand('east', 79.5, 3.5, 141, 4.4, 'x');
+  roadBand('st1', -30.6, 3.5, 79.2, 4.4, 'x'); { const yE = (D.realMap && D.realMap.on && D.realMap.east && D.realMap.east.yulBar) ? D.realMap.east.yulEnd : 150; roadBand('east', (9 + yE) / 2, 3.5, yE - 9, 4.4, 'x'); }   // 12-10: 안국 쪽 굽은 율곡로는 선분 길(town40)
   zebra('st1', 0, 3.5, 4.4, 4.6, 'x'); zebra('st2', -56.5, 3.5, 4.0, 4.6, 'x');
   for (let x = -38; x <= -14; x += 6) pine('st1', x, -3.9);
   for (let x = 15; x <= 40; x += 6) pine('gate', x, -3.9);
@@ -614,7 +614,7 @@ function build(scene) {
   const E = 'east', hanokB = (x, z, w, d) => { box(E, x, 0, z, w, 2.0, d, C.plaster); ridge(E, x, 2.0, z, w + .8, .9, d + .8, .8, C.tile); };
   D.walk.filter(r => r.id === 'yul' || /^d[A-Z]{2}$/.test(r.id)).forEach(r => box(E, (r.x1 + r.x2) / 2, -.2, (r.z1 + r.z2) / 2, r.x2 - r.x1 + .4, r.id === 'yul' ? .2 : .205, r.z2 - r.z1 + .4, r.id === 'yul' ? 0xc9c4b8 : 0xd3ccbc));
   box(E, 104.5, -.25, -12, 111, .2, 74, 0xbfb8a8);   // 12-10 안국 · 북촌 실제 거리(east-real.js)로 동쪽 160까지
-  for (let x = 14; x <= 148; x += 6) box(E, x, 0, 3.5, 2.2, .012, .12, C.cap);
+  { const yE = (D.realMap && D.realMap.on && D.realMap.east && D.realMap.east.yulBar) ? D.realMap.east.yulEnd - 2 : 148; for (let x = 14; x <= yE; x += 6) box(E, x, 0, 3.5, 2.2, .012, .12, C.cap); }
   box(E, 49.3, 0, -20, .8, 2.9, 27, C.wall); box(E, 49.3, 2.9, -20, 1.3, .3, 27.2, C.tile);
   box(E, 48.6, 0, -6.4, 2.6, 3.2, 2.6, C.wall); hip(E, 48.6, 3.2, -6.4, 4.2, 1.2, 4.2, .5, C.tile);
   const EA = RM && D.realMap.east;   /* 실측 지도: 안국동사거리 둘레를 실제 배치로(열린송현녹지광장 자리는 비우고 건물은 길 바깥으로) */
