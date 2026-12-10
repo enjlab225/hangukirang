@@ -9,21 +9,31 @@ const D = HG.data;
 /* ---------- 한 번에 그리는 정적 배치(구역별 1 드로콜) ---------- */
 const _v = new THREE.Vector3(), _c = new THREE.Color(), _n3 = new THREE.Matrix3();
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(), _p = new THREE.Vector3();
+/* 바닥에 닿은 부분이 어둑해지는 가짜 음영(꼭짓점 색). 그림자 계산 없이 벽·기둥·나무줄기 밑동이 땅에 붙어 보이게 한다.
+   밝게 빛나는 묶음(MeshBasic: 창 불빛·간판 둘레)에는 쓰지 않는다 */
+const AO = { on: !/[?&]flat=1/.test(location.search), foot: .34, reach: 1.5, tall: .1 };
 class Batch {
-  constructor() { this.p = []; this.n = []; this.c = []; }
+  constructor() { this.p = []; this.n = []; this.c = []; this.a = []; }
   add(g, m, color) {
-    const pa = g.attributes.position.array, na = g.attributes.normal.array;
+    const pa = g.attributes.position.array, na = g.attributes.normal.array, p0 = this.p.length;
     _n3.getNormalMatrix(m); _c.set(color);
+    let y0 = Infinity, y1 = -Infinity;
     for (let i = 0; i < pa.length; i += 3) {
-      _v.set(pa[i], pa[i + 1], pa[i + 2]).applyMatrix4(m); this.p.push(_v.x, _v.y, _v.z);
+      _v.set(pa[i], pa[i + 1], pa[i + 2]).applyMatrix4(m); this.p.push(_v.x, _v.y, _v.z); if (_v.y < y0) y0 = _v.y; if (_v.y > y1) y1 = _v.y;
       _v.set(na[i], na[i + 1], na[i + 2]).applyMatrix3(_n3).normalize(); this.n.push(_v.x, _v.y, _v.z);
       this.c.push(_c.r, _c.g, _c.b);
+    }
+    const h = y1 - y0, grounded = AO.on && h >= .3 && y0 < .2, R = Math.min(AO.reach, h * .6);
+    for (let i = p0 + 1; i < this.p.length; i += 3) {
+      let f = 1; if (grounded) { const k = Math.min(1, (this.p[i] - y0) / R); f = 1 - AO.foot * (1 - k) * (1 - k); if (h > 2) f *= 1 - AO.tall + AO.tall * Math.min(1, (this.p[i] - y0) / h); }
+      this.a.push(f);
     }
   }
   mesh(mat) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
+    if (!(mat && mat.isMeshBasicMaterial)) for (let i = 0; i < this.a.length; i++) { const f = this.a[i]; this.c[i * 3] *= f; this.c[i * 3 + 1] *= f; this.c[i * 3 + 2] *= f; }
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
     g.computeBoundingSphere();
     const m = new THREE.Mesh(g, mat); m.matrixAutoUpdate = false; m.updateMatrix();
@@ -111,6 +121,40 @@ let signScene = null;   // 지금 짓고 있는 장면(간판 색 바꿈에 쓴�
 const indoorZone = zn => typeof zn === 'string' && (zn.indexOf('in:') === 0 || zn.indexOf('inglow:') === 0);
 const recolor = (zn, col) => { if (typeof col !== 'number' || indoorZone(zn)) return col; const sc = ZSCENE[zn]; let n = sc ? RC[sc].get(col) : undefined; if (n === undefined) n = RC.all.get(col); return n === undefined ? col : n; };
 
+/* ---------- 바닥 판석·벽 얼룩(셰이더 몇 줄, 텍스처·후처리 없음) ----------
+   바깥 정적 묶음의 Lambert 재질에만 붙인다. 밝은 돌바닥(높이 0 근처)에는 엇갈린 판석 줄과 돌마다 조금 다른 밝기,
+   모든 면에는 아주 큰 얼룩을 얹어 넓은 면이 한 가지 색으로 납작해 보이지 않게 한다. 줄은 멀어지면 사라진다(깜빡임 방지) */
+const DETAIL = { on: !/[?&]flat=1/.test(location.search) };   // ?flat=1 이면 예전처럼(비교·성능 확인용)
+function surfaceDetail(mat) {
+  if (!DETAIL.on) return mat;
+  mat.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHgW; varying float vHgUp; varying float vHgD;')
+      .replace('#include <fog_vertex>', '#include <fog_vertex>\nvHgW = (modelMatrix * vec4(transformed, 1.0)).xyz; vHgUp = normalize(mat3(modelMatrix) * objectNormal).y; vHgD = -mvPosition.z;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vHgW; varying float vHgUp; varying float vHgD;
+float hgH(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+float hgN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hgH(i), hgH(i + vec2(1., 0.)), f.x), mix(hgH(i + vec2(0., 1.)), hgH(i + vec2(1., 1.)), f.x), f.y); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+{
+  float k;
+  if (vHgUp > .85) {
+    float big = hgN(vHgW.xz * .07) * .6 + hgN(vHgW.xz * .29) * .4;
+    k = 1. + (big - .5) * .1;
+    float lum = dot(diffuseColor.rgb, vec3(.3, .59, .11)), near = 1. - smoothstep(14., 38., vHgD);
+    vec2 t = vHgW.xz * vec2(1. / 1.2, 1. / .8); t.x += floor(t.y) * .5;
+    vec2 f = fract(t); float e = min(min(f.x, 1. - f.x) * 1.2, min(f.y, 1. - f.y) * .8);
+    float paved = step(.45, lum) * step(vHgW.y, .25);
+    k *= 1. + paved * near * ((hgH(floor(t)) - .5) * .07 - (1. - smoothstep(.012, .035, e)) * .12);
+  } else {
+    k = 1. + (hgN(vec2(vHgW.x + vHgW.z, vHgW.y * 1.6) * .35) - .5) * .08;
+  }
+  diffuseColor.rgb *= k;
+}`);
+  };
+  mat.customProgramCacheKey = () => 'hgDetail';
+  return mat;
+}
+
 /* ---------- 간판(캔버스 글자) ---------- */
 const signs = [];
 const css = n => '#' + ('000000' + n.toString(16)).slice(-6);
@@ -159,7 +203,7 @@ function sign(scene, text, x, y, z, face, o) {
 
 /* ---------- 반복 소품 ---------- */
 function tree(zn, x, z, s) {
-  s = s || 1; cyl(zn, x, 0, z, .16 * s, 2.3 * s, C.trunk, 8);
+  s = s || 1; cyl(zn, x, 0, z, .16 * s, 2.3 * s, C.trunk, 8); if (!indoorZone(zn)) shade(x + .25 * s, z + .2 * s, 3.2 * s, 3.2 * s);   // 잎 그늘(가짜 원형 그림자)
   ball(zn, x, 3.1 * s, z, 1.5 * s, 1.25 * s, 1.5 * s, C.leaf); ball(zn, x + .55 * s, 3.9 * s, z - .3 * s, 1.0 * s, .9 * s, 1.0 * s, C.leafD);
 }
 function haechi(zn, x, z) {
@@ -220,7 +264,7 @@ function statues() {
   box(Z, x, y + 3.5, z - .2, .64, .2, .6, GDD); box(Z, x, y + 3.66, z - .38, .52, .3, .3, GDD); [-.17, .17].forEach(d => box(Z, x + d, y + 3.92, z - .5, .16, .17, .06, GDD));   // 익선관(뒤가 솟고 작은 뿔 둘)
 }
 function pine(zn, x, z, s) {
-  s = s || 1; cyl(zn, x, 0, z, .12 * s, 1.3 * s, C.trunk, 8);
+  s = s || 1; cyl(zn, x, 0, z, .12 * s, 1.3 * s, C.trunk, 8); if (!indoorZone(zn)) shade(x + .15 * s, z + .15 * s, 2.3 * s, 2.3 * s);
   cyl(zn, x, 1.1 * s, z, 1.05 * s, 1.7 * s, C.pine, 8, .05); cyl(zn, x, 2.2 * s, z, .78 * s, 1.4 * s, C.pine, 8, .05);
 }
 function bldg(zn, x, z, w, d, h, col) {
@@ -666,13 +710,13 @@ function build(scene) {
   sign(scene, '나가는 곳', 3.4, 1.75, -25.28, 'S', { w: 1.15, h: .36, bg: 0x2f4b6e, fg: 0xfff3d6, border: true });
 
   /* ---------- 배치를 메시로 ---------- */
-  const lit = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const lit = surfaceDetail(new THREE.MeshLambertMaterial({ vertexColors: true }));
   const far = new THREE.MeshLambertMaterial({ vertexColors: true, fog: false });
   const glow = new THREE.MeshBasicMaterial({ vertexColors: true });
   out.meshes = {};
   Object.keys(zones).forEach(n => {
     let mat = n === 'far' ? far : n === 'glow' ? glow : lit;
-    if (n === 'gjm' || n.indexOf('arch') === 0 || n.indexOf('statue') === 0 || n === 'mk' || n === 'court') mat = new THREE.MeshLambertMaterial({ vertexColors: true });   /* 동상은 밤에 따로 밝힌다 */
+    if (n === 'gjm' || n.indexOf('arch') === 0 || n.indexOf('statue') === 0 || n === 'mk' || n === 'court') mat = surfaceDetail(new THREE.MeshLambertMaterial({ vertexColors: true }));   /* 동상은 밤에 따로 밝힌다 */
     const m = zones[n].mesh(mat); if (n === 'base' || n === 'far') m.frustumCulled = false;
     scene.add(m); out.meshes[n] = m;
   });

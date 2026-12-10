@@ -177,7 +177,8 @@ renderer.setPixelRatio(pixelRatio);
 const scene = new THREE.Scene();
 (function sky() {
   const c = document.createElement('canvas'); c.width = 4; c.height = 256; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256);
-  g.addColorStop(0, '#86bce0'); g.addColorStop(.14, '#bfdcea'); g.addColorStop(.26, '#ece5d2'); g.addColorStop(1, '#ece5d2');
+  const hz = (D.palette && D.palette.day && D.palette.day.fog) || '#ece5d2';   // 지평선은 안개색과 같게 해 먼 산·건물이 하늘에 자연스럽게 묻히게
+  g.addColorStop(0, '#6fa9d6'); g.addColorStop(.12, '#9fc8e3'); g.addColorStop(.24, '#d3e2e6'); g.addColorStop(.34, hz); g.addColorStop(1, hz);
   x.fillStyle = g; x.fillRect(0, 0, 4, 256); scene.background = new THREE.CanvasTexture(c);
 })();
 const skyTex = scene.background, roomBg = new THREE.Color(0x2e241d);

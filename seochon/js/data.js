@@ -51,7 +51,7 @@ HG.data = {
       tile: 'ink', tileL: 'inkL', red: 'dancheong', redD: 'danD', redL: 'danL', green: 'pine', pine: 'pine', leaf: 'pineL', leafD: 'pine', grass: 'grass',
       wood: 'wood', woodD: 'woodD', woodL: 'woodL', ivory: 'hanji', glassD: 'glass' },
     /* 낮 빛: 재질 색이 그대로 읽히게 거의 흰빛(누렇지 않게). 안개는 멀리 있는 광화문 기와·기둥이 희게 바래지 않을 만큼만 */
-    day: { sky: '#F6F5F2', ground: '#A39C90', skyI: .66, sun: '#FFFFFF', sunI: .45, fog: '#E9E5DA', fogNear: 75, fogFar: 240 },
+    day: { sky: '#F1F3F4', ground: '#8F877A', skyI: .6, sun: '#FFF7EA', sunI: .6, fog: '#E6E4DC', fogNear: 70, fogFar: 230 },
     /* 밤: 재질 색은 그대로 두고 빛만 바꾼다. 하늘빛은 너무 푸르지 않게(돌·얼굴이 보라로 뜨지 않게), 호박빛은 좌판·창 둘레에만 */
     /* 주변 밝기(sky·ground·moon)는 호박빛과 따로 맞춘다: 길과 아바타가 읽히는 중간 밝기의 푸른 회색. 호박빛은 창·좌판 둘레(marketPool)와 시장 안 작은 등(marketLamp)에만 */
     night: { sky: '#A4ABC0', ground: '#55504A', skyI: .86, moon: '#C8CDE0', moonI: .24, marketPool: 'amber', marketPoolA: .16, marketPoolR: .9, marketPoolZ: 2.0, marketEmissive: '#0E0B08', marketLamp: .55, fog: '#39405F' },
