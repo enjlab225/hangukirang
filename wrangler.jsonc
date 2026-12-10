@@ -7,6 +7,8 @@
   "previews": {},
   // /audio/* 만 Worker 코드가 받아 비공개 KV(AUDIO)에서 음원을 내려준다. 나머지는 정적 파일 그대로.
   "main": "worker/index.js",
+  // 음원 전용 비공개 KV(hangukirang-audio). 공개 저장소에는 음원이 없다.
+  "kv_namespaces": [{ "binding": "AUDIO", "id": "e24dcb8a21bd42d79b6769738707c471" }],
   "assets": {
     "binding": "ASSETS",
     "run_worker_first": ["/audio/*"],
