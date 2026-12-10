@@ -1,59 +1,115 @@
-/* 광화문광장 전용 비공개 겨울 테스트 음악: 01 → 05 → 01. 첫 사용자 입력 전에는 다운로드하지 않는다. */
+/* 한국이랑 배경음악: 대표가 고른 Suno 곡(지금은 'Seochon Snow Walk' 한 곡)을 끝없이 반복한다.
+   곡을 늘리려면 TRACKS에 이름만 더하면 적힌 순서대로 돌아간다.
+   - 첫 터치·클릭·키 입력 전에는 음원을 내려받지도 틀지도 않는다(모바일 자동재생 규칙).
+   - 하단 '소리 켜기/끄기' 버튼(#b-snd, 저장값 S.soundOff)을 그대로 따른다.
+   - 곡이 끝나기 몇 초 전부터 다음 곡(한 곡이면 같은 곡 처음)을 겹쳐 틀어 자연스럽게 넘어간다(볼륨 조절이 막힌 iOS는 바로 이어 붙임).
+   - 음원은 공개 저장소에 없다. Worker가 비공개 저장소(KV)에서 /audio/ 아래로 내려준다. */
 (function (HG) {
   'use strict';
+  const CFG = window.HG_BGM || {};
+  const BASE = CFG.base || window.HG_AUDIO_BASE || '/audio/';
+  const TRACKS = CFG.tracks || ['seochon-snow-walk.m4a'];
+  const VOL = CFG.volume || .32;         // 효과음보다 한 단계 낮게
+  const XFADE = CFG.crossfade || 4;      // 곡 사이 겹치는 초
+  const FADE_MS = 600;                   // 켜고 끌 때 부드럽게
+
   HG.winterMusic = function (G, soundButton) {
-    const zone = G.D.walk.find(r => r.id === 'plaza');
-    if (!zone) return;
-    const audio = document.createElement('audio');
-    audio.id = 'winter-music';
-    audio.preload = 'none';
-    audio.volume = .24;
-    audio.hidden = true;
-    document.body.appendChild(audio);
-    let index = 0, playingRequest = false, armed = false, wanted = false;
-    let unavailable = 0;
-    const base = window.HG_AUDIO_BASE || './audio/'; /* 음원 위치: 비공개 저장소 주소가 정해지면 이 값만 바꾼다 */
-    const current = () => base + 'track-0' + (index + 1) + '.mp3';
-    const eligible = () => !document.hidden && !G.indoor() && !G.S().soundOff &&
-      G.P.x >= zone.x1 - .2 && G.P.x <= zone.x2 + .2 &&
-      G.P.z >= zone.z1 - .2 && G.P.z <= zone.z2 + .2;
-    function play() {
-      if (!wanted || playingRequest || !audio.paused || unavailable >= 5) return;
-      if (!audio.getAttribute('src')) audio.src = current();
-      playingRequest = true;
-      Promise.resolve(audio.play()).then(
-        () => { playingRequest = false; if (!wanted) audio.pause(); else unavailable = 0; },
-        () => { playingRequest = false; }
-      );
+    const mk = () => {
+      const a = document.createElement('audio');
+      a.preload = 'none'; a.hidden = true; a.volume = 0;
+      a.setAttribute('playsinline', '');
+      document.body.appendChild(a);
+      return a;
+    };
+    const decks = [mk(), mk()];
+    decks[0].id = 'bgm-a'; decks[1].id = 'bgm-b';
+    let cur = 0, index = 0, armed = false, wanted = false, failures = 0, mixing = false;
+    let volumeWorks = true;               // iOS Safari는 audio.volume을 바꿀 수 없다
+    const src = i => BASE + TRACKS[i % TRACKS.length];
+    const A = () => decks[cur], B = () => decks[1 - cur];
+
+    /* 볼륨을 ms 동안 목표값으로 옮긴다 */
+    function ramp(a, to, ms, done) {
+      clearInterval(a._ramp);
+      if (!volumeWorks || ms <= 0) { try { a.volume = to; } catch (e) {} if (done) done(); return; }
+      const from = a.volume, t0 = performance.now();
+      a._ramp = setInterval(() => {
+        const k = Math.min(1, (performance.now() - t0) / ms);
+        try { a.volume = from + (to - from) * k; } catch (e) {}
+        if (k >= 1) { clearInterval(a._ramp); if (done) done(); }
+      }, 50);
     }
-    function sync(gesture) {
-      const next = eligible() && armed;
-      const changed = next !== wanted;
+    function load(a, i) { a._i = i; a.src = src(i); }
+    function tryPlay(a) {
+      return Promise.resolve(a.play()).then(() => { failures = 0; return true; }, () => false);
+    }
+    const eligible = () => armed && !document.hidden && !G.S().soundOff;
+
+    function start() {
+      const a = A();
+      if (!a.getAttribute('src')) load(a, index);
+      if (!a.paused) { ramp(a, VOL, FADE_MS); return; }
+      tryPlay(a).then(ok => { if (ok) { if (wanted) ramp(a, VOL, FADE_MS); else a.pause(); } });
+    }
+    function stop() {
+      decks.forEach(a => { if (!a.paused) ramp(a, 0, FADE_MS, () => { if (!wanted) a.pause(); }); });
+      mixing = false;
+    }
+    function sync() {
+      const next = eligible();
+      if (next === wanted) return;
       wanted = next;
-      if (!wanted) { if (changed) audio.pause(); return; }
-      if (gesture && unavailable >= 5) { unavailable = 0; audio.src = current(); }
-      if (changed || gesture) play();
+      if (wanted) start(); else stop();
     }
-    function userInput(event) {
-      if (!event.isTrusted || event.target.closest?.('#b-snd')) return;
-      armed = true;
-      sync(true);
+
+    /* 다음 곡으로: 겹치기(mix=true) 또는 바로 넘어가기 */
+    function next(mix) {
+      if (mixing) return;
+      index = (index + 1) % TRACKS.length;
+      const out = A(), inn = B();
+      load(inn, index);
+      if (!wanted) { cur = 1 - cur; return; }
+      mixing = true;
+      try { inn.volume = mix && volumeWorks ? 0 : VOL; } catch (e) {}
+      tryPlay(inn).then(ok => {
+        cur = 1 - cur; mixing = false;
+        if (!ok) return;
+        if (mix && volumeWorks) {
+          ramp(inn, VOL, XFADE * 1000);
+          ramp(out, 0, XFADE * 1000, () => { out.pause(); out.removeAttribute('src'); out.load(); });
+        } else { out.pause(); }
+      });
     }
-    function advance() {
-      index = (index + 1) % 5;
-      audio.src = current();
-      play();
-    }
-    audio.addEventListener('ended', () => { unavailable = 0; advance(); });
-    audio.addEventListener('error', () => {
-      unavailable++;
-      if (unavailable < 5) advance();
+
+    decks.forEach(a => {
+      a.addEventListener('timeupdate', () => {
+        if (a !== A() || !wanted || mixing || !isFinite(a.duration)) return;
+        if (a.duration - a.currentTime <= XFADE) next(true);
+      });
+      a.addEventListener('ended', () => { if (a === A()) next(false); });
+      a.addEventListener('error', () => {
+        if (a !== A() || !a.getAttribute('src')) return;
+        failures++;
+        if (failures < TRACKS.length) next(false);   // 한 곡이 없으면 건너뛰고, 다 없으면 조용히 멈춘다
+      });
     });
-    soundButton.addEventListener('click', event => { if (event.isTrusted) armed = true; sync(true); });
-    window.addEventListener('pointerup', userInput, { passive: true });
-    window.addEventListener('click', userInput, { passive: true });
-    window.addEventListener('keydown', userInput);
-    document.addEventListener('visibilitychange', () => sync(false));
-    G.hooks.update.push(() => sync(false));
+
+    /* iOS처럼 볼륨이 고정인 브라우저를 알아낸다 */
+    try { const t = decks[0]; t.volume = .5; volumeWorks = Math.abs(t.volume - .5) < .01; t.volume = 0; } catch (e) { volumeWorks = false; }
+
+    function userInput(event) {
+      if (!event.isTrusted) return;
+      armed = true;
+      if (failures >= TRACKS.length) { failures = 0; load(A(), index); }
+      sync();
+    }
+    /* 소리 버튼은 game.js가 먼저 S.soundOff를 바꾸므로, 그 다음에 맞춘다 */
+    soundButton.addEventListener('click', event => { if (event.isTrusted) armed = true; setTimeout(sync, 0); });
+    ['pointerup', 'touchend', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, userInput, { passive: true }));
+    document.addEventListener('visibilitychange', sync);
+    G.hooks.update.push(sync);
+
+    /* 시험·확인용 창구 */
+    HG.bgm = { decks, state: () => ({ armed, wanted, index, cur, volumeWorks, playing: !A().paused, src: A().currentSrc, t: A().currentTime }), skip: () => next(true), tracks: TRACKS, base: BASE };
   };
 })(window.HG = window.HG || {});

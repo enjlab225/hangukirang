@@ -4,8 +4,17 @@
   "name": "ancient-bush-0790",
   "compatibility_date": "2026-12-01",
   // 기존 Worker의 미리보기 배포 명령(npx wrangler preview)이 이 항목을 요구한다
-  "previews": {},
+  // 미리보기(브랜치별 테스트 주소)는 바인딩을 따로 적어야 한다. 음원은 같은 KV를 읽는다.
+  "previews": {
+    "kv_namespaces": [{ "binding": "AUDIO", "id": "e24dcb8a21bd42d79b6769738707c471" }]
+  },
+  // /audio/* 만 Worker 코드가 받아 비공개 KV(AUDIO)에서 음원을 내려준다. 나머지는 정적 파일 그대로.
+  "main": "worker/index.js",
+  // 음원 전용 비공개 KV(hangukirang-audio). 공개 저장소에는 음원이 없다.
+  "kv_namespaces": [{ "binding": "AUDIO", "id": "e24dcb8a21bd42d79b6769738707c471" }],
   "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": ["/audio/*"],
     "directory": "./",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "none"
