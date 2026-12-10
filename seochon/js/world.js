@@ -612,9 +612,9 @@ function build(scene) {
   (EA ? EA.trees : [[57.6, -25, .9], [92, -47, 1], [112.5, -40, 1.1], [45, -2.6, .9], [75, -2.6, .8], [84, -24, .8]]).forEach(a => tree(E, a[0], a[1], a[2]));
   (EA ? [] : [[54, 3.6, -17.3, '삼청로'], [70, 3.4, -27.3, '삼청동'], [96, 3.4, -31.3, '북촌'], [98, 3.6, -19.3, '북촌로']]).forEach(a => { box(E, a[0], 3.75, a[2] - .06, 2.4, .08, .08, 0x4a4f57); cyl(E, a[0] - 1.25, 0, a[2] - .06, .05, 3.8, 0x4a4f57, 8); sign(scene, a[3], a[0], a[1], a[2], 'S', { w: 2.0, h: .46, bg: 0x2f4b6e, fg: 0xfff3d6 }); });
   /* 광장 빵 수레 */
-  const BC = D.breadCart; box('plaza', BC.x, 0, BC.z, 1.9, .8, .9, 0x8a5a33); box('plaza', BC.x, .8, BC.z, 2.0, .05, 1.0, 0xf2e3c2); [-.7, .7].forEach(k => cyl('plaza', BC.x + k, .1, BC.z + .5, .22, .06, 0x3a2a22, 12)); put('plaza', gBox(), 0xc98a3a, BC.x, 2.0, BC.z + .1, 2.3, .05, 1.4, 0, .22); [-.9, .9].forEach(k => box('plaza', BC.x + k, .85, BC.z - .4, .05, 1.15, .05, 0x5f3f2b));
+  const BC = D.breadCart; if (!BC.hidden) { box('plaza', BC.x, 0, BC.z, 1.9, .8, .9, 0x8a5a33); box('plaza', BC.x, .8, BC.z, 2.0, .05, 1.0, 0xf2e3c2); [-.7, .7].forEach(k => cyl('plaza', BC.x + k, .1, BC.z + .5, .22, .06, 0x3a2a22, 12)); put('plaza', gBox(), 0xc98a3a, BC.x, 2.0, BC.z + .1, 2.3, .05, 1.4, 0, .22); [-.9, .9].forEach(k => box('plaza', BC.x + k, .85, BC.z - .4, .05, 1.15, .05, 0x5f3f2b));
   [0, 1, 2].forEach(i => box('plaza', BC.x - .6 + i * .3, .85, BC.z, .22, .16, .2, 0xe6c58a)); [0, 1].forEach(i => ball('plaza', BC.x + .45 + i * .26, .93, BC.z, .11, .07, .07, 0xd9963a));
-  sign(scene, BC.name, BC.x, 2.42, BC.z + .78, 'S', { w: 1.8, h: .36, bg: 0x8a5a33, fg: 0xfff3d6 });
+  sign(scene, BC.name, BC.x, 2.42, BC.z + .78, 'S', { w: 1.8, h: .36, bg: 0x8a5a33, fg: 0xfff3d6 }); }   // 2026-12-10 대표: 빵수레 뺌(data.breadCart.hidden)
 
   /* 서촌 안쪽 골목과 대문 */
   box(Wz, -131.5, -.2, -66.6, 3.7, .2, 11.4, 0xd3ccbc);

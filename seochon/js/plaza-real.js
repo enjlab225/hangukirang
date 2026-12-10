@@ -32,6 +32,17 @@ const moveRect = r => { const cx = (r.x1 + r.x2) / 2, cz = (r.z1 + r.z2) / 2; if
 (d.walk || []).forEach(r => { if (r.seg || r.indoor || r.x1 === undefined) return; const long = (r.z2 - r.z1) > 3 * (r.x2 - r.x1); if (r.id === 'plaza' || (long && !/^rink|^skate|^kbo|^dsg/.test(r.id || ''))) stretch(r); else moveRect(r); });
 (d.camOpen || []).forEach(stretch);
 const seen = new Set((d.walk || []).concat(d.camOpen || []));
+/* 스케이트장 한 묶음(링크 · 대여 데스크 · 입구 · 줄)은 같은 거리만큼 통째로 옮긴다. 점마다 따로 늘이면 데스크가 링크에서 15m 떨어지고
+   입구 · 나가기 자리가 어긋나 타다가 밖으로 튀어나왔다(12-10 대표 제보) */
+{ const RK = d.rink, RZ = d.rinkZone; if (RK && typeof RK.z1 === 'number' && inX((RK.x1 + RK.x2) / 2)) {
+    const cz = (RK.z1 + RK.z2) / 2, dz = mapZ(cz) - cz; RK.z1 += dz; RK.z2 += dz; seen.add(RK);
+    if (RK.stand) { RK.stand.z += dz; seen.add(RK.stand); } (RK.skates || []).forEach(k => seen.add(k));
+    if (RZ) { ['gate', 'home', 'entrance'].forEach(k => { if (RZ[k]) { RZ[k].z += dz; seen.add(RZ[k]); } }); if (typeof RZ.laneZ === 'number') RZ.laneZ += dz; seen.add(RZ); }
+    /* 매대 다시 놓기(12-10 대표): 입구 바로 앞(동쪽으로 살짝 비켜 입구 길은 열어 둔다), 남쪽을 본다. 직원은 매대 뒤 */
+    if (RK.stand && RZ && RZ.entrance) { const sx = RZ.entrance.x + 1.75, sz = RK.z2 + 1.45; RK.stand.x = sx; RK.stand.z = sz; RK.faceS = true;
+      (RK.skates || []).forEach((k, i) => { k.x = sx + (i ? .42 : -.42); }); if (RZ.home) { RZ.home.x = sx - .42; RZ.home.z = sz + 1.15; }
+      const stf = (d.crowd || []).find(c => c.act === 'staff'); if (stf) { stf.at = [sx, sz - .6, 0]; seen.add(stf.at); } }
+    HG.plazaMap.rinkDz = dz; } }
 const skip = new Set(['walk', 'camOpen', 'interiors', 'palaceTrail', 'nightWalk', 'outfits', 'tune', 'text', 'prices', 'partners']);
 function mv(o) {
   if (!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o);

@@ -87,8 +87,7 @@ api.feet = () => ({ base: base.map(m => m.visible), worn: MODELS.filter(k => wor
 const post = (zn, text, x, z, face, w, bg) => { W.cyl(zn, x, 0, z, .04, 2.3, 0x4a3a2c, 6); const m = W.flushZone(zn); if (m) G.outG.add(m); W.sign(G.outG, text, x + (face === 'E' ? .03 : 0), 2.22, z + (face === 'S' ? .03 : 0), face, { w: w, h: .4, bg: bg, fg: 0x23262b }); };
 const R = D.courses.dogrun, H = D.courses.hike;
 /* 집결지는 광화문광장(첫 화면 양쪽). 광장에서는 화면이 북쪽을 보므로 표지는 남쪽을 보게 세운다 */
-post('cs1', '러닝크루 집결 · 강아지런 출발·완주', R.start.x - 1.5, R.start.z - 2.6, 'S', 3.1, 0xe58a2a);
-post('cs2', '등산크루 집결 · 출발은 수성동계곡', H.leader.x - .9, H.leader.z - 2.0, 'S', 3.0, 0xb7d08a);
+/* 2026-12-10 대표: 광장 안내판이 많다 → 광장의 크루 집결 표지(cs1·cs2)는 뺌. 리더 머리 위 이름표로 충분. 등산로 입구 표지는 그대로 */
 post('cs4', '등산로 입구 · 크루는 광화문광장에서', H.start.x - 2.4, H.start.z - .6, 'E', 3.0, 0xb7d08a);
 });
 })();
