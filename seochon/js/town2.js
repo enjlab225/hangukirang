@@ -167,13 +167,13 @@ function updateSkate(dt) {
 }
 
 /* ----- 전광판: 건물 한 면에서만, 소리 없이 정지 이미지가 everySec초마다 부드럽게 바뀐다 ----- */
-const BB = D.billboard, bbC = document.createElement('canvas'); bbC.width = 768; bbC.height = 432; /* 16:9 */ const bbX = bbC.getContext('2d'), bbT = new THREE.CanvasTexture(bbC);
+const BB = D.billboard, bbC = document.createElement('canvas'); bbC.width = 1024; bbC.height = 576; /* 16:9 */ const bbX = bbC.getContext('2d'), bbT = new THREE.CanvasTexture(bbC); bbT.anisotropy = 4;   // 비스듬히 봐도 글자가 덜 뭉개지게
 const bbM = new THREE.Mesh(new THREE.PlaneGeometry(BB.w, BB.h), new THREE.MeshBasicMaterial({ map: bbT })); bbM.position.set(BB.x, BB.y, BB.z); bbM.rotation.y = BB.yaw; plazaG.add(bbM);
 const bbF = W.part(plazaG, W.uBox, 0x23262b, BB.x - Math.sin(BB.yaw) * .08, BB.y, BB.z - Math.cos(BB.yaw) * .08, BB.w + .3, BB.h + .3, .12); bbF.rotation.y = BB.yaw;
 let bbI = -1, bbClock = 0, bbNow = null;
 const adList = () => BB.ads.filter(a => (!a.requires || D.regionsOpen[a.requires]) && (!a.night || X.isNight()));
 function drawTextTo(x, a) {
-  const w = 768, h = 432, k = h / 312, t1 = a.shop ? D.partners[a.shop].signName : a.t1;
+  const w = 1024, h = 576, k = h / 312, t1 = a.shop ? D.partners[a.shop].signName : a.t1;
   x.fillStyle = a.bg; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.08)'; x.fillRect(0, h - 54 * k, w, 54 * k);
   x.fillStyle = a.fg; x.textAlign = 'center'; x.textBaseline = 'middle';
   let fs = 84 * k; x.font = '800 ' + fs + 'px "Pretendard Variable", "Malgun Gothic", sans-serif'; while (x.measureText(t1).width > w - 60 && fs > 40 * k) { fs -= 4; x.font = '800 ' + fs + 'px "Pretendard Variable", "Malgun Gothic", sans-serif'; } x.fillText(t1, w / 2, 106 * k);
@@ -194,14 +194,14 @@ function artOf(a) {
   return artReady[a.id] ? { img: artImg[a.id] } : null;
 }
 /* 바뀔 때는 앞 그림 위에 새 그림을 fadeSec 동안 겹쳐 올린다(정지 이미지만, 영상 없음). 그리는 동안에만 초당 30장 */
-const nxC = document.createElement('canvas'), pvC = document.createElement('canvas'); nxC.width = pvC.width = 768; nxC.height = pvC.height = 432;
+const nxC = document.createElement('canvas'), pvC = document.createElement('canvas'); nxC.width = pvC.width = 1024; nxC.height = pvC.height = 576;
 const nxX = nxC.getContext('2d'), pvX = pvC.getContext('2d');
 let bbPrev = null, fadeT = 1, fadeDrawn = -1;
 const fadeLen = () => BB.fadeSec || .8;
 function drawAd(a, refresh) {
   const ok = artOf(a);
   if (a !== bbNow && !refresh) { if (bbNow) { pvX.drawImage(bbC, 0, 0); bbPrev = bbNow; fadeT = 0; fadeDrawn = -1; } bbNow = a; }
-  if (ok) HG.adStill.draw(nxX, 768, 432, a.art, ok.img); else drawTextTo(nxX, a);
+  if (ok) HG.adStill.draw(nxX, 1024, 576, a.art, ok.img); else drawTextTo(nxX, a);
   if (!(bbPrev && fadeT < fadeLen())) { bbX.drawImage(nxC, 0, 0); bbT.needsUpdate = true; } else fadeTick(0);
 }
 function fadeTick(dt) {

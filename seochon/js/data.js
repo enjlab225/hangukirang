@@ -970,7 +970,8 @@ HG.data = {
       { id: 'banchan', t1: '중앙전주반찬', t2: '통인시장 · 닭강정 좌판', bg: '#353A38', fg: '#F8F2E7', go: { thing: 'takeout:chicken' },
         /* 정지 시안(js/adstill.js): 사진이 오기 전에는 위 글자판. wood: 어두운 나무 판 바탕색, photo: 접시 가운데(x,y 화면 비율)·높이(h 화면 배수)·클로즈업 배율 */
         /* 광화문 대형 옥외 전광판 구도: 왼쪽은 어두운 여백(shade), 음식 뒤 바탕만 따뜻한 빛(glow), 음식은 오른쪽을 크게(가로 약 62%), 접시 오른쪽·아래는 화면 밖 */
-        art: { img: 'ads/chicken.webp', wood: '#2E1C13', shade: .55, glow: [.8, .62, .75, 'rgba(255,186,110,.2)'], fg: '#F8F2E7', accent: '#DBA85F', menu: '닭강정', shop: '중앙전주반찬', mark: '연출 이미지',
+        /* 2026-12-10 대표: 밝은 바탕으로(layout 'light'). 예전 어두운 나무 판 값은 layout만 빼면 다시 쓸 수 있게 남겨 둔다 */
+        art: { layout: 'light', light: { tag: '통인시장 · 반찬 가게', photo: { x: .69, y: .5, h: .74 }, ring: [.69, .5, .45] }, img: 'ads/chicken.webp', wood: '#2E1C13', shade: .55, glow: [.8, .62, .75, 'rgba(255,186,110,.2)'], fg: '#F8F2E7', accent: '#DBA85F', menu: '닭강정', shop: '중앙전주반찬', mark: '연출 이미지',
                photo: { x: .98, y: .86, h: 1.7 },
                words: { menu: { y: .40, size: 22, maxW: .345 }, shop: { y: .555, size: 12, maxW: .335 } } },
         card: { menu: '닭강정', place: '통인시장 안 반찬 가게', note: '전광판 사진은 연출 이미지예요. 실제 담음새와 다를 수 있어요.', locate: '가게 위치 보기',
@@ -978,7 +979,7 @@ HG.data = {
       { id: 'inwang', t1: '인왕식당', t2: '서촌 · 필운대로6길 소머리국밥', bg: '#9D5144', fg: '#F8F2E7',
         pending: '인왕식당은 통인시장 남쪽 골목 쪽이에요. 가게 문 위치를 확인하는 중이라 아직 바로 가지 않아요',
         /* 닭강정과 같은 글자 위계. 검은 뚝배기가 묻히지 않게 바탕은 한 톤 밝은 따뜻한 갈색 나무 + 뚝배기 뒤 바탕만 은은한 빛. 뚝배기 전체가 보이고 받침 오른쪽·아래만 화면 밖 */
-        art: { img: 'ads/gukbap.webp', wood: '#5E3E2A', glow: [.74, .52, .6, 'rgba(240,200,150,.28)'], fg: '#F8F2E7', accent: '#F0C77E', menu: '소머리국밥', shop: '서촌인왕식당', mark: '연출 이미지',
+        art: { layout: 'light', light: { tag: '서촌 · 필운대로6길', photo: { x: .7, y: .52, h: .76 }, ring: [.7, .5, .45], menu: { size: 13.5 } }, img: 'ads/gukbap.webp', wood: '#5E3E2A', glow: [.74, .52, .6, 'rgba(240,200,150,.28)'], fg: '#F8F2E7', accent: '#F0C77E', menu: '소머리국밥', shop: '서촌인왕식당', mark: '연출 이미지',
                photo: { x: .74, y: .57, h: .96 },
                words: { menu: { y: .37, size: 15.5, maxW: .37 }, shop: { y: .51, size: 10.5, maxW: .33 } } },
         card: { menu: '소머리국밥', place: '서촌 필운대로6길 쪽', note: '전광판 사진은 연출 이미지예요. 실제 담음새와 다를 수 있어요.', locate: '가게 위치 보기',
@@ -986,7 +987,7 @@ HG.data = {
       { id: 'shill', t1: '에스힐척척한의원', t2: '서울역 3번 출구에서 172m', bg: '#526454', fg: '#F8F2E7', link: '',
         pending: '에스힐척척의원한의원의 홈페이지·예약 주소를 아직 확인하지 못해서 연결하지 않았어요',
         /* 의원 안내판. 2026-12-10 대표 지시(초상권·사진 저작권): 실사 원장 사진(파일은 대표 허락으로 저장소에서 지움) 대신 자체 일러스트 의사 캐릭터(adstill.js doctor)를 오른쪽에 그린다 */
-        art: { layout: 'clinic', illust: 'doctor', bg: '#F8F2E7', bg2: '#EFE6D6', fg: '#22324F', accent: '#9D5144',
+        art: { layout: 'clinic', illust: 'doctor', bg: '#FFFDF8', bg2: '#F3ECDF', fg: '#22324F', accent: '#9D5144',
                name: '에스힐척척의원한의원', role: '이인환 대표원장 · 의사·한의사', addr: '서울역 3번 출구에서 172m' },
         card: { title: '에스힐척척의원한의원', menu: '서울역 3번 출구에서 172m', place: '의사·한의사 진료', note: '공식 홈페이지와 예약 주소는 확인 중이라 아직 연결하지 않았어요.', locate: '가게 위치 보기' } },
       { id: 'nightpalace', t1: '경복궁 야간개장', t2: '광화문 → 경복궁 관람 입구', note: '게임 속 야간 산책', bg: '#1b2440', fg: '#DBA85F', go: { door: 'palace-in' },

@@ -62,11 +62,46 @@ function frame(x, W, H, a, img, t) {
   const k = ease(Math.max(0, Math.min(1, t / LEN)));
   if (a.layout === 'poster') { poster(x, W, H, a, img, k); return; }
   if (a.layout === 'clinic') { clinic(x, W, H, a, img); return; }
+  if (a.layout === 'light') { light(x, W, H, a, img, k); return; }
   const P = a.photo || {}, ph = P.h || 1.25, z = 1 + (P.zoom == null ? .06 : P.zoom) * k, ax = (P.ax == null ? .4 : P.ax) * W, ay = (P.ay == null ? .6 : P.ay) * H;
   x.drawImage(wood(W, H, a.wood || '#3A2519', a.glow, a.shade), 0, 0);
   photo(x, W, H, img, ax + ((P.x || .8) * W - ax) * z, ay + ((P.y || .7) * H - ay) * z, ph * z);   // 접시 왼쪽(글자 쪽)을 기준점으로 커져서 글자 쪽으로 다가오지 않는다
   words(x, W, H, a, 1);
   mark(x, W, H, a);
+}
+/* 밝은 바탕 음식 광고(2026-12-10 대표: 검정 대신 흰 바탕, 깔끔한 여백의 감성 레이아웃. 남의 이미지를 따라 하지 않고 직접 그린 구성).
+   - 한지보다 한 톤 흰 종이 바탕 + 아주 옅은 종이결, 음식 뒤에 큰 원(돌담색 옅게)과 작은 호박빛 원 하나
+   - 음식은 접시 전체가 보이게 오른쪽에(투명 PNG를 키워 놓기만), 바닥에 부드러운 타원 그림자
+   - 왼쪽 글자: 작은 꼬리표(장소) → 짧은 선 → 메뉴명(가장 크게, 먹빛 800) → 가게명(600) → 아래 "연출 이미지"
+   art.light: { tag, photo: {x, y, h}, ring: [cx, cy, r] } */
+const paperCache = {};
+function paper(W, H, c1, c2) {
+  const key = W + 'x' + H + c1 + c2; if (paperCache[key]) return paperCache[key];
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, W * .4, H); g.addColorStop(0, c1); g.addColorStop(1, c2); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  let s = 11; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  for (let i = 0; i < W * H / 260; i++) { x.fillStyle = rnd() < .5 ? 'rgba(120,100,70,.035)' : 'rgba(255,255,255,.25)'; x.fillRect(rnd() * W, rnd() * H, 1 + rnd() * 1.5, 1 + rnd() * 1.5); }   // 종이결(아주 옅게)
+  return (paperCache[key] = c);
+}
+function light(x, W, H, a, img, k) {
+  const u = H / 100, L = a.light || {}, P = L.photo || {}, R = L.ring || [.71, .52, .43];
+  x.drawImage(paper(W, H, L.bg || '#FFFDF8', L.bg2 || '#F6F0E4'), 0, 0);
+  /* 음식 뒤 큰 원과 작은 호박빛 원(겹친 종이 오린 느낌) */
+  x.save(); x.fillStyle = L.ringColor || '#EFE5D3'; x.beginPath(); x.arc(R[0] * W, R[1] * H, R[2] * H, 0, Math.PI * 2); x.fill();
+  x.globalAlpha = .9; x.fillStyle = L.dot || '#F1D9AE'; x.beginPath(); x.arc(R[0] * W - R[2] * H * .78, R[1] * H + R[2] * H * .62, R[2] * H * .17, 0, Math.PI * 2); x.fill(); x.restore();
+  if (img) {
+    const z = 1 + (P.zoom == null ? .04 : P.zoom) * k, h = H * (P.h || .82) * z, w = img.width * h / img.height, cx = (P.x || .71) * W, cy = (P.y || .54) * H;
+    x.save(); const sg = x.createRadialGradient(cx, cy + h * .44, 0, cx, cy + h * .44, w * .5); sg.addColorStop(0, 'rgba(70,50,30,.28)'); sg.addColorStop(1, 'rgba(70,50,30,0)');
+    x.translate(0, 0); x.fillStyle = sg; x.save(); x.translate(cx, cy + h * .44); x.scale(1, .22); x.translate(-cx, -(cy + h * .44)); x.beginPath(); x.arc(cx, cy + h * .44, w * .5, 0, Math.PI * 2); x.fill(); x.restore();   // 바닥 그림자(납작한 타원)
+    x.imageSmoothingQuality = 'high'; x.shadowColor = 'rgba(60,40,20,.22)'; x.shadowBlur = H * .035; x.shadowOffsetY = H * .012; x.drawImage(img, cx - w / 2, cy - h / 2, w, h); x.restore();
+  }
+  const X0 = W * .07, ink = L.fg || '#2B2F2D', acc = L.accent || '#9D5144';   // 어두운 판용 a.fg·a.accent·a.words는 쓰지 않는다
+  if (L.tag) text(x, L.tag, X0, H * .3, { w: 600, size: 4.2 * u, color: acc, maxW: W * .36 });
+  x.fillStyle = ink; x.globalAlpha = .85; x.fillRect(X0, H * .345, 7 * u, .55 * u); x.globalAlpha = 1;
+  const m = Object.assign({ y: .5, size: 15, maxW: .36 }, L.menu), sh = Object.assign({ y: .615, size: 6.2, maxW: .36 }, L.shop);
+  text(x, a.menu, X0, H * m.y, { w: 800, size: m.size * u, color: ink, maxW: W * m.maxW });
+  text(x, a.shop, X0, H * sh.y, { w: 600, size: sh.size * u, color: L.fg2 || '#5B5F58', maxW: W * sh.maxW });
+  if (a.mark) text(x, a.mark, X0, H * .9, { w: 500, size: 3.4 * u, color: '#8C8579', maxW: W * .3 });
 }
 /* 받은 그림을 통째로 쓰는 광고(글자가 그림에 들어 있다). 화면 높이에 맞추고 왼쪽(제목 쪽)을 붙여, 16:9보다 넓은 만큼은 오른쪽 끝만 잘린다.
    확대는 기준점(anchor: 그림 속 제목 쪽)을 중심으로 해서 제목이 화면 밖으로 밀려나지 않는다 */
@@ -125,7 +160,7 @@ function doctor(x, cx, by, h, a) {
 /* 웹 글꼴(Pretendard 동적 부분집합)은 글자 묶음별로 늦게 받아진다. 그리기 전에 쓰는 글자를 굵기별로 미리 받는다 */
 function fonts(a) {
   if (!document.fonts || !document.fonts.load) return Promise.resolve();
-  const s = [a.shop, a.menu, a.mark, a.note, a.name, a.role, a.addr].filter(Boolean).join('');
+  const s = [a.shop, a.menu, a.mark, a.note, a.name, a.role, a.addr, a.light && a.light.tag].filter(Boolean).join('');
   return Promise.all(['800', '600'].map(w => document.fonts.load(w + ' 40px "Pretendard Variable"', s))).catch(() => {});
 }
 HG.adStill = { draw, frame, fonts, len: LEN };
