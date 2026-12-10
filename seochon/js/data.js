@@ -257,9 +257,6 @@ HG.data = {
       { id: 'dogrun',  name: '광화문 강아지런과 생크림 빵', how: '우유통을 차고 한 바퀴 돌아 생크림 빵 먹기', ready: true }
     ]
   },
-  /* 오늘의 미션(town23.js): 한국 시간 날짜마다 칸마다 하나씩 세 개. 첫 칸은 들어오자마자 끝낼 수 있는 장소 찾기, 둘째 칸은 기존 체험 한 번, 셋째 칸은 동네 물건 찾기.
-     보상은 미션마다 reward냥, 같은 날 같은 미션은 엽전 장부 id('daily-날짜-미션')로 한 번만. need: 'realMap'이면 실측 지도에서만 고른다.
-     guide: 지갑의 '길 안내' 단추가 데려가는 곳(장소 id 또는 {x,z}) */
   /* 외국인용 장소 카드(한국어·영어). 주소·출구는 2026-12-08 공개 자료와 OpenStreetMap 대조(C:/hgtest/out/경복궁역_실측조사.md).
      walk: 실제 걷는 길 안내 상태. 'checking'이면 확정 안내로 보여 주지 않는다(지도 앱 길찾기를 권한다).
      game: 게임 속 이동이 실제 길과 다른 점. exp: 게임 안 체험(없으면 null) */
@@ -293,15 +290,33 @@ HG.data = {
     { id: 'test-market', shop: 'market', test: true, by: '한국이랑 (테스트)', benefit: '엽전 도시락 반찬 한 칸 더 (게임 속)', from: '2026-12-08', to: '2026-12-31',
       cond: '미리보기에서 흐름을 확인하는 쿠폰이에요. 실제 통인시장 가게에서는 쓸 수 없어요', how: '지도에서 통인시장 → 가게 카드 → 혜택 보기까지만 확인해요' }
   ],
-  daily: { reward: 30, slots: [
-    [ { id: 'find-palace',  kind: 'arrive', place: 'palace',  name: '경복궁 관람 입구 찾아가기', how: '지도에서 경복궁을 찾아 길 따라가기로 관람 입구까지 걸어가요', guide: 'palace' },
-      { id: 'find-station', kind: 'arrive', place: 'station', name: '경복궁역 찾아가기',         how: '지도나 광장 이정표에서 경복궁역을 골라 걸어가요',            guide: 'station' } ],
-    [ { id: 'snack', kind: 'bagBite',   name: '포장마차 간식 한입',      how: '광장 포장마차에서 붕어빵이나 군고구마를 사서 앉아 한입 먹어요',      guide: 'yamcart' },
-      { id: 'bike',  kind: 'bikeDone',  name: '따릉이 타고 다른 동네 가기', how: '하단 이동 → 따릉이 타기에서 갈 동네를 골라 20냥을 내고 타고 가요', guide: 'bikes' },
-      { id: 'lunch', kind: 'lunchBite', name: '통인시장 도시락 한입',    how: '통인시장에서 반찬 세 가지 도시락을 사서 공동 식탁에서 한입 먹어요', guide: 'market' } ],
-    [ { id: 'pouch-sejong', kind: 'pouch', pouch: 'sejong', name: '세종마을 복주머니 찾기', how: '경복궁역 모퉁이 세종마을 간판 뒤에 숨은 복주머니를 열어 봐요', guide: { x: -71.9, z: -.55 } },
-      { id: 'pouch-market', kind: 'pouch', pouch: 'market', name: '통인시장 복주머니 찾기', how: '통인시장 도시락 선반 귀퉁이에 숨은 복주머니를 열어 봐요',     guide: 'market' },
-      { id: 'real-sign', kind: 'realShop', need: 'realMap', name: '오래된 가게 간판 찾기', how: '토속촌 삼계탕·대오서점·영화루·효자베이커리 중 한 곳의 간판을 눌러 봐요', guide: 'tosok' } ] ] },
+  /* 오늘의 미션(town23.js · 2026-12-10 대표: "들어오면 오늘의 미션 3개를 무작위로, 다 하면 100냥"):
+     한국 시간 날짜마다 아래 pool에서 세 개를 뽑는다(사람마다 다르게 · 같은 날에는 그대로). 서로 다른 동네(area) 셋을 고르게 해 지도 구석구석을 걷게 한다.
+     셋을 모두 끝내면 reward냥 한 번(엽전 장부 id 'daily-날짜-all'). 미션 하나하나에는 냥이 없다.
+     kind: 기존 체험이 끝날 때 나는 신호(town23.js check). guide: 미션 창 '길 안내'가 데려가는 장소 id. need: 'realMap'이면 실측 지도에서만.
+     새 체험(반지 만들기 · 낮잠 · 즉석 사진 · 석조전 전시 · 문구 코너 노트)은 missionplay.js */
+  daily: { reward: 100, pick: 3, pool: [
+    { id: 'skate',    area: 'plaza',  kind: 'skate',    name: '광화문광장 스케이트 타기',          how: '스케이트장 데스크에서 스케이트를 신고 얼음 위를 10초 넘게 달려요',        guide: 'plaza', at: 'rentdesk' },
+    { id: 'dogrun',   area: 'plaza',  kind: 'stamp', stamp: 'dogrun', name: '러닝크루와 강아지 코스 · 생크림 바게트', how: '러닝크루 리더와 우유통을 들고 강아지 코스를 돈 뒤 생크림 바게트를 찍어 먹어요', guide: 'runcrew' },
+    { id: 'snack',    area: 'plaza',  kind: 'bagBite',  name: '포장마차 간식 한입',                 how: '광장 포장마차에서 붕어빵이나 군고구마를 사서 앉아 한입 먹어요',            guide: 'yamcart' },
+    { id: 'hike',     area: 'inwang', kind: 'stamp', stamp: 'hike', name: '인왕산 크루랑 정상 다녀오기', how: '등산크루 리더를 따라 정상 쉼터까지 갔다가 모임 장소로 돌아와요',     guide: 'hikecrew' },
+    { id: 'valley',   area: 'inwang', kind: 'arrive', place: 'valley', name: '수성동계곡 입구 찾아가기', how: '지도에서 수성동계곡을 골라 길 따라가기로 걸어가요',              guide: 'valley' },
+    { id: 'chicken',  area: 'market', kind: 'bagBite', shop: 'chicken', name: '통인시장 중앙전주반찬 닭강정 사 먹기', how: '중앙전주반찬 닭강정 진열대에서 포장해 앉아서 한입 먹어요', guide: 'market' },
+    { id: 'lunch',    area: 'market', kind: 'lunchBite', name: '통인시장 엽전 도시락 한입',         how: '반찬 세 가지를 담아 계산하고 공동 식탁에서 한입 먹어요',                   guide: 'market' },
+    { id: 'pouch-market', area: 'market', kind: 'pouch', pouch: 'market', name: '통인시장 복주머니 찾기', how: '통인시장 도시락 선반 귀퉁이에 숨은 복주머니를 열어 봐요',          guide: 'market' },
+    { id: 'camel',    area: 'seochon', kind: 'camelDone', name: '카멜커피에서 한 잔',              how: '효자로 카멜커피에서 주문하고 다 마셔요',                                  guide: 'camelcoffee' },
+    { id: 'real-sign', area: 'seochon', kind: 'realShop', need: 'realMap', name: '오래된 가게 들어가 보기', how: '토속촌 삼계탕 · 대오서점 · 영화루 · 효자베이커리 중 한 곳의 문을 눌러 들어가요', guide: 'tosok' },
+    { id: 'palace',   area: 'palace', kind: 'palaceTicket', name: '경복궁 관람권 받고 들어가기',   how: '광화문 안 매표소에서 관람권을 받아요(게임에서는 무료)',                    guide: 'palace' },
+    { id: 'palacewalk', area: 'palace', kind: 'spot', name: '경복궁 안내판 하나 읽기',             how: '경복궁 안 영제교 · 근정문 · 근정전 · 경회루 안내판 중 하나를 눌러요',        guide: 'palace' },
+    { id: 'pilsa',    area: 'east',   kind: 'pilsa',    name: '조계사에서 필사하고 목탁 두드리기',   how: '법당 마루에 앉아 책을 누르고 오늘의 한 문장을 끝까지 따라 쓰면 목탁이 울려요', guide: 'joyongsa' },
+    { id: 'ring',     area: 'east',   kind: 'ringMade', name: '서울공예박물관에서 반지 만들기',    how: '공예박물관 안 공방 탁자에서 재료와 무늬를 고르고 망치로 두드려 반지를 만들어요', guide: 'craft' },
+    { id: 'nap',      area: 'east',   kind: 'napDone',  name: '송현공원에서 낮잠 자고 오기',         how: '감고당길 옆 열린송현녹지광장 벤치에 앉아 낮잠을 자요(12초)',               guide: 'bukchon', at: 'seat:msn-nap' },
+    { id: 'photo',    area: 'south',  kind: 'photoDone', name: '덕수궁 돌담길 즉석 사진관에서 네 컷',  how: '돌담길 들머리 즉석 사진관에서 네 컷을 찍어요',                              guide: 'doldam', at: 'msn:photo' },
+    { id: 'exhibit',  area: 'south',  kind: 'exhibitDone', name: '덕수궁 석조전 전시 보고 오기',     how: '덕수궁 석조전 앞 전시 안내를 눌러 대한제국 이야기를 끝까지 봐요',           guide: 'deoksu', at: 'msn:exhibit' },
+    { id: 'book',     area: 'kyobo',  kind: 'bookRead', name: '교보문고에서 책 한 권 읽기',          how: '서가 이름표를 눌러 책을 고르고 끝까지 넘겨 읽어요',                        guide: 'kyobo' },
+    { id: 'notebook', area: 'kyobo',  kind: 'notebook', name: '교보문고 핫트랙스에서 노트 사기',      how: '교보문고 안 동쪽 핫트랙스 문구 매대에서 노트 한 권을 사요',                guide: 'kyobo' },
+    { id: 'bike',     area: 'ride',   kind: 'bikeDone', name: '따릉이 타기',                         how: '따릉이 대여소에서 빌려 타고 다녀와요',                                     guide: 'bikes' }
+  ] },
   /* 크루 코스: 리더를 눌러 합류 → 경유지를 순서대로 지나며 구간 도장 → 끝. 건너뛰면 찍히지 않는다. 중간에 떠나도 마지막 도장부터 잇는다.
      지금은 게임이 움직이는 크루(NPC)와 간다. 실제 친구와 같은 크루로 가는 것은 실시간 연결 뒤에 붙인다 */
   courses: {

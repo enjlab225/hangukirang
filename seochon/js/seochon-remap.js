@@ -174,7 +174,7 @@ d.guide = [[-2.6, 36], [-2.6, 12], [-3, 6.5], [-10, 3.8], [-40, 3.5]];   // 발�
 /* 밤길 빛: 실측 큰길(자하문로 · 필운대로 · 사직로 · 골목 이름 있는 길) 선분마다 10칸 간격 */
 d.nightPath = (d.nightPath || []).filter(a => !HG.cullOld(a[0], a[1]));
 segs.forEach(s => { if (s.kind > 2) return; const L = Math.hypot(s.bx - s.ax, s.bz - s.az); for (let t = 5; t < L; t += 10) d.nightPath.push([s.ax + (s.bx - s.ax) * t / L, s.az + (s.bz - s.az) * t / L, s.kind === 0 ? 2.6 : 2.0]); });
-if (d.daily && d.daily.slots) d.daily.slots.forEach(sl => sl.forEach(m => { if (m.guide && typeof m.guide === 'object' && OLD(m.guide.x, m.guide.z)) m.guide = 'station'; }));
+if (d.daily && d.daily.pool) d.daily.pool.forEach(m => { if (m.guide && typeof m.guide === 'object' && OLD(m.guide.x, m.guide.z)) m.guide = 'station'; });
 
 /* ---------- 10. 이정표: 꼭 필요한 곳만, 걷는 길 한가운데가 아니라 길가(가장자리 안쪽 .5)에 ---------- */
 {
