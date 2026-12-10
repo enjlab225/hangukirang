@@ -98,6 +98,34 @@ for wid, (refs, tg) in ways.items():
     hanok = tg.get('building') in ('house', 'detached', 'hanok', 'yes') and a < 9 and lv <= 1
     blds.append([[round(v, 2) for p in pts for v in p], round(lv, 1), 1 if hanok else 0])
 
+# 2026-12-10: 길이 건물을 뚫지 않게 — 길 폭(hw)을 옆 건물 벽까지 줄인다. 가운데 선이 건물 안을 지나면(지도 자료끼리 어긋난 곳) 그 건물을 뺀다
+def pdist(x, z, poly):
+    ins = False; best = 1e9; n = len(poly)
+    for i in range(n):
+        ax, az = poly[i]; bx, bz = poly[(i + 1) % n]
+        if (az > z) != (bz > z) and x < ax + (z - az) * (bx - ax) / (bz - az): ins = not ins
+        dx, dz = bx - ax, bz - az; L = dx * dx + dz * dz; t = 0 if L == 0 else max(0, min(1, ((x - ax) * dx + (z - az) * dz) / L))
+        best = min(best, math.hypot(ax + dx * t - x, az + dz * t - z))
+    return 0 if ins else best
+BP = []
+for b in blds:
+    f = b[0]; poly = [(f[i], f[i + 1]) for i in range(0, len(f), 2)]
+    xs = [q[0] for q in poly]; zs = [q[1] for q in poly]; BP.append((poly, min(xs), max(xs), min(zs), max(zs)))
+drop = set(); shrunk = 0
+for sg in segs:
+    ax, az, bx, bz, hw = sg[0], sg[1], sg[2], sg[3], sg[4]
+    if sg[6] in (nid('효자로'), nid('경복궁 돌담길')): continue
+    L = math.hypot(bx - ax, bz - az); n = max(1, int(L / .4)); m = hw
+    for bi, (poly, x1, x2, z1, z2) in enumerate(BP):
+        if bi in drop or max(ax, bx) < x1 - hw or min(ax, bx) > x2 + hw or max(az, bz) < z1 - hw or min(az, bz) > z2 + hw: continue
+        for k in range(n + 1):
+            t = k / n; d = pdist(ax + (bx - ax) * t, az + (bz - az) * t, poly)
+            if d < .15: drop.add(bi); break
+            if d - .05 < m: m = d - .05
+    if m < hw - 1e-3: sg[4] = round(max(.35, m), 2); shrunk += 1
+blds = [b for i, b in enumerate(blds) if i not in drop]
+print('shrunk', shrunk, 'dropped blds', len(drop))
+
 pois = []
 for n, (lo, la, tg) in nodes.items():
     x, z = P(lo, la)

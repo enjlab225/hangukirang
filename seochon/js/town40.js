@@ -12,6 +12,7 @@ const THREE = G.THREE, D = G.D, W = G.W, C = W.C, SR = HG.seochonReal;
 if (!SR || !HG.cullOld) return;
 const OUT = new THREE.Group(); OUT.userData.keep = true; G.outG.add(OUT);
 const KEEP = HG.seochonKeep || [];
+const CUT = { p: { value: new THREE.Vector3(0, -999, 0) }, c: { value: new THREE.Vector3(0, -999, 0) } };
 const inKeep = (x, z, m) => KEEP.some(k => x >= k.x1 - (m || 0) && x <= k.x2 + (m || 0) && z >= k.z1 - (m || 0) && z <= k.z2 + (m || 0));
 const mk = D.walk.find(r => r.id === 'market'), ct = D.walk.find(r => r.id === 'court');
 const inMarketBox = (x, z) => [mk, ct].some(r => r && x >= r.x1 - 1 && x <= r.x2 + 1 && z >= r.z1 - 4 && z <= r.z2 + 4);
@@ -77,7 +78,16 @@ SR.blds.forEach(b => {
   nB++;
 });
 { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(BP, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(BN, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(BC, 3)); g.computeBoundingSphere();
-  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); m.matrixAutoUpdate = false; m.userData.keep = true; OUT.add(m); }
+  /* 좁은 골목에서 카메라와 내 사이를 가리는 건물 면은 잘라 보인다(건물을 뚫고 가지는 않는다. 보이기만) */
+  const bm = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  bm.onBeforeCompile = sh => {
+    sh.uniforms.hgCutP = CUT.p; sh.uniforms.hgCutC = CUT.c;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCutW;').replace('#include <project_vertex>', '#include <project_vertex>\nvCutW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCutW; uniform vec3 hgCutP; uniform vec3 hgCutC;')
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n{ vec3 d = hgCutP - hgCutC; float t = clamp(dot(vCutW - hgCutC, d) / max(dot(d, d), 1e-4), 0., 1.); if (t < .97 && length(vCutW - (hgCutC + d * t)) < mix(.6, 1.7, t)) discard; }');
+  };
+  const m = new THREE.Mesh(g, bm); m.matrixAutoUpdate = false; m.userData.keep = true; OUT.add(m); }
+G.hooks.update.push(() => { if (G.indoor()) { CUT.p.value.set(0, -999, 0); CUT.c.value.set(0, -999, 0); return; } const c = G.camera.position; CUT.c.value.copy(c); CUT.p.value.set(G.P.x, G.groundY(G.P.x, G.P.z) + .9, G.P.z); });
 
 /* ---------- 경복궁 서쪽 돌담(효자로 동쪽) ---------- */
 W.setOff(1e-7, 0);   // 새로 짓는 것은 예전 자리 지우기(cullOld)에 걸리지 않게(아주 작은 밀기 = '옮겨 짓는 묶음' 표시)
