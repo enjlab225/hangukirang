@@ -345,5 +345,39 @@ HG.town.parts.push(function (G) {
         G.hint(I.name + ' · ' + L.text + (all > 1 ? (k >= all && first ? ' · 다 둘러봤어요!' : ' (' + k + '/' + all + ')') : ''), 6200); } }));
   });
 });
+/* ================= 문 단추: 문 가까이 오면(실내 · 서점 · 앞마당 안이면 늘) 화면 오른쪽 아래에 '들어가기 · 나가기' 단추 =================
+   2026-12-10 대표: 교보문고 드나들기가 잘 안 된다 → 화면이 늘 북쪽을 봐서, 동 · 서 · 남쪽을 보는 문은 화면 가장자리나 카메라 뒤에 있어 누르기 어려웠다.
+   문 자리(이름표)를 찾지 않아도 단추 하나로 걸어가 드나든다. 문 물건(things)의 act를 그대로 부르므로 문마다 하던 일(관람권 확인 등)은 같다 */
+HG.town.parts.push(function (G, api) {
+  const P = G.P, things = G.things || [];
+  const DOOR = /^(shopdoor:|shopexit:|kb:in$|kb:out$|door:|fc:out$|fc:heungrye$|nightexit$)/;
+  const st = document.createElement('style');
+  st.textContent = '#doorBtn{position:fixed;right:10px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:6;min-height:48px;max-width:62vw;padding:0 16px;border-radius:999px;' +
+    'background:rgba(24,20,16,.78);color:#fff6e0;border:1px solid rgba(255,246,224,.5);font:600 15px/1.2 var(--f-display,sans-serif);display:flex;align-items:center;gap:6px;box-shadow:0 2px 8px rgba(0,0,0,.25)}' +
+    '#doorBtn[hidden]{display:none}#doorBtn i{font-style:normal;font-size:18px}';
+  document.head.appendChild(st);
+  const bt = document.createElement('button'); bt.id = 'doorBtn'; bt.type = 'button'; bt.hidden = true; document.body.appendChild(bt);
+  let cur = null, tick = 0;
+  const name = t => { const L = String(t.label || ''); if (/^shopexit:|kb:out|fc:out|nightexit|palace-out/.test(t.id)) return '밖으로 나가기'; return L.replace(/^문 · /, '').replace(/( · | )들어가기$/, '') + ' 들어가기'; };
+  bt.addEventListener('click', e => { e.preventDefault(); if (cur && cur.enabled()) G.activate(cur); });
+  const pick = () => {
+    if (P.mode === 'warp' || P.mode === 'sit' || P.mode === 'sitIn' || (G.sheetOpen && G.sheetOpen())) return null;
+    const room = G.indoor ? G.indoor() : null;
+    if (room) return things.find(t => t.id === 'shopexit:' + room) || null;
+    if (api.kyobo && api.kyobo.on && api.kyobo.inKB && api.kyobo.inKB()) return things.find(t => t.id === 'kb:out') || null;
+    let best = null, bd = 6;
+    things.forEach(t => { if (t.culled || t.room || !DOOR.test(t.id) || /^shopexit:/.test(t.id) || !t.enabled()) return;
+      const d = Math.min(Math.hypot(P.x - t.ax, P.z - t.az), Math.hypot(P.x - t.x, P.z - t.z)); if (d < bd) { bd = d; best = t; } });
+    if (!best && api.forecourt && api.forecourt.on && api.forecourt.inFC(P.x, P.z)) best = things.find(t => t.id === 'fc:out') || null;
+    return best;
+  };
+  G.hooks.update.push(() => {
+    if (++tick % 6) return;
+    const t = pick();
+    if (t !== cur) { cur = t; if (t) { bt.textContent = ''; const ic = document.createElement('i'); ic.textContent = '🚪'; ic.setAttribute('aria-hidden', 'true'); bt.appendChild(ic); bt.appendChild(document.createTextNode(name(t))); bt.setAttribute('aria-label', t.aria || name(t)); } }
+    bt.hidden = !t;
+  });
+  api.doorBtn = { cur: () => cur, el: bt };
+});
 HG.shopsIn = { ids: made };
 })();
