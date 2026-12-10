@@ -184,7 +184,41 @@ HG.data = {
     { id: 'mb1', kind: 'bench', own: true, ns: true, inner: true, label: '시장 나무 의자', x: -94.25, z: -47.42, h: 0, ax: -94.25, az: -46.45 },
     { id: 'peak1', kind: 'bench', custom: true, label: '전망 의자', x: -215.3, z: -85.2, h: Math.PI / 2, ax: -216.3, az: -85.2 },
     { id: 'peak2', kind: 'bench', custom: true, label: '전망 의자', x: -215.3, z: -86.9, h: Math.PI / 2, ax: -216.3, az: -86.9 }
+,
+    /* 경복궁 안 벤치(town25.js가 그린다). 물가 벤치는 물을, 마당 벤치는 마당 가운데를 본다 */
+    { id: 'pb1', kind: 'bench', custom: true, palace: true, label: '연못가 벤치', x: -19.85, z: -88,    h: -Math.PI / 2, ax: -20.8, az: -88 },
+    { id: 'pb2', kind: 'bench', custom: true, palace: true, label: '연못가 벤치', x: -19.85, z: -132,   h: -Math.PI / 2, ax: -20.8, az: -132 },
+    { id: 'pb3', kind: 'bench', custom: true, palace: true, ns: true, label: '향원정 앞 벤치', x: -8, z: -155.85, h: Math.PI, ax: -8, az: -156.8 },
+    { id: 'pb4', kind: 'bench', custom: true, palace: true, ns: true, label: '향원정 앞 벤치', x: 5,  z: -155.85, h: Math.PI, ax: 5,  az: -156.8 },
+    { id: 'pb5', kind: 'bench', custom: true, palace: true, label: '마당 벤치', x: -15.75, z: -58,  h: Math.PI / 2,  ax: -14.8, az: -58 },
+    { id: 'pb6', kind: 'bench', custom: true, palace: true, label: '마당 벤치', x: 15.75,  z: -66,  h: -Math.PI / 2, ax: 14.8,  az: -66 },
+    { id: 'pb7', kind: 'bench', custom: true, palace: true, label: '앞마당 벤치', x: -11.75, z: -29, h: Math.PI / 2,  ax: -10.8, az: -29 },
+    { id: 'pb8', kind: 'bench', custom: true, palace: true, ns: true, label: '경회루 앞 벤치', x: -44, z: -70.25, h: Math.PI, ax: -44, az: -69.3 }
   ],
+  /* 지하철 출구(town26.js): 계단 입구·덮개·번호판. dir은 계단을 올라와 바라보는 쪽. 3호선은 주황 */
+  subwayExits: [   // 보도 폭에 맞춘 작은 출구(안쪽 폭 1.7칸). 큰길 보도는 걷는 구역 끝이라 지나갈 자리가 남는다
+    { station: '경복궁역', no: 2, line: 3, x: -69.3, z: -11,  dir: 'N', sub: '통인시장 · 세종마을 음식문화거리' },
+    { station: '경복궁역', no: 3, line: 3, x: -58.6, z: .05,  dir: 'W', sub: '다이소 · 통의동 · 대림미술관' },
+    { station: '경복궁역', no: 4, line: 3, x: -46.5, z: .05,  dir: 'W', sub: '정부서울청사 별관' },
+    { station: '경복궁역', no: 6, line: 3, x: -46,   z: 6.95, dir: 'W', sub: '정부서울청사' },
+    { station: '경복궁역', no: 7, line: 3, x: -74,   z: 7.25, dir: 'E', sub: '세종마을 음식문화거리' },
+    { station: '안국역',   no: 1, line: 3, x: 84.7,  z: -3.4, dir: 'W', sub: '서울공예박물관' },
+    { station: '안국역',   no: 2, line: 3, x: 93.6,  z: -3.4, dir: 'W', sub: '북촌로 · 헌법재판소' },
+    { station: '안국역',   no: 6, line: 3, x: 84.4,  z: 10.2, dir: 'W', sub: '조계사' }
+  ],
+  /* 경복궁 안 숨은 물건 찾기: 10개를 모두 찾으면 한 번만 100냥(town25.js). x·z는 물건 자리, ax·az는 서서 줍는 자리 */
+  palaceHunt: { reward: 100, items: [
+    { id: 'gat',      name: '갓',          where: '금천 앞마당',       x: 11.5,  z: -31.5, y: 0,   ax: 10.7,  az: -31.2, desc: '조선 시대 어른 남자가 쓰던 검은 모자예요. 말총이나 대나무를 가늘게 엮어 만들어요' },
+    { id: 'norigae',  name: '노리개',      where: '근정문 앞',         x: -11.6, z: -39,   y: 0,   ax: -10.8, az: -39,   desc: '한복 저고리 고름이나 치마허리에 다는 장신구예요. 매듭과 술이 달려 있어요' },
+    { id: 'binyeo',   name: '비녀',        where: '근정전 마당',       x: -7.5,  z: -63.3, y: 0,   ax: -7.5,  az: -62.4, desc: '쪽진 머리를 고정하는 긴 장신구예요. 끝에 꽃이나 용 모양을 새기기도 해요' },
+    { id: 'beoseon',  name: '버선',        where: '근정전 마당',       x: 14.8,  z: -73.4, y: 0,   ax: 14,    az: -72.8, desc: '한복을 입을 때 신는 천 양말이에요. 앞코가 버선코처럼 살짝 올라가 있어요' },
+    { id: 'dadeumi',  name: '다듬이 방망이', where: '서쪽 행각 문',    x: -29.5, z: -67.6, y: 0,   ax: -29,   az: -66.6, desc: '빨래한 옷감을 다듬잇돌에 올려 두드려 펴는 나무 방망이예요. 똑딱똑딱 소리가 났어요' },
+    { id: 'buchae',   name: '부채',        where: '경회루 연못가',     x: -49.4, z: -61.2, y: 0,   ax: -48.6, az: -61.8, desc: '대나무 살에 한지를 붙인 부채예요. 태극 무늬 둥근 부채는 태극선이라고 해요' },
+    { id: 'jangseung', name: '장승',       where: '경회루 동쪽 물가길', x: -18.0, z: -107, y: 0,   ax: -19.9, az: -107,  desc: '마을 어귀에 세워 마을을 지키던 나무 기둥이에요. 천하대장군·지하여장군이라고 써요' },
+    { id: 'hahoe',    name: '하회탈',      where: '경회루 동쪽 물가길', x: -23.05, z: -143, y: .12, ax: -22.3, az: -143,  desc: '안동 하회마을 탈놀이에 쓰는 나무 탈이에요. 웃는 양반탈이 가장 잘 알려져 있어요' },
+    { id: 'yeon',     name: '방패연',      where: '향원정 연못가',     x: -13.5, z: -162.4, y: 1.5, ax: -13.5, az: -160.2, desc: '가운데 둥근 구멍이 뚫린 네모난 연이에요. 바람이 구멍으로 빠져 잘 날아요' },
+    { id: 'mapae',    name: '마패',        where: '향원정 동쪽 물가',   x: 13.6,  z: -185.4, y: .1, ax: 12.4,  az: -184.8, desc: '암행어사가 지니던 둥근 구리패예요. 새겨진 말의 수만큼 역에서 말을 빌릴 수 있었어요' }
+  ] },
   npcSeat: { x: -137.1, z: 3.5, h: Math.PI / 2 },
 
   /* 협업 가게 설정: 정식 협업이 되면 여기 간판 이름과 메뉴만 바꾸면 된다(가격은 기획 초안) */
@@ -254,7 +288,7 @@ HG.data = {
     [ { id: 'find-palace',  kind: 'arrive', place: 'palace',  name: '경복궁 관람 입구 찾아가기', how: '지도에서 경복궁을 찾아 길 따라가기로 관람 입구까지 걸어가요', guide: 'palace' },
       { id: 'find-station', kind: 'arrive', place: 'station', name: '경복궁역 찾아가기',         how: '지도나 광장 이정표에서 경복궁역을 골라 걸어가요',            guide: 'station' } ],
     [ { id: 'snack', kind: 'bagBite',   name: '포장마차 간식 한입',      how: '광장 포장마차에서 붕어빵이나 군고구마를 사서 앉아 한입 먹어요',      guide: 'yamcart' },
-      { id: 'bike',  kind: 'bikeDone',  name: '따릉이로 광화문 두 바퀴', how: '하단 이동 → 따릉이 타기. 거치대에서 빌려 두 바퀴를 다 돌아요',      guide: 'bikes' },
+      { id: 'bike',  kind: 'bikeDone',  name: '따릉이 타고 다른 동네 가기', how: '하단 이동 → 따릉이 타기에서 갈 동네를 골라 20냥을 내고 타고 가요', guide: 'bikes' },
       { id: 'lunch', kind: 'lunchBite', name: '통인시장 도시락 한입',    how: '통인시장에서 반찬 세 가지 도시락을 사서 공동 식탁에서 한입 먹어요', guide: 'market' } ],
     [ { id: 'pouch-sejong', kind: 'pouch', pouch: 'sejong', name: '세종마을 복주머니 찾기', how: '경복궁역 모퉁이 세종마을 간판 뒤에 숨은 복주머니를 열어 봐요', guide: { x: -71.9, z: -.55 } },
       { id: 'pouch-market', kind: 'pouch', pouch: 'market', name: '통인시장 복주머니 찾기', how: '통인시장 도시락 선반 귀퉁이에 숨은 복주머니를 열어 봐요',     guide: 'market' },
@@ -325,6 +359,9 @@ HG.data = {
   /* 따릉따릉: 광장 가장자리를 지나는 초록 공공자전거(풍경 + 대여: 10냥에 두 바퀴). 게임 속 이름이고 실제 공공자전거가 아니다.
      길은 광장 서쪽·남쪽 가장자리만 쓴다: 광화문 정면, 궁 입구, 서촌 쪽(사직로) 길목은 비운다 */
   /* 대여: 값, 바퀴 수, 속도, 한 바퀴 길(광장 서쪽 길 → 북쪽 → 가운데 길 → 남쪽), 타고 내리는 자리(거치대 남쪽 앞) */
+  /* 따릉이로 이동(하단 이동 → 따릉이 타기): 걷다가 힘들면 지금 자리에서 동네를 골라 20냥에 20초씩 타고 간다. 20초 안에 못 닿으면 그 자리에서 멈추고
+     20냥 더 내고 계속 타거나 내려서 걷는다. speed 7이면 20초에 약 140(광화문 → 통인시장 한 번, 광화문 → 수성동계곡 두 번) */
+  bikeTravel: { price: 20, sec: 20, speed: 7, dests: ['plaza', 'palace', 'station', 'food', 'market', 'daeo', 'valley', 'anguk', 'bukchon'] },
   bikes: { name: '따릉이', rack: { x: -8.0, z: 47.4 },
     rental: { price: 10, laps: 2, speed: 3.4, home: { x: -7.6, z: 48.8 }, loop: [ { x: -6.2, z: 48.8 }, { x: -6.2, z: 46.2 }, { x: -7.2, z: 44.4 }, { x: -7.2, z: 13.8 }, { x: -3.6, z: 13.8 }, { x: -3.6, z: 48.8 }, { x: -6.2, z: 48.8 } ] },
     riders: [
@@ -352,7 +389,7 @@ HG.data = {
     { id: 'jogye',     realMap: true, x: 76.25, z: 18.4,  face: 'N', to: ['plaza', 'anguk', 'bukchon'],   arrow: ['↓', '↓', '↓'] }
   ],
   /* 지금 미리보기가 어느 판인지 지갑 맨 아래에 적는다 */
-  build: '2026-12-08 17:42 운영 반영: 오늘의 미션 · 장소 카드 · 경복궁역 이정표 · 전광판 네 장',
+  build: '2026-12-09 18:51 로컬: 실제 가게 두 곳(카멜커피 서촌점 · 살로몬 트레일런 서울) 실제 자리 · 게임 속 체험',
   /* 간판만 있는 가게(준비 중). 이용 가능으로 바꾸려면 입장부터 퇴장까지 직접 확인한 뒤에만 */
   soonShops: ['서촌탕', '편의점24', '삶의네칸'],
   /* 한국이랑 야간 산책(경복궁 안, 게임 속 연출. 실제 행사 일정이 아니다): 흥례문·영제교 → 근정전 마당 → 서쪽 행각 → 경회루 연못가 → 출구 */
@@ -430,7 +467,10 @@ HG.data = {
     samgye: { collab: false, signName: '삼계촌',                                    // 가상의 삼계탕집. 값은 임시(prices에서 바꾼다)
       menu: [ { id: 'samgyetang', name: '삼계탕', price: 150, dish: 'samgyetang', bites: 4 } ] },
     hanbok: { collab: false, signName: '오늘도 한복' },                             // 가상의 한복 대여점. 규칙은 placeRules.wear, 한복은 hanbokShop
-    bakery: { collab: false, signName: '효녀빵집' },                                // 가상의 동네 빵집. 빵은 bakeryBreads, 값은 prices(임시값)
+    bakery: { collab: false, signName: '효녀빵집' },
+    /* 2026-12-09 실제 가게 두 곳: 이름 · 주소만 실제(공식 누리집 확인). 협업 · 제휴 아님. 게임 속 가상 가게(카라멜커피 · 살로만)와 따로 둔다 */
+    camelcoffee: { collab: false, real: true, signName: '카멜커피 서촌점' },
+    salomontr:   { collab: false, real: true, signName: '살로몬 트레일런 서울' },                                // 가상의 동네 빵집. 빵은 bakeryBreads, 값은 prices(임시값)
     bath: { collab: false, signName: '서촌탕', oldNames: ['서촌 온탕', '온탕'] },   // 80년대 동네 목욕탕. 이전 기획 이름 ‘서촌 온탕’
     maru: { collab: false, signName: '서촌 마루' },                               // 가상의 한옥 한 채
     joyongsa: { collab: false, signName: '조용사' }                               // 가상의 작은 절(실제 사찰이 아니다)
@@ -491,6 +531,29 @@ HG.data = {
       ],
       board: { x: -0.4, z: -5.95, ax: -0.2, az: -5.0 },
       staff: { home: { x: 1.75, z: -4.6, h: Math.PI / 2 }, kitchen: { x: 1.75, z: -5.35 }, aisle: { x: 0.15, z: -4.95 }, cookSec: 1.4, speed: 1.5, serveLine: '나왔습니다', top: 0x3f5a4a, apron: 0xc98a3a }
+    },
+    /* 실제 가게 두 곳의 게임 속 실내(shops33.js가 꾸미고 town33.js가 체험을 맡는다). 길 쪽 문은 효자로 · 자하문로10길(실측 지도 판) */
+    camelcoffee: {
+      partner: 'camelcoffee', palette: 'camel', noSide: true, selfServe: true,
+      origin: { x: -69, z: 1020 },
+      street: { x: -64.55, z: -110.4, ax: -63.1, az: -110.4, ah: -Math.PI / 2, exitH: Math.PI / 2 },   // 효자로 서쪽 면의 문(영추문 맞은편)
+      size: { w: 7.2, d: 7 }, doorX: -2.4,
+      walk: [ { x1: -2.1, x2: 2.85, z1: -4.85, z2: -0.35 }, { x1: -2.85, x2: -1.95, z1: -0.95, z2: -0.35 } ],   // 둘째: 문 안쪽 디딤(창가 바 앞)
+      seats: [
+        { id: 'w1', kind: 'cafe', label: '창가 자리', x: -2.45, z: -2.5, h: -Math.PI / 2, ax: -1.8 },
+        { id: 'w2', kind: 'cafe', label: '창가 자리', x: -2.45, z: -4.2, h: -Math.PI / 2, ax: -1.8 }
+      ],
+      counter: { x: 1.9, z: -5.75, ax: 1.9, az: -4.6 }, barista: { x: 1.9, z: -6.45, h: 0 }
+    },
+    salomontr: {
+      partner: 'salomontr', palette: 'trail', noSide: true, selfServe: true,
+      origin: { x: -75, z: 1080 },
+      street: { x: -75.3, z: -124.45, ax: -75.3, az: -125.5, ah: 0, exitH: Math.PI },   // 자하문로10길 남쪽 면의 문
+      size: { w: 7.6, d: 9 }, doorX: -2.6,
+      walk: [ { x1: -3.25, x2: 3.25, z1: -7.75, z2: -0.35 } ],
+      seats: [],
+      shelf: [ { x: -2.55, z: -8.45 }, { x: -0.85, z: -8.45 }, { x: 0.85, z: -8.45 }, { x: 2.55, z: -8.45 } ], clerk: { x: -3.0, z: -6.2, h: Math.PI / 2 },
+      trail: [ { x: 2.3, z: -1.4, ground: 'wood' }, { x: 2.3, z: -3.2, ground: 'wood' }, { x: 2.55, z: -4.9, ground: 'soil' }, { x: 2.2, z: -6.6, ground: 'stone' }, { x: 0.3, z: -6.9, ground: 'stone' } ]
     },
     /* 오늘도 한복: 거울·옷걸이·계산대(반납 데스크). 앉는 자리와 차림표가 없다(selfServe). 입어 보기·빌리기·사기는 town18.js */
     hanbok: {
@@ -596,7 +659,7 @@ HG.data = {
     exteriorOnly: ['gallery', 'joyongsa'],
     marketHide: ['mandu', 'gangjeong'],
     rename: { gallery: '대림미술관', joyongsa: '조계사' },
-    jogyesa: { gate: { x: 70.7, z: 20 }, old: { x: -49.8, z: 17.45 }, lane: 2.2 },   // 일주문은 우정국로 서쪽 보도에서 몇 걸음 들어간 자리(골목 모형을 짧게 줄인다)
+    jogyesa: { gate: { x: 71.9, z: 20 }, old: { x: -49.8, z: 17.45 }, lane: .7 },   // 일주문은 우정국로 서쪽 보도에 바로 붙어 있다(OSM: 일주문과 대로 사이에 골목 없음). 2026-12-08 골목 깊이 2.2 → 0.7
     /* 율곡로 동쪽(2026-12-08 OpenStreetMap 대조). 실제 동서 위치를 게임 율곡로에 옮겼다: 동십자각(실제 x 27) → 게임 48.6, 안국역 사거리(실제 96.8) → 게임 98, 사이는 같은 비율(0.708).
        남북은 곧게 편 게임 율곡로를 기준으로 같은 비율로 줄였다. 이번 범위는 두 길뿐: 안국동사거리에서 북쪽 감고당길(열린송현녹지광장 옆)과 남쪽 우정국로(조계사 일주문 앞).
        강아지런의 가상 골목(삼청로 → 삼청동 → 북촌 한 바퀴)은 실제 길과 달라서 이 미리보기에서는 뺐다 */
@@ -632,7 +695,64 @@ HG.data = {
       { no: 301, name: '경복궁역 7번출구 앞', x: -79, z: 7.4, h: 0 },
       { no: 4721, name: '통인시장 정자', x: -118.3, z: -47.5, h: Math.PI / 2 },
       { no: 3407, name: '안국동사거리(신)', x: 89.2, z: 7.4, h: 0 }
-    ]
+    ],
+    /* 2026-12-08 밤: 막혀 있던 길 끝을 실제 지도(OpenStreetMap)처럼 잇는다(town27.js가 짓는다).
+       궁 안이 1칸 약 4.5m라서 새 길도 그 비율에 맞췄다: 청와대로(효자동삼거리 → 팔판동삼거리) 실제 약 513m → 114칸,
+       효자로(자하문로4길 → 효자동삼거리) 약 680m → 약 150칸, 감고당길(안국동사거리 → 정독도서관) 약 450m → 약 110칸.
+       경회루 연못 서쪽이 자하문로 가까이까지 와 있어서, 효자로는 궁 서남쪽 모퉁이(창성동 골목)에서 한 번 꺾인다(실제는 곧은 길) */
+    links: {
+      jahaN: -60,          // 자하문로 북쪽 끝: 창성동 골목까지
+      gmgN: -110,          // 감고당길 북쪽 끝: 정독도서관 앞까지
+      shift: { dx: -24, x: -150.5, z1: -100, z2: -40 },   // 수성동계곡·인왕산 묶음을 서쪽으로(옥인길이 실제 비율만큼 길어진다: 약 430m → 64칸)
+      walk: [
+        { id: 'cs',   name: '창성동 골목 · 효자로 길목', x1: -70.4, x2: -47.9, z1: -60, z2: -56, f: -1 },
+        { id: 'hyS',  name: '효자로 · 경복궁 서쪽 담', x1: -51.6, x2: -47.9, z1: -60, z2: -.8, f: 0 },
+        { id: 'hyN',  name: '효자로 · 경복궁 서쪽 담', x1: -63.6, x2: -59.7, z1: -199, z2: -56, f: 0 },
+        { id: 'zh10', name: '자하문로10길', x1: -80.4, x2: -63.4, z1: -126.7, z2: -124.3, f: -1 },   // 2026-12-09 OSM way 221435152: 효자로에서 서쪽으로. 살로몬 트레일런 서울(통의동 4)이 골목 남쪽(게임은 앞 17칸만)
+        { id: 'cwr',  name: '청와대로', x1: -63.6, x2: 54.2, z1: -200, z2: -195.6, f: -1 },
+        { id: 'fnt',  name: '청와대 앞 분수대 광장', x1: -80, x2: -63.4, z1: -207, z2: -195.8, f: 0 },
+        { id: 'cwf',  name: '청와대 정문 앞', x1: -20, x2: 0, z1: -207, z2: -199.8, f: 0 },
+        { id: 'scr',  name: '삼청로 · 경복궁 동쪽 담', x1: 50.2, x2: 54.2, z1: -200, z2: -.8, f: 0 },
+        { id: 'bc5a', name: '북촌로5가길 · 정독도서관 가는 길', x1: 50.2, x2: 76.6, z1: -110, z2: -106, f: -1 },
+        { id: 'bc5b', name: '북촌로5길 · 정독도서관 앞', x1: 72.8, x2: 110, z1: -110, z2: -106, f: -1 },
+        { id: 'bkr',  name: '북촌로', x1: 95.6, x2: 100.4, z1: -110, z2: -.8, f: 0 },
+        { id: 'gyd',  name: '계동길 · 북촌문화센터', x1: 100.2, x2: 124, z1: -66, z2: -62, f: -1 },
+        { id: 'hok',  name: '북촌 한옥길(가회동)', x1: 104, x2: 108, z1: -134, z2: -106, f: 0 },
+        { id: 'ybs',  name: '윤보선길 · 헌법재판소 옆', x1: 86.8, x2: 90.0, z1: -107, z2: -0.8, f: 0 },   // 2026-12-09 OSM way 181438164: 안국역 1번 출구 옆 율곡로 → 북쪽 북촌로5길(실제는 북북서로 약 17° 기울고 끝에서 동쪽으로 꺾인다)
+        { id: 'cbd',  name: '체부동 골목', x1: -105.2, x2: -102.8, z1: -40.2, z2: -.8, f: 0 },
+        { id: 'og1',  name: '옥인1길 · 박노수미술관', x1: -160, x2: -129.8, z1: -75.6, z2: -71.6, f: 1 },
+        { id: 'og1n', name: '옥인1길', x1: -160, x2: -156, z1: -75.6, z2: -60.8, f: 2 }
+      ],
+      /* 실제 장소(겉모습만, 안에는 못 들어간다). face: 정면이 보는 쪽 */
+      sites: [
+        { id: 'boan',    name: '보안여관', note: '옛 여관 건물 · 지금은 전시 공간', x: -67.0, z: -120, w: 5.4, d: 6, h: 4.2, face: 'E', style: 'old' },   // 2026-12-09 OSM: 영추문 맞은편은 카멜커피 서촌점, 보안여관은 그 북쪽 약 36m
+        { id: 'sarang',  name: '청와대 사랑채', x: -71.8, z: -176, w: 11, d: 12, h: 5.5, face: 'E', style: 'hall' },
+        { id: 'leesang', name: '이상의 집', note: '시인 이상이 어린 시절을 보낸 집터', x: -99.8, z: -16.5, w: 4.6, d: 5, h: 2.6, face: 'W', style: 'hanok' },
+        { id: 'hong',    name: '체부동 홍종문 가옥', x: -99.8, z: -29, w: 5, d: 6, h: 2.6, face: 'W', style: 'hanok' },
+        { id: 'parkns',  name: '박노수미술관', note: '옥인1길 34 · 1930년대 문화주택', x: -146, z: -80.6, w: 7, d: 7, h: 5.2, face: 'S', style: 'villa' },
+        { id: 'sangchon', name: '상촌재', note: '서촌 한옥 문화공간', x: -131.5, z: -78.4, w: 9.6, d: 5.4, h: 2.6, face: 'S', style: 'hanok', keep: true },
+        { id: 'mmca',    name: '국립현대미술관 서울관', x: 63, z: -66, w: 14, d: 18, h: 5.6, face: 'W', style: 'modern' },
+        { id: 'jeongdok', name: '정독도서관', x: 75, z: -121, w: 22, d: 10, h: 7, face: 'S', style: 'library' },
+        { id: 'bcc',     name: '북촌문화센터', note: '계동길 37 · 한옥', x: 113, z: -71.6, w: 9, d: 6.4, h: 2.4, face: 'S', style: 'hanok' },
+        /* 윤보선길 양옆(town32.js가 겉모습을 짓는다). 서쪽 덕성여고, 동쪽 헌법재판소(뒤편) · 윤보선가 */
+        { id: 'ccourt',   name: '헌법재판소', note: '정문은 동쪽 북촌로 15 · 이쪽은 뒤편', x: 92.8, z: -61, w: 34, d: 4.8, h: 6.4, face: 'W', keep: true },
+        { id: 'deoksung', name: '덕성여자고등학교', x: 81.8, z: -62, w: 36, d: 9.2, h: 6, face: 'E', keep: true },
+        { id: 'yunbo',    name: '안국동 윤보선가', note: '사적 · 지금도 사람이 사는 집(공개 여부 확인 중)', x: 92.8, z: -96.6, w: 15, d: 4.8, h: 2.9, face: 'W', keep: true }
+      ],
+      /* 경복궁 바깥 담과 문(실제 순서: 서쪽 영추문, 북쪽 신무문, 동쪽 건춘문). 관람 입구는 광화문 쪽 하나(게임) */
+      wall: { west: -59.2, north: -190.6, east: 48.6, sw: { x: -47.6, z: -60.4 } },
+      gates: [ { id: 'yeongchu', name: '영추문', x: -57.3, z: -112, face: 'W' }, { id: 'sinmu', name: '신무문', x: -10, z: -190.6, face: 'N' }, { id: 'geonchun', name: '건춘문', x: 47.7, z: -96, face: 'E' } ],   // 축대 바깥면이 걷는 길에 걸치지 않게 담 안쪽으로 조금
+      bluehouse: { gate: { x: -10, z: -207.6 }, main: { x: -10, z: -246 } },
+      /* 흥례문 앞마당(광화문과 흥례문 사이): 게임 지도에서는 두 문이 붙어 있어 따로 떨어진 마당으로 짓는다(실내처럼 문으로 오간다, town28.js).
+         실제 순서: 광화문 → 앞마당(동쪽 매표소 · 서쪽 국립고궁박물관 가는 계단) → 흥례문 → 영제교. 마당 크기는 실제 약 180m × 100m를 1칸 4.5m로 줄여 48 × 21칸 */
+      forecourt: { x: 0, z: 1200 },
+      /* 덕수궁(광화문광장 남쪽 끝에서 세종대로 약 750m ≈ 170칸). 한 바퀴: 세종대로 → 대한문 → 돌담길(서) → 정동길(북) → 새문안로(동) → 광장.
+         궁 안은 대한문 → 금천교 → 중화문 · 중화전, 서쪽 석조전, 북쪽 함녕전. 실제 크기와 거리는 줄였다(겉모습만) */
+      /* 교보문고 광화문: 광장 동쪽 차도 건너 교보생명빌딩(세종로 사거리 북동쪽 모퉁이) 지하. 안은 떨어진 자리(in)에 짓고 문으로 오간다 */
+      kyobo: { door: { x: 25.3, z: 59.4 }, in: { x: 0, z: 1500 } },
+      deoksu: { gate: { x: -17, z: 238 }, wall: { x1: -98, x2: -17, z1: 188, z2: 255.5 } },
+      fountain: { x: -72, z: -201.4 }
+    }
   },
 
   /* 통인시장 덩어리를 자하문로 서쪽(실제 방향)으로 옮긴 거리. 시장 안 좌표(반찬·식탁·좌판)는 예전 값 그대로 두고 파일 끝에서 한 번에 옮긴다 */
@@ -714,6 +834,10 @@ HG.data = {
       real: { name: '안국역', text: '실제 안국역(3호선)은 율곡로 지하 62. 조계사는 6번 출구, 북촌한옥마을은 2번 출구 쪽이에요. 경복궁 동십자각에서 율곡로를 따라 동쪽으로 약 540m.' } },
     { id: 'bukchon', name: '북촌로 입구', keys: ['북촌', '북촌로', '북촌한옥마을', '한옥마을'], desc: '안국역 2번 출구 쪽에서 북쪽으로 오르는 길', at: { x: 98, z: -6, h: Math.PI } },
     { id: 'daiso', name: '다이소 경복궁역점', keys: ['다이소', '생활용품'], desc: '자하문로2길 4. 경복궁역 3번 출구 바로 옆(사직로 북쪽). 게임에서는 간판만 있어요', at: { x: -57.6, z: -5.6, h: Math.PI } },
+    { id: 'camelcoffee', partner: 'camelcoffee', keys: ['카멜커피', '카멜', '서촌 카페', '커피', '헤리티지라떼', '카멜말차', '카멜초코', '바나나 브레드', 'Camel Coffee'],
+      desc: '효자로 31(1·2층). 경복궁 영추문 맞은편. 게임에서는 1층 안에서 음료 주문 체험(게임 엽전)만 해요', at: { x: -63.1, z: -110.4, h: -Math.PI / 2 } },
+    { id: 'salomontr', partner: 'salomontr', keys: ['살로몬', '트레일런', '트레일 러닝', '등산화', '운동화', 'Salomon'],
+      desc: '통의동 4. 효자로에서 자하문로10길로 들어가 왼쪽(남쪽). 게임에서는 신발 모형 신어 보기와 짧은 게임 트레일만 있어요', at: { x: -75.3, z: -125.5, h: 0 } },
     { id: 'tosok', name: '토속촌 삼계탕', keys: ['토속촌', '삼계탕', '자하문로5길'], desc: '자하문로5길 5. 1983년 문을 열었어요. 자하문로에서 서쪽 골목으로. 게임에서는 겉모습과 간판만 있어요', at: { x: -77.6, z: -14.1, h: -Math.PI / 2 } },
     { id: 'daeo', name: '대오서점', keys: ['대오서점', '서점', '헌책방', '책방'], desc: '자하문로7길 55. 1951년 문을 연 서울에서 가장 오래된 서점(지금은 카페·문화공간). 게임에서는 겉모습과 간판만 있어요', at: { x: -114.2, z: -33.6, h: Math.PI / 2 } },
     { id: 'yeonghwa', name: '영화루', keys: ['영화루', '중국집', '짜장면', '간짜장'], desc: '자하문로7길 65. 1970년대부터 이어 온 중국집. 게임에서는 겉모습과 간판만 있어요', at: { x: -117.6, z: -38.5, h: -Math.PI / 2 } },
@@ -757,7 +881,7 @@ HG.data = {
   /* 광장 옆 빌딩 전광판(한 면, 무음). requires: 그 지역이 열려야 나오는 광고 */
   billboard: {
     bx: -13.6, bz: 16, bw: 6, bd: 8.4, bh: 12.5,          // 전광판을 단 빌딩(광장 서쪽)
-    x: -10.75, z: 20.35, y: 8.4, w: 5.4, h: 3.04, yaw: Math.PI / 4, everySec: 5, fadeSec: .8,   // 16:9 · 정지 이미지 5초씩, 0.8초 동안 겹쳐 바뀐다(영상 없음)   // 남동쪽(광장 쪽)을 보는 한 면
+    x: -10.45, z: 20.65,   /* 건물 모서리(-10.6, 20.2)가 판 면과 겹쳐 세로선으로 비쳤다 → 판을 바깥으로 0.42 띄움 */  y: 8.4, w: 5.4, h: 3.04, yaw: Math.PI / 4, everySec: 5, fadeSec: .8,   // 16:9 · 정지 이미지 5초씩, 0.8초 동안 겹쳐 바뀐다(영상 없음)   // 남동쪽(광장 쪽)을 보는 한 면
     /* 네 항목만 이 순서로 돈다. 보이는 광고를 누르면(선택 창 없이) 그 광고의 목적지로 간다. 손가락을 댄 순간의 광고를 기억해서, 바뀌는 순간에 눌러도 처음 누른 광고로 간다.
        go.thing: 그 물건 앞에 서서 물건을 본다 / go.door: 그 문 앞 / link: 새 탭 / pending: 확인이 끝나지 않아 가지 않고 안내만 한다(임의의 링크·위치를 만들지 않는다) */
     ads: [
@@ -777,12 +901,12 @@ HG.data = {
                words: { menu: { y: .37, size: 15.5, maxW: .37 }, shop: { y: .51, size: 10.5, maxW: .33 } } },
         card: { menu: '소머리국밥', place: '서촌 필운대로6길 쪽', note: '전광판 사진은 연출 이미지예요. 실제 담음새와 다를 수 있어요.', locate: '가게 위치 보기',
                 locateNote: '가게 문 위치를 확인하는 중이라 아직 게임 속에서 바로 가지 않아요.' } },
-      { id: 'shill', t1: '에스힐척척한의원', t2: '세종대로 23 · 창화빌딩 2층', bg: '#526454', fg: '#F8F2E7', link: '',
+      { id: 'shill', t1: '에스힐척척한의원', t2: '서울역 3번 출구에서 172m', bg: '#526454', fg: '#F8F2E7', link: '',
         pending: '에스힐척척의원한의원의 홈페이지·예약 주소를 아직 확인하지 못해서 연결하지 않았어요',
-        /* 의원 안내판. 원장 사진은 비공개 에셋(ads/private, 공개 저장소 제외) → private: 이 컴퓨터(localhost)에서만 불러오고, 미리보기·운영에서는 사진 없이 글자만 */
-        art: { layout: 'clinic', img: 'ads/private/doctor.webp', private: true, bg: '#F8F2E7', bg2: '#EFE6D6', fg: '#22324F', accent: '#9D5144',
-               name: '에스힐척척의원한의원', role: '이인환 대표원장 · 의사·한의사', addr: '서울 중구 세종대로 23, 창화빌딩 2층' },
-        card: { title: '에스힐척척의원한의원', menu: '서울 중구 세종대로 23, 창화빌딩 2층', place: '의사·한의사 진료', note: '공식 홈페이지와 예약 주소는 확인 중이라 아직 연결하지 않았어요.', locate: '가게 위치 보기' } },
+        /* 의원 안내판. 원장 사진(팔짱 낀 흰 가운)은 2026-12-08 사용자가 공개 사용을 허락함 → ads/shill-doctor.webp, 오른쪽에 둔다 */
+        art: { layout: 'clinic', img: 'ads/shill-doctor.webp', bg: '#F8F2E7', bg2: '#EFE6D6', fg: '#22324F', accent: '#9D5144',
+               name: '에스힐척척의원한의원', role: '이인환 대표원장 · 의사·한의사', addr: '서울역 3번 출구에서 172m' },
+        card: { title: '에스힐척척의원한의원', menu: '서울역 3번 출구에서 172m', place: '의사·한의사 진료', note: '공식 홈페이지와 예약 주소는 확인 중이라 아직 연결하지 않았어요.', locate: '가게 위치 보기' } },
       { id: 'nightpalace', t1: '경복궁 야간개장', t2: '광화문 → 경복궁 관람 입구', note: '게임 속 야간 산책', bg: '#1b2440', fg: '#DBA85F', go: { door: 'palace-in' },
         /* 받은 그림(글자 포함) 그대로. 2:1 그림을 높이에 맞추고 제목이 있는 왼쪽을 붙여 오른쪽 끝(궁궐 지붕 끝)만 잘린다. 정지 이미지 */
         art: { layout: 'poster', img: 'ads/nightpalace.webp', bg: '#091b41', note: '게임 속 야간 산책 · 연출 이미지' } }
@@ -931,4 +1055,77 @@ HG.data = {
     desc: '안국동사거리에서 북쪽으로 감고당길(율곡로3길). 왼편(서쪽)이 열린송현녹지광장, 오른편이 서울공예박물관. 이번 미리보기는 공원 북쪽 끝까지예요(그 너머 북촌 골목은 아직 없어요)', at: { x: 74.7, z: -13.2, h: Math.PI },
     real: { name: '열린송현녹지광장', text: '실제 열린송현녹지광장은 율곡로 북쪽, 경복궁 동십자각과 안국동사거리 사이 옛 송현동 부지예요. 감고당길이 공원 동쪽을 따라 북쪽 정독도서관·북촌으로 이어져요.' } });
   if (d.courses.dogrun) d.courses.dogrun.off = '실측 지도 미리보기에서는 강아지런 길이 실제 길과 달라 잠시 쉬어요';
+  /* 막혀 있던 길 끝 잇기(R.links): 계곡 묶음을 서쪽으로 밀어 옥인길을 늘린 뒤, 새 길을 더한다 */
+  const LK = R.links; if (!LK) return;
+  const wk = id => d.walk.find(r => r.id === id), S = LK.shift, inBox = (x, z) => x < S.x && z > S.z1 && z < S.z2;
+  d.walk.forEach(r => { if (r.palace || r.id === 'ogin' || !(r.x2 <= S.x + .1 && r.z1 >= S.z1 && r.z2 <= S.z2)) return; r.x1 += S.dx; r.x2 += S.dx; if (r.gy && r.gy.axis === 'x') { r.gy.from += S.dx; r.gy.to += S.dx; } });
+  const og = wk('ogin'); if (og) og.x1 += S.dx;
+  const seen = new Set(), mv = o => {
+    if (!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o);
+    if (Array.isArray(o)) { if (o.length >= 2 && typeof o[0] === 'number' && typeof o[1] === 'number') { if (inBox(o[0], o[1])) o[0] += S.dx; return; } o.forEach(mv); return; }
+    if (typeof o.x === 'number' && typeof o.z === 'number' && inBox(o.x, o.z)) { o.x += S.dx; if (typeof o.ax === 'number') o.ax += S.dx; }
+    if (typeof o.x1 === 'number' && typeof o.x2 === 'number' && typeof o.z1 === 'number' && o.x2 <= S.x && o.z1 >= S.z1 && o.z2 <= S.z2) { o.x1 += S.dx; o.x2 += S.dx; }
+    Object.keys(o).forEach(k => { if (k !== 'walk' && k !== 'realMap' && k !== 'interiors') mv(o[k]); });
+  };
+  mv(d);
+  const jh = wk('jaha'); if (jh) jh.z1 = LK.jahaN;
+  const gm = wk('gmg'); if (gm) { gm.z1 = LK.gmgN; gm.name = '감고당길 · 정독도서관 가는 길'; }
+  LK.walk.forEach(r => d.walk.push(Object.assign({}, r)));
+  d.places.push({ id: 'yunboseon', name: '윤보선길', keys: ['윤보선길', '윤보선가', '윤보선', '헌법재판소', '헌재', '백송', '재동 백송', '덕성여고', '덕성여자고등학교'],
+    desc: '안국역 1번 출구 옆에서 북쪽으로 오르는 좁은 길. 왼편 덕성여고, 오른편 헌법재판소 뒤편과 윤보선가를 지나 북촌로5길(정독도서관 · 가회동)로 이어져요', at: { x: 88.4, z: -86, h: Math.PI },
+    real: { name: '윤보선길', text: '실제 윤보선길은 안국역 1번 출구 옆 율곡로에서 북쪽으로 약 380m. 서울공예박물관 · 덕성여고와 헌법재판소 사이를 지나 윤보선가(사적) 앞에서 북촌로5길과 만나요. 재동 백송(천연기념물)은 헌법재판소 안 뒤편에 있어요. 게임에서는 길을 곧게 폈어요.' } });
+  /* 밤길 빛: 새 길 가운데 줄을 따라 12칸마다, 늘린 옥인길에도 */
+  LK.walk.forEach(r => { const w = r.x2 - r.x1, h = r.z2 - r.z1, L = Math.max(w, h); if (L < 10) return; for (let t = 6; t < L - 2; t += 12) d.nightPath.push(w > h ? [r.x1 + t, (r.z1 + r.z2) / 2, 2.0] : [(r.x1 + r.x2) / 2, r.z1 + t, 2.0]); });
+  [-158, -170].forEach(x => d.nightPath.push([x, -58.2, 2.0]));
+  const FC = LK.forecourt, din = d.doors.find(x => x.id === 'palace-in');
+  if (FC && din) {
+    d.walk.push({ id: 'fc', name: '경복궁 · 흥례문 앞마당', palace: true, fc: true, x1: FC.x - 24, x2: FC.x + 24, z1: FC.z - 10.6, z2: FC.z + 9.6 },
+                { id: 'fcw', name: '경복궁 · 국립고궁박물관 가는 길', palace: true, fc: true, x1: FC.x - 40.2, x2: FC.x - 23.8, z1: FC.z - 2.4, z2: FC.z + 2.4 },
+                { id: 'mus', name: '국립고궁박물관 앞', palace: true, fc: true, x1: FC.x - 54, x2: FC.x - 40, z1: FC.z - 9, z2: FC.z + 9 });
+    FC.inside = Object.assign({}, din.to); din.to = { x: FC.x, z: FC.z + 7.4, h: Math.PI };   // 관람 입구 → 앞마당. 흥례문을 지나야 궁 안(예전 도착 자리)
+  }
+  const DS = LK.deoksu;
+  if (DS) {
+    d.walk.push(
+      { id: 'sjdN', name: '세종대로 · 광화문 사거리', x1: -12, x2: -7, z1: 64, z2: 76 },
+      { id: 'dsgF', name: '세종대로 · 대한문 앞', f: 1, x1: -12, x2: -7, z1: 234, z2: 242 },   // 대한문 앞에서는 문 쪽을 본다(sjd보다 먼저)
+      { id: 'sjd', name: '세종대로 · 덕수궁 가는 길', f: 2, x1: -12, x2: -7, z1: 74, z2: 263.5 },
+      { id: 'smr', name: '새문안로', f: -1, x1: -106, x2: -10, z1: 76, z2: 81 },
+      { id: 'jdg', name: '정동길', f: 0, x1: -106, x2: -100, z1: 76, z2: 263.5 },
+      { id: 'ddg', name: '덕수궁 돌담길', f: 1, x1: -106, x2: -10, z1: 257.5, z2: 263.5 },
+      { id: 'dsg0', name: '덕수궁 · 대한문', dsg: true, f: 1, x1: -22.5, x2: -11.5, z1: 236.4, z2: 239.6 },
+      { id: 'dsg0b', name: '덕수궁 · 대한문 안 마당', dsg: true, f: 1, x1: -34, x2: -22, z1: 226, z2: 246 },
+      { id: 'dsg1', name: '덕수궁 · 금천교 지나 서쪽 길', dsg: true, f: 1, x1: -84, x2: -33, z1: 233, z2: 239 },
+      { id: 'dsg2a', name: '덕수궁 · 중화문', dsg: true, f: 0, x1: -59.4, x2: -54.6, z1: 221, z2: 234 },
+      { id: 'dsg2', name: '덕수궁 · 중화전 앞마당', dsg: true, f: 0, x1: -68, x2: -46, z1: 205, z2: 222 },
+      { id: 'dsg3', name: '덕수궁 · 석조전 앞 정원', dsg: true, f: 0, x1: -96, x2: -80, z1: 215.5, z2: 246 },
+      { id: 'dsg4', name: '덕수궁 · 함녕전 앞', dsg: true, f: 0, x1: -32, x2: -22, z1: 208, z2: 227 });
+    const sp = d.signposts.find(x => x.id === 'plaza'); if (sp) { sp.to.push('deoksu'); sp.arrow.push('↓'); }
+    d.blocks.push({ id: 'dsgfountain', x1: -91.6, x2: -84.4, z1: 226.4, z2: 233.6 });
+    d.places.push(
+      { id: 'deoksu', major: true, name: '덕수궁 대한문', keys: ['덕수궁', '대한문', '중화전', '석조전', '함녕전', '수문장', '서울광장', '시청', 'Deoksugung'], desc: '광화문광장 남쪽 끝에서 세종대로를 따라 남쪽으로. 서울광장 건너편 대한문으로 걸어 들어가요', at: { x: -9.5, z: 238, h: -Math.PI / 2 },
+        real: { name: '덕수궁', text: '실제 덕수궁은 서울광장 건너편 세종대로 99. 대한문으로 들어가 금천교 · 중화문 · 중화전, 서쪽에 석조전, 북쪽에 함녕전이 있어요. 게임 속 거리와 크기는 줄였어요. 관람료 · 관람 시간 · 수문장 교대식 시간은 공식 안내를 확인하세요.' } },
+      { id: 'doldam', major: true, name: '덕수궁 돌담길', keys: ['돌담길', '덕수궁 돌담길', '정동길', '정동', '시립미술관', '정동제일교회', '새문안로'], desc: '대한문 왼쪽(남쪽)에서 궁 담을 따라 서쪽으로 걷는 길. 끝에서 정동길로 올라가 새문안로를 따라 광장으로 한 바퀴', at: { x: -40, z: 260.5, h: -Math.PI / 2 } });
+  }
+  const KB = LK.kyobo;
+  if (KB) {
+    const O = KB.in;
+    d.walk.push(
+      { id: 'kybX', name: '세종대로 횡단보도 · 교보문고 쪽', x1: 8.6, x2: 23, z1: 62.4, z2: 65.6 },
+      { id: 'kybS', name: '교보생명빌딩 앞', f: -1, x1: 22.4, x2: 25, z1: 50, z2: 66 },
+      { id: 'kbo', name: '교보문고 광화문', kyobo: true, x1: O.x - 27.4, x2: O.x + 27.4, z1: O.z - 16.4, z2: O.z + 17 });
+    /* 큰 독서 책상(가운데, 동서로 길다)과 의자: 북쪽 줄은 남쪽을, 남쪽 줄은 북쪽을 보고 앉는다 */
+    d.blocks.push({ id: 'kbtable', x1: O.x - 12.8, x2: O.x + 12.8, z1: O.z - 1.3, z2: O.z + 1.3 });
+    [[-18, 8], [18, 8], [-18, -7], [18, -7]].forEach((t, i) => d.blocks.push({ id: 'kbflat' + i, x1: O.x + t[0] - 3, x2: O.x + t[0] + 3, z1: O.z + t[1] - 1.3, z2: O.z + t[1] + 1.3 }));
+    for (let i = 0; i < 6; i++) { const x = O.x - 10 + i * 4;
+      d.seats.push({ id: 'kbn' + i, kind: 'bench', custom: true, kyobo: true, label: '독서 책상 의자', x, z: O.z - 1.85, h: 0, ax: x, az: O.z - 2.9 },
+                   { id: 'kbs' + i, kind: 'bench', custom: true, kyobo: true, label: '독서 책상 의자', x, z: O.z + 1.85, h: Math.PI, ax: x, az: O.z + 2.9 }); }
+    d.places.push({ id: 'kyobo', major: true, name: '교보문고 광화문', keys: ['교보문고', '교보', '서점', '책', '책방', '광화문글판', 'Kyobo', 'bookstore'], desc: '광화문광장 남쪽 끝에서 동쪽 횡단보도를 건너 교보생명빌딩 지하. 안에서 책을 골라 읽어요', at: { x: 23.7, z: 59.4, h: Math.PI / 2 },
+      real: { name: '교보문고 광화문점', text: '실제 교보문고 광화문점은 세종로 사거리 북동쪽 교보생명빌딩 지하예요. 게임 속 매장 배치는 분위기만 살렸고, 책은 저작권이 끝난 옛 시와 한국이랑이 쓴 글만 읽을 수 있어요.' } });
+  }
+  EA.stubs = [];   // 범위 밖 표지(삼청로·북촌로)는 이제 진짜 길이다
+  /* 새 길과 겹치는 율곡로 북쪽 한옥 자리를 길 바깥으로 */
+  /* 2026-12-09 윤보선길(x 86.8~90)을 비켜 길 양옆으로: 서쪽은 공예박물관 · 덕성여고까지, 동쪽은 북촌로 사이 좁은 띠 */
+  EA.hanok = [[92.8, -9.5, 4.8, 9], [92.8, -27, 4.8, 12], [103.8, -13, 6, 12], [106, -6, 8, 8], [80.4, -22, 6.4, 7], [81.8, -36, 9.2, 6], [64, -38, 16, 6], [116, -28, 6, 20], [116, -50, 8, 10], [81.8, -93, 9.2, 9], [62, -88, 12, 7], [114, -90, 8, 9], [115, -118, 9, 7], [97, -124, 8, 8], [113.5, -130, 9, 6]];
+  EA.trees = EA.trees.filter(t => !(t[0] > 90 && t[0] < 101 && t[1] < -1));
 })();

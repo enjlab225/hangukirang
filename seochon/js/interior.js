@@ -455,7 +455,9 @@ const palette = {
   snack: { floor: 0xcfc7b5, floorLine: 0xbfb7a5, wall: 0xfff3d6, wallSide: 0xf6e8c8, wainscot: 0xd9482f, frame: 0x7b2f22, mat: 0xd9482f },
   hanji: { floor: 0x8a6a45, floorLine: 0x7a5a38, wall: 0xf1e9d6, wallSide: 0xe8dfc8, wainscot: 0x5f3f2b, frame: 0x3b2a20, mat: 0x5f3f2b },
   bakery: { floor: 0xa9825a, floorLine: 0x98724c, wall: 0xfbf3e0, wallSide: 0xf2e6cc, wainscot: 0x8a5a33, frame: 0x6b4a33, mat: 0x8a5a33 },
-  gallery: { floor: 0xb99a6b, floorLine: 0xa98b5d, wall: 0xf4f1ea, wallSide: 0xebe7de, wainscot: 0xe6e1d6, frame: 0x3a3f47, mat: 0x3a3f47 }
+  gallery: { floor: 0xb99a6b, floorLine: 0xa98b5d, wall: 0xf4f1ea, wallSide: 0xebe7de, wainscot: 0xe6e1d6, frame: 0x3a3f47, mat: 0x3a3f47 },
+  camel: { floor: 0x6e4f36, floorLine: 0x5c412c, wall: 0xe8dcc4, wallSide: 0xdccdb0, wainscot: 0x5a3e2a, frame: 0x3b2a20, mat: 0x7a5a3c },   // 카멜커피 서촌점(shops33.js): 낡은 회벽 · 짙은 나무
+  trail: { floor: 0xc9a77c, floorLine: 0xb8966c, wall: 0xf3efe6, wallSide: 0xebe5d8, wainscot: 0xa47c52, frame: 0x3a3f47, mat: 0x4a4f57 }     // 살로몬 트레일런 서울(shops33.js): 나무 톤
 };
 
 /* ---------- 조립 ---------- */

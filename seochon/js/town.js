@@ -39,6 +39,13 @@ const tableBags = [0, 1, 2].map(i => {
   return b;
 });
 let placedOn = null;
+/* 봉투는 왼손. 왼손에 컵라면(town4)을 들었으면 봉투는 오른손으로 옮긴다. 먹는 손은 늘 봉투를 들지 않은 손(game.js eatSide · leftHold) */
+let bagArm = G.avatar.armL;
+function bagHand() {
+  const want = (api.leftCup && api.leftCup()) || (P.eat > 0 && P.eatLeft) ? G.avatar.armR : G.avatar.armL;
+  if (want !== bagArm) { bagArm = want; handBags.forEach(h => want.add(h.g)); }
+}
+G.hooks.leftHold.push(() => bagArm === G.avatar.armL && !placedOn && S.bags.some(b => b.id !== pendingBag));   // 손에 봉투를 든 상태(syncBags와 같은 기준)
 function syncBags() {
   const carried = S.bags.filter(b => b.id !== pendingBag), n = placedOn ? 0 : carried.length;
   handBags.forEach((h, i) => { h.g.visible = i < n; });
@@ -71,6 +78,7 @@ function useBag(t) {
 let opening = null, eating = null;
 const bite = W.part(G.avatar.armR, W.uSphLo, 0xb5612a, 0, -.292, .03, .04, .034, .04); bite.visible = false;
 hooks.update.push(dt => {
+  bagHand();
   if (opening) { const o = opening; o.k += dt / .55; const k = Math.min(1, Math.max(0, (o.k - .35) / .65)); o.t.top.visible = true; o.t.top.rotation.x = -1.9 * k; o.t.top.position.z = -.05 * k; o.t.top.position.y = .185 + .03 * k;
     if (o.k >= 1) { o.t.top.rotation.x = 0; o.t.top.position.set(0, .185, 0); o.bag.open = true; opening = null; syncBags(); G.hint(TX.bagOpen, 3600); G.saveNow(); if (o.then) useBag(o.t); } }
   if (eating) { const w = 1 - P.eat, e = eating, pc = e.t.pcs[e.bag.left - 1];
@@ -187,7 +195,11 @@ function drawRoute() {
 function follow(p) {
   if (G.indoor()) { G.hint('먼저 문으로 나간 뒤 다시 눌러요', 4000); return false; }
   let at = p.at, note = ''; const inP = G.inPalace(P.x, P.z), DIN = D.doors.find(d => d.id === 'palace-in'), DOUT = D.doors.find(d => d.id === 'palace-out');
-  if (p.inside === 'palace' && !inP) { at = { x: DIN.ax, z: DIN.az }; note = '관람 입구까지 걸어가요. 입구에서 관람을 고른 뒤 안쪽 이정표를 눌러요'; }
+  const FCa = api.forecourt && api.forecourt.on && api.forecourt.inFC(P.x, P.z) ? D.realMap.links.forecourt : null;   // 흥례문 앞마당(town28): 궁 안 장소는 흥례문, 바깥 장소는 광화문 쪽 문까지
+  const KBi = api.kyobo && api.kyobo.on && api.kyobo.inKB() ? D.realMap.links.kyobo.in : null;   // 교보문고 안(town30): 계단까지
+  if (KBi) { at = { x: KBi.x, z: KBi.z + 16.4 }; note = '서점 안이에요. 남쪽 계단까지 걸어가요. 나간 뒤 다시 눌러요'; }
+  else if (FCa) { at = p.inside === 'palace' ? { x: FCa.x, z: FCa.z - 9.6 } : { x: FCa.x, z: FCa.z + 9.2 }; note = p.inside === 'palace' ? '흥례문 앞까지 걸어가요. 관람권이 있으면 흥례문을 눌러 들어가요' : '광화문 안쪽이에요. 광화문을 눌러 나간 뒤 다시 눌러요'; }
+  else if (p.inside === 'palace' && !inP) { at = { x: DIN.ax, z: DIN.az }; note = '관람 입구까지 걸어가요. 입구에서 관람을 고른 뒤 안쪽 이정표를 눌러요'; }
   else if (p.inside !== 'palace' && inP) { const ex = D.nightWalk.exit, a = { x: ex.x, z: ex.z + .85 }, b = { x: DOUT.ax, z: DOUT.az }; at = Math.hypot(P.x - a.x, P.z - a.z) < Math.hypot(P.x - b.x, P.z - b.z) ? a : b; note = '궁 안이에요. 나가는 곳까지 걸어가요. 나간 뒤 다시 눌러요'; }
   if (!G.findPath(P.x, P.z, at.x, at.z).length) { G.hint('여기서는 걸어갈 길이 이어져 있지 않아요. 입구로 바로 가기를 눌러요', 4600); return false; }
   G.hooks.manual.forEach(f => f('route'));   // 다른 자동 이동(크루 동행)은 푼다
@@ -215,19 +227,24 @@ function townMap() {
   /* 첫 화면: 광화문~서촌 큰 길과 방향을 잡아 주는 큰 장소만. 확대 지도: 서촌 골목 쪽을 키워 가게까지 */
   /* 율곡로 동쪽(광화문 동쪽)에 있으면 첫 화면 지도를 동쪽으로 옮겨 안국동사거리·송현공원·조계사까지 보여 준다(실측 지도 미리보기) */
   const EA = D.realMap && D.realMap.on && D.realMap.east, mx = P.seat ? P.seat.ax : P.x, mz = P.seat ? P.seat.az : P.z, east = !mapDetail && !!EA && mx > 14 && !G.indoor() && !G.inPalace(mx, mz);
-  const V = mapDetail ? [-168, -80, 130, 100] : east ? [-10, -42, 122, 113] : [-110, -58, 122, 113];
-  const NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'); sv.setAttribute('class', 'tmap'); sv.setAttribute('viewBox', V.join(' ')); sv.setAttribute('role', 'img'); sv.setAttribute('aria-label', mapDetail ? '서촌 골목 확대 지도. 가게까지 표시합니다. 위쪽이 북쪽입니다.' : east ? '광화문 동쪽 지도. 율곡로, 안국동사거리, 감고당길과 열린송현녹지광장, 우정국로와 조계사. 위쪽이 북쪽입니다.' : '서촌 동네 지도. 위쪽이 북쪽입니다.');
+  /* 길 잇기 판(realMap.links): 새 길(효자로·청와대로·삼청로·북촌·옥인길 끝)에 있으면 궁 둘레 전체 지도 */
+  const LKm = !mapDetail && D.realMap && D.realMap.on && D.realMap.links && !G.indoor() && !G.inPalace(mx, mz) && (mz < -54 || mx < -150 || (mx > 49 && mz < -2));
+  /* 덕수궁 판(realMap.links.deoksu): 광장 남쪽 세종대로 · 덕수궁 · 돌담길 · 정동길 · 새문안로에 있으면 그쪽 지도 */
+  const DSm = !mapDetail && !LKm && D.realMap && D.realMap.on && D.realMap.links && D.realMap.links.deoksu && !G.indoor() && !G.inPalace(mx, mz) && mz > 67 && mz < 290;
+  const V = mapDetail ? [-168, -80, 130, 100] : LKm ? [-262, -222, 392, 300] : DSm ? [-150, 30, 230, 248] : east ? [-10, -42, 122, 113] : [-110, -58, 122, 113];
+  const NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'); sv.setAttribute('class', LKm ? 'tmap wide' : DSm ? 'tmap mid' : 'tmap'); sv.setAttribute('viewBox', V.join(' ')); sv.setAttribute('role', 'img'); sv.setAttribute('aria-label', mapDetail ? '서촌 골목 확대 지도. 가게까지 표시합니다. 위쪽이 북쪽입니다.' : east ? '광화문 동쪽 지도. 율곡로, 안국동사거리, 감고당길과 열린송현녹지광장, 우정국로와 조계사. 위쪽이 북쪽입니다.' : '서촌 동네 지도. 위쪽이 북쪽입니다.');
   const add = (tag, at, txt) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (txt) e.textContent = txt; sv.appendChild(e); return e; };
   if (east) add('rect', { x: EA.park.x1, y: EA.park.z1, width: EA.park.x2 - EA.park.x1, height: EA.park.z2 - EA.park.z1, rx: 1, class: 'pal' });   // 열린송현녹지광장(걷는 길이 아니라 옅게)
   D.walk.forEach(r => { if (!r.indoor) add('rect', { x: r.x1, y: r.z1, width: r.x2 - r.x1, height: r.z2 - r.z1, rx: 1, class: r.palace ? 'pal' : 'road' }); });
-  (mapDetail ? [['음식문화거리', -84, 18.6], ['자하문로', -51, -30]] : east ? [['광화문광장', -1, 31], ['율곡로', 36, 14], ['송현공원', 63.7, -7], ['감고당길', 87, -12], ['우정국로', 86, 27]] : [['광화문광장', -1, 31], ['경복궁', -22, -34], ['음식문화거리', -88, 15]]).forEach(a => add('text', { x: a[1], y: a[2], class: 'area', 'text-anchor': 'middle' }, a[0]));
+  (mapDetail ? [['음식문화거리', -84, 18.6], ['자하문로', -51, -30]] : DSm ? [['광화문광장', 0, 46], ['새문안로', -58, 68], ['세종대로', 4, 150], ['정동길', -128, 170], ['덕수궁', -57, 222], ['서울광장', 27, 262]] : LKm ? [['광화문광장', 0, 40], ['경복궁', -5, -110], ['청와대', -10, -212], ['효자로', -78, -130], ['삼청로', 66, -150], ['북촌', 112, -120], ['정독도서관', 76, -95], ['윤보선길', 88.4, -56], ['통인시장', -86, -36], ['수성동계곡', -190, -48], ['인왕산', -240, -100]] : east ? [['광화문광장', -1, 31], ['율곡로', 36, 14], ['송현공원', 63.7, -7], ['감고당길', 87, -12], ['우정국로', 86, 27]] : [['광화문광장', -1, 31], ['경복궁', -22, -34], ['음식문화거리', -88, 15]]).forEach(a => add('text', { x: a[1], y: a[2], class: 'area', 'text-anchor': 'middle' }, a[0]));
   const SHORT = { gallery: '대림미술관', market: '통인시장', table: '공동 식탁', chinese: placeName(D.places.find(p => p.id === 'chinese')).replace('서촌 ', ''), palace: '관람 입구', station: mapDetail ? '역 앞 크루·운동화' : '경복궁역', caramel: '카라멜커피', bath: '서촌탕', valley: '수성동계곡', bukchon: '송현공원 옆 길', joyongsa: '조계사', anguk: '안국역' };
   /* 이름 자리: [옆(+1 오른쪽, -1 왼쪽, 0 가운데), 아래로] */
-  const POS = mapDetail ? { gallery: [-1, 0], bath: [-1, 0], caramel: [-1, 0], station: [0, 1], maru: [1, 0], valley: [1, 0] } : east ? { palace: [1, 0], bukchon: [1, 0], joyongsa: [-1, 0], anguk: [1, 0] } : { gallery: [1, 0], palace: [-1, 0], station: [0, 1] };
-  D.places.forEach(p => { if (p.id === 'plaza' || p.nomap || (!mapDetail && !p.major) || p.at.x < V[0] + 3 || p.at.x > V[0] + V[2] - 3) return; add('circle', { cx: p.at.x, cy: p.at.z, r: 2.4, class: p.state === 'soon' ? 'pin soon' : 'pin' }); const q = POS[p.id] || [0, 0], side = q[0];
+  const POS = DSm ? { deoksu: [1, 0] } : mapDetail ? { gallery: [-1, 0], bath: [-1, 0], caramel: [-1, 0], station: [0, 1], maru: [1, 0], valley: [1, 0] } : east ? { palace: [1, 0], bukchon: [1, 0], joyongsa: [-1, 0], anguk: [1, 0] } : { gallery: [1, 0], palace: [-1, 0], station: [0, 1] };
+  D.places.forEach(p => { if (p.id === 'plaza' || p.nomap || (!mapDetail && !p.major) || p.at.x < V[0] + 3 || p.at.x > V[0] + V[2] - 3 || p.at.z < V[1] + 3 || p.at.z > V[1] + V[3] - 3) return; add('circle', { cx: p.at.x, cy: p.at.z, r: LKm ? 5.5 : DSm ? 3.6 : 2.4, class: p.state === 'soon' ? 'pin soon' : 'pin' }); const q = POS[p.id] || [0, 0], side = q[0];
     add('text', { x: p.at.x + side * 4.5 + (side ? 0 : p.id === 'table' ? 4 : p.id === 'market' ? 5 : 0), y: p.at.z + (side ? 2.4 : q[1] ? 10 : -4.5), 'text-anchor': side > 0 ? 'start' : side < 0 ? 'end' : 'middle' }, SHORT[p.id] || placeName(p)); });
-  const me = P.seat ? { x: P.seat.ax, z: P.seat.az } : { x: P.x, z: P.z }, cx = x => clamp(x, V[0] + 4, V[0] + V[2] - 4), cz = z => clamp(z, V[1] + 4, V[1] + V[3] - 4);
-  if (!G.indoor() && !G.inPalace(me.x, me.z)) add('circle', { cx: cx(me.x), cy: cz(me.z), r: 3, class: 'me' }); else if (G.indoor()) { const st = G.IN[G.indoor()].street; add('circle', { cx: cx(st.ax), cy: cz(st.az), r: 3, class: 'me' }); } else add('circle', { cx: cx(clamp(me.x, -50, 40)), cy: cz(me.z), r: 3, class: 'me' });
+  const KBd = D.realMap && D.realMap.links && D.realMap.links.kyobo && D.realMap.links.kyobo.door, me0 = P.seat ? { x: P.seat.ax, z: P.seat.az } : { x: P.x, z: P.z };
+  const me = KBd && me0.z > 1300 ? { x: KBd.x, z: KBd.z } : me0, cx = x => clamp(x, V[0] + 4, V[0] + V[2] - 4), cz = z => clamp(z, V[1] + 4, V[1] + V[3] - 4);
+  if (!G.indoor() && !G.inPalace(me.x, me.z)) add('circle', { cx: cx(me.x), cy: cz(me.z), r: LKm ? 7 : DSm ? 4.6 : 3, class: 'me' }); else if (G.indoor()) { const st = G.IN[G.indoor()].street; add('circle', { cx: cx(st.ax), cy: cz(st.az), r: 3, class: 'me' }); } else add('circle', { cx: cx(clamp(me.x, -50, 40)), cy: cz(me.z > 100 ? -8 : me.z), r: 3, class: 'me' });
   return sv;
 }
 const stateTag = p => el('span', p.state === 'soon' ? 'tag soon' : 'tag open', p.state === 'soon' ? '준비 중' : '이용 가능');

@@ -49,7 +49,7 @@ if (!Array.isArray(S.walked)) S.walked = [];
 if (!Array.isArray(S.bags)) S.bags = [];
 if (!S.outfit) S.outfit = 'hwangto';   // 저장된 옷이 없으면 황토색 개량한복. 나중에 고른 옷이 저장돼 있으면 그것이 먼저다
 /* 다른 파일(town.js)이 끼어드는 자리 */
-const hooks = { update: [], ctx: [], sat: [], stand: [], place: [], sheet: null, cam: null, tap: [], on: [], manual: [] };   // manual: 내가 직접 바닥을 누르거나 멈췄을 때(동행·길 따라가기를 푼다)
+const hooks = { update: [], ctx: [], sat: [], stand: [], place: [], sheet: null, cam: null, tap: [], on: [], manual: [], leftHold: [] };   // leftHold: 왼손에 봉투 · 컵을 들고 있으면 true(그때는 오른손으로 먹는다)   // manual: 내가 직접 바닥을 누르거나 멈췄을 때(동행·길 따라가기를 푼다)
 const emit = (name, a, b) => { for (let i = 0; i < hooks.on.length; i++) hooks.on[i](name, a, b); };
 const posFresh = S.pos && (Date.now() - S.pos.t < 30 * 60e3);
 if (S.order && (S.order.done || (!S.order.paid && !posFresh))) S.order = null;
@@ -207,8 +207,8 @@ const P = {
   mx: 0, mz: -1, path: [], pathRun: false, pending: null, mode: 'free', seat: null, tw: null, after: null, keyT: 0,
   carry: 0, sit: 0, atTable: false, pick: 0, eat: 0, eatHit: false, eatFn: null, eatKind: '', wave: 0, stir: 0, stirA: 0, lastSafe: { x: D.spawn.x, z: D.spawn.z }
 };
-const busyCourse = S.courses && Object.keys(S.courses).some(k => S.courses[k].on || S.courses[k].food);   // 크루와 가던 길이면 그 자리에서 잇는다
-if ((S.order || S.meal || S.bags.length || busyCourse) && S.pos && inWalk(S.pos.x, S.pos.z)) {
+const busyCourse = S.courses && Object.keys(S.courses).some(k => S.courses[k].on || S.courses[k].food);   // 크루와 가던 길이거나 따릉이로 가던 중이면 그 자리에서 잇는다
+if ((S.order || S.meal || S.bags.length || busyCourse || S.bikeTrip) && S.pos && inWalk(S.pos.x, S.pos.z)) {
   P.x = S.pos.x; P.z = S.pos.z; P.h = S.pos.h || 0;
   const rid = indoorAt(P.x, P.z); if (rid) { P.x = IN[rid].origin.x + IN[rid].doorX; P.z = IN[rid].origin.z - .75; P.h = Math.PI; }   // 실내에서 새로고침하면 문 안쪽에 선다
   P.lastSafe = { x: P.x, z: P.z };
@@ -242,7 +242,7 @@ function updateStickFood() {
 const _ma = new THREE.Vector3(), _mb = new THREE.Vector3();
 const mouthDist = obj => { obj.getWorldPosition(_ma); avatar.mouth.getWorldPosition(_mb); return _ma.distanceTo(_mb); };   // 검사용: 손에 든 것과 입 사이 거리
 /* 가게 안 자리에서는 카메라가 남쪽에 있다. 서쪽을 보고 앉으면 오른손이 몸 뒤로 가려지므로 카메라 쪽 손(왼손)으로 먹는다 */
-const eatSide = () => !!indoor && !!P.seat && P.seat.kind === 'shop' && Math.sin(P.h) < -.3;
+const eatSide = () => !!indoor && !!P.seat && P.seat.kind === 'shop' && Math.sin(P.h) < -.3 && !hooks.leftHold.some(f => f());   /* 카메라 쪽(왼손)으로 먹되, 왼손에 봉투를 들고 있으면 빈 오른손으로 */
 const cupUp = () => { const w = 1 - P.eat; return P.eat > 0 && P.eatKind === 'cup' && w > .2 && w < .92; };
 /* 공동 식탁의 동네 손님(연출용 인물. 실제 접속자가 아니다) */
 const npcA = W.buildAvatar({ top: 0xd9a441, pants: 0x5a6672, shoe: 0x3a2a22, hair: 0x8c8782, bun: false });
@@ -404,7 +404,7 @@ bCoin.addEventListener('click', () => openSheet('wallet'));
 const bCheer = $('#cheer'); bCheer.addEventListener('click', () => { guardUntil = performance.now() + 300; openSheet('cheer'); });   /* 오른쪽 위 엽전: 응원 안내만 연다. 아래 엽전(지갑)과는 다른 것 */
 
 /* ----- 소리: 하단 소리 버튼으로만 켠다 ----- */
-let AC = null, sndOn = false, noiseBuf = null;
+let AC = null, sndOn = false, noiseBuf = null, sndWant = !S.soundOff;   // 소리는 기본으로 켠다. 브라우저는 첫 터치 전에는 소리를 막아서, 첫 터치·키 입력 때 바로 켠다
 function tone(f, dur, type, vol, when, slide) {
   if (!sndOn) return; const t = AC.currentTime + (when || 0), o = AC.createOscillator(), g = AC.createGain();
   o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
@@ -431,13 +431,21 @@ const sfx = {
   slurp() { noise(.22, 1400, 2.5, .07); noise(.07, 2200, 3, .05, .5); },
   crunch() { noise(.05, 3000, 2, .1); noise(.05, 2600, 2, .08, .16); }
 };
+function syncSnd() { bSnd.setAttribute('aria-pressed', String(sndWant)); bSnd.setAttribute('aria-label', sndWant ? '소리 끄기' : '소리 켜기'); const sp = bSnd.querySelector('span'); if (sp) sp.textContent = sndWant ? '소리 끄기' : '소리 켜기'; }
+function startSnd() {
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.resume) AC.resume(); sndOn = true; return true; }
+  catch (e) { return false; }
+}
+function unlockSnd() { if (sndWant && !sndOn) startSnd(); if (sndOn || !sndWant) ['pointerdown', 'touchend', 'keydown'].forEach(ev => window.removeEventListener(ev, unlockSnd, true)); }
+['pointerdown', 'touchend', 'keydown'].forEach(ev => window.addEventListener(ev, unlockSnd, true));
+if (sndWant) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'running') sndOn = true; } catch (e) { AC = null; } }   // 이미 허락된 브라우저면 바로 켜진다
 bSnd.addEventListener('click', () => {
-  if (!sndOn) {
-    try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.resume) AC.resume(); sndOn = true; sfx.pop(); }
-    catch (e) { hint('이 브라우저에서는 소리를 켤 수 없어요'); return; }
-  } else sndOn = false;
-  bSnd.setAttribute('aria-pressed', String(sndOn)); bSnd.setAttribute('aria-label', sndOn ? '소리 끄기' : '소리 켜기');
+  sndWant = !sndWant; S.soundOff = !sndWant;
+  if (sndWant) { if (!startSnd()) { sndWant = false; S.soundOff = true; hint('이 브라우저에서는 소리를 켤 수 없어요'); } else sfx.pop(); }
+  else sndOn = false;
+  syncSnd(); saveNow();
 });
+syncSnd();
 
 /* ================= 주문: 도시락판 → 반찬 세 가지 → 10냥 → 식탁 ================= */
 function saveNow() { S.pos = { x: P.seat ? P.seat.ax : P.x, z: P.seat ? P.seat.az : P.z, h: P.h, t: Date.now() }; writeSave(); }
@@ -881,8 +889,9 @@ function doorLean(x, z) {
 }
 /* 길마다 바라보는 쪽: 광장·월대·궁·통의동 골목은 북쪽, 사직로와 음식문화거리·시장 안은 서쪽, 자하문로는 모퉁이를 돌며 북쪽 */
 function yawFor(x, z) {
-  if (z > 100 || inPalace(x, z)) return Math.PI;
+  if (inPalace(x, z)) return Math.PI;
   let f = faceOf(x, z); if (f !== null) return Math.PI + f * Math.PI / 2 + doorLean(x, z);
+  if (z > 100) return Math.PI;   // 가게 안 · 앞마당 같은 떨어진 자리. 덕수궁 쪽 길은 위에서 길마다 정한 쪽(f)을 본다
   if (z >= -1.2) f = sstep(1, -19, x) * sstep(13, 5, z);
   else if (x > -58) f = 0;
   else if (x > -70.2) f = sstep(-9, -1.5, z);
@@ -982,6 +991,17 @@ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 const rip = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xfff6e0, transparent: true, opacity: 0, depthWrite: false })); rip.rotation.x = -Math.PI / 2; rip.visible = false; rip.renderOrder = 3; scene.add(rip);
 let ripT = 0;
 function ripple(p) { if (!p) return; rip.position.set(p.x, .04 + groundY(p.x, p.z), p.z); rip.visible = true; ripT = 1; }
+/* 이름표끼리 겹치면 위(아래 이름표는 아래)로 비켜 띄운다. 겹친 채 두면 손가락이 엉뚱한 단추를 누른다 */
+const chipBoxes = [];
+function unclash(cx, y, w, h, below) {
+  const box = () => below ? [cx - w / 2, y + 10, cx + w / 2, y + 10 + h] : [cx - w / 2, y - h, cx + w / 2, y];
+  for (let k = 0; k < 6; k++) {
+    const b = box(), hit = chipBoxes.find(o => b[0] < o[2] + 4 && b[2] > o[0] - 4 && b[1] < o[3] + 4 && b[3] > o[1] - 4);
+    if (!hit) break;
+    y = below ? hit[3] + 4 - 10 + 1 : hit[1] - 4 - 1;
+  }
+  chipBoxes.push(box()); return y;
+}
 function pickAt(cx, cy) {
   const r = canvas.getBoundingClientRect(); ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
@@ -1087,6 +1107,7 @@ function update(dt) {
   updateCamera(dt); updateOccluder(dt);
   /* 가까운 물건만 살짝 강조하고 이름표를 띄운다 */
   const pulse = reduceMotion ? .6 : .45 + .3 * Math.sin(P.time * 3.2);
+  chipBoxes.length = 0;
   for (let i = 0; i < things.length; i++) {
     const t = things[i], dist = Math.hypot(P.x - t.x, P.z - t.z);
     /* 바깥 물건은 가까이 갔을 때만, 실내 물건은 그 가게 안에 있을 때 눌린다. 실내 이름표는 바로 앞이거나 앉아서 쓰는 것만 띄운다 */
@@ -1096,7 +1117,7 @@ function update(dt) {
     let show = lab;
     if (lab) { const s = project(t.x, t.labelY + (t.gy || 0), t.z), pin = (P.mode === 'sit' && isLocal(t)) || !!t.pin; if (t.pin && !s.ok) { s.ok = true; s.x = 0; s.y = window.innerHeight * .55; }   // pin: 화면 밖이어도 꼭 보여야 하는 이름표(링크의 나가기)   // 앉아서 쓰는 물건(차림표·그릇·단무지)의 이름표는 화면 밖으로 나가도 가장자리에 붙여 둔다
       if (pin && s.ok && !t.below) { s.x = clamp(s.x, 31, window.innerWidth - 31); s.y = clamp(s.y, 62, window.innerHeight - 112); }
-      show = s.ok && s.x > 30 && s.x < window.innerWidth - 30 && s.y > 30 && s.y < window.innerHeight - (t.below ? 88 : 110); if (show) { if (t.chip.hidden) { t.chip.hidden = false; t.chipW = t.chip.offsetWidth; } const hw = (t.chipW || 80) / 2 + 8; t.chip.style.transform = 'translate(' + clamp(s.x, hw, window.innerWidth - hw).toFixed(1) + 'px,' + s.y.toFixed(1) + 'px) ' + (t.below ? 'translate(-50%,10px)' : 'translate(-50%,-100%)'); } }
+      show = s.ok && s.x > 30 && s.x < window.innerWidth - 30 && s.y > 30 && s.y < window.innerHeight - (t.below ? 88 : 110); if (show) { if (t.chip.hidden) { t.chip.hidden = false; t.chipW = t.chip.offsetWidth; t.chipH = t.chip.offsetHeight; } const hw = (t.chipW || 80) / 2 + 8, cx = clamp(s.x, hw, window.innerWidth - hw), cy = unclash(cx, s.y, t.chipW || 80, t.chipH || 34, !!t.below); t.chip.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px) ' + (t.below ? 'translate(-50%,10px)' : 'translate(-50%,-100%)'); } }
     if (!show && !t.chip.hidden) t.chip.hidden = true;
   }
   const now = performance.now();
