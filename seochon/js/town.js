@@ -30,7 +30,7 @@ function makeBag(m, hand) {
   else { W.part(g, W.uBox, 0xcfb283, -.04, .23, 0, .012, .07, .012); W.part(g, W.uBox, 0xcfb283, .04, .23, 0, .012, .07, .012); }
   return { g, top, pcs };
 }
-const shopOf = id => D.marketShops.find(m => m.id === id) || (D.cartFoods || []).find(m => m.id === id) || (D.bakeryBreads || []).find(m => m.id === id);   /* 포장마차 먹거리(군고구마·군밤)도 같은 봉투 규칙을 쓴다 */
+const shopOf = id => D.marketShops.find(m => m.id === id) || (D.cartFoods || []).find(m => m.id === id) || (D.bakeryBreads || []).find(m => m.id === id) || (D.martGoods || []).find(m => m.id === id);   /* 포장마차 먹거리(군고구마·군밤)도 같은 봉투 규칙을 쓴다 */
 /* 손에 든 봉투(왼손) */
 const handBags = [0, 1, 2].map(i => { const b = makeBag(TAKE[0] || { pieces: 0 }, true); b.g.position.set((i - 1) * .07 * (i ? 1 : 0) + (i === 2 ? .07 : 0), -.5, .03 + (i === 1 ? .09 : 0)); b.g.scale.setScalar(.82); b.g.visible = false; G.avatar.armL.add(b.g); return b; });
 /* 식탁·벤치에 내려놓은 봉투 */
