@@ -29,7 +29,7 @@ const add = THREE.AdditiveBlending, q90 = new THREE.Quaternion().setFromAxisAngl
 (function decor() {
   const z = 'nw'; const stones = []; [-1, 1].forEach(s => { for (let i = 0; i < 12; i += 2) { const zz = -54 - i * 1.5; W.box(z, s * 3.5, 0, zz, .1, .14, .1, 0xffd98a); stones.push([s * 3.25, zz]); } });   // 품계석 하나 건너 하나, 돌 바깥쪽 발치에 낮은 불
   const m = W.flushZone(z, true); if (m) nwG.add(m);
-  const pool = new THREE.InstancedMesh(new THREE.CircleGeometry(.55, 12), new THREE.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: .2, depthWrite: false, blending: add }), stones.length);
+  const pool = new THREE.InstancedMesh(new THREE.CircleGeometry(.55, 12), new THREE.MeshBasicMaterial({ color: 0xffd98a, map: HG.world.poolMap, transparent: true, opacity: .26, depthWrite: false, blending: add }), stones.length);
   stones.forEach((p, i) => { m4.compose(v3.set(p[0], .035, p[1]), q90, one); pool.setMatrixAt(i, m4); }); pool.frustumCulled = false; pool.renderOrder = 2; nwG.add(pool);
   const gaps = []; for (let zz = -56.2; zz <= -49.6; zz += 1.65) gaps.push([-16.46, zz]); for (let zz = -74.3; zz <= -69; zz += 1.65) gaps.push([-16.46, zz]);
   for (let zz = -56.2; zz <= -49.6; zz += 1.65) gaps.push([-18.94, zz]); for (let zz = -74.3; zz <= -69; zz += 1.65) gaps.push([-18.94, zz]);   // 서쪽 길에서 보이는 바깥벽

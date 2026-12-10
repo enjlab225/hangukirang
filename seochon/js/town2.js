@@ -33,7 +33,7 @@ const nightG = new THREE.Group(); nightG.visible = false; G.outG.add(nightG);
   [-7.2, -3.6, 0, 3.6, 7.2].forEach(x => W.box(z1, x, 6.62, -5.3, 2.5, .5, .04, (W.PAL && W.PAL.amber) || 0xe9b45a));
   const m = W.flushZone(z1, true); if (m) nightG.add(m);
   /* 바닥에 번지는 빛 */
-  const pool = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 16), new THREE.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: .06, depthWrite: false, blending: THREE.AdditiveBlending }), lows.length);
+  const pool = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 16), new THREE.MeshBasicMaterial({ color: 0xffd98a, map: HG.world.poolMap, transparent: true, opacity: .08, depthWrite: false, blending: THREE.AdditiveBlending }), lows.length);
   const mm = new THREE.Matrix4(), q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2), v = new THREE.Vector3(), sc = new THREE.Vector3(.6, .6, 1);
   lows.forEach((p, i) => { mm.compose(v.set(p[0], .03, p[1]), q, sc); pool.setMatrixAt(i, mm); }); pool.frustumCulled = false; pool.renderOrder = 2; nightG.add(pool);
   /* 경회루 연못의 물그림자: 기둥마다 길게, 살짝 일렁인다 */
@@ -108,8 +108,10 @@ api.plazaMode = plazaMode; api.setPlazaMode = v => { modeOverride = v; applyMode
     for (let i = 0; i < 6; i++) W.put(zr, W.gBox(), 0xcfe6ee, cx - 1.6 + (i % 3) * 1.5, .026, RK.z1 + 3 + i * 2.1, 1.6, .003, .03, .5 + i);
     /* 대여대 */
     const sx = RK.stand.x, sz = RK.stand.z;
-    W.box(zr, sx, 0, sz, 2.6, .5, .6, 0x2f7d6b); W.box(zr, sx, .5, sz, 2.7, .06, .7, 0xf7f3ea); W.box(zr, sx - 1.25, .56, sz - .25, .08, 1.5, .08, 0x4a4f57); W.box(zr, sx + 1.25, .56, sz - .25, .08, 1.5, .08, 0x4a4f57); W.box(zr, sx, 2.0, sz - .25, 2.7, .1, .7, 0x2f7d6b);
-    W.sign(rinkG, '스케이트 대여 · 무료', sx, 2.36, sz + .12, 'S', { w: 2.4, h: .4, bg: 0xf7f3ea, fg: 0x2f7d6b });
+    /* 2026-12-10: 데스크는 대여 구역 남쪽 울타리 자리에 서서 북쪽(구역 안)을 본다. 광장에서 걸어오는 쪽에도 간판을 단다 */
+    W.box(zr, sx, 0, sz, 2.6, .5, .6, 0x2f7d6b); W.box(zr, sx, .5, sz, 2.7, .06, .7, 0xf7f3ea); W.box(zr, sx - 1.25, .56, sz + .25, .08, 1.5, .08, 0x4a4f57); W.box(zr, sx + 1.25, .56, sz + .25, .08, 1.5, .08, 0x4a4f57); W.box(zr, sx, 2.0, sz + .25, 2.7, .1, .7, 0x2f7d6b);
+    W.sign(rinkG, '스케이트 대여 · 무료', sx, 2.36, sz - .12, 'N', { w: 2.4, h: .4, bg: 0xf7f3ea, fg: 0x2f7d6b });
+    W.sign(rinkG, '스케이트 대여 · 무료', sx, 2.36, sz + .62, 'S', { w: 2.4, h: .4, bg: 0xf7f3ea, fg: 0x2f7d6b });
     /* 큰 트리 */
     const tx = TR.x, tz = TR.z;
     W.cyl(zt, tx, 0, tz, .5, .5, 0x9c6b4a, 10, 1.1); W.cyl(zt, tx, .5, tz, .16, .6, 0x6b4d36, 8);
@@ -132,14 +134,18 @@ const onIce = (x, z) => rinkOpen() && x > RK.x1 && x < RK.x2 && z > RK.z1 && z <
 const boots = [G.avatar.legL, G.avatar.legR].map(leg => { const g = new THREE.Group(); g.visible = false; leg.add(g); const b = W.part(g, W.uSphLo, 0xffffff, 0, -.29, .035, .092, .075, .135); b.material = new THREE.MeshLambertMaterial({ color: 0xffffff }); W.part(g, W.uBox, 0xdfe2e5, 0, -.375, .04, .018, .03, .24); return { g, b }; });
 if (winter) RK.skates.forEach(k => {
   const sx = k.x, sz = RK.stand.z;
-  const pair = new THREE.Group(); pair.position.set(sx, .56, sz + .05); rinkG.add(pair); k.pair = pair;
+  const pair = new THREE.Group(); pair.position.set(sx, .56, sz - .05); pair.rotation.y = Math.PI; rinkG.add(pair); k.pair = pair;
   [-.12, .12].forEach(o => { W.part(pair, W.uSphLo, k.color, o, .09, 0, .09, .09, .15); W.part(pair, W.uCyl, k.color, o, .2, -.05, .07, .16, .07); W.part(pair, W.uBox, 0xdfe2e5, o, .012, 0, .018, .03, .3); });
-  k.thing = G.addThing({ id: 'skate:' + k.id, label: k.name + ' 스케이트', aria: k.name + ' 스케이트 신기', x: sx, z: sz + .05, ringY: .58, ringR: .3, hitY: .8, hit: [.7, .7, .8], labelY: k.id === 'pink' ? .42 : 1.25, below: k.id === 'pink', ax: sx, az: sz + 1.15, ah: Math.PI, enabled: rinkOpen, act: () => { if (skate === k) takeOff(TX.skateBack); else wear(k); } });
+  k.thing = G.addThing({ id: 'skate:' + k.id, label: k.name + ' 스케이트', aria: k.name + ' 스케이트 신기', x: sx, z: sz - .05, ringY: .58, ringR: .3, hitY: .8, hit: [.7, .7, .8], labelY: k.id === 'pink' ? .42 : 1.25, below: k.id === 'pink', ax: sx, az: sz - 1.15, ah: 0, enabled: () => rinkOpen() && !api.showOn(), act: () => { if (skate === k) takeOff(TX.skateBack); else wear(k); } });
 });
-function wear(k, quiet) { const swap = !!skate && skate !== k; if (skate) skate.pair.visible = true; skate = k; k.pair.visible = false; boots.forEach(b => { b.g.visible = true; b.b.material.color.setHex(k.color); }); RK.skates.forEach(s => { s.thing.chip.textContent = s === k ? '반납' : s.name + '으로 바꾸기'; s.thing.chip.setAttribute('aria-label', s === k ? k.name + ' 스케이트 반납하기' : s.name + ' 스케이트로 바꿔 빌리기'); s.thing.chipW = 0; }); if (quiet) return; G.sfx.tray(); G.hint(swap ? k.name + ' 스케이트로 바꿔 빌렸어요. 한 켤레만 빌려요' : k.name + ' 스케이트를 빌렸어요. 바로 앞 링크 입구로 들어가면 자동으로 타요', 4600); }
+/* 대여대 전체(데스크·간판): 광장에서 누르면 문으로 들어가 데스크 앞에서 하늘색을 신는다. 바깥에서 누른 손가락이 데스크 너머 바닥으로 빠져 광장 쪽에 멈추던 문제를 막는다 */
+const outside = () => !!api.zone && api.zone.region(P.x, P.z) === 'out';
+if (winter) G.addThing({ id: 'rentdesk', reach: 14, solid: true, label: '스케이트 대여', aria: '스케이트 대여 데스크로 가서 빌리기', x: RK.stand.x, z: RK.stand.z, ringY: .03, ringR: .001, hitY: 1.3, hit: [3.0, 2.8, 1.2], labelY: 2.85,
+  ax: RK.skates[0].x, az: RK.stand.z - 1.15, ah: 0, enabled: () => rinkOpen() && (!!skate || outside() || Math.hypot(P.x - RK.skates[0].x, P.z - (RK.stand.z - 1.15)) < .6), act: () => { if (skate) takeOff(TX.skateBack); else wear(RK.skates[0]); } });   // 신고 있으면 데스크를 눌러 반납(링크 출구 안내 '반납은 데스크에서'와 맞춘다)
+function wear(k, quiet) { const swap = !!skate && skate !== k; if (skate) skate.pair.visible = true; skate = k; k.pair.visible = false; boots.forEach(b => { b.g.visible = true; b.b.material.color.setHex(k.color); }); RK.skates.forEach(s => { s.thing.chip.textContent = s === k ? '반납' : s.name + '으로 바꾸기'; s.thing.chip.setAttribute('aria-label', s === k ? k.name + ' 스케이트 반납하기' : s.name + ' 스케이트로 바꿔 빌리기'); s.thing.chipW = 0; }); if (quiet) return; G.sfx.tray(); G.hint(swap ? k.name + ' 스케이트로 바꿔 빌렸어요. 한 켤레만 빌려요' : k.name + ' 스케이트를 빌렸어요. 바로 옆 스케이트장 입구로 들어가면 자동으로 타요', 4600); }
 function takeOff(msg) { if (!skate) return; skate.pair.visible = true; RK.skates.forEach(s => { s.thing.chip.textContent = s.name + ' 스케이트'; s.thing.chip.setAttribute('aria-label', s.name + ' 스케이트 빌리기'); s.thing.chipW = 0; }); skate = null; boots.forEach(b => { b.g.visible = false; }); if (msg) G.hint(msg, 3600); }
 api.skate = () => skate && skate.id; api.onIce = onIce; api.takeOffSkate = takeOff; api.wearSkate = (id, quiet) => { const k = RK.skates.find(s => s.id === id); if (k) wear(k, quiet); };
-const solids = [].concat(winter ? [[TR.x, TR.z, TR.r + .3, treeLit], [RK.stand.x, RK.stand.z - .1, .95, rinkOpen], [RK.stand.x - .9, RK.stand.z - .1, .8, rinkOpen], [RK.stand.x + .9, RK.stand.z - .1, .8, rinkOpen]] : []);
+const solids = [].concat(winter ? [[TR.x, TR.z, TR.r + .3, treeLit], [RK.stand.x, RK.stand.z + .1, .95, rinkOpen], [RK.stand.x - .9, RK.stand.z + .1, .8, rinkOpen], [RK.stand.x + .9, RK.stand.z + .1, .8, rinkOpen]] : []);
 api.solids = solids;
 let glide = 0;
 function updateSkate(dt) {
@@ -161,13 +167,13 @@ function updateSkate(dt) {
 }
 
 /* ----- 전광판: 건물 한 면에서만, 소리 없이 정지 이미지가 everySec초마다 부드럽게 바뀐다 ----- */
-const BB = D.billboard, bbC = document.createElement('canvas'); bbC.width = 768; bbC.height = 432; /* 16:9 */ const bbX = bbC.getContext('2d'), bbT = new THREE.CanvasTexture(bbC);
+const BB = D.billboard, bbC = document.createElement('canvas'); bbC.width = 1024; bbC.height = 576; /* 16:9 */ const bbX = bbC.getContext('2d'), bbT = new THREE.CanvasTexture(bbC); bbT.anisotropy = 4;   // 비스듬히 봐도 글자가 덜 뭉개지게
 const bbM = new THREE.Mesh(new THREE.PlaneGeometry(BB.w, BB.h), new THREE.MeshBasicMaterial({ map: bbT })); bbM.position.set(BB.x, BB.y, BB.z); bbM.rotation.y = BB.yaw; plazaG.add(bbM);
 const bbF = W.part(plazaG, W.uBox, 0x23262b, BB.x - Math.sin(BB.yaw) * .08, BB.y, BB.z - Math.cos(BB.yaw) * .08, BB.w + .3, BB.h + .3, .12); bbF.rotation.y = BB.yaw;
 let bbI = -1, bbClock = 0, bbNow = null;
 const adList = () => BB.ads.filter(a => (!a.requires || D.regionsOpen[a.requires]) && (!a.night || X.isNight()));
 function drawTextTo(x, a) {
-  const w = 768, h = 432, k = h / 312, t1 = a.shop ? D.partners[a.shop].signName : a.t1;
+  const w = 1024, h = 576, k = h / 312, t1 = a.shop ? D.partners[a.shop].signName : a.t1;
   x.fillStyle = a.bg; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.08)'; x.fillRect(0, h - 54 * k, w, 54 * k);
   x.fillStyle = a.fg; x.textAlign = 'center'; x.textBaseline = 'middle';
   let fs = 84 * k; x.font = '800 ' + fs + 'px "Pretendard Variable", "Malgun Gothic", sans-serif'; while (x.measureText(t1).width > w - 60 && fs > 40 * k) { fs -= 4; x.font = '800 ' + fs + 'px "Pretendard Variable", "Malgun Gothic", sans-serif'; } x.fillText(t1, w / 2, 106 * k);
@@ -182,20 +188,20 @@ function artOf(a) {
   const r = a.art; if (!r || !HG.adStill) return null;
   if (!(a.id in artImg)) {
     const done = () => HG.adStill.fonts(r).then(() => { artReady[a.id] = true; if (bbNow === a) drawAd(a, true); });
-    if (r.private && !LOCAL) { artImg[a.id] = null; done(); }
+    if ((r.private && !LOCAL) || !r.img) { artImg[a.id] = null; done(); }   // 그림 파일 없이 그리는 시안(art.illust)
     else { const im = artImg[a.id] = new Image(); im.decoding = 'async'; im.onload = done; im.onerror = () => { artImg[a.id] = null; done(); }; im.src = r.img; }
   }
   return artReady[a.id] ? { img: artImg[a.id] } : null;
 }
 /* 바뀔 때는 앞 그림 위에 새 그림을 fadeSec 동안 겹쳐 올린다(정지 이미지만, 영상 없음). 그리는 동안에만 초당 30장 */
-const nxC = document.createElement('canvas'), pvC = document.createElement('canvas'); nxC.width = pvC.width = 768; nxC.height = pvC.height = 432;
+const nxC = document.createElement('canvas'), pvC = document.createElement('canvas'); nxC.width = pvC.width = 1024; nxC.height = pvC.height = 576;
 const nxX = nxC.getContext('2d'), pvX = pvC.getContext('2d');
 let bbPrev = null, fadeT = 1, fadeDrawn = -1;
 const fadeLen = () => BB.fadeSec || .8;
 function drawAd(a, refresh) {
   const ok = artOf(a);
   if (a !== bbNow && !refresh) { if (bbNow) { pvX.drawImage(bbC, 0, 0); bbPrev = bbNow; fadeT = 0; fadeDrawn = -1; } bbNow = a; }
-  if (ok) HG.adStill.draw(nxX, 768, 432, a.art, ok.img); else drawTextTo(nxX, a);
+  if (ok) HG.adStill.draw(nxX, 1024, 576, a.art, ok.img); else drawTextTo(nxX, a);
   if (!(bbPrev && fadeT < fadeLen())) { bbX.drawImage(nxC, 0, 0); bbT.needsUpdate = true; } else fadeTick(0);
 }
 function fadeTick(dt) {
@@ -289,6 +295,7 @@ function updateCrowd(dt) {
     } else if (c.act === 'pose') { headY = (c.grp ? .14 : 0) + Math.sin(n.time * .7 + a) * .15; }
     else if (c.act === 'staff') {         // 스케이트를 닦다가 손님이 오면 인사
       const near = pd < 4.6; if (near && !n.said) { n.said = true; n.wave = 1.4; G.say(() => G.headPos(n.A), '스케이트는 무료로 빌려드려요', 2400); } if (pd > 8) n.said = false;
+      const face = pd < 16 ? Math.atan2(P.x - n.x, P.z - n.z) : c.at[2]; n.h += clamp(angDiff(face, n.h), -dt * 4, dt * 4);   // 2026-12-10 대표: 매대 안에서 다가오는 나를 바라본다
       if (!near) { reachR = .8; sweep = Math.sin(n.time * 4) * .35; look = .25; bow = .08; } else headY = clamp(angDiff(Math.atan2(P.x - n.x, P.z - n.z), n.h), -1, 1);
     } else if (c.act === 'sit') { headY = Math.sin(n.time * .5) * .6; if (n.eat <= 0 && (n.clock % 9) < dt) n.eat = 1; }
     else if (c.act === 'guide') { reachL = .55; const near = pd < 5.5; if (near && !n.said) { n.said = true; n.wave = 1.4; G.say(() => G.headPos(n.A), '야간 산책은 관람 입구로 들어가요', 2600); } if (pd > 9) n.said = false; headY = near ? clamp(angDiff(Math.atan2(P.x - n.x, P.z - n.z), n.h), -1, 1) : Math.sin(n.time * .6) * .5; }

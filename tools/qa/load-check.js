@@ -1,0 +1,27 @@
+const { chromium } = require('playwright');
+const URL = process.env.U || 'https://preview-integrated-ancient-bush-0790.enjlab225.workers.dev/seochon/?qa=1';
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
+  const ctx = await b.newContext({ viewport: { width: 384, height: 832 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  const p = await ctx.newPage(); const errs = [], fails = [];
+  p.on('console', m => { if (m.type() === 'error' || m.type()==='warning') errs.push(m.type()+': '+m.text()); });
+  p.on('pageerror', e => errs.push('PAGEERR: ' + e.message));
+  p.on('requestfailed', r => fails.push(r.url() + ' ' + r.failure().errorText));
+  p.on('response', r => { if (r.status() >= 400) fails.push(r.status() + ' ' + r.url()); });
+  const t0 = Date.now();
+  await p.goto(URL, { waitUntil: 'load', timeout: 90000 });
+  const tLoad = Date.now() - t0;
+  await p.waitForFunction(() => window.__hg && window.__hg.things && window.__hg.things.length, null, { timeout: 60000 });
+  const tReady = Date.now() - t0;
+  const nav = await p.evaluate(() => { const n = performance.getEntriesByType('navigation')[0]; const r = performance.getEntriesByType('resource'); return { dcl: Math.round(n.domContentLoadedEventEnd), load: Math.round(n.loadEventEnd), n: r.length, kb: Math.round(r.reduce((a, x) => a + (x.transferSize || 0), 0) / 1024), big: r.sort((a,b)=>b.duration-a.duration).slice(0,6).map(x=>x.name.split('/').slice(-2).join('/')+' '+Math.round(x.duration)+'ms '+Math.round((x.transferSize||0)/1024)+'KB') }; });
+  console.log('load', tLoad, 'ready', tReady, JSON.stringify(nav, null, 1));
+  await p.waitForTimeout(2500);
+  await p.screenshot({ path: 'day.png' });
+  const info = await p.evaluate(() => ({ n: __hg.things.length, ids: __hg.things.map(t => t.id), night: __hg.town.isNight() }));
+  console.log(JSON.stringify(info));
+  await p.evaluate(() => __hg.town.setPreview(true)); await p.waitForTimeout(1500);
+  await p.screenshot({ path: 'night.png' });
+  await p.evaluate(() => __hg.town.setPreview(false)); await p.waitForTimeout(800);
+  console.log('ERRS', JSON.stringify(errs, null, 1)); console.log('FAILS', JSON.stringify(fails, null, 1));
+  await b.close();
+})();

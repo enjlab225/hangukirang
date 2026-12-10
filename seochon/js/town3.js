@@ -67,6 +67,7 @@ hooks.on.push((name, a, b) => {
     const mo = month();
     if (!mo.gift) { mo.gift = true; S.wear.ecobag = true; showWear(); G.saveNow(); setTimeout(() => { G.sfx.pop(); G.hint('이달 첫 휘핑라떼라 ' + D.partners.caramel.gift.name + '을 받았어요. 어깨에 메고 다녀요', 4600); }, 1700); }
   } else if (name === 'bite' && b.id === 'latte') stamp('latte');
+  else if (name === 'spot' && a) { const mo = month(); if (!mo.spots) mo.spots = []; if (mo.spots.indexOf(a.id) < 0) { mo.spots.push(a.id); G.saveNow(); } if (mo.spots.length >= D.walkSpots.length) stamp('palacewalk'); }   // 실측 지도의 대신 칸(realMapSwap)
   else if (name === 'art') { const mo = month(); if (mo.ticket && !mo.viewed) { mo.viewed = true; G.saveNow(); } }
 });
 /* 전시관: 입구 매표대에서 티켓 → 작품 관람 → 출구로 나오면 도장 */

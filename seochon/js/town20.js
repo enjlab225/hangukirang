@@ -11,7 +11,7 @@ const THREE = G.THREE, W = G.W, P = G.P, hooks = G.hooks, C = W.C;
 const Z = 'pal2';
 let seed = 20261207; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const HY = { x: -2, z: -172, r: 11, isl: 3.2 };                       // 향원정 연못
-const GH = { x1: -72, x2: -23, z1: -120, z2: -72, cx: -44, cz: -92 };  // 경회루 연못(world.js) — 동쪽 끝은 물가길
+const GH = { x1: (HG.data.realMap && HG.data.realMap.on && HG.data.realMap.links) ? -58.4 : -72, x2: -23, z1: -120, z2: -72, cx: -44, cz: -92 };  // 경회루 연못(world.js) — 동쪽 끝은 물가길
 const PATH = { x1: -23.0, x2: -19.6, z1: -160.2, z2: -66 };           // data.js walk p5
 const AUT = [0xb5452b, 0xc9653a, 0xd98a3a, 0xd9a93a, 0xe6c25a, 0x9c6a3a];
 
@@ -121,7 +121,7 @@ scatter(padGeo, new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.Dou
 /* ---------- 잉어: 몸과 꼬리를 따로 인스턴스로. 연못 가운데(섬·누각)를 피해 천천히 원을 그린다 ---------- */
 const FISH = [];
 const carpCol = [0xe2772f, 0xf4ecd8, 0xd9a93a, 0xe2772f, 0xc8452b, 0xf4ecd8];
-for (let i = 0; i < 9; i++) FISH.push({ cx: GH.cx, cz: GH.cz, rx: 16.5 + rnd() * 3.2, rz: 13.8 + rnd() * 2.4, y: -.004, a: rnd() * 6.28, w: (.05 + rnd() * .035) * (i % 2 ? 1 : -1), s: .9 + rnd() * .4, c: carpCol[i % carpCol.length] });
+for (let i = 0; i < 9; i++) FISH.push({ cx: GH.x1 < -60 ? GH.cx : (GH.x1 + GH.x2) / 2, cz: GH.cz, rx: GH.x1 < -60 ? 16.5 + rnd() * 3.2 : 13 + rnd() * 2.4, rz: 13.8 + rnd() * 2.4, y: -.004, a: rnd() * 6.28, w: (.05 + rnd() * .035) * (i % 2 ? 1 : -1), s: .9 + rnd() * .4, c: carpCol[i % carpCol.length] });
 for (let i = 0; i < 7; i++) { const r = HY.isl + 1.8 + rnd() * (HY.r - HY.isl - 3); FISH.push({ cx: HY.x, cz: HY.z, rx: r, rz: r, y: .014, a: rnd() * 6.28, w: (.07 + rnd() * .04) * (i % 2 ? 1 : -1), s: .75 + rnd() * .3, c: carpCol[(i + 2) % carpCol.length] }); }
 const bodyGeo = new THREE.SphereGeometry(.5, 8, 5); bodyGeo.scale(.34, .12, 1);
 const tailGeo = new THREE.ConeGeometry(.16, .34, 4); tailGeo.rotateX(Math.PI / 2); tailGeo.scale(1, .3, 1);

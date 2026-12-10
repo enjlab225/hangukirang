@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>서촌 혜택 모음 · 한국이랑</title>
+<meta name="description" content="서촌 · 경복궁역 · 광화문 · 덕수궁 · 조계사 · 북촌의 공개 혜택과 대표 가게 메뉴를 한곳에. 확인한 날짜와 출처를 함께 적어요.">
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--hanji:#F8F2E7;--ink:#353A38;--stone:#D8CBB7;--pine:#526454;--dan:#9D5144;--amber:#DBA85F;--line:rgba(53,58,56,.18)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--hanji);color:var(--ink);font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+header{background:var(--pine);color:var(--hanji);padding:20px 18px 16px}
+header h1{margin:0;font-size:24px;font-weight:800}
+header p{margin:6px 0 0;font-size:14px;opacity:.92}
+main{max-width:720px;margin:0 auto;padding:6px 14px 40px}
+h2{font-size:19px;font-weight:700;margin:24px 2px 8px}
+h3{font-size:16px;font-weight:700;margin:16px 2px 6px;color:var(--pine)}
+.note{font-size:13px;opacity:.8;margin:4px 2px}
+.disc{margin:12px 0;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:13.5px}
+ul{list-style:none;margin:0;padding:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}
+.card h4{margin:0;font-size:16px;font-weight:700}
+.card .sub{font-size:13px;opacity:.75;margin:2px 0 6px}
+.it{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px dashed var(--line)}
+.it:first-of-type{border-top:0}
+.it .n{font-weight:600}
+.it .p{white-space:nowrap;font-weight:700;color:var(--dan)}
+.it small{display:block;font-weight:400;opacity:.75;font-size:12.5px}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+a.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);color:inherit;text-decoration:none;font-size:14px;background:var(--hanji)}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px solid var(--line);align-self:center}
+.tag.aff{background:var(--dan);color:#fff;border-color:var(--dan)}
+.src{font-size:12.5px;opacity:.8;margin-top:6px}
+.src a{color:inherit}
+.empty{padding:12px 14px;border-radius:14px;border:1px dashed var(--line);font-size:14px}
+a.btn.back{display:inline-flex;margin-top:10px;background:var(--amber);color:var(--ink);border:0;font-weight:700}
+footer{font-size:12.5px;opacity:.75;padding:0 2px}
+</style>
+</head>
+<body>
+<header>
+  <h1>서촌 혜택 모음</h1>
+  <p>서촌 · 경복궁역 · 광화문 · 덕수궁 · 조계사 · 북촌 · 공개된 혜택과 대표 가게</p>
+  <a class="btn back" href="./">한국이랑 서촌 걷기로 돌아가기</a>
+</header>
+<main>
+  <div class="disc" id="disc"></div>
+  <h2>누구나 받는 혜택</h2>
+  <ul id="benefits"></ul>
+  <h2>매장 쿠폰</h2>
+  <div id="coupons"></div>
+  <h2>게임 속 가게 · 대표 메뉴와 인기 상품</h2>
+  <p class="note">게임에서 가게 앞 메뉴판이나 진열대를 누르면 같은 내용이 열려요.</p>
+  <div id="shops"></div>
+  <div id="offers" hidden></div>
+  <h2>여행 준비물 · 쿠팡에서 찾아보기</h2>
+  <p class="note">게임 엽전(냥)과는 따로, 실제 쿠팡 상품이에요. 버튼을 누르면 쿠팡 구매 페이지가 새 창으로 열려요.</p>
+  <div id="coupang"></div>
+  <h2>동네별 대표 가게</h2>
+  <p class="note">다이닝코드 지역 순위 상위 가게의 메뉴판에서 고른 대표 메뉴예요. 게임에는 아직 없는 가게도 있어요.</p>
+  <div id="areas"></div>
+  <footer><p id="asof"></p><p>한국이랑은 이 가게들과 제휴하지 않았어요(제휴 링크가 따로 표시된 상품 제외). 상호는 안내를 위해 글자로만 적고 로고 · 사진은 쓰지 않아요.</p><p><a href="/ad-disclosure.html">광고·제휴 고지</a> · <a href="/privacy.html">개인정보처리방침</a></p></footer>
+</main>
+<script src="js/affiliate.js"></script>
+<script src="js/shopgoods.js"></script>
+<script src="../shared/coupang.js"></script>
+<script>
+(function () {
+'use strict';
+const G = HG.goods, A = HG.affiliate;
+const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+const a = (label, url, cls, sponsored) => { const e = mk('a', cls || 'btn', label); e.href = url; e.target = '_blank'; e.rel = 'noopener noreferrer' + (sponsored ? ' sponsored' : ''); return e; };
+function src(box, list) { const p = mk('p', 'src', '출처(' + G.asOf + ' 확인): '); list.forEach((s, i) => { if (i) p.appendChild(document.createTextNode(' · ')); p.appendChild(a(s[0], s[1], ' ')); }); box.appendChild(p); }
+const offers = A.offersFor ? A.offersFor({ region: 'seochon', limit: 6 }) : [];
+const cpLive = (!A.isOn || A.isOn('coupang')) && !!window.HGCoupang;   // 쿠팡 상자가 보이면 제휴 링크가 있는 페이지다(고지 문구가 '수수료 없음'이면 안 된다)
+const anyAff = cpLive || offers.length > 0 || Object.keys(A.links).some(k => A.linkFor({ key: k }).kind === 'aff');
+document.getElementById('disc').textContent = anyAff
+  ? '이 페이지의 일부 상품 링크는 제휴 링크예요(쿠팡 파트너스 등). ‘광고’ 표시가 붙은 링크로 구매하면 한국이랑이 수수료를 받을 수 있어요. 다른 링크는 공식 누리집 링크이고 수수료가 없어요.'
+  : '지금 이 페이지의 링크는 모두 공식 누리집 · 출처 링크예요. 한국이랑은 수수료를 받지 않아요. 제휴 링크가 생기면 그 링크 옆에 ‘광고 · 수수료를 받을 수 있음’을 꼭 붙여요.';
+const bl = document.getElementById('benefits');
+G.benefits.forEach(b => { const li = mk('li', 'card'); li.appendChild(mk('h4', '', b.title)); li.appendChild(mk('p', 'sub', b.where + ' · ' + b.when)); li.appendChild(mk('p', '', b.how)); src(li, b.src); bl.appendChild(li); });
+const cs = G.coupons.filter(c => c.confirmed === true), cb = document.getElementById('coupons');
+if (!cs.length) cb.appendChild(mk('p', 'empty', G.couponNote));
+else cs.forEach(c => { const d = mk('div', 'card'); d.appendChild(mk('h4', '', c.benefit)); d.appendChild(mk('p', 'sub', c.by + ' · ' + c.from + ' ~ ' + c.to)); d.appendChild(mk('p', '', c.cond + ' · ' + c.how)); cb.appendChild(d); });
+const sh = document.getElementById('shops');
+Object.keys(G.shops).forEach(id => { const s = G.shops[id], d = mk('div', 'card'); d.id = id;
+  d.appendChild(mk('h4', '', s.name)); d.appendChild(mk('p', 'sub', (s.kind === 'menu' ? '대표 메뉴' : s.kind === 'shoes' ? '인기 운동화' : '겨울 인기 상품') + ' · ' + s.addr));
+  if (s.lead) d.appendChild(mk('p', 'note', s.lead));
+  const ul = mk('ul'); s.items.forEach(it => { const li = mk('li', 'it'), l = mk('div'); const n = mk('span', 'n', it.name); l.appendChild(n); if (it.note) l.appendChild(mk('small', '', it.note));
+    const L = A.linkFor(it);
+    if (L.kind !== 'none') { const r = mk('div', 'links'); r.appendChild(a(L.label, L.url, 'btn', L.kind === 'aff')); r.appendChild(mk('span', 'tag' + (L.kind === 'aff' ? ' aff' : ''), L.kind === 'aff' ? '광고 · 수수료를 받을 수 있음' : '제휴 아님')); l.appendChild(r); if (L.kind === 'aff') l.appendChild(mk('small', '', L.notice)); }
+    li.appendChild(l); li.appendChild(mk('span', 'p', it.price)); ul.appendChild(li); });
+  d.appendChild(ul); const r = mk('div', 'links'); r.appendChild(a('네이버 지도', 'https://map.naver.com/p/search/' + encodeURIComponent(s.name))); d.appendChild(r); src(d, s.src); sh.appendChild(d); });
+const ar = document.getElementById('areas');
+G.areas.forEach(g => { ar.appendChild(mk('h3', '', g.area)); g.shops.forEach(s => { const d = mk('div', 'card'); d.appendChild(mk('h4', '', s.name)); d.appendChild(mk('p', 'sub', s.addr));
+  const ul = mk('ul'); s.items.forEach(x => { const li = mk('li', 'it'); li.appendChild(mk('span', 'n', x[0])); li.appendChild(mk('span', 'p', x[1])); ul.appendChild(li); }); d.appendChild(ul);
+  const r = mk('div', 'links'); r.appendChild(a('네이버 지도', 'https://map.naver.com/p/search/' + encodeURIComponent(s.name))); d.appendChild(r); src(d, [['다이닝코드 메뉴판', s.src]]); ar.appendChild(d); }); });
+if (offers.length && A.render) { const ob = document.getElementById('offers'); ob.hidden = false; ob.appendChild(A.render(offers, { title: '서촌 여행 준비 · 제휴 링크' })); }
+/* 쿠팡 상자도 affiliate.js 스위치(status 'approved' + on true)를 따른다. 꺼져 있으면 제목째 숨긴다 */
+const cpOn = !A.isOn || A.isOn('coupang'), cpBox = document.getElementById('coupang');
+if (cpOn && window.HGCoupang) HGCoupang.mount(cpBox, { keywords: A.programs.coupang.keywords || [] });
+else { cpBox.hidden = true; [cpBox.previousElementSibling, cpBox.previousElementSibling && cpBox.previousElementSibling.previousElementSibling].forEach(e => { if (e && /^(H2|P)$/.test(e.tagName)) e.hidden = true; }); }
+document.getElementById('asof').textContent = '확인한 날: ' + G.asOf + ' · ' + G.note;
+})();
+</script>
+</body>
+</html>
