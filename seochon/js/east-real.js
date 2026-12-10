@@ -107,4 +107,42 @@ if (ybs && R.links) R.links.sites.forEach(s => { if (s.id === 'ccourt' || s.id =
     }
   }
 }
+/* 안국역 사거리 · 율곡로 굽이 · 북촌로 남쪽 · 북촌로4길 · 계동길(12-10 길 2차 대조, OSM).
+   실제 안국역 사거리(율곡로 · 북촌로 · 삼일대로)는 (157, -21.5): 율곡로는 윤보선길 앞(x 124)에서 북동쪽으로 굽고, 북촌로는 사거리에서 북북서로 올라간다.
+   예전 판은 율곡로를 x 150까지 곧게, 북촌로를 z 0에서 곧게 올려 사거리가 약 25칸 남서쪽에 있었다.
+   북촌로4길은 북촌로(z -80)에서 동쪽 계동길로, 북촌문화센터(계동길 37)는 계동길 서쪽에서 동쪽을 본다 */
+{
+  const LW = (R.links && R.links.walk) || [];
+  const both = (id, fn) => [d.walk, LW].forEach(L => L.filter(r => r.id === id).forEach(fn));
+  const seg = (id, name, kind, hw, pts) => pts.slice(1).forEach((b, i) => { const a = pts[i]; d.walk.push({ id: id + i, seg: true, ax: a[0], az: a[1], bx: b[0], bz: b[1], hw, kind, name }); });
+  const bk = wk('bkr'), bx = bk ? r3((bk.x1 + bk.x2) / 2) : 142, YX = 126, AN = [157, -21.5];
+  EA.yulEnd = YX; both('yul', r => { r.x2 = YX; });
+  seg('ylE', '율곡로 · 안국역 사거리', 1, 2.4, [[YX - 2, 3.5], [132, -3], [144, -12.5], [151, -17], AN, [163.4, -25.6]]);
+  EA.yulBar = { x: 164.2, z: -26.1 };   // 율곡로 동쪽(창덕궁 쪽)은 범위 밖
+  both('bkr', r => { r.z2 = -56; });
+  seg('bkS', '북촌로 · 안국역 쪽', 1, 2.6, [[bx, -57.5], [144, -55], [147, -48], [150, -39], [154, -26], AN]);
+  seg('b4g', '북촌로4길 · 계동길 가는 길', 2, 1.4, [[bx, -80], [148, -83], [161, -86], [166.9, -86]]);
+  both('gyd', r => { r.x1 = 165.2; r.x2 = 168.6; r.z1 = -92; r.z2 = -62; r.name = '계동길 · 북촌문화센터'; });
+  const bc = R.links && R.links.sites.find(q => q.id === 'bcc'); if (bc) { bc.face = 'E'; bc.x = r3(165.2 - bc.d / 2 - .3); bc.z = -76.5; }
+  const ex2 = (d.subwayExits || []).find(e => e.station === '안국역' && e.no === 2); if (ex2) { ex2.x = 150.3; ex2.z = -31; ex2.dir = 'S'; }
+  /* 새 길에 걸치는 한옥 두 채를 비킨다 */
+  (EA.hanok || []).forEach(a => { if (Math.abs(a[0] - 160) < 1 && a[1] === -28) { a[0] = 166; a[1] = -44; a[2] = 6; a[3] = 12; } else if (Math.abs(a[0] - 147.8) < 1 && a[1] === -13) { a[0] = 138; a[1] = -22; a[2] = 6; a[3] = 10; } });
+  /* 강아지런: 코는 북촌로4길 끝(계동길), 턱은 진짜 안국역 사거리. 경유지 수 · 순서는 그대로 */
+  const DR = R.dogrun;
+  if (DR) {
+    const P = DR.path, nose = DR.cps.find(c => /계동길/.test(c.name)), chin = DR.cps.find(c => /안국역/.test(c.name));
+    const i1 = P.findIndex(q => q[0] === bx && q[1] === -64), i2 = P.findIndex(q => q[0] === bx && q[1] === 3.5);
+    if (nose && chin && i1 > 0 && i2 > i1) {
+      const kN = DR.cps.indexOf(nose), kC = DR.cps.indexOf(chin);
+      const go = [[bx, -80], [148, -83], [161, -86], [164.5, -86]], back = go.slice(0, -1).reverse();
+      const down = [[bx, -57.5], [144, -55], [147, -48], [150, -39], [154, -26], AN.slice()], west = [[151, -17], [144, -12.5], [132, -3], [YX - 2, 3.5]];
+      const head = P.slice(0, i1), tail = P.slice(i2 + 1), mid = go.concat(back, down, west);
+      const nOld = P.length; P.length = 0; head.concat(mid, tail).forEach(q => P.push(q));
+      const diff = P.length - nOld;
+      nose.x = 164.5; nose.z = -86; chin.x = AN[0]; chin.z = AN[1];
+      DR.cpAt.forEach((v, j) => { if (j === kN) DR.cpAt[j] = head.length + go.length - 1; else if (j === kC) DR.cpAt[j] = head.length + go.length + back.length + down.length - 1; else if (j > kC) DR.cpAt[j] = v + diff; });
+      if (DR.eyes) DR.eyes.forEach(e => { if (Math.abs(e[1] + 64) < .1) { e[0] = 164.5; e[1] = -86; } });
+    }
+  }
+}
 })();
