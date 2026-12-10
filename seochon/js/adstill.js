@@ -125,7 +125,7 @@ function clinic(x, W, H, a, img) {
   text(x, a.addr, L, H * (pic ? .69 : .58), { w: 600, size: 4.4 * u * (pic ? 1 : 1.25), color: a.fg3 || '#5E6470', maxW: W * .5 * wide });
 }
 /* 자체 일러스트 의사 캐릭터(실제 인물 사진·초상을 쓰지 않는다. 특정인을 닮게 그리지 않은 동그란 게임 캐릭터).
-   흰 가운에 팔짱, 청진기, 웃는 얼굴. cx: 가운데, by: 발밑(아래 끝), h: 높이 */
+   흰 가운(팔은 몸 옆에 편하게 내림), 청진기, 웃는 얼굴. cx: 가운데, by: 발밑(아래 끝), h: 높이 */
 function doctor(x, cx, by, h, a) {
   const s = h / 100, ink = '#353A38', skin = '#F4D2B4', coat = '#FFFFFF', coatL = '#E6E1D8', shirt = a.accent || '#9D5144', hair = '#2F2A28';
   x.save(); x.lineJoin = 'round'; x.lineCap = 'round';
@@ -139,11 +139,15 @@ function doctor(x, cx, by, h, a) {
   /* 청진기 */
   x.strokeStyle = ink; x.lineWidth = 1.4 * s; P(() => { x.moveTo(cx - 9 * s, by - 51 * s); x.quadraticCurveTo(cx - 15 * s, by - 34 * s, cx - 6 * s, by - 28 * s); }); x.stroke();
   x.fillStyle = '#9AA3AB'; P(() => x.arc(cx - 6 * s, by - 27 * s, 2.4 * s, 0, Math.PI * 2)); x.fill();
-  /* 팔짱: 두 팔이 가슴 앞에서 겹친다 */
-  x.fillStyle = '#F6F2EA'; x.strokeStyle = '#C9C1B4'; x.lineWidth = 1.6 * s;
-  P(() => { x.moveTo(cx - 29 * s, by - 30 * s); x.quadraticCurveTo(cx, by - 14 * s, cx + 24 * s, by - 24 * s); x.lineTo(cx + 24 * s, by - 16 * s); x.quadraticCurveTo(cx, by - 6 * s, cx - 29 * s, by - 20 * s); x.closePath(); }); x.fill(); x.stroke();
-  P(() => { x.moveTo(cx + 29 * s, by - 28 * s); x.quadraticCurveTo(cx + 4 * s, by - 18 * s, cx - 20 * s, by - 26 * s); x.lineTo(cx - 20 * s, by - 18 * s); x.quadraticCurveTo(cx + 4 * s, by - 9 * s, cx + 29 * s, by - 18 * s); x.closePath(); }); x.fill(); x.stroke();
-  x.fillStyle = skin; P(() => x.arc(cx + 23 * s, by - 20 * s, 3.4 * s, 0, Math.PI * 2)); x.fill(); P(() => x.arc(cx - 20 * s, by - 22 * s, 3.4 * s, 0, Math.PI * 2)); x.fill();
+  /* 팔: 팔짱(가슴 앞 가로 띠 두 개)은 작은 화면에서 끈에 묶인 것처럼 보였다(2026-12-10 대표 지적) → 두 팔을 몸 옆에 편하게 내린다.
+     소매 바깥선과 겨드랑이 주름만 그어 팔이 몸통과 따로 있는 것이 보이게 하고, 가슴을 가로지르는 선은 두지 않는다 */
+  x.strokeStyle = '#D9D2C6'; x.lineWidth = 1.5 * s;
+  [-1, 1].forEach(k => { P(() => { x.moveTo(cx + k * 21 * s, by - 46 * s); x.quadraticCurveTo(cx + k * 19 * s, by - 24 * s, cx + k * 20.5 * s, by); }); x.stroke(); });
+  /* 가운 앞여밈과 단추, 왼쪽 가슴 주머니와 펜 */
+  x.strokeStyle = '#DDD6CA'; P(() => { x.moveTo(cx, by - 38 * s); x.lineTo(cx, by); }); x.stroke();
+  x.fillStyle = '#CFC7BA'; [-26, -14].forEach(d => { P(() => x.arc(cx + 2.6 * s, by + d * s, 1.3 * s, 0, Math.PI * 2)); x.fill(); });
+  x.fillStyle = shirt; x.fillRect(cx + 9.4 * s, by - 38 * s, 1.8 * s, 7 * s);
+  x.strokeStyle = '#D9D2C6'; x.lineWidth = 1.3 * s; P(() => { x.moveTo(cx + 7 * s, by - 33 * s); x.lineTo(cx + 16 * s, by - 33 * s); x.lineTo(cx + 15.5 * s, by - 25 * s); x.lineTo(cx + 7.5 * s, by - 25 * s); x.closePath(); }); x.fillStyle = coat; x.fill(); x.stroke();
   /* 목·얼굴 */
   x.fillStyle = skin; x.fillRect(cx - 5 * s, by - 58 * s, 10 * s, 8 * s);
   P(() => x.ellipse(cx, by - 72 * s, 16 * s, 17 * s, 0, 0, Math.PI * 2)); x.fill();

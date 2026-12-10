@@ -10,8 +10,8 @@ if (!Array.isArray(S.owned)) S.owned = [];
 /* 새로고침: 빌린 한복은 반납 자리로 돌아가 있다(다시 차감하지 않는다). 산 옷은 그대로 입고 있다 */
 let returnedNote = false; if (S.rentWear) { S.rentWear = null; returnedNote = true; G.saveNow(); }
 const look = () => S.rentWear || S.outfit;                     // 지금 실제로 입고 있는 옷
-const wear = id => W.dressAvatar(G.avatar, OUT[id] || OUT.hwangto);
-const owns = id => id === 'hwangto' || S.owned.indexOf(id) >= 0;
+const wear = id => W.dressAvatar(G.avatar, OUT[id] || OUT[D.startOutfit]);
+const owns = id => id === D.startOutfit || S.owned.indexOf(id) >= 0;
 
 /* 점원 */
 const C = I.clerk, A = W.buildAvatar({ top: 0xf4edd2, pants: 0x2f4b7c, shoe: 0xf7f3ea, hair: 0x2a2320, bun: true, collar: 0xf7f3ea, tie: 0xc8456b, skirt: 0x2f4b7c }); A.root.position.set(ox + C.x, 0, oz + C.z); A.root.rotation.y = C.h; room.g.add(A.root);
@@ -19,7 +19,7 @@ const cs = { speed: 0, phase: 0, gait: 0, time: 0, reachL: 0, reachR: 0, bow: 0,
 
 let open = false, trying = null, spin = 0, busy = 0, deskOpen = false, saidT = -99;
 function tryOn(id) { trying = id === look() ? null : id; wear(id); spin = 1; G.sfx.pop(); G.hideHint(); G.renderCtx(); }
-function nextOf(id) { const list = HS.items.concat(['hwangto']), i = list.indexOf(id); return list[(i + 1) % list.length]; }
+function nextOf(id) { const list = HS.items.concat([D.startOutfit]), i = list.indexOf(id); return list[(i + 1) % list.length]; }
 function close(why) { const was = trying; trying = null; open = false; deskOpen = false; wear(look()); G.renderCtx(); if (why && was) G.hint(why, 3600); }
 function pay(kind) {
   if (busy > 0 || !trying) return; const id = trying, price = kind === 'rent' ? HS.rent : HS.buy, what = lab(id) + (kind === 'rent' ? ' 빌리기' : ' 사기');
@@ -38,7 +38,7 @@ hooks.ctx.push(ctx => {
   if (deskOpen && S.rentWear) { const w = el('span', 'what wide'); w.appendChild(el('b', '', '반납 데스크 · ')); w.appendChild(document.createTextNode(lab(S.rentWear) + ' 빌려 입는 중')); ctx.appendChild(w); ctx.appendChild(btn('go', '반납하기', giveBack)); ctx.appendChild(btn('sub', '닫기', () => { deskOpen = false; G.renderCtx(); })); return true; }
   if (!open) return false;
   const w = el('span', 'what wide');
-  if (!trying) { w.appendChild(el('b', '', '거울 · ')); w.appendChild(document.createTextNode('입어 보기는 무료예요')); ctx.appendChild(w); HS.items.forEach(id => ctx.appendChild(btn('sub', lab(id), () => tryOn(id)))); if (S.outfit !== 'hwangto' && !S.rentWear) ctx.appendChild(btn('sub', '처음 옷', () => tryOn('hwangto'))); ctx.appendChild(btn('sub', '닫기', () => close())); return true; }
+  if (!trying) { w.appendChild(el('b', '', '거울 · ')); w.appendChild(document.createTextNode('입어 보기는 무료예요')); ctx.appendChild(w); HS.items.forEach(id => ctx.appendChild(btn('sub', lab(id), () => tryOn(id)))); if (S.outfit !== D.startOutfit && !S.rentWear) ctx.appendChild(btn('sub', '처음 옷', () => tryOn(D.startOutfit))); ctx.appendChild(btn('sub', '닫기', () => close())); return true; }
   const id = trying; w.appendChild(el('b', '', lab(id) + ' · ')); w.appendChild(document.createTextNode(owns(id) ? '내 옷이에요' : '입어 보는 중(무료)')); ctx.appendChild(w);
   if (owns(id)) ctx.appendChild(btn('go', '이 옷 입기', () => putOn(id))); else { if (S.rentWear !== id) ctx.appendChild(btn('go', '빌리기 ' + HS.rent + '냥', () => pay('rent'))); ctx.appendChild(btn('go', '사기 ' + HS.buy + '냥', () => pay('buy'))); }
   ctx.appendChild(btn('sub', '다른 옷', () => tryOn(nextOf(id)))); ctx.appendChild(btn('sub', '벗기', () => { trying = null; wear(look()); spin = 0; G.renderCtx(); }));

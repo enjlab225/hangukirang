@@ -939,7 +939,7 @@ function shadowBlob() {
 /* 아바타: 손바닥 크기 피규어 비율(약 2.4등신). 큰 둥근 머리, 통통한 볼, 앞뒤 두께가 있는 몸통, 짧은 팔다리, 둥근 손발.
    한복(collar가 있는 옷)은 아이보리 동정, 겹깃, 짧은 고름, 넓은 소매 끝동, 넉넉한 바지와 발목 대님까지 입체로 붙인다.
    뼈대(다리·팔·머리가 도는 자리)는 예전과 같아서 걷기·앉기·먹기 동작과 의자 높이가 그대로 맞는다 */
-const skirtGeo = new THREE.CylinderGeometry(.62, 1, 1, 16), hemGeo = new THREE.CylinderGeometry(.84, 1, 1, 16), sleeveGeo = new THREE.CylinderGeometry(.78, 1, 1, 12), legGeo = new THREE.CylinderGeometry(1, .86, 1, 12);
+const skirtGeo = new THREE.CylinderGeometry(.62, 1, 1, 16), skirtHemGeo = new THREE.CylinderGeometry(.948, .981, 1, 16), hemGeo = new THREE.CylinderGeometry(.84, 1, 1, 16), sleeveGeo = new THREE.CylinderGeometry(.78, 1, 1, 12), legGeo = new THREE.CylinderGeometry(1, .86, 1, 12);
 function buildAvatar(o) {
   const skin = o.skin || C.skin, root = new THREE.Group(), body = new THREE.Group(), K = 1.055;
   const shadow = shadowBlob(); root.add(shadow); root.add(body);
@@ -954,6 +954,9 @@ function buildAvatar(o) {
   const arm = sx => { const g = new THREE.Group(); g.position.set(sx * .205, .69, 0); body.add(g);
     part(g, uSphLo, o.top, 0, 0, 0, .078); part(g, sleeveGeo, o.top, 0, -.1, 0, .07, .2, .07); part(g, uSph, skin, 0, -.238, 0, .068);   // 어깨, 넓은 소매, 둥근 손
     if (o.collar) part(g, uCyl, cuff, 0, -.192, 0, .071, .026, .071);            // 소매 끝동
+    /* 색동 소매: 어깨 아래부터 끝동 위까지 다섯 줄 띠. 소매(위가 좁은 원뿔) 겉면을 따라 반지름을 맞춘다. 갈아입는 아바타는 숨겨 두었다가 색동 옷에서 켠다 */
+    if (o.saek || o.wardrobe) for (let i = 0; i < 5; i++) { const y = -.04 - i * .029, r = .07 * (.78 + .22 * (-y / .2)) + .004;
+      const m = part(g, uCyl, o.saek ? o.saek[i % o.saek.length] : 0xffffff, 0, y, 0, r, .028, r); if (o.wardrobe) { m.userData.role = 'saek'; m.userData.i = i; m.visible = !!o.saek; } }
     return g; };
   const legL = leg(1), legR = leg(-1), armL = arm(1), armR = arm(-1);
   /* 목과 동정: 뒤나 옆에서 봐도 머리와 옷 사이가 비지 않게 목을 채우고 깃을 두른다 */
@@ -982,13 +985,13 @@ function buildAvatar(o) {
     if (o.tie) { part(body, uSphLo, o.tie, .058, .612, .178, .024, .022, .016); part(body, uBox, o.tie, .05, .556, .181, .032, .12, .014).rotation.z = -.14; part(body, uBox, o.tie, .092, .57, .178, .03, .095, .014).rotation.z = -.5; }
   }
   if (o.robe) part(body, uCyl, o.robe, 0, .3, 0, .21, .3, .185);
-  if (o.skirt) { part(body, skirtGeo, o.skirt, 0, .3, 0, .262, .4, .236); part(body, uCyl, o.skirtBand || o.collar || o.skirt, 0, .505, 0, .2, .03, .178); }   /* 한복 치마: 가슴 아래에서 발목 위까지 퍼진다. 다리는 치마 안에서 움직인다 */
+  if (o.skirt) { part(body, skirtGeo, o.skirt, 0, .3, 0, .262, .4, .236); part(body, uCyl, o.skirtBand || o.collar || o.skirt, 0, .505, 0, .2, .03, .178); if (o.hem) part(body, skirtHemGeo, o.hem, 0, .1375, 0, .265, .035, .239); }   /* hem: 치마 아랫단 금빛 스란단 */   /* 한복 치마: 가슴 아래에서 발목 위까지 퍼진다. 다리는 치마 안에서 움직인다 */
   if (o.wardrobe) {   /* 옷을 갈아입는 아바타(내 아바타): 옷 부위에 표를 달고, 치마와 갓은 숨겨 둔 채 미리 만든다. 갈아입기는 dressAvatar */
     const role = (m, r) => { m.userData.role = r; return m; }, mTop = lam(o.top), mPants = lam(o.pants), mCol = lam(o.collar), mTie = o.tie ? lam(o.tie) : null;
     body.traverse(m => { if (!m.isMesh || m.userData.role) return; let p = m.parent, inHead = false; while (p) { if (p === head) inHead = true; p = p.parent; } if (inHead) return;
       if ((m.parent === legL || m.parent === legR) && m.parent.children[1] === m) return;   // 신발은 운동화 매장이 맡는다
       if (m.material === mTop) role(m, 'top'); else if (m.material === mPants) role(m, 'pants'); else if (mTie && m.material === mTie) role(m, 'tie'); else if (m.material === mCol) role(m, 'collar'); });
-    [role(part(body, skirtGeo, 0xc8456b, 0, .3, 0, .262, .4, .236), 'skirt'), role(part(body, uCyl, 0xf7f3ea, 0, .505, 0, .2, .03, .178), 'skirtBand')].forEach(m => { m.visible = false; });
+    [role(part(body, skirtGeo, 0xc8456b, 0, .3, 0, .262, .4, .236), 'skirt'), role(part(body, uCyl, 0xf7f3ea, 0, .505, 0, .2, .03, .178), 'skirtBand'), role(part(body, skirtHemGeo, 0xd9a63a, 0, .1375, 0, .265, .035, .239), 'hem')].forEach(m => { m.visible = false; });
     [part(head, uCyl, 0x1f1f24, 0, .2, -.01, .4, .012, .4), part(head, uCyl, 0x1f1f24, 0, .29, -.01, .15, .17, .15), part(head, uCyl, 0x2c2c33, 0, .215, -.01, .156, .02, .156)].forEach(m => { role(m, 'gat'); m.visible = false; });
   }
   if (o.gat) { part(head, uCyl, 0x1f1f24, 0, .2, -.01, .4, .012, .4); part(head, uCyl, 0x1f1f24, 0, .29, -.01, .15, .17, .15); part(head, uCyl, 0x2c2c33, 0, .215, -.01, .156, .02, .156); }   /* 갓: 넓은 양태와 대우 */
@@ -1003,6 +1006,8 @@ function dressAvatar(A, o) {
     if (r === 'top') m.material = lam(o.top); else if (r === 'pants') m.material = lam(o.pants); else if (r === 'collar') m.material = lam(o.collar || o.top);
     else if (r === 'tie') { m.visible = !!o.tie; if (o.tie) m.material = lam(o.tie); }
     else if (r === 'skirt') { m.visible = !!o.skirt; if (o.skirt) m.material = lam(o.skirt); } else if (r === 'skirtBand') { m.visible = !!o.skirt; m.material = lam(o.collar || o.top); }
+    else if (r === 'hem') { m.visible = !!(o.skirt && o.hem); if (o.hem) m.material = lam(o.hem); }
+    else if (r === 'saek') { m.visible = !!o.saek; if (o.saek) m.material = lam(o.saek[m.userData.i % o.saek.length]); }
     else if (r === 'gat') m.visible = !!o.gat; });
 }
 /* 잔을 기울이는 정도(0~1). w는 한 모금 동작의 진행(0~1) */

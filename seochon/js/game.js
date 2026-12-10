@@ -47,7 +47,7 @@ if (!S || typeof S.coins !== 'number' || !Array.isArray(S.ledger)) {
 } else if (S.lastVisit !== today) { if (grant('daily-' + today, D.grants.daily)) dailyGift = D.grants.daily; S.lastVisit = today; }
 if (!Array.isArray(S.walked)) S.walked = [];
 if (!Array.isArray(S.bags)) S.bags = [];
-if (!S.outfit) S.outfit = 'hwangto';   // 저장된 옷이 없으면 황토색 개량한복. 나중에 고른 옷이 저장돼 있으면 그것이 먼저다
+if (!S.outfit) S.outfit = D.startOutfit;   // 저장된 옷이 없으면 첫 옷(색동 한복). 나중에 고른 옷이 저장돼 있으면 그것이 먼저다
 /* 다른 파일(town.js)이 끼어드는 자리 */
 const hooks = { update: [], ctx: [], sat: [], stand: [], place: [], sheet: null, cam: null, tap: [], on: [], manual: [], leftHold: [] };   // leftHold: 왼손에 봉투 · 컵을 들고 있으면 true(그때는 오른손으로 먹는다)   // manual: 내가 직접 바닥을 누르거나 멈췄을 때(동행·길 따라가기를 푼다)
 const emit = (name, a, b) => { for (let i = 0; i < hooks.on.length; i++) hooks.on[i](name, a, b); };
@@ -200,8 +200,9 @@ if (document.fonts && document.fonts.load) {
 }
 
 /* ================= 아바타 ================= */
-if (!D.outfits[S.outfit] || S.outfit === 'basic') S.outfit = 'hwangto';   // 한복이 아닌 옛 기본 옷(basic)으로 저장돼 있어도 첫 등장은 한복
-const avatar = W.buildAvatar(Object.assign({}, D.outfits.hwangto, { wardrobe: true })); if (S.outfit !== 'hwangto') W.dressAvatar(avatar, D.outfits[S.outfit]);
+if (!D.outfits[S.outfit] || S.outfit === 'basic' || S.outfit === 'hwangto') S.outfit = D.startOutfit;   // 옛 기본 옷(basic·황토 한복)은 고른 옷이 아니라 그때의 첫 옷이었다 → 지금 첫 옷으로
+/* 갈아입는 아바타는 치마 없이 뼈대를 만들고(치마·스란단·색동은 표를 단 부품으로 숨겨 둔다) 바로 지금 옷을 입힌다 */
+const avatar = W.buildAvatar(Object.assign({}, D.outfits[D.startOutfit], { wardrobe: true, skirt: 0, hem: 0, saek: null })); W.dressAvatar(avatar, D.outfits[S.outfit]);
 scene.add(avatar.root);
 const P = {
   x: D.spawn.x, z: D.spawn.z, h: D.spawn.h, speed: 0, phase: 0, gait: 0, time: 0,
