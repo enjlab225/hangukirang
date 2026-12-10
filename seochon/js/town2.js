@@ -97,7 +97,7 @@ api.plazaMode = plazaMode; api.setPlazaMode = v => { modeOverride = v; applyMode
 (function buildPlaza() {
   const z = 'pbase', zr = 'rink', zt = 'xtree', zg = 'winterGlow';
   /* 벤치(등장인물 자리와 사진 자리) */
-  [[-9.75, 37.5, -1], [9.75, 15.5, 1]].forEach(b => { W.box(z, b[0], .3, b[1], .5, .08, 1.7, C.wood); W.box(z, b[0] + b[2] * .27, .38, b[1], .07, .46, 1.7, C.wood); [-.7, .7].forEach(dz => W.box(z, b[0], 0, b[1] + dz, .44, .3, .08, 0x4a4f57)); });
+  [[-9.75, 37.5, -1], [9.75, 15.5, 1]].map(b => [b[0], HG.plazaMap ? HG.plazaMap.mapZ(b[1]) : b[1], b[2]]).forEach(b => {   /* 숫자로 적은 자리: 광장 실제 거리로(plaza-real.js) */ W.box(z, b[0], .3, b[1], .5, .08, 1.7, C.wood); W.box(z, b[0] + b[2] * .27, .38, b[1], .07, .46, 1.7, C.wood); [-.7, .7].forEach(dz => W.box(z, b[0], 0, b[1] + dz, .44, .3, .08, 0x4a4f57)); });
   /* 전광판을 단 빌딩 */
   const B = D.billboard; W.box(z, B.bx, 0, B.bz, B.bw, B.bh, B.bd, 0xcfd3d6); for (let y = 2.2; y < B.bh - 1; y += 2) W.box(z, B.bx, y, B.bz, B.bw + .04, .7, B.bd + .04, 0x9fb3c0);
   if (winter) {
@@ -224,8 +224,8 @@ const press = { a: null, t: 0 };
 addEventListener('pointerdown', () => { press.a = shownAd(); press.t = performance.now(); }, true);
 function goAd(a) {
   if (!a) return; api.lastAd = a.id; if (a.go) G.hideHint();
-  if (a.go && a.go.thing) { const t = G.things.find(k => k.id === a.go.thing); if (!t) return; G.warp({ x: t.ax, z: t.az, h: Math.atan2(t.x - t.ax, t.z - t.az) }); return; }
-  if (a.go && a.go.door) { const d = D.doors.find(k => k.id === a.go.door); if (!d) return; G.warp({ x: d.ax, z: d.az, h: d.ah }); return; }
+  if (a.go && a.go.thing) { const t = G.things.find(k => k.id === a.go.thing); if (!t) return; if (G.indoor() || !G.findPath(P.x, P.z, t.ax, t.az).length) { G.warp({ x: t.ax, z: t.az, h: Math.atan2(t.x - t.ax, t.z - t.az) }); return; } G.setDestination(t.ax, t.az); G.hint((t.label || '그곳') + '까지 걸어가요', 3600); return; }   // 2026-12-10 대표: 순간이동 말고 걸어가기
+  if (a.go && a.go.door) { const d = D.doors.find(k => k.id === a.go.door); if (!d) return; if (G.indoor() || !G.findPath(P.x, P.z, d.ax, d.az).length) { G.warp({ x: d.ax, z: d.az, h: d.ah }); return; } G.setDestination(d.ax, d.az); G.hint((d.label || '그곳') + '까지 걸어가요', 3600); return; }
   if (a.link) { window.open(a.link, '_blank', 'noopener'); return; }
   if (a.pending) G.hint(a.pending, 5200);
 }
@@ -242,7 +242,7 @@ G.hooks.sheets.adcard = sheet => {
 };
 function pressAd(a) { if (!a) return; if (a.card) { cardAd = a; api.lastAd = a.id; G.openSheet('adcard'); } else goAd(a); }
 api.cardAd = () => cardAd && cardAd.id;
-G.addThing({ id: 'billboard', label: '전광판 광고', aria: '전광판 광고 · 누르면 광고 안내가 열려요', x: BB.x, z: BB.z, ringY: .03, ringR: .001, hitY: BB.y, hit: [4.4, BB.h + .4, 4.4], labelY: BB.y + BB.h / 2 + .45,
+G.addThing({ id: 'billboard', label: '전광판 광고', aria: '전광판 광고 · 누르면 광고 안내가 열려요', x: BB.x, z: BB.z, ringY: .03, ringR: .001, hitY: BB.y, hit: [Math.max(4.4, BB.w * .8), BB.h + .4, Math.max(4.4, BB.w * .8)], labelY: BB.y + BB.h / 2 + .45,
   ax: BB.x, az: BB.z, ah: 0, local: true, solid: true, reach: 60, enabled: () => !G.indoor() && !G.inPalace(P.x, P.z),
   act: () => pressAd(press.a && performance.now() - press.t < 2500 ? press.a : shownAd()) });
 api.goAd = goAd;

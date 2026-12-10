@@ -67,31 +67,75 @@ if (S.meal && IN[S.meal.shop] && IN[S.meal.shop].selfServe) S.meal = null;   // 
 
 /* ================= 걷는 구역과 길찾기 ================= */
 const R = D.walk;
-const inRect = (r, x, z) => x >= r.x1 - 1e-6 && x <= r.x2 + 1e-6 && z >= r.z1 - 1e-6 && z <= r.z2 + 1e-6;
+/* 걷는 구역은 두 가지: 직사각형(x1..x2, z1..z2)과 실측 지도 길 선분(seg: 양 끝 ax,az → bx,bz, 반폭 hw. 대각선·굽은 길).
+   선분도 x1..z2(반폭만큼 넓힌 바깥 상자)를 같이 가져서 상자만 보는 예전 코드가 그대로 돈다 */
+R.forEach(r => { if (r.seg) { r.x1 = Math.min(r.ax, r.bx) - r.hw; r.x2 = Math.max(r.ax, r.bx) + r.hw; r.z1 = Math.min(r.az, r.bz) - r.hw; r.z2 = Math.max(r.az, r.bz) + r.hw; } });
+const segT = (r, x, z) => { const dx = r.bx - r.ax, dz = r.bz - r.az, L = dx * dx + dz * dz; return L ? clamp(((x - r.ax) * dx + (z - r.az) * dz) / L, 0, 1) : 0; };
+const inRect = (r, x, z) => {
+  if (!(x >= r.x1 - 1e-6 && x <= r.x2 + 1e-6 && z >= r.z1 - 1e-6 && z <= r.z2 + 1e-6)) return false;
+  if (!r.seg) return true;
+  const t = segT(r, x, z), qx = r.ax + (r.bx - r.ax) * t - x, qz = r.az + (r.bz - r.az) * t - z; return qx * qx + qz * qz <= r.hw * r.hw + 1e-6;
+};
+/* 빠른 찾기: 6칸 격자에 구역 번호를 넣어 둔다(구역이 수백 개라 매번 다 훑지 않게) */
+const GC = 6, GRID = new Map(), gkey = (i, j) => i * 100003 + j;
+R.forEach((r, n) => { for (let i = Math.floor(r.x1 / GC); i <= Math.floor(r.x2 / GC); i++) for (let j = Math.floor(r.z1 / GC); j <= Math.floor(r.z2 / GC); j++) { const k = gkey(i, j); let a = GRID.get(k); if (!a) GRID.set(k, a = []); a.push(n); } });
+const NONE = [];
+const near = (x, z) => GRID.get(gkey(Math.floor(x / GC), Math.floor(z / GC))) || NONE;
 /* 걷는 구역 안의 막힌 자리(동상 받침대 같은 것). D.blocks: [{ x1, x2, z1, z2 }] */
 const BL = D.blocks || [];
 const blockAt = (x, z, m) => { m = m || 0; for (let i = 0; i < BL.length; i++) { const b = BL[i]; if (x > b.x1 - m && x < b.x2 + m && z > b.z1 - m && z < b.z2 + m) return b; } return null; };
-const inWalk = (x, z) => R.some(r => inRect(r, x, z)) && !blockAt(x, z);
+const inAny = (x, z) => { const a = near(x, z); for (let i = 0; i < a.length; i++) if (inRect(R[a[i]], x, z)) return true; return false; };
+const inWalk = (x, z) => inAny(x, z) && !blockAt(x, z);
 /* 땅 높이(산길): 걷는 구역에 y(평평한 높이)나 gy(한 방향으로 오르는 비탈)가 있으면 그 값을 쓴다 */
 function groundY(x, z) {
-  for (let i = 0; i < R.length; i++) { const r = R[i]; if ((r.y === undefined && !r.gy) || !inRect(r, x, z)) continue; if (r.gy) { const g = r.gy, v = g.axis === 'x' ? x : z, t = Math.max(0, Math.min(1, (v - g.from) / (g.to - g.from))); return g.a + (g.b - g.a) * t; } return r.y; }
+  const a = near(x, z);
+  for (let k = 0; k < a.length; k++) { const r = R[a[k]]; if ((r.y === undefined && !r.gy) || !inRect(r, x, z)) continue; if (r.gy) { const g = r.gy, v = g.axis === 'x' ? x : z, t = Math.max(0, Math.min(1, (v - g.from) / (g.to - g.from))); return g.a + (g.b - g.a) * t; } return r.y; }
   return 0;
 }
-const faceOf = (x, z) => { for (let i = 0; i < R.length; i++) { const r = R[i]; if (r.f !== undefined && inRect(r, x, z)) return r.f; } return null; };
-const rectsOf = (x, z) => { const a = []; R.forEach((r, i) => { if (inRect(r, x, z)) a.push(i); }); return a; };
-const clampRect = (r, x, z) => ({ x: clamp(x, r.x1, r.x2), z: clamp(z, r.z1, r.z2) });
-const overlap = (a, b) => { const x1 = Math.max(a.x1, b.x1), x2 = Math.min(a.x2, b.x2), z1 = Math.max(a.z1, b.z1), z2 = Math.min(a.z2, b.z2); return (x1 <= x2 && z1 <= z2) ? { x1, x2, z1, z2 } : null; };
-const ADJ = R.map((a, i) => R.map((b, j) => i !== j ? overlap(a, b) : null));
+const faceOf = (x, z) => { const a = near(x, z); for (let k = 0; k < a.length; k++) { const r = R[a[k]]; if (r.f !== undefined && inRect(r, x, z)) return r.f; } return null; };
+const rectsOf = (x, z) => { const a = near(x, z), o = []; for (let k = 0; k < a.length; k++) if (inRect(R[a[k]], x, z)) o.push(a[k]); return o.sort((p, q) => p - q); };
+const clampRect = (r, x, z) => {
+  if (!r.seg) return { x: clamp(x, r.x1, r.x2), z: clamp(z, r.z1, r.z2) };
+  const t = segT(r, x, z), cx = r.ax + (r.bx - r.ax) * t, cz = r.az + (r.bz - r.az) * t, dx = x - cx, dz = z - cz, d = Math.hypot(dx, dz), k = d > r.hw * .98 ? r.hw * .98 / d : 1;
+  return { x: cx + dx * k, z: cz + dz * k };
+};
+/* 두 구역이 만나는 곳(지나는 문). 직사각형끼리는 겹친 상자, 선분이 끼면 둘 다에 드는 한 점 */
+function overlap(a, b) {
+  const x1 = Math.max(a.x1, b.x1), x2 = Math.min(a.x2, b.x2), z1 = Math.max(a.z1, b.z1), z2 = Math.min(a.z2, b.z2);
+  if (!(x1 <= x2 && z1 <= z2)) return null;
+  if (!a.seg && !b.seg) return { x1, x2, z1, z2 };
+  const pt = p => p && inRect(a, p.x, p.z) && inRect(b, p.x, p.z) ? { x1: p.x, x2: p.x, z1: p.z, z2: p.z } : null;
+  if (a.seg && b.seg) {   // 끝점을 같이 쓰면 그 점, 아니면 서로 가장 가까운 점 사이
+    const ends = [[a.ax, a.az], [a.bx, a.bz]];
+    for (const e of ends) { const q = clampRect(b, e[0], e[1]); const r = pt(q); if (r && Math.hypot(q.x - e[0], q.z - e[1]) < a.hw) return r; }
+    let best = null, bd = 1e9; for (let i = 0; i <= 16; i++) { const t = i / 16, x = a.ax + (a.bx - a.ax) * t, z = a.az + (a.bz - a.az) * t, q = clampRect(b, x, z), d = Math.hypot(q.x - x, q.z - z); if (d < bd) { bd = d; best = { x: (q.x + x) / 2, z: (q.z + z) / 2 }; } }
+    return pt(best) || pt(clampRect(a, best.x, best.z));
+  }
+  const sg = a.seg ? a : b, rc = a.seg ? b : a;
+  let best = null, bd = 1e9; const n = Math.max(4, Math.ceil(Math.hypot(sg.bx - sg.ax, sg.bz - sg.az) / .4));
+  for (let i = 0; i <= n; i++) { const t = i / n, x = sg.ax + (sg.bx - sg.ax) * t, z = sg.az + (sg.bz - sg.az) * t, q = { x: clamp(x, rc.x1, rc.x2), z: clamp(z, rc.z1, rc.z2) }, d = Math.hypot(q.x - x, q.z - z); if (d < bd) { bd = d; best = q; } }
+  return bd <= sg.hw ? pt(best) : null;
+}
+/* 이웃 구역 목록: ADJ[i]는 Map(이웃 번호 → 지나는 문) */
+const ADJ = R.map(() => new Map());
+R.forEach((a, i) => { const cand = new Set(); for (let gi = Math.floor(a.x1 / GC); gi <= Math.floor(a.x2 / GC); gi++) for (let gj = Math.floor(a.z1 / GC); gj <= Math.floor(a.z2 / GC); gj++) (GRID.get(gkey(gi, gj)) || NONE).forEach(j => { if (j > i) cand.add(j); });
+  cand.forEach(j => { const o = overlap(a, R[j]); if (o) { ADJ[i].set(j, o); ADJ[j].set(i, o); } }); });
 function segInWalk(ax, az, bx, bz) {
   const d = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(d / .3));
   for (let i = 0; i <= n; i++) { const t = i / n; if (!inWalk(ax + (bx - ax) * t, az + (bz - az) * t)) return false; }
   return true;
 }
 function nearestIn(list, x, z) { let best = null, bd = 1e9; list.forEach(r => { const c = clampRect(r, x, z), d = Math.hypot(c.x - x, c.z - z); if (d < bd) { bd = d; best = c; } }); return best ? { x: best.x, z: best.z, d: bd } : null; }
+/* 가까운 구역만 보고 가장 가까운 길바닥(먼 곳은 격자 범위를 넓혀 가며) */
+function nearestAll(x, z, only) {
+  for (let rr = 1; rr <= 40; rr *= 2) { const seen = new Set(), list = []; for (let i = Math.floor(x / GC) - rr; i <= Math.floor(x / GC) + rr; i++) for (let j = Math.floor(z / GC) - rr; j <= Math.floor(z / GC) + rr; j++) (GRID.get(gkey(i, j)) || NONE).forEach(n => { if (!seen.has(n) && (!only || only.has(n))) { seen.add(n); list.push(R[n]); } });
+    if (list.length) return nearestIn(list, x, z); }
+  return nearestIn(only ? [...only].map(n => R[n]) : R, x, z);
+}
 /* 누른 곳을 갈 수 있는 지점으로 옮긴다. 길 밖 먼 곳을 눌러도 다른 구역으로 돌아가지 않는다 */
 function island(x, z) {   // 지금 서 있는 곳에서 걸어서 닿는 구역들
   const seen = rectsOf(x, z), q = seen.slice();
-  while (q.length) { const i = q.shift(); for (let j = 0; j < R.length; j++) if (ADJ[i][j] && seen.indexOf(j) < 0) { seen.push(j); q.push(j); } }
+  const has = new Set(seen); while (q.length) { const i = q.shift(); ADJ[i].forEach((o, j) => { if (!has.has(j)) { has.add(j); seen.push(j); q.push(j); } }); }
   return seen;
 }
 function clampToWalk(x, z, fx, fz) {
@@ -99,19 +143,19 @@ function clampToWalk(x, z, fx, fz) {
   if (hitB) { const cx = clamp(fx === undefined ? x : fx, hitB.x1 - .45, hitB.x2 + .45), cz = clamp(fz === undefined ? z : fz, hitB.z1 - .45, hitB.z2 + .45), inside = cx > hitB.x1 - .45 && cx < hitB.x2 + .45 && cz > hitB.z1 - .45 && cz < hitB.z2 + .45;
     if (!inside || fx === undefined) { const dl = x - (hitB.x1 - .45), dr = (hitB.x2 + .45) - x, dn = z - (hitB.z1 - .45), ds = (hitB.z2 + .45) - z, mn = Math.min(dl, dr, dn, ds); if (fx !== undefined) { x = cx; z = cz; } else if (mn === dl) x = hitB.x1 - .45; else if (mn === dr) x = hitB.x2 + .45; else if (mn === dn) z = hitB.z1 - .45; else z = hitB.z2 + .45; }
     else { x = fx; z = fz; } }
-  if (fx === undefined) return inWalk(x, z) ? { x, z } : nearestIn(R, x, z);
+  if (fx === undefined) return inWalk(x, z) ? { x, z } : nearestAll(x, z);
   const isl = island(fx, fz);
-  if (rectsOf(x, z).some(i => isl.indexOf(i) >= 0)) return { x, z };
+  const islS = new Set(isl); if (rectsOf(x, z).some(i => islS.has(i))) return { x, z };
   /* 길 밖(잔디·건물·먼 하늘 쪽)을 눌렀다: 누른 방향을 따라 먼 쪽부터 살펴, 크게 돌아가지 않고 걸어서 닿는 가장 먼 길바닥을 목적지로 삼는다.
      예전에는 곧은 선으로 못 가면 지금 서 있는 칸의 끝까지만 가서, 좁은 다리·문이 있는 궁 안과 광장에서 몇 걸음만 가고 멈췄다 */
-  const rects = isl.map(i => R[i]), D0 = Math.hypot(x - fx, z - fz), n = Math.max(1, Math.ceil(D0 / 1.5));
+  const D0 = Math.hypot(x - fx, z - fz), n = Math.max(1, Math.ceil(D0 / 1.5));
   for (let i = n; i >= 1; i--) {
-    const t = i / n, sx = fx + (x - fx) * t, sz = fz + (z - fz) * t, c = nearestIn(rects, sx, sz); if (!c || c.d > 2.6) continue;
+    const t = i / n, sx = fx + (x - fx) * t, sz = fz + (z - fz) * t, c = nearestAll(sx, sz, islS); if (!c || c.d > 2.6) continue;
     const dd = Math.hypot(c.x - fx, c.z - fz); if (dd < .4) continue;
     if (segInWalk(fx, fz, c.x, c.z)) return c;
     const p = findPath(fx, fz, c.x, c.z); if (p.length && pathLen(fx, fz, p) <= dd * 1.6 + 6) return c;
   }
-  const all = nearestIn(rects, x, z);
+  const all = nearestAll(x, z, islS);
   if (all && (all.d <= 2.5 || segInWalk(fx, fz, all.x, all.z))) return all;
   return nearestIn(rectsOf(fx, fz).map(i => R[i]), x, z) || all || { x: fx, z: fz };
 }
@@ -124,7 +168,7 @@ function around(ax, az, bx, bz, skip) {
   let B = null; for (let i = 0; i < BL.length; i++) if (skip.indexOf(BL[i]) < 0 && segHits(ax, az, bx, bz, BL[i], 0)) { B = BL[i]; break; }
   if (!B) return [];
   const m = .6, cs = [[B.x1 - m, B.z1 - m], [B.x2 + m, B.z1 - m], [B.x2 + m, B.z2 + m], [B.x1 - m, B.z2 + m]].map(c => ({ x: c[0], z: c[1] })).filter(c => inWalk(c.x, c.z));
-  const inR = (x, z) => R.some(r => inRect(r, x, z)), segR = (p, q) => { const d = Math.hypot(q.x - p.x, q.z - p.z), n = Math.max(1, Math.ceil(d / .3)); for (let i = 0; i <= n; i++) { const t = i / n; if (!inR(p.x + (q.x - p.x) * t, p.z + (q.z - p.z) * t)) return false; } return true; };
+  const inR = inAny, segR = (p, q) => { const d = Math.hypot(q.x - p.x, q.z - p.z), n = Math.max(1, Math.ceil(d / .3)); for (let i = 0; i <= n; i++) { const t = i / n; if (!inR(p.x + (q.x - p.x) * t, p.z + (q.z - p.z) * t)) return false; } return true; };
   const A = { x: ax, z: az }, Z = { x: bx, z: bz }, len = (p, q) => Math.hypot(p.x - q.x, p.z - q.z); let best = null, bl = 1e9, mg = .02;
   const free = (p, q) => !segHits(p.x, p.z, q.x, q.z, B, mg) && segR(p, q);
   const tryP = list => { let prev = A, l = 0; for (let i = 0; i < list.length; i++) { if (i ? !free(prev, list[i]) : (!segR(prev, list[i]) || segHits(prev.x, prev.z, list[i].x, list[i].z, B, 0))) return; l += len(prev, list[i]); prev = list[i]; } if (!segR(prev, Z) || segHits(prev.x, prev.z, Z.x, Z.z, B, 0)) return; l += len(prev, Z); if (l < bl) { bl = l; best = list; } };
@@ -141,15 +185,23 @@ function detour(sx, sz, pts) {   /* 경유점 사이 곧은 선이 받침대(포
 }
 function findPath0(sx, sz, tx, tz) {
   if (segInWalk(sx, sz, tx, tz)) return [{ x: tx, z: tz }];
-  const S0 = rectsOf(sx, sz), T0 = rectsOf(tx, tz); if (!S0.length || !T0.length) return [];
-  const prev = new Array(R.length).fill(-2), q = []; S0.forEach(i => { prev[i] = -1; q.push(i); });
-  let end = -1;
-  while (q.length) { const i = q.shift(); if (T0.indexOf(i) >= 0) { end = i; break; } for (let j = 0; j < R.length; j++) if (prev[j] === -2 && ADJ[i][j]) { prev[j] = i; q.push(j); } }
+  const S0 = rectsOf(sx, sz), T0 = new Set(rectsOf(tx, tz)); if (!S0.length || !T0.size) return [];
+  /* 가장 짧은 길(다익스트라): 구역마다 들어온 문 위치를 기억해 다음 문까지 거리를 더한다 */
+  const N = R.length, dist = new Float64Array(N).fill(Infinity), EX = new Float64Array(N), EZ = new Float64Array(N), prev = new Int32Array(N).fill(-2), done = new Uint8Array(N);
+  const H = []; const push = (d, i) => { H.push([d, i]); let k = H.length - 1; while (k) { const p = (k - 1) >> 1; if (H[p][0] <= H[k][0]) break; [H[p], H[k]] = [H[k], H[p]]; k = p; } };
+  const pop = () => { const top = H[0], last = H.pop(); if (H.length) { H[0] = last; let k = 0; for (;;) { const l = 2 * k + 1, r = l + 1; let m = k; if (l < H.length && H[l][0] < H[m][0]) m = l; if (r < H.length && H[r][0] < H[m][0]) m = r; if (m === k) break; [H[m], H[k]] = [H[k], H[m]]; k = m; } } return top; };
+  S0.forEach(i => { dist[i] = 0; EX[i] = sx; EZ[i] = sz; prev[i] = -1; push(0, i); });
+  let end = -1, best = Infinity;
+  while (H.length) {
+    const [d, i] = pop(); if (done[i]) continue; done[i] = 1; if (d >= best) break;
+    if (T0.has(i)) { const f = d + Math.hypot(tx - EX[i], tz - EZ[i]); if (f < best) { best = f; end = i; } continue; }
+    ADJ[i].forEach((o, j) => { if (done[j]) return; const qx = clamp(EX[i], o.x1, o.x2), qz = clamp(EZ[i], o.z1, o.z2), nd = d + Math.hypot(qx - EX[i], qz - EZ[i]) + .01; if (nd < dist[j]) { dist[j] = nd; EX[j] = qx; EZ[j] = qz; prev[j] = i; push(nd, j); } });
+  }
   if (end < 0) return [];
   const chain = []; for (let i = end; i !== -1; i = prev[i]) chain.unshift(i);
   const pts = []; let cx = sx, cz = sz;
   for (let k = 0; k < chain.length - 1; k++) {
-    const o = ADJ[chain[k]][chain[k + 1]], m = Math.min(.3, (o.x2 - o.x1) / 2, (o.z2 - o.z1) / 2);
+    const o = ADJ[chain[k]].get(chain[k + 1]), m = Math.min(.3, (o.x2 - o.x1) / 2, (o.z2 - o.z1) / 2);
     let bx = 0, bz = 0, bd = 1e9;
     for (let i = 0; i <= 24; i++) {
       const t = i / 24, px = cx + (tx - cx) * t, pz = cz + (tz - cz) * t, qx = clamp(px, o.x1 + m, o.x2 - m), qz = clamp(pz, o.z1 + m, o.z2 - m), d = Math.hypot(px - qx, pz - qz);
@@ -163,7 +215,7 @@ function findPath0(sx, sz, tx, tz) {
   return pts;
 }
 const pathLen = (x, z, pts) => pts.reduce((a, p) => { const d = Math.hypot(p.x - x, p.z - z); x = p.x; z = p.z; return a + d; }, 0);
-const inPalace = (x, z) => R.some(r => r.palace && inRect(r, x, z));
+const inPalace = (x, z) => rectsOf(x, z).some(i => R[i].palace);
 function zoneName(x, z) { const i = rectsOf(x, z)[0]; return i === undefined ? '' : R[i].name; }
 const indoorAt = (x, z) => { const i = rectsOf(x, z)[0]; return i === undefined ? null : (R[i].indoor || null); };
 
@@ -272,6 +324,8 @@ const things = [], proxies = [];
 const ringGeo = new THREE.RingGeometry(.86, 1, 28), proxyMat = new THREE.MeshBasicMaterial({ visible: false });
 const chipsEl = $('#chips');
 function addThing(t) {
+  /* 실측 서촌으로 다시 깐 구역의 예전 자리 물건은 화면 · 목록에 올리지 않는다(seochon-remap.js) */
+  if (!t.room && !t.keep && typeof t.x === 'number' && HG.cullOld && HG.cullOld(t.x, t.z)) { t.culled = true; t.enabled = () => false; t.ring = new THREE.Object3D(); t.proxy = new THREE.Object3D(); t.chip = document.createElement('i'); return t; }
   t.ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xfff6e0, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
   t.ring.rotation.x = -Math.PI / 2; t.ring.renderOrder = 3; t.ring.visible = false; scene.add(t.ring);
   t.proxy = new THREE.Mesh(W.uBox, proxyMat); t.proxy.userData.thing = t; scene.add(t.proxy); proxies.push(t.proxy);
@@ -282,7 +336,7 @@ function addThing(t) {
 function syncThing(t) { t.gy = groundY(t.x, t.z); t.ring.position.set(t.x, t.ringY + t.gy, t.z); t.ring.scale.setScalar(t.ringR); t.proxy.position.set(t.x, t.hitY + t.gy, t.z); t.proxy.scale.set(t.hit[0], t.hit[1], t.hit[2]); t.proxy.updateMatrixWorld(); }
 
 const MZ = D.market.dz, MKZ = 3.5 + MZ;   // 시장 통로 가운데
-const inMarket = (x, z) => x < -70.5 && x > -112 && z < -38 && z > -52.5;
+const MXd = D.market.dx, inMarket = (x, z) => x < -98.5 + MXd && x > -140 + MXd && z < 10.5 + MZ && z > -4 + MZ;   // 시장 바탕 좌표 기준(시장을 옮기면 같이 따라간다)
 const tx0 = D.trayStand.x - .25;
 for (let i = 0; i < 5; i++) { const m = W.part(mkG, W.uBox, i % 2 ? 0xefe2c4 : 0xe6d6b2, tx0, .635 + i * .028, .62 + MZ, .48, .024, .32); m.rotation.y = (i - 2) * .05; }
 addThing({ id: 'trays', label: '빈 도시락판', aria: '빈 도시락판 들기', x: tx0, z: .62 + MZ, ringY: .64, ringR: .5, hitY: .9, hit: [1.3, .8, 1.1], labelY: 1.3, ax: tx0, az: 1.6 + MZ, ah: Math.PI, enabled: () => true, act: takeTray });
@@ -673,7 +727,7 @@ const vendors = (D.vendors || []).map((v, i) => {
   W.poseAvatar(A, n); return n;
 });
 function updateVendors(dt) {
-  vendorsOn = !indoor && P.z < -36 && P.x < -62 && P.x > -112.5;   // 시장이 화면에 들어오는 거리에서만 움직인다
+  vendorsOn = !indoor && P.z < 12.5 + MZ && P.z > -16 + MZ && P.x < -90 + MXd && P.x > -140.5 + MXd;   // 시장이 화면에 들어오는 거리에서만 움직인다
   mkG.visible = !indoor && P.z < -24 && P.x < -58 && P.x > -113; npcA.root.visible = P.x < -92;
   if (!vendorsOn) return;
   const k8 = Math.min(1, dt * 8);
@@ -721,7 +775,7 @@ function setDestination(x, z, pending) {
   if (!path.length) { const n = nearestIn(rectsOf(P.x, P.z).map(i => R[i]), x, z); path = n ? [{ x: n.x, z: n.z }] : []; }
   if (hooks.route) { const r = hooks.route(path); if (r) path = detour(P.x, P.z, r); }   // 구역 문을 거쳐 가야 하는 길(대여 구역). 문 쪽으로 꺾는 점을 넣은 뒤에도 포장마차는 돌아간다
   const L = pathLen(P.x, P.z, path);
-  P.path = path; P.pending = pending || null; P.pathRun = S.move === 'run' ? true : S.move === 'walk' ? false : L > T.runDistance;   /* 하단 '이동'에서 고른 걷기·뛰기(고르기 전에는 먼 길만 달린다) */ P.pace = 0; P.auto = L > 14;   // 긴 이동 중에만 작은 '멈추기'를 보인다
+  P.path = path; P.pending = pending || null; P.pathRun = S.move === 'run' ? true : S.move === 'walk' ? false : L > T.runDistance; P.runLeft = S.move === 'run' ? T.runSteps / 2 * T.runCycle : Infinity;   /* 뛰기를 고르면 한 번 누를 때 15걸음(runSteps)만 뛰고 나머지는 걷는다(2026-12-10 대표) */   /* 하단 '이동'에서 고른 걷기·뛰기(고르기 전에는 먼 길만 달린다) */ P.pace = 0; P.auto = L > 14;   // 긴 이동 중에만 작은 '멈추기'를 보인다
   if (infoSpot) { infoSpot = null; renderCtx(); }
   return path;
 }
@@ -735,12 +789,47 @@ function activate(t) {
   if (P.mode !== 'free') { P.after = () => setDestination(t.ax, t.az, t); return; }
   setDestination(t.ax, t.az, t);
 }
+/* 다른 사람을 뚫고 지나가지 않는다: 앞쪽 가까운 사람(보이는 아바타)이 있으면 옆으로 비켜 간다 */
+const PPL = W.people || [], _pp = new THREE.Vector3(), PR = .48;
+function pushPeople(nx, nz, mx, mz) {
+  const near = [];
+  for (let i = 0; i < PPL.length; i++) {
+    const r = PPL[i]; if (r === avatar.root || !r.parent) continue;
+    let v = r, vis = true; while (v) { if (!v.visible) { vis = false; break; } v = v.parent; } if (!vis) continue;
+    r.getWorldPosition(_pp); const rx = _pp.x - P.x, rz = _pp.z - P.z; if (rx * rx + rz * rz > 4 || Math.abs(_pp.y - groundY(P.x, P.z)) > 1) continue;
+    if (rx * mx + rz * mz < 0) continue;   // 뒤에 있는 사람(따라오는 동행)은 밀지 않는다
+    near.push({ x: _pp.x, z: _pp.z, lat: rx * -mz + rz * mx, along: rx * mx + rz * mz });
+  }
+  if (!near.length) return { x: nx, z: nz };
+  /* 앞을 막은 사람들(무리)의 반대쪽으로 비켜 간다. 그쪽이 막혔으면 다른 쪽 */
+  let sum = 0; near.forEach(q => { if (q.along < 1.6 && Math.abs(q.lat) < 1.1) sum += q.lat; });
+  let side = sum > 0 ? -1 : 1; const ok = sd => inWalk(P.x - mz * sd * .9 + mx * .5, P.z + mx * sd * .9 + mz * .5); if (!ok(side) && ok(-side)) side = -side;
+  const px = -mz * side, pz = mx * side;
+  near.forEach(q => { if (q.along < 1.6 && Math.abs(q.lat) < PR + .15) { nx += px * .035; nz += pz * .035; } });   // 다가가는 동안 미리 옆으로
+  for (let it = 0; it < 2; it++) near.forEach(q => {
+    const dx = nx - q.x, dz = nz - q.z, d = Math.hypot(dx, dz); if (d >= PR) return;
+    let ux = dx / (d || 1), uz = dz / (d || 1); if (d < 1e-3) { ux = px; uz = pz; }
+    const k = ux * px + uz * pz; if (k < .35) { ux = ux * .4 + px * .9; uz = uz * .4 + pz * .9; const l = Math.hypot(ux, uz); ux /= l; uz /= l; }
+    const qx = q.x + ux * PR, qz = q.z + uz * PR; if (inWalk(qx, qz)) { nx = qx; nz = qz; }
+  });
+  return { x: nx, z: nz };
+}
+/* 바닥을 가까이 눌러도 적어도 걷기 10걸음(뛰기를 골랐으면 15걸음)만큼은 그 쪽으로 간다. 더 먼 곳을 누르면 그 자리까지(2026-12-10 대표) */
+function reachOut(x, z) {
+  if (indoor) return { x, z };
+  const run = S.move === 'run', min = run ? T.runSteps / 2 * T.runCycle : T.walkSteps / 2 * T.walkCycle;
+  const dx = x - P.x, dz = z - P.z, d = Math.hypot(dx, dz); if (d >= min || d < .05) return { x, z };
+  const ux = dx / d, uz = dz / d; let bx = x, bz = z;
+  for (let t = d; t <= min + 1e-6; t += .2) { const qx = P.x + ux * t, qz = P.z + uz * t; if (!inWalk(qx, qz)) break; bx = qx; bz = qz; }
+  return { x: bx, z: bz };
+}
 function groundTap(x, z) {
   if (P.mode === 'warp') return;
   if (hooks.tap.some(f => f(x, z))) return;
   hooks.manual.forEach(f => f('tap'));
   if (P.mode === 'sit') { standUp(() => setDestination(x, z)); return; }
   if (P.mode !== 'free') { P.after = () => setDestination(x, z); return; }
+  ({ x, z } = reachOut(x, z));
   setDestination(x, z); ripple(P.path.length ? P.path[P.path.length - 1] : null);
 }
 function startSit(seat) {
@@ -758,7 +847,7 @@ function standUp(then) {
 function warp(to, snd) {
   if (hooks.guard && hooks.guard(to)) return;   // 반납 같은 조건이 남아 있으면 지도 이동도 같은 규칙으로 막는다
   if (P.mode === 'warp') return; if (P.mode === 'sit') { standUp(() => warp(to, snd)); return; }
-  const go = () => { P.x = to.x; P.z = to.z; P.h = to.h; P.path = []; P.pending = null; P.speed = 0; P.mode = 'free'; P.lastSafe = { x: P.x, z: P.z }; infoSpot = null; camSnap = true; syncPlace(); if (snd) sfx[snd](); renderCtx(); saveNow(); };
+  const go = () => { P.x = to.x; P.z = to.z; P.h = to.h; P.path = []; P.pending = null; P.speed = 0; P.mode = 'free'; P.lastSafe = { x: P.x, z: P.z }; infoSpot = null; camHome(true); syncPlace(); if (snd) sfx[snd](); renderCtx(); saveNow(); };
   P.path = []; P.pending = null;
   if (reduceMotion || warpInstant) { go(); return; }
   P.mode = 'warp'; fadeEl.classList.add('on'); setTimeout(() => { go(); fadeEl.classList.remove('on'); }, 200);
@@ -788,7 +877,7 @@ function updatePlayer(dt) {
   const hasTray = (!!S.order && !trayOnTable) || !!(hooks.carry && hooks.carry());
   P.carry += clamp((hasTray ? 1 : 0) - P.carry, -dt * 6, dt * 6);
 
-  if (hooks.drive && P.mode === 'free' && hooks.drive(dt)) return;   // 자동으로 움직이는 구간(스케이트 공연)
+  P.driven = !!(hooks.drive && P.mode === 'free' && hooks.drive(dt)); if (P.driven) return;   // 자동으로 움직이는 구간(스케이트 공연·따릉이). 끝나면 카메라가 기본으로 돌아간다
   if (P.mode === 'sitIn' || P.mode === 'sitOut') {
     const w = P.tw; w.t = Math.min(1, w.t + dt / w.dur); const e = ease(w.t);
     P.x = lerp(w.x0, w.x1, e); P.z = lerp(w.z0, w.z1, e); P.h = w.h0 + angDiff(w.h1, w.h0) * e; P.sit = P.mode === 'sitIn' ? e : 1 - e; P.speed = 0;
@@ -847,8 +936,10 @@ function updatePlayer(dt) {
     let mx = P.mx, mz = P.mz, step = P.speed * dt;
     if (finalD >= 0 && finalD < .6) step = Math.min(step, finalD);
     let nx = P.x + mx * step, nz = P.z + mz * step;
+    ({ x: nx, z: nz } = pushPeople(nx, nz, mx, mz));
     if (!inWalk(nx, nz)) { if (inWalk(nx, P.z)) nz = P.z; else if (inWalk(P.x, nz)) nx = P.x; else { nx = P.x; nz = P.z; P.speed = 0; } }
     const moved = Math.hypot(nx - P.x, nz - P.z); P.x = nx; P.z = nz;
+    if (P.pathRun && P.path.length && !(kx || ky) && P.runLeft !== undefined) { P.runLeft -= moved; if (P.runLeft <= 0) P.pathRun = false; }
     const before = Math.sin(P.phase); P.phase += moved / lerp(T.walkCycle, T.runCycle, P.gait) * Math.PI * 2;
     if (before * Math.sin(P.phase) < 0 && P.speed > .5) { sfx.step(); stats.steps++; }
     stats.dist += moved;
@@ -876,11 +967,12 @@ const arrive = (T.runSpeed / (T.decelMs / 1000)) * .5;
 const stats = { steps: 0, dist: 0, frames: 0, slow: 0, looks: 0, stucks: 0, rescues: 0 };
 
 /* ================= 카메라: 고정 높이, 살짝 비스듬한 3인칭 ================= */
-const cam = { free: Math.PI, keepFree: false, gy: 0, yaw: Math.PI, fx: P.x, fz: P.z, d: 8.2, h: 5, side: 0, ahead: 4.5, lookY: 1.1, mk: 0, user: 0, hold: false, holdYaw: Math.PI, holdD: 0, spin: 0, pull: 0, px: P.x, pz: P.z, seatView: false, cut: 0, lookT: -99, turning: false };
+const cam = { free: Math.PI, keepFree: false, gy: 0, yaw: Math.PI, fx: P.x, fz: P.z, d: 8.2, h: 5, side: 0, ahead: 4.5, lookY: 1.1, mk: 0, user: 0, hold: false, holdYaw: Math.PI, holdD: 0, spin: 0, pull: 0, px: P.x, pz: P.z, seatView: false, cut: 0, lookT: -99, turning: false,
+  uz: 1, ut: 0, z: 1, t: 0, foot: true, room: null, home: 0 };   /* uz·ut: 손으로 정한 확대(0.55~1.8배)·내려다보기(0~1). z·t는 화면에 쓰는 값(부드럽게 따라감). foot·room: 전환을 알아채는 데 쓴다 */
 /* 걷는 구역에서 m미터 안쪽인가: 둘러볼 때 카메라가 건물 속으로 들어가지 않게 하는 데 쓴다 */
 const camOpen = D.camOpen || [];
 function camFree(x, z) { if (nearWalk(x, z, .3)) return true; for (let i = 0; i < camOpen.length; i++) { const r = camOpen[i]; if (x >= r.x1 && x <= r.x2 && z >= r.z1 && z <= r.z2) return true; } return false; }
-function nearWalk(x, z, m) { for (let i = 0; i < R.length; i++) { const r = R[i]; if (x >= r.x1 - m && x <= r.x2 + m && z >= r.z1 - m && z <= r.z2 + m) return true; } return false; }
+function nearWalk(x, z, m) { const a = near(x, z); for (let k = 0; k < a.length; k++) { const r = R[a[k]]; if (x >= r.x1 - m && x <= r.x2 + m && z >= r.z1 - m && z <= r.z2 + m && (!r.seg || inRect({ seg: 1, ax: r.ax, az: r.az, bx: r.bx, bz: r.bz, hw: r.hw + m, x1: r.x1 - m, x2: r.x2 + m, z1: r.z1 - m, z2: r.z2 + m }, x, z))) return true; } return m > GC ? R.some(r => x >= r.x1 - m && x <= r.x2 + m && z >= r.z1 - m && z <= r.z2 + m) : false; }
 let camSnap = true, portrait = true;
 /* 열 수 있는 가게 문 가까이에서는 시선을 문 쪽으로 살짝 돌린다(세로 화면에서 길가 문이 화면 밖으로 나가지 않게) */
 let leanK = 1;
@@ -896,6 +988,7 @@ function doorLean(x, z) {
 function yawFor(x, z) {
   if (inPalace(x, z)) return Math.PI;
   let f = faceOf(x, z); if (f !== null) return Math.PI + f * Math.PI / 2 + doorLean(x, z);
+  { const a = rectsOf(x, z); for (let k = 0; k < a.length; k++) { const r = R[a[k]]; if (r.seg) { const ew = Math.abs(r.bx - r.ax) > Math.abs(r.bz - r.az) * 1.25; return Math.PI + (ew ? (r.cam === -1 ? -1 : 1) : 0) * Math.PI / 2 + doorLean(x, z); } } }   // 실측 서촌 길: 동서로 난 길은 서쪽, 남북 길은 북쪽을 본다
   if (z > 100) return Math.PI;   // 가게 안 · 앞마당 같은 떨어진 자리. 덕수궁 쪽 길은 위에서 길마다 정한 쪽(f)을 본다
   if (z >= -1.2) f = sstep(1, -19, x) * sstep(13, 5, z);
   else if (x > -58) f = 0;
@@ -906,7 +999,20 @@ function yawFor(x, z) {
   return Math.PI + f * Math.PI / 2 + doorLean(x, z);
 }
 let td2 = 0, th2 = 0, ta2 = 0;
+/* 기본 카메라로 돌아가기: 장소 이동·실내 출입·앉기와 체험 끝·따릉이 반납 뒤에는 손으로 바꾼 확대·내려다보기·당김을 지우고 길 방향 기본 시점으로 맞춘다.
+   방향이 많이 어긋나 있으면 짧게 어두워졌다 밝아지며 한 번에 맞추고(돌려 넘기지 않는다), 조금이면 부드럽게 돌아간다 */
+function camHome(now) {
+  cam.uz = 1; cam.ut = 0;
+  if (camSnap && !now) { cam.z = 1; cam.t = 0; cam.pull = 0; return; }   // 이미 순간이동으로 맞출 참이면 겹쳐 어두워지지 않게
+  if (now || reduceMotion) { cam.z = 1; cam.t = 0; cam.pull = 0; camSnap = true; return; }
+  const au = yawFor(P.x, P.z);
+  if (!cam.keepFree && Math.abs(angDiff(au, cam.free)) > .9) { cam.home = .36; fadeEl.classList.add('on'); } else cam.home = -.8;   // 음수: 0.8초 동안 부드럽게 길 방향으로
+}
 function updateCamera(dt) {
+  { const foot = P.mode === 'free' && !P.driven && !(P.rideLift > .01), room = indoor || null;
+    if (room !== cam.room) { cam.room = room; cam.foot = foot; camHome(true); }   // 실내 출입·장소 이동: 페이드 안에서 바로 맞춘다
+    else if (foot !== cam.foot) { cam.foot = foot; if (foot) camHome(false); } }
+  if (cam.home > 0) { cam.home -= dt; if (cam.home <= .18 && fadeEl.classList.contains('on') && !cam.cut) { camHome(true); fadeEl.classList.remove('on'); } if (cam.home <= 0) cam.home = 0; }
   /* 식탁에 앉으면 맞은편에서 정면으로 본다: 앞에 봉투와 의자, 가운데 아바타, 뒤에 엽전깃발과 시장 골목.
      뒤쪽 시점에서 정면 시점으로는 돌려 넘기지 않고(반 바퀴 회전은 어지럽다) 0.2초 어두워졌다 밝아지며 바뀐다. 앉아 있는 동안 카메라는 움직이지 않는다 */
   const wantSeat = (P.mode === 'sit' || P.mode === 'sitIn') && P.seat && P.seat.kind === 'table';
@@ -935,7 +1041,8 @@ function updateCamera(dt) {
     cam.gy += (groundY(P.x, P.z) - cam.gy) * (1 - Math.exp(-dt / .45));
     /* 코너 따라 돌기: 직진 중에는 돌지 않는다. 길 방향(auto)과 20도 넘게 어긋난 채 걷고 있을 때만 새 골목 쪽으로 초당 36도 이하로 천천히 돌고,
        거의 맞으면(1도) 멈춘다. 손가락으로 민 뒤 4초 동안, 서 있을 때, 실내·식탁에서는 돌지 않는다(손을 떼면 시점 회전이 멈춘다) */
-    if (!seatedTable && !indoor && P.speed > .3 && P.time - cam.lookT > 4) {
+    if (cam.home < 0) { cam.home = Math.min(0, cam.home + dt); if (!seatedTable && !cam.keepFree) cam.free += angDiff(auto, cam.free) * (1 - Math.exp(-dt / .25)); }
+    else if (!seatedTable && !indoor && (P.speed > .3 || P.rideLift > .5) && P.time - cam.lookT > 4) {   // 따릉이를 타는 동안에도 길 방향을 따라 돈다(안 돌면 내린 뒤 벽 쪽을 보고 확대된 채 남았다)
       const dy = angDiff(auto, cam.free);
       if (Math.abs(dy) > .35) cam.turning = true; else if (Math.abs(dy) < .02) cam.turning = false;
       if (cam.turning) cam.free += clamp(dy * (1 - Math.exp(-dt / .7)), -.63 * dt, .63 * dt);
@@ -946,15 +1053,20 @@ function updateCamera(dt) {
     cam.d += (td2 + cx - cam.d) * ks; cam.h += (th2 + cx * .45 - cam.h) * ks; cam.ahead += (ta2 - cam.ahead) * ks; cam.side += (ts - cam.side) * ks; cam.lookY += (tl - cam.lookY) * ks; cam.mk += (tm - cam.mk) * ks;
   }
   const fx = Math.sin(cam.yaw), fz = Math.cos(cam.yaw), rx = -fz, rz = fx;
-  /* 길 방향과 다르게 보고 있을 때 카메라 뒤쪽이 건물이면 카메라를 아바타 쪽으로 당기고 조금 올린다. 아바타가 벽에 가려지지 않게 */
-  let pull = 0; const off = seatedTable ? 0 : Math.min(1, Math.abs(angDiff(cam.yaw, auto)) / .35);
+  /* 손으로 정한 확대·내려다보기: 기본 거리·높이에서 같은 각도로 멀어지거나 다가가고, 내려다보기는 아바타를 중심으로 위로 돈다 */
+  const kz = 1 - Math.exp(-dt / (reduceMotion ? .05 : .16)); cam.z += (cam.uz - cam.z) * kz; cam.t += (cam.ut - cam.t) * kz;
+  const user = !seatedTable && !indoor, uz = user ? cam.z : 1, ut = user ? cam.t : 0;
+  const e0 = Math.atan2(cam.h - cam.lookY, cam.d), ev = e0 + (1.38 - e0) * ut, rad = Math.hypot(cam.d, cam.h - cam.lookY) * uz;
+  const bd = rad * Math.cos(ev), bh = cam.lookY + rad * Math.sin(ev);
+  /* 카메라 뒤쪽이 건물·산이면 카메라를 아바타 쪽으로 당기고 조금 낮춘다(아바타가 가려지지 않게). 길 방향과 어긋나게 보거나 멀리 뺐을 때만 살피고, 위에서 내려다볼수록 덜 당긴다 */
+  let pull = 0; const off = seatedTable ? 0 : Math.max(Math.min(1, Math.abs(angDiff(cam.yaw, auto)) / .35), clamp((uz - 1) * 4, 0, 1)) * (1 - ut);
   if (off > 0 && !indoor) {
-    let ok = cam.d; const n = Math.ceil(cam.d / .5);
-    for (let i = 1; i <= n; i++) { const t = Math.min(cam.d, i * .5); if (!camFree(cam.fx - fx * t, cam.fz - fz * t)) { ok = Math.max(1.6, t - .5); break; } }   /* 벽에 바짝 붙어도 아바타 바로 위로 올라가지 않는다 */
-    pull = (cam.d - ok) * off;
+    let ok = bd; const n = Math.ceil(bd / .5);
+    for (let i = 1; i <= n; i++) { const t = Math.min(bd, i * .5); if (!camFree(cam.fx - fx * t, cam.fz - fz * t)) { ok = Math.max(1.6, t - .5); break; } }   /* 벽에 바짝 붙어도 아바타 바로 위로 올라가지 않는다 */
+    pull = (bd - ok) * off;
   }
   cam.pull += (pull - cam.pull) * (1 - Math.exp(-dt / .28)); if (cam.pull < .01 && !pull) cam.pull = 0;
-  const cd = cam.d - cam.pull, ch = seatedTable ? cam.h : Math.min(cam.h, Math.max(2.4, cam.h * cd / cam.d)), ca = cam.ahead - cam.pull * .6;   // 벽에 가까우면 위로 올라가지 않고 아바타 쪽으로 당긴다(높이도 같이 낮춰 내려다보는 각도를 지킨다)
+  const cd = Math.max(.8, bd - cam.pull), ch = seatedTable ? cam.h : (ut > .02 ? bh : Math.min(bh, Math.max(2.4, bh * cd / bd))), ca = (cam.ahead - cam.pull * .6) * (1 - ut);   // 벽에 가까우면 아바타 쪽으로 당긴다(높이도 같이 낮춰 내려다보는 각도를 지킨다). 내려다볼수록 시선은 아바타로
   camera.position.set(cam.fx - fx * cd + rx * cam.side, ch + cam.gy, cam.fz - fz * cd + rz * cam.side);
   const mz = cam.mk > .001 ? (MKZ - cam.fz) * .65 * cam.mk : 0;   // 시선 방향은 그대로 두고 통로 가운데 쪽으로 나란히 옮긴다
   camera.position.z += mz;
@@ -980,9 +1092,9 @@ function roomCam() {
   return { p: _op, l: _ol };
 }
 /* 근정문: 카메라와 아바타 사이를 가릴 때만 잠깐 걷어 낸다 */
-const occl = [{ meshes: [world.meshes.gjm], op: 1, test: () => inPalace(P.x, P.z) && P.z < -44.05 && camera.position.z > -51.4 }];
+const occl = [{ meshes: [world.meshes.gjm].filter(Boolean), op: 1, test: () => inPalace(P.x, P.z) && P.z < -44.05 && camera.position.z > -51.4 }];
 /* 길 위의 아치 간판도 아바타는 지났는데 카메라가 아직 못 지난 동안에는 걷어 낸다 */
-world.arches.forEach(a => occl.push({ meshes: [world.meshes[a.zn], a.sign], op: 1, test: () => !indoor && Math.abs(P.z - a.z) < 7 && P.x < a.x - .2 && camera.position.x > a.x - .6 }));
+world.arches.forEach(a => occl.push({ meshes: [world.meshes[a.zn], a.sign].filter(m => m && m.material), op: 1, test: () => !indoor && Math.abs(P.z - a.z) < 7 && P.x < a.x - .2 && camera.position.x > a.x - .6 }));
 function updateOccluder(dt) {
   for (let i = 0; i < occl.length; i++) {
     const o = occl[i]; o.op = clamp(o.op + (o.test() ? -1 : 1) * dt / (reduceMotion ? .01 : .22), 0, 1);
@@ -1041,14 +1153,18 @@ function pickAt(cx, cy) {
 /* 누르기와 끌기를 가른다.
    - 짧게 눌렀다 떼면 '누르기': 바닥이면 걸어가고, 물건이면 그 물건을 쓴다. 손을 뗄 때 정한다
    - 손가락 하나로 옆으로 끌면 '둘러보기': 카메라만 아바타 둘레를 돈다. 걷지 않는다
-   - 위아래로 끌거나 두 손가락을 대면 아무 일도 하지 않는다(확대는 나중에)
+   - 위아래로 끌면 내려다보기(아래로 끌수록 위에서 본다), 두 손가락을 벌리고 오므리거나 마우스 휠을 굴리면 확대·축소
+   - 옆으로 끌어 도는 양에는 한계가 없다(산이나 건물 뒤도 둘러볼 수 있다). 장소를 옮기거나 체험이 끝나면 기본 카메라로 돌아간다
    버튼·지도·안내판 위에서 끄는 것은 캔버스가 받지 않으므로 화면이 돌지 않는다 */
 const TAPPX = 16, ROTK = 1.7;   // 살짝 스친 손가락으로 화면이 돌지 않게 끌기 기준을 키우고 돌아가는 양을 줄였다
-const touch = { id: null, sx: 0, sy: 0, lx: 0, lt: 0, mode: '', v: 0 };
+const touch = { id: null, sx: 0, sy: 0, lx: 0, ly: 0, lt: 0, mode: '', v: 0, id2: null, x2: 0, y2: 0, pd: 0, pz: 1 };
+const TILTK = 2.2;
+function tiltBy(dy) { if (dy) { cam.ut = clamp(cam.ut + dy, 0, 1); cam.lookT = P.time; } }
+function zoomBy(f) { cam.uz = clamp(cam.uz * f, .55, 1.8); cam.lookT = P.time; }
+function dragLook(e, now) { const da = (e.clientX - touch.lx) / window.innerWidth * ROTK, dy = (e.clientY - touch.ly) / window.innerHeight * TILTK, dt = Math.max(4, now - touch.lt) / 1000; touch.lx = e.clientX; touch.ly = e.clientY; touch.lt = now; lookBy(da); tiltBy(dy); touch.v = touch.v * .45 + (da / dt) * .55; }
 const canLook = () => !indoor && !mix.on;
 function lookBy(da) {
-  /* 길 방향에서 52도 넘게는 더 돌리지 않는다(뒤쪽·빈 공간으로 돌아가 어지러운 것을 막는다). 이미 넘어 있으면 되돌리는 쪽만 허용 */
-  if (!indoor && !cam.seatView) { const au = yawFor(P.x, P.z), d0 = angDiff(cam.free, au), d1 = angDiff(cam.free + da, au); if (Math.abs(d1) > .9 && Math.abs(d1) > Math.abs(d0)) da = 0; }
+  /* 예전에는 길 방향에서 52도 넘게 돌리지 못했다. 산·건물 뒤를 둘러볼 수 없다는 요청으로 한계를 없앴다(장소를 옮기면 기본 방향으로 돌아간다) */
   cam.free += da; cam.yaw = cam.free; cam.lookT = P.time; cam.turning = false; }   /* 옆으로 민 만큼만 돈다. 손을 떼면 그 방향 그대로(관성 없음) */
 function tapAt(x, y) {
   const hit = pickAt(x, y); hideHint();
@@ -1058,28 +1174,37 @@ function tapAt(x, y) {
 }
 canvas.addEventListener('pointerdown', e => {
   if (e.button !== undefined && e.button > 0) return;
-  if (touch.id !== null && touch.id !== e.pointerId) { touch.mode = 'cancel'; cam.spin = 0; return; }
+  if (touch.id !== null && touch.id !== e.pointerId) {   // 두 번째 손가락: 확대·축소(밖에서만)
+    if (touch.id2 === null && canLook()) { touch.id2 = e.pointerId; touch.x2 = e.clientX; touch.y2 = e.clientY; touch.pd = Math.hypot(touch.x2 - touch.lx, touch.y2 - touch.ly) || 1; touch.pz = cam.uz; touch.mode = 'pinch'; hideHint(); try { canvas.setPointerCapture(e.pointerId); } catch (err) {} }
+    else touch.mode = 'cancel';
+    cam.spin = 0; return; }
   if (performance.now() < guardUntil) return;
   if (sheetOpen) { closeSheet(); return; }
   if (mix.on) { mixDown(e); return; }
-  touch.id = e.pointerId; touch.sx = touch.lx = e.clientX; touch.sy = e.clientY; touch.lt = performance.now(); touch.mode = 'tap'; touch.v = 0; cam.spin = 0;
+  touch.id = e.pointerId; touch.sx = touch.lx = e.clientX; touch.sy = touch.ly = e.clientY; touch.lt = performance.now(); touch.mode = 'tap'; touch.v = 0; touch.id2 = null; cam.spin = 0;
   try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
 });
 canvas.addEventListener('pointermove', e => {
   if (mix.on) { if (mix.pid === e.pointerId) mixMove(e); return; }
+  if (touch.mode === 'pinch') {
+    if (e.pointerId === touch.id) { touch.lx = e.clientX; touch.ly = e.clientY; } else if (e.pointerId === touch.id2) { touch.x2 = e.clientX; touch.y2 = e.clientY; } else return;
+    const d = Math.hypot(touch.x2 - touch.lx, touch.y2 - touch.ly) || 1; cam.uz = clamp(touch.pz * touch.pd / d, .55, 1.8); cam.lookT = P.time; return;   // 벌리면 다가가고 오므리면 멀어진다
+  }
   if (touch.id !== e.pointerId || touch.mode === 'cancel') return;
   const now = performance.now();
   if (touch.mode === 'tap') {
     const dx = e.clientX - touch.sx, dy = e.clientY - touch.sy; if (Math.hypot(dx, dy) < TAPPX) return;
-    touch.mode = (Math.abs(dx) >= Math.abs(dy) * .7 && canLook()) ? 'look' : 'cancel';
-    touch.lx = e.clientX; touch.lt = now; if (touch.mode === 'look') { hideHint(); cam.holdD = 0; stats.looks++; }
+    touch.mode = canLook() ? 'look' : 'cancel';
+    touch.lx = e.clientX; touch.ly = e.clientY; touch.lt = now; if (touch.mode === 'look') { hideHint(); cam.holdD = 0; stats.looks++; }
     return;
   }
-  const da = (e.clientX - touch.lx) / window.innerWidth * ROTK, dt = Math.max(4, now - touch.lt) / 1000;
-  touch.lx = e.clientX; touch.lt = now; lookBy(da); touch.v = touch.v * .45 + (da / dt) * .55;
+  dragLook(e, now);
 });
+/* 마우스 휠: 확대·축소(밖에서만) */
+canvas.addEventListener('wheel', e => { if (!canLook() || sheetOpen) return; e.preventDefault(); zoomBy(Math.exp(clamp(e.deltaY, -120, 120) * .0016)); }, { passive: false });
 const endTouch = (e, cancelled) => {
   if (mix.pid === e.pointerId) mix.pid = null;
+  if (touch.mode === 'pinch' && (e.pointerId === touch.id || e.pointerId === touch.id2)) { touch.id = null; touch.id2 = null; touch.mode = ''; return; }   // 확대를 마치면 남은 손가락은 누르기로 치지 않는다
   if (touch.id !== e.pointerId) return;
   const mode = touch.mode; touch.id = null; touch.mode = '';
   if (cancelled) return;
@@ -1089,11 +1214,11 @@ const endTouch = (e, cancelled) => {
 canvas.addEventListener('pointerup', e => endTouch(e, false)); canvas.addEventListener('pointercancel', e => endTouch(e, true));
 /* 이름표(물건 위의 작은 글자) 위에서 시작한 옆으로 밀기도 둘러보기로 친다. 밀었으면 그 이름표는 눌린 것으로 치지 않는다 */
 let chipSwipeT = 0;
-chipsEl.addEventListener('pointerdown', e => { if (touch.id !== null || (e.button !== undefined && e.button > 0) || mix.on || sheetOpen) return; touch.id = e.pointerId; touch.sx = touch.lx = e.clientX; touch.sy = e.clientY; touch.lt = performance.now(); touch.mode = 'chip'; touch.v = 0; cam.spin = 0; });
+chipsEl.addEventListener('pointerdown', e => { if (touch.id !== null || (e.button !== undefined && e.button > 0) || mix.on || sheetOpen) return; touch.id = e.pointerId; touch.sx = touch.lx = e.clientX; touch.sy = touch.ly = e.clientY; touch.lt = performance.now(); touch.mode = 'chip'; touch.v = 0; cam.spin = 0; });
 chipsEl.addEventListener('pointermove', e => {
   if (touch.id !== e.pointerId) return; const now = performance.now();
-  if (touch.mode === 'chip') { const dx = e.clientX - touch.sx, dy = e.clientY - touch.sy; if (Math.hypot(dx, dy) < TAPPX) return; if (!(Math.abs(dx) >= Math.abs(dy) * .7 && canLook())) { touch.mode = 'cancel'; return; } touch.mode = 'look'; touch.lx = e.clientX; touch.lt = now; hideHint(); cam.holdD = 0; stats.looks++; chipSwipeT = now; return; }
-  if (touch.mode !== 'look') return; const da = (e.clientX - touch.lx) / window.innerWidth * ROTK, dt = Math.max(4, now - touch.lt) / 1000; touch.lx = e.clientX; touch.lt = now; lookBy(da); touch.v = touch.v * .45 + (da / dt) * .55; chipSwipeT = now;
+  if (touch.mode === 'chip') { const dx = e.clientX - touch.sx, dy = e.clientY - touch.sy; if (Math.hypot(dx, dy) < TAPPX) return; if (!canLook()) { touch.mode = 'cancel'; return; } touch.mode = 'look'; touch.lx = e.clientX; touch.ly = e.clientY; touch.lt = now; hideHint(); cam.holdD = 0; stats.looks++; chipSwipeT = now; return; }
+  if (touch.mode !== 'look') return; dragLook(e, now); chipSwipeT = now;
 });
 const endChip = e => { if (touch.id !== e.pointerId) return; const mode = touch.mode; touch.id = null; touch.mode = ''; if (mode === 'look') chipSwipeT = performance.now(); };
 chipsEl.addEventListener('pointerup', endChip); chipsEl.addEventListener('pointercancel', endChip);
@@ -1111,7 +1236,7 @@ function update(dt) {
   if (dishOn && dishOn.lift) dishOn.lift(P.eatCup === 'latte' && cupUp());
   updateHandBite();
   /* 사람들은 화면 가까이 있을 때만 움직인다. 멀리 있거나 닫힌 실내에서는 쉰다 */
-  if (!indoor && P.x < -92 && P.x > -112 && P.z < -30) {   // 공동 식탁의 동네 손님
+  if (!indoor && P.x < -120 + MXd && P.x > -140 + MXd && P.z < 18.5 + MZ && P.z > -20 + MZ) {   // 공동 식탁의 동네 손님
     npc.time += dt; if (npc.wave > 0) npc.wave = Math.max(0, npc.wave - dt);
     if (npc.eat > 0) npc.eat = Math.max(0, npc.eat - dt / 1.4); else if ((npc.nextEat -= dt) < 0) { npc.eat = 1; npc.nextEat = 4 + Math.random() * 4; }
     W.poseAvatar(npcA, npc);
@@ -1182,6 +1307,20 @@ HG.game = {
   trayOnTable: () => trayOnTable, setInfo: v => { infoSpot = v; }, stats, isSnd: () => sndOn
 };
 if (HG.town) HG.town(HG.game);
+/* 실측 서촌: 예전 축소판 자리에 따로 올린 그림(간판 · 무리 · 인물)을 걷어낸다. 묶음으로 구운 것은 world.js에서 이미 빠졌다 */
+if (HG.cullOld) {
+  const v = new THREE.Vector3(), bb = new THREE.Box3();
+  const sweep = o => { [...o.children].forEach(c => {
+    if (c.userData.keep) return;
+    c.updateMatrixWorld(true); c.getWorldPosition(v);
+    if (c.position.lengthSq() > 1e-6 || !c.children.length) {
+      if (c.isMesh && c.position.lengthSq() < 1e-6 && c.geometry) { if (!c.geometry.boundingBox) c.geometry.computeBoundingBox(); bb.copy(c.geometry.boundingBox).applyMatrix4(c.matrixWorld); if (HG.cullOld(bb.min.x, bb.min.z) && HG.cullOld(bb.max.x, bb.max.z) && HG.cullOld(bb.min.x, bb.max.z) && HG.cullOld(bb.max.x, bb.min.z)) c.visible = false; return; }
+      if (c.isInstancedMesh) { const m = new THREE.Matrix4(), p = new THREE.Vector3(), z0 = new THREE.Matrix4().makeScale(0, 0, 0); let ch = false; for (let i = 0; i < c.count; i++) { c.getMatrixAt(i, m); p.setFromMatrixPosition(m).applyMatrix4(c.matrixWorld); if (HG.cullOld(p.x, p.z)) { c.setMatrixAt(i, z0); ch = true; } } if (ch) c.instanceMatrix.needsUpdate = true; return; }
+      if (HG.cullOld(v.x, v.z)) c.visible = false; return;
+    }
+    sweep(c); }); };
+  sweep(outG); sweep(scene);
+}
 if (HG.winterMusic) HG.winterMusic(HG.game, bSnd);
 
 /* 시작: 창 없이 바로 광화문 앞 */
@@ -1196,7 +1335,8 @@ if (/[?&]qa=1(&|$)/.test(location.search)) window.__hg = {
   P, cam, things, stats, camera, world, get S() { return S; }, get order() { return S.order; }, get infoSpot() { return infoSpot; }, get trayOnTable() { return trayOnTable; },
   get gjmOp() { return occl[0].op; }, occl, get pixelRatio() { return pixelRatio; },
   step(n, dt) { for (let i = 0; i < n; i++) update(dt || 1 / 60); renderer.render(scene, camera); },
-  sim(n, dt) { for (let i = 0; i < n; i++) update(dt || 1 / 60); }, get glLost() { return glLost; }, gl: () => renderer.getContext(),
+  sim(n, dt) { for (let i = 0; i < n; i++) update(dt || 1 / 60); }, render() { renderer.render(scene, camera); }, get glLost() { return glLost; }, gl: () => renderer.getContext(),
+  aerial(px, py, pz, lx, lz, fov) { const f = scene.fog; scene.fog = null; const o = camera.fov; camera.fov = fov || 50; camera.updateProjectionMatrix(); camera.position.set(px, py, pz); camera.lookAt(lx, 0, lz); renderer.render(scene, camera); scene.fog = f; camera.fov = o; camera.updateProjectionMatrix(); },
   pause() { running = false; }, resume() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } },
   tapGround: groundTap, tp(x, z, h) { P.x = x; P.z = z; P.h = h; P.path = []; P.pending = null; P.speed = 0; P.seat = null; P.mode = 'free'; P.sit = 0; P.lastSafe = { x: x, z: z }; camSnap = true; syncPlace(); update(0); renderer.render(scene, camera); },
   pick: (x, y) => { const h = pickAt(x, y); return h.thing ? h.thing.id : [h.x, h.z]; },

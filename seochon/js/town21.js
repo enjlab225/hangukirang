@@ -15,19 +15,19 @@ const shopInfo = id => D.places.find(p => p.id === id);
 /* ---------- 실제 가게 겉모습: face는 간판이 보이는 쪽(E·W·S). 앞면 기준 u(가로)·d(안쪽 깊이) → 세계 좌표 ---------- */
 function facade(o) {
   const F = o.face, w = o.w, dep = 4.2, h = o.style === 'hanok' ? 2.6 : 3.2;
-  const at = (u, d) => F === 'E' ? { x: o.x - d, z: o.z + u } : F === 'W' ? { x: o.x + d, z: o.z - u } : { x: o.x + u, z: o.z - d };
-  const bx = (u, d, y, ww, hh, dd, col) => { const p = at(u, d); if (F === 'S') W.box(Z, p.x, y, p.z, ww, hh, dd, col); else W.box(Z, p.x, y, p.z, dd, hh, ww, col); };
+  const at = (u, d) => F === 'E' ? { x: o.x - d, z: o.z + u } : F === 'W' ? { x: o.x + d, z: o.z - u } : F === 'N' ? { x: o.x - u, z: o.z + d } : { x: o.x + u, z: o.z - d };
+  const bx = (u, d, y, ww, hh, dd, col) => { const p = at(u, d); if (F === 'S' || F === 'N') W.box(Z, p.x, y, p.z, ww, hh, dd, col); else W.box(Z, p.x, y, p.z, dd, hh, ww, col); };
   bx(0, dep / 2, 0, w, h, dep, o.wall);
   bx(-w * .26, .03, 0, .95, 1.95, .08, o.trim); bx(-w * .26, .07, .1, .78, 1.7, .04, 0x3a3f47);           // 문(닫힘)
   bx(w * .18, .04, .75, w * .42, 1.15, .06, o.trim); bx(w * .18, .08, .82, w * .42 - .16, 1.0, .04, C.glass); // 창
-  if (o.style === 'hanok') { const p = at(0, dep / 2); W.ridge(Z, p.x, h, p.z, w + 1.0, 1.25, dep + 1.0, .82, C.tile, F === 'S' ? 0 : Math.PI / 2); for (let i = 0; i <= 3; i++) bx(-w / 2 + .15 + i * (w - .3) / 3, .06, 0, .18, h, .12, o.trim); }
+  if (o.style === 'hanok') { const p = at(0, dep / 2); W.ridge(Z, p.x, h, p.z, w + 1.0, 1.25, dep + 1.0, .82, C.tile, F === 'S' || F === 'N' ? 0 : Math.PI / 2); for (let i = 0; i <= 3; i++) bx(-w / 2 + .15 + i * (w - .3) / 3, .06, 0, .18, h, .12, o.trim); }
   else bx(0, dep / 2, h, w + .1, .28, dep + .1, o.trim);
   const sp = at(0, -.08), face = F;
   W.sign(G.outG, o.name, sp.x, h - .45 + (o.style === 'hanok' ? 0 : .2), sp.z, face, { w: Math.min(w - .2, .5 + o.name.length * .36), h: .5, bg: o.sign[0], fg: o.sign[1], border: true });
   if (o.since) { const p2 = at(w * .18, -.1); W.sign(G.outG, o.since + '부터', p2.x, 2.12, p2.z, face, { w: 1.3, h: .26, bg: 0xf4ecd8, fg: 0x3b2a20 }); }
   const front = at(0, -1.3), pl = shopInfo(o.id);
   G.addThing({ id: 'real:' + o.id, label: o.name, aria: o.name + ' 간판 보기', x: at(-w * .26, 0).x, z: at(-w * .26, 0).z, ringY: .04, ringR: .45, hitY: 1.2, hit: [1.4, 2.4, 1.4], labelY: 2.4, reach: 10, solid: true,
-    ax: front.x, az: front.z, ah: F === 'E' ? -Math.PI / 2 : F === 'W' ? Math.PI / 2 : Math.PI, enabled: () => true,
+    ax: front.x, az: front.z, ah: F === 'E' ? -Math.PI / 2 : F === 'W' ? Math.PI / 2 : F === 'N' ? 0 : Math.PI, enabled: () => true,
     act: () => { G.hint(o.name + ' · ' + (pl ? pl.desc : '게임에서는 겉모습과 간판만 있어요'), 6200); G.emit('realShop', o.id); } });
 }
 R.shops.forEach(facade);

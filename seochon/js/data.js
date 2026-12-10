@@ -11,6 +11,8 @@ HG.data = {
   tune: {
     walkSpeed: 1.7,        // m/s
     runSpeed: 4.0,         // m/s
+    walkSteps: 10,         // 바닥을 가까이 눌러도 적어도 이만큼 걷는다
+    runSteps: 15,          // 뛰기: 한 번 누르면 이만큼 뛰고 나머지는 걷는다
     accelMs: 260,          // 0 → 달리기 속도까지
     decelMs: 220,          // 달리기 → 정지
     turnRate: 8,           // rad/s, 몸이 먼저 도는 속도
@@ -706,7 +708,7 @@ HG.data = {
   realMap: {
     on: true,
     hide: ['소주마을', '서촌다락집'],   /* 2026-12-10 대표 지시로 빵집·중국집·카페·한복·분식·삼계탕·운동화·서촌 마루를 다시 연다(가게마다 들어가기→사기→나오기 확인 뒤) */
-    exteriorOnly: ['gallery', 'joyongsa'],
+    exteriorOnly: [],   // 대림미술관 · 조계사 실내 체험(전시 · 필사 · 목탁)을 연다(2026-12-10 대표 요청: 기존 체험은 빼지 않는다)
     marketHide: ['mandu', 'gangjeong'],
     rename: { gallery: '대림미술관', joyongsa: '조계사', chinese: '한국이랑 반점' },   // chinese: 게임 속 중국집. 실제 영화루(자하문로7길, 겉모습만)와 헷갈리지 않게 실측 지도에서는 지어낸 이름으로
     jogyesa: { gate: { x: 71.9, z: 20 }, old: { x: -49.8, z: 17.45 }, lane: .7 },   // 일주문은 우정국로 서쪽 보도에 바로 붙어 있다(OSM: 일주문과 대로 사이에 골목 없음). 2026-12-08 골목 깊이 2.2 → 0.7
@@ -768,7 +770,7 @@ HG.data = {
     links: {
       jahaN: -60,          // 자하문로 북쪽 끝: 창성동 골목까지
       gmgN: -110,          // 감고당길 북쪽 끝: 정독도서관 앞까지
-      shift: { dx: -24, x: -150.5, z1: -100, z2: -40 },   // 수성동계곡·인왕산 묶음을 서쪽으로(옥인길이 실제 비율만큼 길어진다: 약 430m → 64칸)
+      shift: { dx: -48.1, dz: -77.75, x: -150.5, z1: -100, z2: -40 },   // 2026-12-10 실측 서촌: 옥인길 끝(수성동계곡 입구)으로. 예전 값 dx -24   // 수성동계곡·인왕산 묶음을 서쪽으로(옥인길이 실제 비율만큼 길어진다: 약 430m → 64칸)
       walk: [
         { id: 'cs',   name: '창성동 골목 · 효자로 길목', x1: -70.4, x2: -47.9, z1: -60, z2: -56, f: -1 },
         { id: 'hyS',  name: '효자로 · 경복궁 서쪽 담', x1: -51.6, x2: -47.9, z1: -60, z2: -.8, f: 0 },
@@ -821,7 +823,7 @@ HG.data = {
   },
 
   /* 통인시장 덩어리를 자하문로 서쪽(실제 방향)으로 옮긴 거리. 시장 안 좌표(반찬·식탁·좌판)는 예전 값 그대로 두고 파일 끝에서 한 번에 옮긴다 */
-  market: { dx: 28, dz: -48.5 },
+  market: { dx: -12.6, dz: -125.8 },   // 2026-12-10 실측 서촌(seochon-remap.js): 자하문로15길 18, 시장 골목 동쪽 입구가 자하문로에 닿는다. 예전 축소판 값 { dx: 28, dz: -48.5 }
 
   /* 통인시장 가게: 실제 상호(참고용, 화면에 쓰지 않음)와 게임 속 가상 간판을 구분한다. 협업하면 signName만 바꾼다. 값은 게임 초안.
      locationVerified: 실제 시장 안 자리를 확인했는지. 확인한 곳만 실제 자리에 맞췄다. */
@@ -874,7 +876,7 @@ HG.data = {
 
   /* 가이드 검색: 게임 속 장소(game)와 실제 장소 안내(real)를 구분해서 보여 준다. at은 입구 앞 자리 */
   places: [
-    { id: 'gallery', major: true, name: '대림미술관', keys: ['대림미술관', '미술관', '통의동', '자하문로4길', '전시'], desc: '자하문로4길 21(통의동). 게임에서는 건물 겉모습과 간판만 있어요. 전시 일정은 미술관 공식 안내를 확인하세요', at: { x: -56, z: -23.4, h: Math.PI },
+    { id: 'gallery', major: true, name: '대림미술관', keys: ['대림미술관', '미술관', '통의동', '자하문로4길', '전시'], desc: '자하문로4길 21(통의동). 문으로 들어가면 게임 속 전시실을 둘러볼 수 있어요(실제 전시와 달라요). 실제 전시 일정은 미술관 공식 안내를 확인하세요', at: { x: -56, z: -23.4, h: Math.PI },
       real: { name: '대림미술관', text: '실제 대림미술관은 서울 종로구 자하문로4길 21(통의동). 경복궁역 3번 출구에서 자하문로를 따라 북쪽으로 가다 자하문로4길로 오른쪽(동쪽)으로 들어가요.' } },
     { id: 'market', major: true, name: '통인시장', keys: ['통인시장', '시장', '도시락', '반찬', '닭강정', '떡볶이', '포장', 'Tongin Market', 'market'], desc: '반찬 세 가지 도시락 10냥, 닭강정 포장 8냥', at: { x: -74.5, z: -45, h: -Math.PI / 2 },
       real: { name: '통인시장', text: '실제 통인시장은 서울 종로구 자하문로15길 18. 경복궁역 2번 출구에서 자하문로를 따라 북쪽으로 약 550m(걸어서 8분쯤), 길 왼편이에요.' } },
@@ -964,9 +966,24 @@ HG.data = {
   billboard: {
     bx: -13.6, bz: 16, bw: 6, bd: 8.4, bh: 12.5,          // 전광판을 단 빌딩(광장 서쪽)
     x: -10.45, z: 20.65,   /* 건물 모서리(-10.6, 20.2)가 판 면과 겹쳐 세로선으로 비쳤다 → 판을 바깥으로 0.42 띄움 */  y: 8.4, w: 5.4, h: 3.04, yaw: Math.PI / 4, everySec: 5, fadeSec: .8,   // 16:9 · 정지 이미지 5초씩, 0.8초 동안 겹쳐 바뀐다(영상 없음)   // 남동쪽(광장 쪽)을 보는 한 면
-    /* 네 항목만 이 순서로 돈다. 보이는 광고를 누르면(선택 창 없이) 그 광고의 목적지로 간다. 손가락을 댄 순간의 광고를 기억해서, 바뀌는 순간에 눌러도 처음 누른 광고로 간다.
+    /* ads 항목이 이 순서로 돈다. 보이는 광고를 누르면(선택 창 없이) 그 광고의 목적지로 간다. 손가락을 댄 순간의 광고를 기억해서, 바뀌는 순간에 눌러도 처음 누른 광고로 간다.
        go.thing: 그 물건 앞에 서서 물건을 본다 / go.door: 그 문 앞 / link: 새 탭 / pending: 확인이 끝나지 않아 가지 않고 안내만 한다(임의의 링크·위치를 만들지 않는다) */
+    /* 2026-12-10 대표: 대표가 직접 만든 그림 5장(글자 포함)을 이 순서로 돌린다. 그림은 그대로 쓰고(16:9라 잘리지 않음), 링크·이동은 아직 넣지 않는다.
+       누르면 짧은 안내만 뜬다(pending). 링크를 붙일 때 go/link/card를 더한다 */
     ads: [
+      { id: 'bookstore', t1: '책과 꿈이 있는 서점', t2: '책은 사람을 만든다', bg: '#3d5a8c', fg: '#F8F2E7', pending: '책과 꿈이 있는 서점 · 안내는 준비 중이에요',
+        art: { layout: 'poster', img: 'ads/board-bookstore.webp', bg: '#3d5a8c', anchor: [.12, .3] } },
+      { id: 'saju', t1: '종로할배의 달빛 사주방', t2: '사주팔자는 종로할배', bg: '#2b2350', fg: '#DBA85F', pending: '종로할배의 달빛 사주방 · 안내는 준비 중이에요',
+        art: { layout: 'poster', img: 'ads/board-saju.webp', bg: '#2b2350', anchor: [.75, .3] } },
+      { id: 'travel', t1: '여행은 여행이랑', t2: '설레는 여행', bg: '#3f7fc4', fg: '#F8F2E7', pending: '여행은 여행이랑 · 안내는 준비 중이에요',
+        art: { layout: 'poster', img: 'ads/board-travel.webp', bg: '#3f7fc4', anchor: [.75, .3] } },
+      { id: 'shill', t1: '에스힐척척한의원', t2: '서울역 3번 출구', bg: '#F8F2E7', fg: '#22324F', pending: '에스힐척척한의원 · 안내는 준비 중이에요',
+        art: { layout: 'poster', img: 'ads/board-shill.webp', bg: '#F8F2E7', anchor: [.55, .3] } },
+      { id: 'nightpalace', t1: '경복궁 야간개장', t2: '달빛 아래 궁궐 산책', bg: '#1b2440', fg: '#DBA85F', pending: '경복궁 야간개장 · 안내는 준비 중이에요',
+        art: { layout: 'poster', img: 'ads/board-palace.webp', bg: '#091b41', anchor: [.3, .3] } }
+    ],
+    /* 이전 순환(닭강정·소머리국밥·의원 안내·야간개장 포스터). 지금은 돌지 않는다. 확인 페이지(ads/still.html)에서만 본다 */
+    adsOld: [
       { id: 'banchan', t1: '중앙전주반찬', t2: '통인시장 · 닭강정 좌판', bg: '#353A38', fg: '#F8F2E7', go: { thing: 'takeout:chicken' },
         /* 정지 시안(js/adstill.js): 사진이 오기 전에는 위 글자판. wood: 어두운 나무 판 바탕색, photo: 접시 가운데(x,y 화면 비율)·높이(h 화면 배수)·클로즈업 배율 */
         /* 광화문 대형 옥외 전광판 구도: 왼쪽은 어두운 여백(shade), 음식 뒤 바탕만 따뜻한 빛(glow), 음식은 오른쪽을 크게(가로 약 62%), 접시 오른쪽·아래는 화면 밖 */
@@ -1133,7 +1150,7 @@ HG.data = {
   const jw = d.walk.find(r => r.id === 'jalley'); if (jw && J.lane) jw.z1 = J.old.z - J.lane - .2;   // 짧게 줄인 골목: 우정국로 보도에서 일주문 앞까지
   if (I && J.lane) I.moved.lane = J.lane;
   if (jw) { const a = tf(jw.x1, jw.z1), b = tf(jw.x2, jw.z2); jw.x1 = Math.min(a.x, b.x); jw.x2 = Math.max(a.x, b.x); jw.z1 = Math.min(a.z, b.z); jw.z2 = Math.max(a.z, b.z); jw.name = '조계사 일주문 앞'; jw.f = 1; }
-  const jp = d.places.find(p => p.id === 'joyongsa'); if (jp && I) { jp.at = { x: I.street.ax, z: I.street.az, h: -Math.PI / 2 }; jp.major = true; jp.desc = '우정국로 55. 안국동사거리에서 우정국로를 따라 남쪽, 길 서쪽(오른편)의 일주문. 게임에서는 일주문과 겉모습만 있어요'; }
+  const jp = d.places.find(p => p.id === 'joyongsa'); if (jp && I) { jp.at = { x: I.street.ax, z: I.street.az, h: -Math.PI / 2 }; jp.major = true; jp.desc = '우정국로 55. 안국동사거리에서 우정국로를 따라 남쪽, 길 서쪽(오른편)의 일주문. 일주문으로 들어가면 법당에서 오늘의 한 문장 따라 쓰기와 목탁 체험을 할 수 있어요(게임 속 연출)'; }
   /* 율곡로 동쪽: 실제 지도에 맞춘 두 길로 바꾼다(R.east). 강아지런 가상 골목과 예전 우정국로 자리는 뺀다 */
   const EA = R.east; if (!EA) return;
   for (let i = d.walk.length - 1; i >= 0; i--) if (/^d[A-Z]{2}$/.test(d.walk[i].id) || d.walk[i].id === 'ujg') d.walk.splice(i, 1);
@@ -1147,6 +1164,10 @@ HG.data = {
   if (bk) Object.assign(bk, { major: true, name: '열린송현녹지광장 옆 감고당길', keys: ['북촌', '북촌 방향', '송현', '송현공원', '열린송현', '녹지광장', '감고당길', '율곡로3길', '공예박물관'],
     desc: '안국동사거리에서 북쪽으로 감고당길(율곡로3길). 왼편(서쪽)이 열린송현녹지광장, 오른편이 서울공예박물관. 감고당길을 따라 북쪽 끝까지 가면 정독도서관 앞이에요', at: { x: 74.7, z: -13.2, h: Math.PI },
     real: { name: '열린송현녹지광장', text: '실제 열린송현녹지광장은 율곡로 북쪽, 경복궁 동십자각과 안국동사거리 사이 옛 송현동 부지예요. 감고당길이 공원 동쪽을 따라 북쪽 정독도서관·북촌으로 이어져요.' } });
+  /* 서울공예박물관(율곡로3길 4): 감고당길 동쪽. 이정표 두 곳(안국동사거리 남서쪽, 감고당길)에서 가리킨다 */
+  if (!d.places.find(p => p.id === 'craft')) d.places.push({ id: 'craft', major: true, name: '서울공예박물관', keys: ['서울공예박물관', '공예박물관', '공예', '박물관', '안국', '감고당길'],
+    desc: '율곡로3길 4. 안국동사거리에서 감고당길로 들어서면 오른편(동쪽). 안국역 1번 출구 바로 위. 실내 관람은 게임 속에서 곧 열어요. 실제 관람 시간은 박물관 공식 안내를 확인하세요', at: { x: 76.3, z: -9.6, h: -Math.PI / 2 } });
+  { const s1 = sp('songhyeon'); if (s1 && s1.to.indexOf('craft') < 0) { s1.to.push('craft'); s1.arrow.push('→'); } if (ag && ag.to.indexOf('craft') < 0) { ag.to.push('craft'); ag.arrow.push('↖'); } }
   /* 강아지런: 가상 골목이 빠졌으니 실측 길 위의 경유지와 윤곽으로 바꾼다(R.dogrun) */
   const DR = R.dogrun, dc = d.courses.dogrun;
   if (dc && DR) { dc.cps = DR.cps; d.dogPath = DR.path; d.dogCpAt = DR.cpAt; d.dogEyes = DR.eyes; const rc = d.places.find(p => p.id === 'runcrew'); if (rc && rc.real) rc.real.text = DR.real; }
@@ -1154,13 +1175,13 @@ HG.data = {
   /* 막혀 있던 길 끝 잇기(R.links): 계곡 묶음을 서쪽으로 밀어 옥인길을 늘린 뒤, 새 길을 더한다 */
   const LK = R.links; if (!LK) return;
   const wk = id => d.walk.find(r => r.id === id), S = LK.shift, inBox = (x, z) => x < S.x && z > S.z1 && z < S.z2;
-  d.walk.forEach(r => { if (r.palace || r.id === 'ogin' || !(r.x2 <= S.x + .1 && r.z1 >= S.z1 && r.z2 <= S.z2)) return; r.x1 += S.dx; r.x2 += S.dx; if (r.gy && r.gy.axis === 'x') { r.gy.from += S.dx; r.gy.to += S.dx; } });
+  d.walk.forEach(r => { if (r.palace || r.id === 'ogin' || !(r.x2 <= S.x + .1 && r.z1 >= S.z1 && r.z2 <= S.z2)) return; r.x1 += S.dx; r.x2 += S.dx; r.z1 += S.dz || 0; r.z2 += S.dz || 0; if (r.gy && r.gy.axis === 'x') { r.gy.from += S.dx; r.gy.to += S.dx; } if (r.gy && r.gy.axis === 'z') { r.gy.from += S.dz || 0; r.gy.to += S.dz || 0; } });
   const og = wk('ogin'); if (og) og.x1 += S.dx;
   const seen = new Set(), mv = o => {
     if (!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o);
-    if (Array.isArray(o)) { if (o.length >= 2 && typeof o[0] === 'number' && typeof o[1] === 'number') { if (inBox(o[0], o[1])) o[0] += S.dx; return; } o.forEach(mv); return; }
-    if (typeof o.x === 'number' && typeof o.z === 'number' && inBox(o.x, o.z)) { o.x += S.dx; if (typeof o.ax === 'number') o.ax += S.dx; }
-    if (typeof o.x1 === 'number' && typeof o.x2 === 'number' && typeof o.z1 === 'number' && o.x2 <= S.x && o.z1 >= S.z1 && o.z2 <= S.z2) { o.x1 += S.dx; o.x2 += S.dx; }
+    if (Array.isArray(o)) { if (o.length >= 2 && typeof o[0] === 'number' && typeof o[1] === 'number') { if (inBox(o[0], o[1])) { o[0] += S.dx; o[1] += S.dz || 0; } return; } o.forEach(mv); return; }
+    if (typeof o.x === 'number' && typeof o.z === 'number' && inBox(o.x, o.z)) { o.x += S.dx; o.z += S.dz || 0; if (typeof o.ax === 'number') o.ax += S.dx; if (typeof o.az === 'number') o.az += S.dz || 0; }
+    if (typeof o.x1 === 'number' && typeof o.x2 === 'number' && typeof o.z1 === 'number' && o.x2 <= S.x && o.z1 >= S.z1 && o.z2 <= S.z2) { o.x1 += S.dx; o.x2 += S.dx; o.z1 += S.dz || 0; o.z2 += S.dz || 0; }
     Object.keys(o).forEach(k => { if (k !== 'walk' && k !== 'realMap' && k !== 'interiors') mv(o[k]); });
   };
   mv(d);

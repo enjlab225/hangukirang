@@ -10,6 +10,10 @@ HG.town.parts.push(function (G, api, X) {
 const THREE = G.THREE, D = G.D, W = G.W, el = G.el, btn = G.btn, hooks = G.hooks, PI = Math.PI;
 const GD = window.HG.goods, AF = window.HG.affiliate, R = D.realMap;
 if (!GD || !AF || !R || !R.on) return;
+/* 2026-12-10 대표 요청: 가게 앞 메뉴판 · 진열대 · 혜택 안내판 · 카드의 '대표 메뉴 보기'를 게임에서 치우고, 가게 안에 들어가 구경하게(shopsin.js).
+   데이터(shopgoods.js)와 제휴 설정(affiliate.js)은 그대로 두고 혜택 모음 페이지(benefits.html)에서만 쓴다. 다시 켜려면 IN_GAME을 true로 */
+const IN_GAME = false;
+if (!IN_GAME) return;
 const Z = 'goods38', SG = new THREE.Group(); G.outG.add(SG);
 const PAGE = 'benefits.html';
 

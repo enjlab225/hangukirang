@@ -66,11 +66,21 @@ const gRidge = r => geo('ridge' + r, () => {
 });
 
 const OFF = { x: 0, z: 0 };
+/* 실측 지도로 다시 깐 구역(seochon-remap.js): 예전 축소판 서촌에 짓던 것은 건너뛴다. 통째로 옮겨 짓는 묶음(OFF가 0이 아닐 때)은 그대로 */
+const culled = (x, z) => !OFF.x && !OFF.z && HG.cullOld && HG.cullOld(x, z);
 /* 바닥의 부드러운 그림자(가구·좌판·사람 밑). 한 번에 그리는 묶음으로 만든다 */
-const SH = []; const shade = (x, z, w, d, y) => SH.push([x + OFF.x, y || .02, z + OFF.z, w, d]);   // 덩어리째 옮겨 짓는 구역(통인시장)에서 쓰는 밀어내기 값
+const SH = []; const shade = (x, z, w, d, y) => { if (culled(x, z)) return; const PM = HG.plazaMap; let qz = z + OFF.z; if (PM && PM.lit) qz = PM.anchor != null ? qz + PM.anchor : PM.inX(x + OFF.x) ? PM.mapZE(qz) : qz; SH.push([x + OFF.x, y || .02, qz, w, d]); };   // 덩어리째 옮겨 짓는 구역(통인시장)에서 쓰는 밀어내기 값
 function put(zn, g, col, x, y, z, sx, sy, sz, ry, rx, rz) {
+  if (culled(x, z) && !indoorZone(zn)) return;
   _e.set(rx || 0, ry || 0, rz || 0, 'YXZ'); _q.setFromEuler(_e);
-  _m.compose(_p.set(x + OFF.x, y, z + OFF.z), _q, _s.set(sx, sy, sz));
+  let qz = z + OFF.z, qsx = sx, qsz = sz; const PM = HG.plazaMap;
+  if (PM && PM.lit && PM.anchor !== null && PM.anchor !== undefined) qz += PM.anchor;   // 한 물건(나무 · 화단 · 건물)은 기준점 하나로 통째로 옮긴다
+  else if (PM && PM.lit && PM.inX(x + OFF.x)) {   /* 광장 실제 거리(plaza-real.js): 납작한 바닥 판은 늘이고, 서 있는 물건은 자리만 옮긴다 */
+    const a = Math.abs(Math.sin(ry || 0)), axis = a < .02 ? 'z' : a > .998 ? 'x' : null, ext = axis === 'z' ? sz : axis === 'x' ? sx : 0;
+    if (sy <= .35 && axis && ext > 1.5) { const z0 = PM.mapZE(qz - ext / 2), z1 = PM.mapZE(qz + ext / 2); qz = (z0 + z1) / 2; if (axis === 'z') qsz = z1 - z0; else qsx = z1 - z0; }
+    else qz = PM.mapZE(qz);
+  }
+  _m.compose(_p.set(x + OFF.x, y, qz), _q, _s.set(qsx, sy, qsz));
   if (col === WIN_SMALL && DETAIL.on && !indoorZone(zn)) {   /* 실측 지도 가게·빌라의 작은 창: 칸마다 밤 불빛 여부를 정하고 십자 창살을 붙인다 */
     WFLAG.v = hash01(x * 1.7 + y * 3.1, z * 1.3 - y) > .42 ? 2 : 1; Zb(zn).add(g, _m, recolor(zn, col)); WFLAG.v = 0;
     const thinX = sx < sz, fc = 0xd9d2c4;
@@ -109,18 +119,21 @@ const propPart = (P, only) => {   // 역할 글자 몇 개만 담은 부분 모�
 };
 function prop(zn, name, roles, x, y, z, sx, sy, sz, ry, only) {
   let P = propGeo(name); if (!P) return false;
+  if (culled(x, z) && !indoorZone(zn)) return true;
   if (only) P = propPart(P, only);
   const rc = {}; for (const k in roles) rc[k] = recolor(zn, roles[k]);
   const vc = new Float32Array(P.r.length * 3);
   for (let i = 0; i < P.r.length; i++) { _pc.set(rc[P.r[i]] !== undefined ? rc[P.r[i]] : 0x888888).multiplyScalar(P.m[i]); vc[i * 3] = _pc.r; vc[i * 3 + 1] = _pc.g; vc[i * 3 + 2] = _pc.b; }
   _e.set(0, ry || 0, 0, 'YXZ'); _q.setFromEuler(_e);
-  _m.compose(_p.set(x + OFF.x, y, z + OFF.z), _q, _s.set(sx, sy, sz)); Zb(zn).add(P.g, _m, 0, vc);
+  const PM = HG.plazaMap, qz = PM && PM.lit && PM.anchor != null ? z + OFF.z + PM.anchor : PM && PM.lit && PM.inX(x + OFF.x) ? PM.mapZE(z + OFF.z) : z + OFF.z;
+  _m.compose(_p.set(x + OFF.x, y, qz), _q, _s.set(sx, sy, sz)); Zb(zn).add(P.g, _m, 0, vc);
   return true;
 }
 const hash01 = (x, z) => { const r = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return r - Math.floor(r); };
 /* 가로등(KayKit streetlight): 팔이 (ax, az) 쪽을 향한다. 밤 불빛은 등갓 밑에 둔다 */
 const LAMP = { h: 3.9, arm: .2 };
-function streetLamp(zn, x, z, ax, az, h, glowR) {
+function streetLamp(zn, x, z, ...r) { const PM = HG.plazaMap, own = PM && PM.lit && PM.anchor == null && PM.inX(x + OFF.x); if (own) PM.at(z + OFF.z); try { return streetLamp_0(zn, x, z, ...r); } finally { if (own) PM.at(null); } }
+function streetLamp_0(zn, x, z, ax, az, h, glowR) {
   h = h || LAMP.h; const k = h / .96, ry = Math.atan2(az, -ax);   // 모형의 팔은 -x 쪽
   if (!prop(zn, 'lamp', { S: 0x4a4f57 }, x, 0, z, k, k, k, ry, 'S')) { cyl(zn, x, 0, z, .05, h - .3, 0x4a4f57, 8); ball('glow', x, h - .2, z, .17, .17, .17, 0xfff0c4); return; }
   prop('glow', 'lamp', { G: 0xfff0c4 }, x, 0, z, k, k, k, ry, 'G');   // 등갓 밑면은 늘 밝게(밤에 불 켜진 것처럼)
@@ -275,11 +288,13 @@ function makeSign(text, o) {
 }
 /* face: 'E' 동쪽(서쪽으로 걷는 사람이 읽음), 'S' 남쪽(북쪽을 보는 사람이 읽음) */
 function sign(scene, text, x, y, z, face, o) {
-  const m = makeSign(text, o); m.position.set(x + OFF.x, y, z + OFF.z); if (face === 'E') m.rotation.y = Math.PI / 2; else if (face === 'W') m.rotation.y = -Math.PI / 2; else if (face === 'N') m.rotation.y = Math.PI; scene.add(m); return m;
+  if (culled(x, z)) { const d = new THREE.Object3D(); d.visible = false; return d; }
+  const m = makeSign(text, o); if (OFF.x || OFF.z) m.userData.keep = true; m.position.set(x + OFF.x, y, HG.plazaMap && HG.plazaMap.lit && HG.plazaMap.anchor != null ? z + OFF.z + HG.plazaMap.anchor : HG.plazaMap && HG.plazaMap.lit && HG.plazaMap.inX(x + OFF.x) ? HG.plazaMap.mapZE(z + OFF.z) : z + OFF.z); if (face === 'E') m.rotation.y = Math.PI / 2; else if (face === 'W') m.rotation.y = -Math.PI / 2; else if (face === 'N') m.rotation.y = Math.PI; scene.add(m); return m;
 }
 
 /* ---------- 반복 소품 ---------- */
-function tree(zn, x, z, s) {
+function tree(zn, x, z, ...r) { const PM = HG.plazaMap, own = PM && PM.lit && PM.anchor == null && PM.inX(x + OFF.x); if (own) PM.at(z + OFF.z); try { return tree_0(zn, x, z, ...r); } finally { if (own) PM.at(null); } }
+function tree_0(zn, x, z, s) {
   s = s || 1; cyl(zn, x, 0, z, .16 * s, 2.3 * s, C.trunk, 8); if (!indoorZone(zn)) shade(x + .25 * s, z + .2 * s, 3.2 * s, 3.2 * s);   // 잎 그늘(가짜 원형 그림자)
   /* 잎 덩어리 셋: 아래 큰 덩어리는 짙게, 위·옆 작은 덩어리는 해 쪽이 밝게. 자리마다 조금씩 돌려서 나무가 똑같이 찍혀 보이지 않게 */
   const r = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453, j = r - Math.floor(r), a = j * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
@@ -355,7 +370,8 @@ function pine(zn, x, z, s) {
 }
 /* 화분(KayKit bush, CC0): 높이 h */
 function potProp(zn, x, z, h, ry) { const k = (h || 1.35) / .38; return prop(zn, 'pot', { P: 0x9c6b4a, L: C.leafD }, x, 0, z, k, k, k, ry === undefined ? hash01(x, z) * 6.28 : ry); }
-function bldg(zn, x, z, w, d, h, col) {
+function bldg(zn, x, z, ...r) { const PM = HG.plazaMap, own = PM && PM.lit && PM.anchor == null && PM.inX(x + OFF.x); if (own) PM.at(z + OFF.z); try { return bldg_0(zn, x, z, ...r); } finally { if (own) PM.at(null); } }
+function bldg_0(zn, x, z, w, d, h, col) {
   box(zn, x, 0, z, w, h, d, col);
   const win = DETAIL.on ? WINC : C.glassD;
   for (let y = 2.4; y < h - 1.4; y += 2.6) box(zn, x, y, z, w + .05, 1.2, d + .05, win);
@@ -418,6 +434,7 @@ function build(scene) {
   put('far', gCyl(14, .12), 0xa5b9ae, -275, 18, 60, 100, 36, 110);
   put('far', gCyl(10, .2), 0xc3cbc0, -272 + FX, LK ? 24 : 50, -70, 26, LK ? 18 : 16, 30);   // 실측 판: 산자락에 얹는다(공중에 뜨지 않게)
 
+  HG.plazaMap && (HG.plazaMap.lit = true);   // 아래 광장 그림은 숫자를 직접 적었다: 실제 거리로 옮겨 그린다
   /* ===== 광화문광장 ===== */
   signScene = ZSCENE.plaza ? 'gw' : null;
   box('plaza', 0, -.2, 36.65, 18.4, .2, 56.7, C.stone);
@@ -425,20 +442,20 @@ function build(scene) {
   [-4.6, 4.6].forEach(x => box('plaza', x, 0, 36.65, .07, .012, 56.7, C.stoneD));
   [-1, 1].forEach(s => {
     box('plaza', s * 11.4, -.2, 36.65, 4.4, .26, 56.7, C.grass);
-    for (let z = 11; z <= 63; z += 6.6) if (!(s < 0 && z < 22) && !D.seats.some(b => b.kind === 'bench' && !b.inner && b.x * s > 0 && Math.abs(b.z - z) < 7)) tree('plaza', s * 11.7, z);
+    for (let z = 11; z <= 63; z += 6.6) if (!(s < 0 && z < 22) && !D.seats.some(b => b.kind === 'bench' && !b.inner && b.x * s > 0 && Math.abs(b.z - (HG.plazaMap ? HG.plazaMap.mapZ(z) : z)) < 7)) tree('plaza', s * 11.7, z);
     [14, 36].forEach(z => streetLamp('plaza', s * 9.45, z, -s, 0, 3.9, .16));
   });
-  statues();
+  HG.plazaMap && (HG.plazaMap.lit = false); statues(); HG.plazaMap && (HG.plazaMap.lit = true);   // 동상은 데이터 자리(이미 옮김)
   /* 광장 가장자리 산책길: 잔디 띠에 낮은 조명, 꽃 화단, 쉼터 벤치를 줄지어 둔다. 광장 가운데는 비워 둔다 */
   [-1, 1].forEach(k => {
     for (let z = 11.7; z <= 51.5; z += 4.4) { cyl('plaza', k * 9.28, 0, z, .07, .62, 0x3a3f47, 8); cyl('glow', k * 9.28, .62, z, .1, .16, 0xffe3a6, 8); }
     for (let z = 14.3; z <= 50; z += 6.6) {
-      if (k < 0 && z < 22) continue; if (D.seats.some(b => b.kind === 'bench' && !b.inner && b.x * k > 0 && Math.abs(b.z - z) < 3)) continue;
-      box('plaza', k * 10.5, 0, z, 1.5, .34, 2.4, 0x8a7f6c); box('plaza', k * 10.5, .34, z, 1.36, .06, 2.26, 0x5a4a38);
-      [-.75, -.25, .25, .75].forEach((d, i) => { ball('plaza', k * 10.5 - .3, .52, z + d, .26, .2, .26, i % 2 ? 0x6f9a5a : 0x5c8750); ball('plaza', k * 10.5 + .3, .5, z + d + .2, .22, .18, .22, i % 2 ? 0xd97a8c : 0xf0d27a); });
+      if (k < 0 && z < 22) continue; if (D.seats.some(b => b.kind === 'bench' && !b.inner && b.x * k > 0 && Math.abs(b.z - (HG.plazaMap ? HG.plazaMap.mapZ(z) : z)) < 3)) continue;
+      HG.plazaMap && HG.plazaMap.at(z); box('plaza', k * 10.5, 0, z, 1.5, .34, 2.4, 0x8a7f6c); box('plaza', k * 10.5, .34, z, 1.36, .06, 2.26, 0x5a4a38);
+      [-.75, -.25, .25, .75].forEach((d, i) => { ball('plaza', k * 10.5 - .3, .52, z + d, .26, .2, .26, i % 2 ? 0x6f9a5a : 0x5c8750); ball('plaza', k * 10.5 + .3, .5, z + d + .2, .22, .18, .22, i % 2 ? 0xd97a8c : 0xf0d27a); }); HG.plazaMap && HG.plazaMap.at(null);
     }
     [k < 0 ? 40.6 : 45.5].forEach(z => {   // 장식 벤치(앉는 벤치는 D.seats)
-      box('plaza', k * 12.6, .3, z, .5, .08, 1.7, C.wood); box('plaza', k * 12.87, .38, z, .07, .46, 1.7, C.wood); [-.7, .7].forEach(dz => box('plaza', k * 12.6, 0, z + dz, .44, .3, .08, 0x4a4f57));
+      HG.plazaMap && HG.plazaMap.at(z); box('plaza', k * 12.6, .3, z, .5, .08, 1.7, C.wood); box('plaza', k * 12.87, .38, z, .07, .46, 1.7, C.wood); [-.7, .7].forEach(dz => box('plaza', k * 12.6, 0, z + dz, .44, .3, .08, 0x4a4f57)); HG.plazaMap && HG.plazaMap.at(null);
     });
   });
   /* 세종대로: 광장은 길 서쪽에 붙어 있고 차도는 광장 동쪽으로만 지난다(2022년 이후 실제 배치). 건물은 차도 건너편 */
@@ -448,6 +465,7 @@ function build(scene) {
   /* 광장 남쪽 끝: 세종로 사거리(청계광장 쪽) 횡단보도까지 */
   roadBand('plaza', 3, 69.5, 52, 6, 'x'); zebra('plaza', -2.6, 69.5, 4.4, 6, 'z');
   bldg('plaza', -22.5, 17, 13, 12, 26, 0xcdd3d6); bldg('plaza', -23.5, 33, 14, 14, 20, 0xd8d1c2); bldg('plaza', -22.5, 48, 12, 10, 28, 0xc6ccd0);
+  HG.plazaMap && (HG.plazaMap.lit = false);
   /* 광장 벤치 */
   D.seats.filter(s => s.kind === 'bench' && !s.custom && !s.own && !s.drawn).forEach(s => {
     shade(s.x, s.z, 1.2, 2.3);
@@ -549,7 +567,7 @@ function build(scene) {
   [-139, -148].forEach(x => { box(Wz, x, 0, -66.4, 7.4, 2.2, 6, C.plaster); ridge(Wz, x, 2.2, -66.4, 8.4, 1.1, 7, .8, C.tile); });
   arch('archMaru', -127.4, -61, -55.4, 3.5, RM ? '↑ 수성동계곡 · 인왕산' : '오른쪽 골목 끝 → ' + D.partners.maru.signName, 0x5f3f2b, 0xfff3d6, .6);
   /* ===== 수성동계곡 입구와 인왕산 길: 계곡 → 숲길 → 성곽 → 정상 (거리는 줄이고 방향만 실제처럼) ===== */
-  if (LK) OFF.x = LK.shift.dx;   // 계곡 · 인왕산 묶음을 통째로 서쪽으로(옥인길이 실제 비율만큼 길어진다)
+  if (LK) { OFF.x = LK.shift.dx; OFF.z = LK.shift.dz || 0; }   // 계곡 · 인왕산 묶음을 통째로 서쪽으로(옥인길이 실제 비율만큼 길어진다)
   const M = 'mt', dirt = 0xcbb894, grn = 0x8fb07a, grnD = 0x7da06c, rock = 0xb9b3a6;
   const pineY = (x, y, z, s) => { cyl(M, x, y, z, .14 * s, 1.1 * s, C.trunk, 6); cyl(M, x, y + 1.0 * s, z, 1.0 * s, 1.6 * s, C.pine, 8, .08); cyl(M, x, y + 2.0 * s, z, .72 * s, 1.4 * s, C.pine, 8, .06); };
   box(M, -157, -.2, -58.2, 10.6, .2, 6.2, 0xd3ccbc); box(M, -166, -.25, -58, 30, .2, 26, grn);
@@ -571,15 +589,15 @@ function build(scene) {
   for (let z = -92.4; z <= -79.4; z += 2.6) cyl(M, -213.95, 26, z, .05, .9, 0x5f3f2b, 6); box(M, -213.95, 26.8, -85.9, .06, .06, 13.4, 0x5f3f2b);
   box(M, -215.3, 26.3, -86.05, .5, .08, 3.4, C.wood); [-87.5, -86.05, -84.6].forEach(z => box(M, -215.3, 26, z, .44, .3, .08, 0x4a4f57));
   /* 게임 속 쉼터 편의점과 온수기 */
-  OFF.x = 0;   // 편의점 자리(data peakShop)는 이미 옮겨 둔 값
+  OFF.x = 0; OFF.z = 0;   // 편의점 자리(data peakShop)는 이미 옮겨 둔 값
   const PS = D.peakShop;
   box(M, PS.x, 26, PS.z - .9, 3.0, 2.3, 1.6, 0xf2e3c2); box(M, PS.x, 26.9, PS.z - .12, 2.6, .06, .5, C.wood); put(M, gBox(), 0x2f7d6b, PS.x, 28.3, PS.z + .1, 3.3, .06, 1.4, 0, .28);
   [0xc8553d, 0xe2b33c, 0x3f6aa8, 0xc8553d].forEach((c, i) => cyl(M, PS.x - .9 + i * .6, 26.96, PS.z - .12, .12, .22, c, 10, 1.15));
   sign(scene, PS.name, PS.x, 28.75, PS.z + .82, 'S', { w: 2.9, h: .4, bg: 0x2f7d6b, fg: 0xffffff }); sign(scene, '게임 속 가게 · 실제 정상에는 매점이 없어요', PS.x, 26.55, PS.z - .06, 'S', { w: 2.8, h: .3, bg: 0xf4ecd8, fg: 0x3b2a20 });
   box(M, PS.water.x, 26, PS.water.z - .5, .6, 1.3, .5, C.steel); box(M, PS.water.x, 26.75, PS.water.z - .22, .12, .1, .1, 0xc8322a); box(M, PS.water.x, 26.4, PS.water.z - .24, .5, .04, .2, 0x4a4f57);
-  if (LK) OFF.x = LK.shift.dx;
+  if (LK) { OFF.x = LK.shift.dx; OFF.z = LK.shift.dz || 0; }
   [[-181, 2.2, -63.4, 1.2], [-177, .6, -63, 1], [-184, 5, -52.5, 1.1], [-193.5, 6, -66, 1.3], [-193.8, 9, -76, 1.2], [-182.6, 6, -70, 1.1], [-182.4, 9.5, -80, 1], [-196, 14, -92.5, 1.2], [-205, 17, -80.6, 1.1], [-210, 21, -91.6, 1], [-230, 23.6, -78, 1.2], [-231, 23.6, -92, 1.3], [-170, 0, -64, 1.3], [-164, 0, -66, 1.1], [-160, 0, -50, 1.2]].forEach(a => pineY(a[0], a[1], a[2], a[3]));
-  OFF.x = 0;
+  OFF.x = 0; OFF.z = 0;
 
   /* ===== 강아지런 길: 율곡로와 경복궁 동쪽(삼청로·삼청동·북촌·인사동 쪽). 한옥 지붕은 낮게 ===== */
   const E = 'east', hanokB = (x, z, w, d) => { box(E, x, 0, z, w, 2.0, d, C.plaster); ridge(E, x, 2.0, z, w + .8, .9, d + .8, .8, C.tile); };
@@ -1014,6 +1032,8 @@ function dressAvatar(A, o) {
 const cupTilt = w => { const a = clamp((w - .5) / .1, 0, 1), b = 1 - clamp((w - .68) / .1, 0, 1), v = Math.min(a, b); return v * v * (3 - 2 * v); };
 /* 상태 s: speed, gait(0 걷기~1 달리기), phase, time, carry, sit, atTable, pick, eat, wave (모두 0~1 섞기 값)
    가게 사람용: reachL/reachR(팔 뻗기), sweep(닦기), bow(숙이기), look(고개 숙이기), headY(고개 돌리기), stir(젓기) */
+/* 따릉이 치수: 크랭크 축(y·z)과 크랭크 길이 r, 안장에 앉을 때 몸을 올리는 높이 lift, 앞으로 숙이는 정도 */
+const BIKE_BB = { y: .55, z: .02, r: .065, lift: .4 }, BIKE_LEAN = .3;
 function poseAvatar(A, s) {
   const mv = clamp(s.speed / 1.2, 0, 1), g = s.gait || 0, sw = Math.sin(s.phase), t = s.time;
   const legA = lerp(.55, .95, g) * mv, armA = lerp(.45, .95, g) * mv;
@@ -1062,7 +1082,22 @@ function poseAvatar(A, s) {
   A.legL.rotation.x = lL; A.legR.rotation.x = lR;
   A.armL.rotation.set(aLx, 0, aLz); A.armR.rotation.set(aRx, 0, aRz);
   const rl = s.rideLift || 0;   /* 따릉이 안장 높이: 타는 동안만 s.rideLift(0~1)가 있고, 내리면 0이라 몸이 바로 땅으로 돌아온다 */
-  A.body.position.y = by + .5 * rl; A.body.position.z = -.16 * rl; A.body.rotation.x = lean; A.head.rotation.x = hx;
+  const bk = s.bike || 0;
+  if (bk > 0) lean = lerp(lean, BIKE_LEAN, bk);
+  const bY = by + BIKE_BB.lift * rl, bZ = -.16 * rl;
+  A.body.position.y = bY; A.body.position.z = bZ; A.body.rotation.x = lean; A.head.rotation.x = hx;
+  A.legL.scale.y = A.legR.scale.y = 1;
+  if (bk > 0) {
+    /* 따릉이: 손은 손잡이(x ±.22, y .98, z .22), 발은 돌아가는 페달 위. 아바타 뿌리(=자전거) 좌표의 점을 몸 좌표로 옮겨 팔·다리가 그쪽을 가리키게 한다.
+       다리는 한 마디라 페달이 멀어지고 가까워지는 만큼 조금 늘고 줄어든다 */
+    const cL = Math.cos(lean), sL = Math.sin(lean), B = BIKE_BB, c = s.crank || 0;
+    const aim = (jx, jy, px, py, pz) => { const dy = py - bY, dz = pz - bZ, ly = dy * cL + dz * sL - jy, lz = -dy * sL + dz * cL; return [Math.atan2(-lz, -ly), Math.hypot(px - jx, ly, lz)]; };
+    const hl = aim(.205, .69, .22, .98, .22), hr = aim(-.205, .69, -.22, .98, .22);
+    aLx = lerp(aLx, hl[0], bk); aRx = lerp(aRx, hr[0], bk); aLz = lerp(aLz, .05, bk); aRz = lerp(aRz, -.05, bk);
+    A.armL.rotation.set(aLx, 0, aLz); A.armR.rotation.set(aRx, 0, aRz);
+    [[A.legL, 1, 0], [A.legR, -1, Math.PI]].forEach(q => { const k = q[1], a = c + q[2], f = aim(k * .09, .36, k * .13, B.y - B.r * Math.cos(a), B.z - B.r * Math.sin(a));
+      q[0].rotation.x = lerp(q[0].rotation.x, f[0], bk); q[0].rotation.z = lerp(q[0].rotation.z, k * .13, bk); q[0].scale.y = lerp(1, clamp(f[1] / .3, .8, 1.25), bk); });
+  }
 }
 
 /* ---------- 반찬과 도시락판 ---------- */
@@ -1107,5 +1142,8 @@ function flushZone(zn, basic) {
 const poolMap = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
   g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.78)'); g.addColorStop(.7, 'rgba(255,255,255,.3)'); g.addColorStop(1, 'rgba(255,255,255,0)');
   x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
-HG.world = { poolMap, detailU: DU, PAL, ridge, hip, tree, pine, prop, streetLamp, potProp, corridor, infoPost, wallRun, bldg, roadBand, zebra, build, stall, stool, buildAvatar, poseAvatar, dressAvatar, cupTilt, banchanGroup, buildTray, part, lam, C, uBox, uCyl, uSph, uSphLo, box, cyl, ball, put, gBox, gCyl, sign, signs, drawSign, flushZone, Zb };
+/* 사람 목록: 내 아바타가 다른 사람을 뚫고 지나가지 않게(game.js 이동에서 쓴다) */
+const PEOPLE = [];
+function buildAvatarReg(o) { const a = buildAvatar(o); PEOPLE.push(a.root); return a; }
+HG.world = { BIKE_BB, people: PEOPLE, setOff(x, z) { OFF.x = x || 0; OFF.z = z || 0; }, culled, poolMap, detailU: DU, PAL, ridge, hip, tree, pine, prop, streetLamp, potProp, corridor, infoPost, wallRun, bldg, roadBand, zebra, build, stall, stool, buildAvatar: buildAvatarReg, poseAvatar, dressAvatar, cupTilt, banchanGroup, buildTray, part, lam, C, uBox, uCyl, uSph, uSphLo, box, cyl, ball, put, gBox, gCyl, sign, signs, drawSign, flushZone, Zb };
 })();

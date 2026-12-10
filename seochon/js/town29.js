@@ -10,6 +10,10 @@ HG.town.parts.push(function (G, api, X) {
 const THREE = G.THREE, D = G.D, W = G.W, C = W.C, P = G.P, R = D.realMap, DS = R && R.on && R.links && R.links.deoksu;
 if (!DS) { api.deoksu = { on: false }; return; }
 const Z = 'ds29', OUT = G.outG, PI = Math.PI;
+/* 광화문~덕수궁 실제 거리(plaza-real.js): 이 파일의 그림은 숫자를 직접 적었으므로 그리는 동안 같은 변환을 쓴다(PM.lit).
+   데이터(DS · D.walk)는 이미 옮겼으므로 그 부분은 raw()로 변환 없이 그린다 */
+const PM = HG.plazaMap, ZM = z => PM ? PM.mapZE(z) : z, raw = f => { const l = PM && PM.lit; if (PM) PM.lit = false; try { f(); } finally { if (PM) PM.lit = l; } };
+if (PM) PM.lit = true;
 const GREY = 0x4a4f57, WALK = 0xc9c4b8, BRICK = 0xcdb9a0, YARD = 0xd8d0bd, PAVE = 0xcfc8b6, INK = 0x2f4b6e, HANJI = 0xfff3d6, PINE = 0x2f5d50;
 const box = (x, y, z, sx, sy, sz, col) => W.box(Z, x, y, z, sx, sy, sz, col);
 const wk = id => D.walk.find(r => r.id === id);
@@ -23,16 +27,16 @@ const label = (t, x, y, z, face, w) => W.sign(OUT, t, x, y, z, face, { w: w || M
 let seed = 29; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 /* 누르면 한 줄 설명(겉모습만) */
 function info(id, name, x, z, hit, ax, az, ah, text) {
+  z = ZM(z); az = ZM(az);
   G.addThing({ id: 'ds:' + id, label: name, aria: name + ' 설명 보기', x, z, ringY: .04, ringR: .001, hitY: hit[1] / 2, hit, labelY: hit[1] + .6, reach: 12, solid: true, ax, az, ah, enabled: () => true,
     act: () => { G.hint(name + ' · ' + text, 6400); G.emit('realSite', id); } });
 }
 
 /* ---------- 바닥 ---------- */
 box(-35, -.62, 260, 260, .57, 64, C.base);                           // 원래 땅은 z 230까지라 남쪽을 더 깐다
-['sjdN', 'sjd', 'smr', 'jdg'].forEach(id => { const r = wk(id); if (r) floor(r, WALK); });
-floor(wk('ddg'), BRICK);
+raw(() => { ['sjdN', 'sjd', 'smr', 'jdg'].forEach(id => { const r = wk(id); if (r) floor(r, WALK); }); floor(wk('ddg'), BRICK); });
 box(-57.5, -.21, 221.75, 81, .2, 67.5, YARD);                         // 궁 안 마당 흙
-['dsg0', 'dsg0b', 'dsg1', 'dsg2a', 'dsg2', 'dsg3', 'dsg4'].forEach(id => { const r = wk(id); if (r) floor(r, PAVE, .214); });
+raw(() => ['dsg0', 'dsg0b', 'dsg1', 'dsg2a', 'dsg2', 'dsg3', 'dsg4'].forEach(id => { const r = wk(id); if (r) floor(r, PAVE, .214); }));
 W.roadBand(Z, 3.5, 183, 20, 214, 'z');                               // 세종대로(차도)
 W.roadBand(Z, -63, 72.3, 86, 6.6, 'x');                              // 새문안로(차도)
 W.zebra(Z, -9.5, 71.5, 4.6, 5.6, 'x');
@@ -50,14 +54,17 @@ function doldam(x1, z1, x2, z2) {   // 곧은 담 한 줄(x 또는 z 방향)
   W.ridge(Z, cx, 2.7, cz, len, .55, 1.6, .98, C.tile, alongX ? 0 : PI / 2);
 }
 const WA = DS.wall;
+raw(() => {
 doldam(WA.x1, WA.z2, WA.x2, WA.z2);                  // 남쪽(돌담길 쪽)
 doldam(WA.x1, WA.z1, WA.x1, WA.z2);                  // 서쪽(정동길 쪽)
-doldam(WA.x2, WA.z1, WA.x2, 232);                    // 동쪽(세종대로 쪽), 대한문 북쪽
-doldam(WA.x2, 244, WA.x2, WA.z2);                    // 대한문 남쪽
+doldam(WA.x2, WA.z1, WA.x2, ZM(232));                // 동쪽(세종대로 쪽), 대한문 북쪽
+doldam(WA.x2, ZM(244), WA.x2, WA.z2);                // 대한문 남쪽
 W.wallRun(Z, WA.x1, WA.x2, WA.z1);                   // 북쪽
+});
 
 /* ---------- 대한문(동쪽 정문, 세종대로를 본다) ---------- */
 const GT = DS.gate;
+if (PM) PM.lit = false;   // 대한문 · 수문장 · 깃발 · 북은 데이터 자리(GT)
 (function daehan() {
   const x = GT.x, z = GT.z;
   box(x, 0, z, 6, .4, 15, C.stoneD);
@@ -76,6 +83,7 @@ const guards = [[GT.x + 3.4, GT.z - 3.6], [GT.x + 3.4, GT.z + 3.6]].map((p, i) =
   const g = Object.assign({ A, x: p[0], z: p[1], bowT: 0, said: false, still: 0, t: i * 1.7 }, pose0); W.poseAvatar(A, g); return g; });
 [[GT.x + 4.6, GT.z - 6.4, 0x2f5d9a], [GT.x + 4.6, GT.z + 6.4, 0xc8a12a]].forEach(f => { W.cyl(Z, f[0], 0, f[1], .05, 4.2, C.woodD, 6); box(f[0], 2.6, f[1] + (f[1] < GT.z ? .6 : -.6), .04, 1.4, 1.1, f[2]); });
 W.cyl(Z, GT.x + 3.2, 0, GT.z - 6.6, .5, .5, C.woodD, 10); W.cyl(Z, GT.x + 3.2, .5, GT.z - 6.6, .45, .55, 0xa3402f, 12);
+if (PM) PM.lit = true;
 G.addThing({ id: 'ds:gate', label: '대한문', aria: '대한문 설명 보기', x: GT.x + 2.6, z: GT.z, ringY: .04, ringR: .001, hitY: 3.4, hit: [.4, 1.2, 3.6], labelY: 4.6, reach: 14, solid: false,
   ax: GT.x + 7.4, az: GT.z, ah: -PI / 2, enabled: () => true,
   act: () => { G.hint('대한문 · 덕수궁 정문. 실제로는 대한문 옆 매표소에서 관람권을 사요. 게임에서는 그냥 걸어 들어가요. 관람료 · 관람 시간 · 수문장 교대식 시간은 덕수궁 공식 안내를 확인하세요', 7200); G.emit('realSite', 'daehanmun'); } });
@@ -142,7 +150,7 @@ label('咸寧殿', -27, 3.0, 204.62, 'S', 1.8);
   W.cyl(Z, fx, 0, fz, 3.4, .55, STD, 24); W.cyl(Z, fx, .5, fz, 3.05, .06, C.water, 24); W.cyl(Z, fx, .5, fz, .7, 1.1, STD, 12); W.cyl(Z, fx, 1.6, fz, 1.1, .2, STD, 12); W.cyl(Z, fx, 1.8, fz, .3, .7, STD, 10);
   [[-94, 222], [-82, 222], [-94, 238], [-82, 238]].forEach(a => box(a[0], -.02, a[1], 3, .06, 5, C.grass));
 })();
-const jetMat = new THREE.MeshBasicMaterial({ color: 0xdff2f5, transparent: true, opacity: .6 }), jets = new THREE.Group(); OUT.add(jets);
+const jetMat = new THREE.MeshBasicMaterial({ color: 0xdff2f5, transparent: true, opacity: .6 }), jets = new THREE.Group(); jets.position.z = ZM(230) - 230; OUT.add(jets);
 for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2, m = new THREE.Mesh(new THREE.CylinderGeometry(.03, .06, 1.0, 5), jetMat); m.position.set(-88 + Math.cos(a) * 1.9, 1.0, 230 + Math.sin(a) * 1.9); m.rotation.z = Math.cos(a) * .4; m.rotation.x = -Math.sin(a) * .4; jets.add(m); }
 { const m = new THREE.Mesh(new THREE.CylinderGeometry(.04, .08, 1.4, 6), jetMat); m.position.set(-88, 2.8, 230); jets.add(m); }
 /* 궁 안 나무 */
@@ -211,7 +219,7 @@ label('서울시립미술관', -72, 5.4, 272.9, 'N', 3.0);
 [[-40, 277, 22, 12, 10, 0x9aa1a8], [-20, 277, 14, 12, 16, 0x8d939a], [-100, 279, 12, 12, 8, 0xa59d92]].forEach(b => W.bldg(Z, b[0], b[1], b[2], b[3], b[4], b[5]));
 const lampPos = [];
 for (let x = -100; x < -14; x += 9) { W.tree(Z, x, 265.2, .9 + rnd() * .2); }
-for (let x = -96; x < -14; x += 18) { W.cyl(Z, x + 4.5, 0, 264.6, .06, 2.6, 0x2f3338, 8); box(x + 4.5, 2.6, 264.6, .38, .5, .38, 0xf3e3c0); lampPos.push([x + 4.5, 264.6]);
+for (let x = -96; x < -14; x += 18) { W.cyl(Z, x + 4.5, 0, 264.6, .06, 2.6, 0x2f3338, 8); box(x + 4.5, 2.6, 264.6, .38, .5, .38, 0xf3e3c0); lampPos.push([x + 4.5, ZM(264.6)]);
   box(x + 9, .4, 264.4, 1.8, .08, .5, C.woodD); box(x + 9, 0, 264.4, .1, .4, .4, GREY); }
 [[-11, 120], [-11, 160], [-11, 200], [-104.6, 120], [-104.6, 200], [-60, 80.6]].forEach(a => { W.cyl(Z, a[0] - (a[0] < -100 ? 1.6 : 0) - (a[0] === -11 ? 1.6 : 0), 0, a[1] + (a[1] === 80.6 ? .6 : 0), .06, 2.6, 0x2f3338, 8); });
 guide(-60, 264.6, 'E', [['덕수궁 돌담길', 0x2a2018]]);
@@ -234,8 +242,9 @@ info('cityhall', '서울시청 · 서울광장', 15.2, 238, [.6, 3, 4], -9.6, 23
 const glow = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffc56a, transparent: true, opacity: .25, depthWrite: false, blending: THREE.AdditiveBlending }), lampPos.length);
 const m4 = new THREE.Matrix4(), q0 = new THREE.Quaternion(), v3 = new THREE.Vector3(), sc = new THREE.Vector3(.7, .7, .7);
 lampPos.forEach((a, i) => { m4.compose(v3.set(a[0], 2.85, a[1]), q0, sc); glow.setMatrixAt(i, m4); }); glow.visible = false; OUT.add(glow);
+if (PM) PM.lit = false;
 const m = W.flushZone(Z); if (m) OUT.add(m);
-const near = () => P.z > 60 && P.z < 300 && P.x > -140 && P.x < 70;
+const near = () => P.z > 60 && P.z < 330 && P.x > -140 && P.x < 70;
 let ft = 0;
 G.hooks.update.push(dt => {
   const on = near() && !G.indoor(); jets.visible = on; guards.forEach(g => { g.A.root.visible = on; });

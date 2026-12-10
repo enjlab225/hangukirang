@@ -13,8 +13,8 @@ let open = null;   // null | 'menu'
 function setOpen(v) { open = v; bMove.setAttribute('aria-expanded', v ? 'true' : 'false'); G.renderCtx(); }
 function choose(mode) {
   S.move = mode; G.saveNow();
-  if (P.path.length) P.pathRun = mode === 'run';   // 가는 중이면 바로 바뀐다
-  G.hint(mode === 'run' ? '뛰어서 다녀요. 바닥을 누르거나 길 따라가기를 하면 뛰어가요' : '걸어서 다녀요. 먼 길도 천천히 걸어가요', 3800);
+  if (P.path.length) { P.pathRun = mode === 'run'; P.runLeft = mode === 'run' ? D.tune.runSteps / 2 * D.tune.runCycle : Infinity; }   // 가는 중이면 바로 바뀐다
+  G.hint(mode === 'run' ? '뛰어서 다녀요. 한 번 누를 때마다 ' + D.tune.runSteps + '걸음씩 뛰고, 남은 길은 걸어가요' : '걸어서 다녀요. 먼 길도 천천히 걸어가요', 3800);
   setOpen(null);
 }
 function bike() {
