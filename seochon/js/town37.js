@@ -159,6 +159,8 @@ hooks.sat.push(seat => {
   if (seat.indoor !== 'camelcoffee') return false;
   if (cafe.step === 'carry') { cafe.step = 'table'; cafe.seat = seat; G.sfx.tray(); syncCafe(); G.hint('쟁반을 창가 바에 내려놨어요. ‘한 모금’을 눌러요', 3800); }
   else if (cafe.step === 'table' && cafe.seat !== seat) { cafe.seat = seat; syncCafe(); }
+  else if (cafe.step === 'ready') G.hint('음료가 계산대에 나와 있어요. 일어나서 계산대의 ‘쟁반 들기’를 눌러 가져와요', 4400);
+  else if (cafe.step === 'brew') G.hint('계산대에서 크림을 마저 올려요. 다 되면 쟁반을 들고 와요', 4000);
   else if (cafe.step !== 'table') G.hint('창가 자리예요. 계산대에서 음료를 고르면 여기로 가져와 마셔요', 4000);
   G.renderCtx(); return true;
 });

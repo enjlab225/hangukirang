@@ -86,7 +86,7 @@ box(23.7, -.2, 58, 2.9, .212, 16.3, 0xc9c4b8); box(15.8, -.2, 64, 14.6, .05, 3.4
   [-2.4, 2.4].forEach(dz => W.cyl(Z, DR.x - .5, 0, DR.z + dz, .06, 2.6, 0x2f3338, 6));
   box(DR.x + .45, 0, DR.z, .1, 2.4, 3.4, 0x2a2420);
 })();
-W.sign(OUT, '교보문고 광화문 ↓', DR.x - .6, 2.95, DR.z, 'W', { w: 2.6, h: .46, bg: 0x2a5a3a, fg: 0xfff3d6, border: true });
+W.sign(OUT, '교보문고 광화문 ↓', DR.x - .6, 2.95, DR.z, 'W', { w: 2.6, h: .46, bg: 0x353a38, fg: 0xf8f2e7, border: true });
 /* 광화문글판: 실제 글판의 글은 계절마다 바뀌고 저작권이 있어, 여기에는 한국이랑이 쓴 한 줄을 건다 */
 box(25.32, 11, 59, .1, 5.2, 11.4, 0xf4ecd8);
 W.sign(OUT, '오늘도 한 쪽씩, 천천히 걸어요', 25.25, 14.2, 59, 'W', { w: 10.6, h: 1.3, bg: 0xf4ecd8, fg: 0x2a2018 });
@@ -133,7 +133,7 @@ W.sign(OUT, '오늘의 책', O.x - 18, 1.6, O.z + 9.4, 'S', { w: 1.8, h: .42, bg
 for (let k = 0; k < 6; k++) ib(0, k * .35, 20 + k * .9, 8, .35, .9, 0xc9c4b8);
 ib(-4.2, 0, 22.2, .3, 2.6, 5.4, 0x9a9a96); ib(4.2, 0, 22.2, .3, 2.6, 5.4, 0x9a9a96);
 W.sign(OUT, '나가기 · 광화문 사거리 ↑', O.x, 3.5, O.z + 19.2, 'N', { w: 3.4, h: .5, bg: 0x2f4b6e, fg: 0xfff3d6 });
-W.sign(OUT, '교보문고 광화문', O.x, 5.6, O.z + 26.6, 'N', { w: 5, h: .9, bg: 0x2a5a3a, fg: 0xfff3d6, border: true });
+W.sign(OUT, '교보문고 광화문', O.x, 5.6, O.z + 26.6, 'N', { w: 5, h: .9, bg: 0x353a38, fg: 0xf8f2e7, border: true });
 /* 책 고르는 사람들(가만히 서서 책을 본다) */
 const folk = [[-17.6, -14.8, PI, 0xd9a441], [-5.2, -15, PI, 0x6b4d8a], [7.4, -14.6, PI, 0x2f6f5e], [-26.6, 4, -PI / 2, 0xc8553d], [16.8, 10.4, PI, 0x8fa7b3], [26.2, -6, PI / 2, 0x3a2a22]].map(f => {
   const A = W.buildAvatar({ top: f[3], pants: 0x23262b, shoe: 0x2a2320, hair: 0x2a2320, lite: true }); A.root.position.set(O.x + f[0], 0, O.z + f[1]); A.root.rotation.y = f[2]; OUT.add(A.root);

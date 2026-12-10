@@ -67,7 +67,7 @@ HG.data = {
     { id: 'yi',     name: '이순신 장군 동상', x: 0,    z: 58.5, ax: -2.6, az: 62.6, ah: 2.6, say: '이순신 장군 동상이에요. 갑옷을 입고 긴 칼을 짚고 서 있어요. 실제 동상을 본떠 새로 만든 게임 속 모형이에요' },
     { id: 'sejong', name: '세종대왕 동상',   x: 0,    z: 28,   ax: -2.6, az: 31.8, ah: 2.6, say: '세종대왕 동상이에요. 앉아서 왼손에 책을 펴 들고 있어요. 실제 동상을 본떠 새로 만든 게임 속 모형이에요' } ],
   /* 걷는 구역 안에서 지나갈 수 없는 자리(동상 받침대). 길 찾기가 모서리를 돌아간다 */
-  blocks: [ { id: 'yi', x1: -1.25, x2: 1.25, z1: 57.25, z2: 60.6 }, { id: 'sejong', x1: -1.8, x2: 1.8, z1: 26.55, z2: 29.5 }, { id: 'yamcart', x1: 1.55, x2: 3.65, z1: 41.95, z2: 43.55 }, { id: 'fishcart', x1: -.95, x2: .95, z1: 41.95, z2: 43.55 } ],
+  blocks: [ { id: 'yi', x1: -1.25, x2: 1.25, z1: 57.25, z2: 60.6 }, { id: 'sejong', x1: -1.8, x2: 1.8, z1: 26.55, z2: 29.5 }, { id: 'yamcart', x1: -.25, x2: 2.85, z1: 41.95, z2: 43.55 } ],
   haechi: [ { x: -9.9, z: -2.4 }, { x: 9.9, z: -2.4 } ],
   /* 둘러볼 때 카메라가 가도 되는 빈 자리(걷지는 못하지만 건물이 없는 곳): 광장 양옆 잔디 띠와 남쪽 끝 */
   camOpen: [ { x1: -13.4, x2: 13.4, z1: 21, z2: 74 }, { x1: 9, x2: 13.4, z1: 8.5, z2: 21 }, { x1: -111.1, x2: -99.5, z1: -50.4, z2: -39.6 } ],   /* 마지막은 공동 식탁 마당 안쪽 */   // 광화문 월대 앞 좌우의 돌 해치
@@ -248,8 +248,9 @@ HG.data = {
     reward: 500, payoutOpen: true,   // 다섯 미션이 모두 플레이·검증된 뒤에 켰다(2026-12-06)
     missions: [
       { id: 'lunch',   name: '통인시장 도시락 한 끼',       how: '반찬 세 가지 도시락을 사서 공동 식탁에서 한입', ready: true },
-      { id: 'latte',   name: '카라멜커피 휘핑라떼',         how: '휘핑라떼를 주문해 마시기. 이달 첫 주문에 에코백', ready: true, realMapOff: true },
-      { id: 'gallery', name: '통의동 전시 한 바퀴',         how: '전시관에서 티켓을 받고 작품을 본 뒤 출구로', ready: true, realMapOff: true },
+      { id: 'latte',   name: '카라멜커피 휘핑라떼',         how: '휘핑라떼를 주문해 마시기. 이달 첫 주문에 에코백', ready: true },   // 2026-12-10 카라멜커피 다시 엶 → 실측 지도에서도 켠다
+      { id: 'gallery', name: '통의동 전시 한 바퀴',         how: '전시관에서 티켓을 받고 작품을 본 뒤 출구로', ready: true, realMapOff: true,
+        realMapSwap: { id: 'palacewalk', name: '경복궁 고궁 산책 다섯 곳', how: '경복궁 안 안내판 다섯 곳(영제교 · 근정문 · 품계석 · 근정전 · 경회루)을 이달에 모두 읽기' } },   // 실측 지도: 대림미술관은 실제 장소라 문을 잠갔다 → 같은 칸을 고궁 산책으로
       { id: 'hike',    name: '인왕산 정상에서 라면 한 끼',   how: '등산크루와 올라 정상 쉼터에서 먹고 내려오기', ready: true },
       { id: 'dogrun',  name: '광화문 강아지런과 생크림 빵', how: '우유통을 차고 한 바퀴 돌아 생크림 빵 먹기', ready: true }
     ]
@@ -326,7 +327,7 @@ HG.data = {
   },
   /* 링크 자동 피겨 공연. tricks를 켜면 활주 뒤에 트리플 악셀 → 착지 → 스핀 → 인사가 붙는다 */
   /* 스케이트 대여 구역: 광장 쪽 문 → 데스크 → 링크 입구(북쪽 가장자리) → 링크. 빌리기 전에는 링크에, 반납 전에는 광장에 못 나간다 */
-  rinkZone: { laneZ: 23.55, gate: { x: 2.75, z: 24.4 }, home: { x: 5.7, z: 24.45 }, entrance: { x: 5.7, z: 25.2 } },
+  rinkZone: { laneZ: 41.0, gate: { x: 4.3, z: 41.0 }, home: { x: 6.5, z: 40.45 }, entrance: { x: 5.7, z: 39.35 } },   // 2026-12-10: 걸어오는 남쪽에 문. 문(왼쪽) → 오른쪽 데스크 → 가운데 링크 입구
   rinkShow: { tricks: true, speed: 3.0, jumpHeight: .78, jumpSec: .95, landSec: .9, spinSec: 1.9, bowSec: 1.7, glideTurn: .8 },
   /* 링크 옆 작은 블럭월드 체험대(스케이트 시즌에만) */
   /* 켜고 끄는 기능. blocks: 광장 블럭놀이(작은 체험대·본행사·지도 버튼). 실측 지도 미리보기에서는 끈다 */
@@ -429,7 +430,7 @@ HG.data = {
      in 들어오는 곳 · need 입장 조건 · pay 엽전이 빠지는 때 · get 받거나 하는 것 · quit 중간에 나가면 · out 나오는 곳과 들고 나오는 것 · resume 새로고침하면
      open: true는 이 규칙대로 만들어 검증까지 끝난 곳, false는 아직 열지 않은 곳(간판만 있거나 없음) */
   placeRules: {
-    rink:     { open: true,  in: '광장 쪽 문 → 대여 데스크', need: '링크는 스케이트를 빌린 뒤에만', pay: '없음(무료 대여)', get: '자동 피겨 공연', quit: '나가기를 누르면 동작을 마치고 데스크 앞으로', out: '데스크에 반납한 뒤 광장 쪽 문. 스케이트는 못 가지고 나감', resume: '빌린 채면 데스크 앞 반납 자리' },
+    rink:     { open: true,  in: '스케이트장 입구 하나(오른쪽 데스크에서 먼저 대여)', need: '링크는 스케이트를 빌린 뒤에만', pay: '없음(무료 대여)', get: '자동 피겨 공연', quit: '나가기를 누르면 동작을 마치고 입구 앞으로', out: '데스크에서 반납. 신은 채 링크 앞을 떠나면 자동 반납', resume: '빌린 채면 데스크 앞' },
     chinese:  { open: true,  in: '골목의 문', need: '주문은 자리에 앉은 뒤', pay: '차림표에서 고르는 순간 한 번', get: '서빙 → 비비기 → 먹기', quit: '주문 전 퇴장은 차감 없음. 주문 뒤 나가면 주문이 남아 돌아와 이어감', out: '들어온 골목 문 앞', resume: '먹던 중이면 가게 안, 남은 양 그대로' },
     market:   { open: true,  in: '자하문로 쪽 입구', need: '없음', pay: '도시락은 반찬 셋을 담고 계산을 누를 때, 닭강정은 포장을 누를 때 한 번', get: '도시락판 / 포장 봉투', quit: '계산 전에는 돌려놓기·비우기·닫기로 차감 없이 취소', out: '어디로든. 봉투는 들고 나감', resume: '계산이 끝났으면 받은 것으로 복구, 남은 수량 그대로' },
     caramel:  { open: true,  in: '음식문화거리 남쪽 문', need: '주문은 자리에 앉은 뒤', pay: '차림표에서 고르는 순간 한 번', get: '휘핑라떼. 이달 첫 주문에 에코백', quit: '주문 전 퇴장은 차감 없음', out: '들어온 문 앞. 에코백은 가지고 나감', resume: '마시던 중이면 가게 안' },
@@ -707,7 +708,7 @@ HG.data = {
     hide: ['소주마을', '서촌다락집'],   /* 2026-12-10 대표 지시로 빵집·중국집·카페·한복·분식·삼계탕·운동화·서촌 마루를 다시 연다(가게마다 들어가기→사기→나오기 확인 뒤) */
     exteriorOnly: ['gallery', 'joyongsa'],
     marketHide: ['mandu', 'gangjeong'],
-    rename: { gallery: '대림미술관', joyongsa: '조계사' },
+    rename: { gallery: '대림미술관', joyongsa: '조계사', chinese: '한국이랑 반점' },   // chinese: 게임 속 중국집. 실제 영화루(자하문로7길, 겉모습만)와 헷갈리지 않게 실측 지도에서는 지어낸 이름으로
     jogyesa: { gate: { x: 71.9, z: 20 }, old: { x: -49.8, z: 17.45 }, lane: .7 },   // 일주문은 우정국로 서쪽 보도에 바로 붙어 있다(OSM: 일주문과 대로 사이에 골목 없음). 2026-12-08 골목 깊이 2.2 → 0.7
     /* 율곡로 동쪽(2026-12-08 OpenStreetMap 대조). 실제 동서 위치를 게임 율곡로에 옮겼다: 동십자각(실제 x 27) → 게임 48.6, 안국역 사거리(실제 96.8) → 게임 98, 사이는 같은 비율(0.708).
        남북은 곧게 편 게임 율곡로를 기준으로 같은 비율로 줄였다. 이번 범위는 두 길뿐: 안국동사거리에서 북쪽 감고당길(열린송현녹지광장 옆)과 남쪽 우정국로(조계사 일주문 앞).
@@ -832,9 +833,9 @@ HG.data = {
   /* 군고구마·군밤 포장마차(광화문광장 입장 지점 바로 오른쪽 옆, 조금 남쪽). 가상의 가게다. 값·개수는 여기서 바꾼다.
      스케이트장 서쪽 길(x 2.15, z 41.7까지)을 막지 않게 그보다 남쪽에 둔다.
      look: 봉투를 열었을 때 보이는 먹거리의 색과 크기, unit: 세는 말 */
-  yamCart: { x: 2.6, z: 43.0, name: '군고구마 · 군밤', line: '고구마 방금 나왔어요. 군밤도 따뜻해요.' },
+  yamCart: { x: 1.3, z: 43.0, name: '군고구마 · 붕어빵', line: '고구마 방금 나왔어요. 붕어빵도 따뜻해요.' },   // 2026-12-10 대표: 붕어빵 포장마차와 한 매대·한 상인으로 합침
   /* 붕어빵 포장마차(군고구마 포장마차 바로 왼쪽, 가상의 가게). 값·개수는 cartFoods의 cart: 'fish' 줄에서 바꾼다 */
-  fishCart: { x: 0, z: 43.0, name: '붕어빵', line: '팥붕 슈붕 방금 구웠어요. 따뜻할 때 드세요.' },
+  fishCart: null,   // 2026-12-10 군고구마 매대로 합침(town19.js는 이 값이 없으면 아무것도 만들지 않는다)
   /* 오늘도 한복: 거울 앞에서 입어 보기는 무료. 빌리기·사기를 누를 때 한 번만 차감. 값은 prices의 임시값 */
   hanbokShop: { items: ['dopo', 'dahong', 'nam'], rent: 30, buy: 200 },
   /* 효녀빵집 진열대의 빵: 트레이에 담아 한 번에 계산하면 빵마다 종이봉투 하나(통인시장 닭강정과 같은 봉투 규칙). 값은 prices의 임시값 */
@@ -876,7 +877,7 @@ HG.data = {
     { id: 'market', major: true, name: '통인시장', keys: ['통인시장', '시장', '도시락', '반찬', '닭강정', '떡볶이', '포장', 'Tongin Market', 'market'], desc: '반찬 세 가지 도시락 10냥, 닭강정 포장 8냥', at: { x: -74.5, z: -45, h: -Math.PI / 2 },
       real: { name: '통인시장', text: '실제 통인시장은 서울 종로구 자하문로15길 18. 경복궁역 2번 출구에서 자하문로를 따라 북쪽으로 약 550m(걸어서 8분쯤), 길 왼편이에요.' } },
     { id: 'table', name: '공동 식탁', keys: ['식탁', '공동 식탁', '앉'], desc: '사 온 음식을 펼쳐 놓고 먹는 자리', at: { x: -99, z: -45, h: -Math.PI / 2 } },
-    { id: 'chinese', partner: 'chinese', keys: ['중국집', '짜장면', '짬뽕', '탕수육', '영화루'], desc: '짜장면 10냥. 면은 직접 비벼요', at: { x: -100.68, z: -0.85, h: Math.PI } },
+    { id: 'chinese', partner: 'chinese', keys: ['중국집', '짜장면', '짬뽕', '탕수육', '반점'], desc: '짜장면 10냥. 면은 직접 비벼요', at: { x: -100.68, z: -0.85, h: Math.PI } },
     { id: 'palace', major: true, name: '경복궁 관람 입구', keys: ['경복궁', '궁', '고궁', '관람', '야간', '근정전', '경회루', '산책', 'Gyeongbokgung Palace', 'palace'], desc: '관람 입구에서 낮 관람과 야간 산책을 골라요. 야간 산책은 게임 속 연출이에요(실제 행사 일정이 아니에요)', at: { x: 0, z: -3.2, h: Math.PI },
       real: { name: '경복궁', text: '실제 경복궁은 서울 종로구 사직로 161. 표 확인은 흥례문에서 해요. 실제 야간 관람은 기간이 정해져 있으니 공식 안내를 확인하세요.' } },
     { id: 'caramel', partner: 'caramel', keys: ['카라멜커피', '카페', '커피', '라떼', '휘핑라떼', '에코백'], desc: '', at: { x: -93.18, z: 7.6, h: 0 } },
@@ -896,8 +897,7 @@ HG.data = {
     { id: 'nine', nomap: true, partner: 'nine', keys: ['나인기', '초승달', '초승달운동화', '운동화', '러닝화', '신발', '매장'], desc: '러닝화 매장. 진열된 신발을 누르면 바로 신어 봐요. 첫 한 켤레는 무료', at: { x: -60.956, z: 7.6, h: 0 } },
     { id: 'adis', nomap: true, partner: 'adis', keys: ['아디다슈', '삼선', '삼선운동화', '운동화', '러닝화', '신발', '매장'], desc: '러닝화 매장. 진열된 신발을 누르면 바로 신어 봐요. 첫 한 켤레는 무료', at: { x: -65.356, z: 7.6, h: 0 } },
     { id: 'salo', nomap: true, partner: 'salo', keys: ['살로만', '트레일화', '등산화', '운동화', '신발', '매장'], desc: '트레일화 매장. 진열된 신발을 누르면 바로 신어 봐요. 첫 한 켤레는 무료', at: { x: -69.756, z: 7.6, h: 0 } },
-    { id: 'fishcart', nomap: true, name: '붕어빵 포장마차', keys: ['붕어빵', '붕어', '팥붕', '슈붕', '포장마차'], desc: '광화문광장 남쪽, 군고구마 포장마차 바로 왼쪽. 종이봉투에 담아 주면 벤치에 앉아 먹어요', at: { x: 0, z: 44.7, h: Math.PI } },
-    { id: 'yamcart', nomap: true, name: '군고구마 · 군밤 포장마차', keys: ['군고구마', '고구마', '군밤', '밤', '포장마차'], desc: '광화문광장 입장 지점 바로 오른쪽 옆. 종이봉투에 담아 주면 벤치에 앉아 먹어요', at: { x: 2.6, z: 44.7, h: Math.PI } },
+    { id: 'yamcart', nomap: true, name: '군고구마 · 붕어빵 포장마차', keys: ['군고구마', '고구마', '군밤', '밤', '붕어빵', '붕어', '팥붕', '슈붕', '포장마차'], desc: '광화문광장 입장 지점 바로 오른쪽 앞. 군고구마·군밤·붕어빵을 종이봉투에 담아 주면 벤치에 앉아 먹어요', at: { x: 1.3, z: 44.7, h: Math.PI } },
     { id: 'bikes', nomap: true, name: '따릉이 대여소', keys: ['따릉이', '따릉', '자전거', '대여소', '공공자전거'], desc: '광화문광장 남서쪽 끝. 10냥에 광장을 자동으로 두 바퀴 돌고 같은 자리로 돌아와요(게임 속 이용 방법이에요). 실제 가까운 대여소는 광화문역 1번출구 앞(303)', at: { x: -7.6, z: 49.3, h: Math.PI } },
     { id: 'hikecrew', nomap: true, name: '인왕산 등산크루', keys: ['등산', '등산크루', '인왕산', '크루', '집결'], desc: '광화문광장에서 모여요. 리더를 누르면 수성동계곡 등산로 입구까지 같이 걸어가고, 기록은 거기서 시작해요', at: { x: 1.2, z: 33.4, h: Math.PI } },
     { id: 'ghru', nomap: true, inside: 'palace', name: '경회루 연못가', keys: ['경회루', '연못', '난간', '야경'], desc: '경복궁 안 연못가 난간. 관람 입구로 들어간 뒤 걸어가요', at: { x: -40.5, z: -67.6, h: Math.PI } },
@@ -936,7 +936,7 @@ HG.data = {
       spring: { name: '봄 벚꽃 산책', ready: false }, summer: { name: '여름 야외 수영장', ready: false }, autumn: { name: '가을 빈백 독서', ready: false }
     }
   },
-  rink: { x1: 2.8, x2: 8.6, z1: 25.2, z2: 41, stand: { x: 5.7, z: 22.9 }, skates: [ { id: 'sky', name: '하늘색', color: 0x8fd0f0, x: 5.1 }, { id: 'pink', name: '핑크색', color: 0xf5a3c0, x: 6.3 } ] },
+  rink: { x1: 2.8, x2: 8.6, z1: 25.2, z2: 39.35, stand: { x: 7.1, z: 41.6 }, skates: [ { id: 'sky', name: '하늘색', color: 0x8fd0f0, x: 6.5 }, { id: 'pink', name: '핑크색', color: 0xf5a3c0, x: 7.7 } ] },
   tree: { x: 7.7, z: 19.3, r: 1.25, from: '2026-12-06', to: '2026-12-25' },   // 한국 시간 기준 이 기간에만 켠다
 
   /* 광장 사람들(연출용. 실제 접속자 수에 넣지 않는다). route: [x, z, 멈추는 초] */
@@ -949,8 +949,8 @@ HG.data = {
     { id: 'hb1',     label: '한복 입은 여행자', hanbok: true, detail: true, bun: true, top: 0xf6dfe6, pants: 0xc8456b, skirt: 0xc8456b, tie: 0x8a2f4b, hair: 0x2a2320, act: 'selfie', grp: 'hb', at: [-3.2, 25.6, 0], delay: 1.6 },
     { id: 'hb2',     label: '한복 입은 여행자', hanbok: true, detail: true, bun: true, top: 0xf4edd2, pants: 0x2f4b7c, skirt: 0x2f4b7c, tie: 0xc8456b, hair: 0x4a3426, act: 'pose', grp: 'hb', at: [-2.52, 25.68, -.12], delay: 2.4 },
     { id: 'hb3',     label: '갓 쓴 여행자',     hanbok: true, detail: true, gat: true, top: 0x5b6fa8, pants: 0xe9dcc0, tie: 0x2f3f66, hair: 0x2a2320, speed: 1.0, delay: 3.0, route: [[0.9, 23.5, 2.5], [0.8, 14.8, 3], [2.0, 9.4, 4.5], [2.0, 20, 0]] },
-    { id: 'staff',   label: '스케이트 대여 직원', hat: 0x2f7d6b, top: 0x2f7d6b, pants: 0x2d3340, hair: 0x5a4a42, act: 'staff', at: [7.2, 23.2, 0], delay: 1.2 },
-    { id: 'skater',  label: '초보 손님',       top: 0xe58a2a, pants: 0x4a5568, hair: 0x3a2a22, act: 'skate', speed: 1.1, delay: .4, route: [[4, 28, 0], [7.6, 30, .6], [7.2, 38, 0], [4.2, 39, 1.2], [3.8, 33, 0]] },
+    { id: 'staff',   label: '스케이트 대여 직원', hat: 0x2f7d6b, top: 0x2f7d6b, pants: 0x2d3340, hair: 0x5a4a42, act: 'staff', at: [7.1, 42.05, Math.PI], delay: 1.2 },
+    { id: 'skater',  label: '초보 손님',       top: 0xe58a2a, pants: 0x4a5568, hair: 0x3a2a22, act: 'skate', speed: 1.1, delay: .4, route: [[4, 28, 0], [7.6, 30, .6], [7.2, 36.5, 0], [4.2, 37.5, 1.2], [3.8, 33, 0]] },
     { id: 'errand',  label: '시장 심부름꾼',   top: 0x8a5d3b, pants: 0x3a3f47, hair: 0x2a2320, speed: 1.9, delay: 2.6, bag: true, route: [[-8.2, 7.2, 0], [-2.2, 7.2, 2], [-2.2, 20, 0], [-8.2, 20, 4]] },
     { id: 'dogwalk', label: '강아지 산책객',   top: 0x9aa7c7, pants: 0x5a5f66, hair: 0x6b4d36, speed: 1.2, delay: 1.5, dog: true, route: [[-2.6, 46, 0], [-3.2, 30, 2.5], [-7.5, 22, 0], [-7.5, 44, 1]] },
     { id: 'sitter',  label: '벤치에 앉은 사람', top: 0xc9b458, pants: 0x4a4f57, hair: 0x8c8782, act: 'sit', at: [-9.75, 37.5, Math.PI / 2], delay: 0 },
@@ -982,8 +982,8 @@ HG.data = {
                 locateNote: '가게 문 위치를 확인하는 중이라 아직 게임 속에서 바로 가지 않아요.' } },
       { id: 'shill', t1: '에스힐척척한의원', t2: '서울역 3번 출구에서 172m', bg: '#526454', fg: '#F8F2E7', link: '',
         pending: '에스힐척척의원한의원의 홈페이지·예약 주소를 아직 확인하지 못해서 연결하지 않았어요',
-        /* 의원 안내판. 원장 사진(팔짱 낀 흰 가운)은 2026-12-08 사용자가 공개 사용을 허락함 → ads/shill-doctor.webp, 오른쪽에 둔다 */
-        art: { layout: 'clinic', img: 'ads/shill-doctor.webp', bg: '#F8F2E7', bg2: '#EFE6D6', fg: '#22324F', accent: '#9D5144',
+        /* 의원 안내판. 2026-12-10 대표 지시(초상권·사진 저작권): 실사 원장 사진(파일은 대표 허락으로 저장소에서 지움) 대신 자체 일러스트 의사 캐릭터(adstill.js doctor)를 오른쪽에 그린다 */
+        art: { layout: 'clinic', illust: 'doctor', bg: '#F8F2E7', bg2: '#EFE6D6', fg: '#22324F', accent: '#9D5144',
                name: '에스힐척척의원한의원', role: '이인환 대표원장 · 의사·한의사', addr: '서울역 3번 출구에서 172m' },
         card: { title: '에스힐척척의원한의원', menu: '서울역 3번 출구에서 172m', place: '의사·한의사 진료', note: '공식 홈페이지와 예약 주소는 확인 중이라 아직 연결하지 않았어요.', locate: '가게 위치 보기' } },
       { id: 'nightpalace', t1: '경복궁 야간개장', t2: '광화문 → 경복궁 관람 입구', note: '게임 속 야간 산책', bg: '#1b2440', fg: '#DBA85F', go: { door: 'palace-in' },
@@ -993,7 +993,7 @@ HG.data = {
   },
   /* 옷차림. 성별 선택 없이 누구나 황토색 개량한복으로 시작하고, 나중에 머리·옷·소품을 고르면 저장된 것이 먼저다 */
   outfits: {
-    hwangto: { name: '황토 개량한복', top: 0xc79a4b, pants: 0xa9803e, shoe: 0xf7f3ea, hair: 0x3a2a22, collar: 0xf7f3ea, tie: 0x8a4a2e },
+    hwangto: { name: '황토 저고리 한복', top: 0xc79a4b, pants: 0xf1e6cc, shoe: 0xf7f3ea, hair: 0x3a2a22, collar: 0xf7f3ea, tie: 0x9d5144, cuff: 0x9d5144 },   // 2026-12-10 대표: 첫 등장부터 누가 봐도 한복. 뒤에서 봐도 보이게 흰 바지 · 단청색 고름과 대님
     /* 오늘도 한복에서 입어 보고 빌리거나 사는 한복(광장의 한복 여행자와 같은 세 벌) */
     dopo:   { name: '쪽빛 도포와 갓', short: '쪽빛 도포', top: 0x5b6fa8, pants: 0xe9dcc0, collar: 0xf7f3ea, tie: 0x2f3f66, gat: true },
     dahong: { name: '다홍 치마저고리', short: '다홍 치마', top: 0xf6dfe6, pants: 0xc8456b, collar: 0xf7f3ea, tie: 0x8a2f4b, skirt: 0xc8456b },
@@ -1058,7 +1058,7 @@ HG.data = {
     bagOpen: '봉투를 열었어요. 한 번 더 누르면 한 점 먹어요',
     bagSit: '포장 봉투를 누르면 열려요',
     skateHint: '대여대에서 스케이트를 신으면 얼음을 탈 수 있어요',
-    skateBack: '스케이트를 반납했어요. 원래 신발로 돌아왔어요. 이제 광장으로 나갈 수 있어요',
+    skateBack: '스케이트를 반납했어요. 원래 신발로 돌아왔어요',
     needSkate: '대여 데스크에서 스케이트를 빌려주세요',
     needReturn: '먼저 데스크에 스케이트를 반납해 주세요',
     shopSeat: '벽의 차림표를 누르면 주문할 수 있어요',
@@ -1118,7 +1118,7 @@ HG.data = {
   /* 지도·검색 */
   d.places.forEach(p => { const k = p.partner || p.id; if (hide.has(k)) { p.hidden = true; p.nomap = true; } });
   d.marketShops = d.marketShops.filter(m => R.marketHide.indexOf(m.id) < 0);
-  d.monthly.missions.forEach(m => { if (m.realMapOff) { m.ready = false; m.how += ' · 실측 지도 미리보기에서는 잠시 쉬어요'; } });
+  d.monthly.missions.forEach((m, i) => { if (m.realMapSwap) d.monthly.missions[i] = Object.assign({ ready: true }, m.realMapSwap); else if (m.realMapOff) { m.ready = false; m.how += ' · 실측 지도 미리보기에서는 잠시 쉬어요'; } });
   /* 조계사: 예전 골목 모형(남북 골목 끝 일주문)을 시계 방향으로 90도 돌려 우정국로 서쪽에 둔다(일주문이 동쪽을 본다) */
   const J = R.jogyesa, tf = (x, z) => ({ x: J.gate.x + J.old.z - z, z: J.gate.z - J.old.x + x });
   const I = d.interiors.joyongsa; if (I) { const a = tf(I.street.x, I.street.z), b = tf(I.street.ax, I.street.az); I.street.x = a.x; I.street.z = a.z; I.street.ax = b.x; I.street.az = b.z; I.street.ah = -Math.PI / 2; I.street.exitH = Math.PI / 2; I.street.lean = 0; I.moved = { gate: J.gate, old: J.old }; }
@@ -1137,7 +1137,7 @@ HG.data = {
   const an = d.places.find(p => p.id === 'anguk'); if (an) { an.at = { x: 81.2, z: 6.4, h: Math.PI / 2 }; an.desc = '율곡로 안국동사거리 동쪽. 1번(북)·6번(남) 출구에서 서쪽 안국동사거리로 가면 남쪽이 우정국로(조계사), 북쪽이 감고당길(열린송현녹지광장 옆). 2번 출구는 북촌로 쪽'; }
   const bk = d.places.find(p => p.id === 'bukchon');
   if (bk) Object.assign(bk, { major: true, name: '열린송현녹지광장 옆 감고당길', keys: ['북촌', '북촌 방향', '송현', '송현공원', '열린송현', '녹지광장', '감고당길', '율곡로3길', '공예박물관'],
-    desc: '안국동사거리에서 북쪽으로 감고당길(율곡로3길). 왼편(서쪽)이 열린송현녹지광장, 오른편이 서울공예박물관. 이번 미리보기는 공원 북쪽 끝까지예요(그 너머 북촌 골목은 아직 없어요)', at: { x: 74.7, z: -13.2, h: Math.PI },
+    desc: '안국동사거리에서 북쪽으로 감고당길(율곡로3길). 왼편(서쪽)이 열린송현녹지광장, 오른편이 서울공예박물관. 감고당길을 따라 북쪽 끝까지 가면 정독도서관 앞이에요', at: { x: 74.7, z: -13.2, h: Math.PI },
     real: { name: '열린송현녹지광장', text: '실제 열린송현녹지광장은 율곡로 북쪽, 경복궁 동십자각과 안국동사거리 사이 옛 송현동 부지예요. 감고당길이 공원 동쪽을 따라 북쪽 정독도서관·북촌으로 이어져요.' } });
   /* 강아지런: 가상 골목이 빠졌으니 실측 길 위의 경유지와 윤곽으로 바꾼다(R.dogrun) */
   const DR = R.dogrun, dc = d.courses.dogrun;

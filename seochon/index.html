@@ -84,7 +84,8 @@ button:focus-visible,canvas:focus-visible{outline:2px solid var(--ivory);outline
 #bar::before{content:"";position:absolute;inset:4px 0;border-radius:999px;background:var(--bar-band);
   border:1px solid var(--bar-line);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 #bar button{position:relative;height:44px;min-width:60px;padding:0 13px;display:flex;align-items:center;
-  justify-content:center;gap:5px;font-size:13px;color:var(--bar-text);text-shadow:0 1px 2px rgba(0,0,0,.55)}
+  justify-content:center;gap:5px;font-size:13px;color:var(--bar-text);text-shadow:0 1px 2px rgba(0,0,0,.55);white-space:nowrap}
+@media (max-width:380px){#bar button{padding:0 8px;min-width:0;gap:4px}}
 #bar svg{width:15px;height:15px;flex:none;fill:none;stroke:var(--bar-text);filter:drop-shadow(0 1px 1.2px rgba(0,0,0,.5));stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #bar #b-coin{font-variant-numeric:tabular-nums}
 #bar #b-coin svg{stroke:var(--coin)}
@@ -161,6 +162,54 @@ button:focus-visible,canvas:focus-visible{outline:2px solid var(--ivory);outline
     <path fill="none" stroke="#7a5416" stroke-opacity=".6" stroke-width="1.1" stroke-linecap="round" d="M14.4 6.9h3.2M14.4 25.1h3.2M6.9 14.4v3.2M25.1 14.4v3.2"/>
   </svg>
 </button>
+
+<style>
+/* 왼쪽 위 작은 안내(i) 단추: 한국이랑 서비스 안내(대표가 준 문구 그대로). 오른쪽 위 엽전 단추와 같은 모양 */
+#about{position:fixed;top:calc(4px + env(safe-area-inset-top,0px));left:calc(4px + env(safe-area-inset-left,0px));width:52px;height:52px;display:grid;place-items:center;z-index:5}
+#about::before{content:"";position:absolute;inset:11px;border-radius:50%;background:rgba(24,20,16,.26);border:1px solid rgba(255,246,224,.3);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#about span{position:relative;font:700 15px/1 Georgia,"Times New Roman",serif;font-style:italic;color:var(--ivory);text-shadow:0 1px 2px rgba(0,0,0,.45)}
+#aboutDlg{max-width:min(92vw,420px);max-height:82vh;max-height:82dvh;padding:20px 20px 14px;overscroll-behavior:contain;border:1px solid rgba(255,246,224,.35);border-radius:22px;background:#F8F2E7;color:#353A38;box-shadow:0 12px 36px rgba(0,0,0,.35);overflow:auto}
+#aboutDlg::backdrop{background:rgba(20,16,12,.45)}
+#aboutDlg h2{margin:0 0 12px;font-size:17px;font-weight:800;letter-spacing:-.01em}
+#aboutDlg p{margin:0 0 10px;font-size:13.5px;line-height:1.62;word-break:keep-all}
+#aboutDlg a{color:#9D5144}
+#aboutDlg h3{margin:16px 0 8px;padding-top:12px;border-top:1px solid #D8CBB7;font-size:15px;font-weight:700}
+#aboutDlg ul{margin:0 0 10px;padding-left:18px;font-size:13.5px;line-height:1.62;word-break:keep-all}
+#aboutDlg li{margin:0 0 2px}
+#aboutDlg li::marker{color:#9D5144}
+#aboutDlg .x{display:block;margin:6px 0 0 auto;min-height:44px;min-width:72px;padding:0 16px;border-radius:999px;border:1px solid #D8CBB7;background:#fff;color:#353A38;font-size:14px}
+</style>
+<button id="about" type="button" aria-label="한국이랑 서비스 안내" aria-haspopup="dialog"><span aria-hidden="true">i</span></button>
+<dialog id="aboutDlg" aria-labelledby="aboutTitle">
+  <h2 id="aboutTitle">한국이랑 서비스 안내</h2>
+  <p>한국이랑은 대한민국의 지역, 문화유산, 관광지 및 실제 매장에 대한 정보를 제공하고, 방문 전 간접 체험과 길찾기를 돕기 위해 제작된 독립적인 온라인 관광 체험 플랫폼입니다.</p>
+  <p>서비스 내 실제 지명, 시설명 및 상호는 장소 식별과 관광 정보 제공을 목적으로 사용됩니다.</p>
+  <p>별도의 제휴 표시가 없는 업체 및 기관과는 공식적인 제휴·후원 관계가 없습니다.</p>
+  <p>가상 공간의 건물, 거리, 매장 및 체험은 실제 환경과 일부 차이가 있을 수 있으며, 실제 영업정보와 이용 조건은 해당 업체 및 기관의 공식 안내를 확인해 주시기 바랍니다.</p>
+  <p>상표권, 저작권 등 관련 권리는 각 권리자에게 귀속됩니다. 권리 침해 또는 정보 수정에 관한 요청은 운영자에게 문의해 주시기 바랍니다.</p>
+  <h3>광고 및 제휴 안내</h3>
+  <p>한국이랑은 지역 상권 활성화와 국내 관광문화 발전을 위해 소상공인, 브랜드, 기업, 지방자치단체 및 관광 관련 기관과의 다양한 협업을 환영합니다.</p>
+  <ul>
+    <li>가상 공간 내 매장 입점 및 브랜드 홍보</li>
+    <li>매장 및 상품 체험 콘텐츠 제작</li>
+    <li>옥외광고, 전광판 및 브랜드 광고</li>
+    <li>지역 축제 및 관광 콘텐츠 홍보</li>
+    <li>할인 쿠폰 및 방문 연계 프로모션</li>
+    <li>기업·기관 협찬 및 공동 콘텐츠 제작</li>
+    <li>기타 사업 제휴 및 협업</li>
+  </ul>
+  <p>광고 및 제휴 콘텐츠는 일반 관광 정보와 구분하여 표시합니다.</p>
+  <p>한국이랑과 함께 새로운 관광 경험을 만들어 갈 파트너를 기다립니다.</p>
+  <h3>광고·입점·제휴 및 서비스 관련 문의</h3>
+  <p><a href="mailto:enjlab225@gmail.com">enjlab225@gmail.com</a></p>
+  <form method="dialog"><button class="x" type="submit">닫기</button></form>
+</dialog>
+<script>
+(function () { var b = document.getElementById('about'), d = document.getElementById('aboutDlg');
+  b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); d.scrollTop = 0; var t = document.getElementById('aboutTitle'); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); } });
+  d.addEventListener('click', function (e) { if (e.target === d) d.close(); });   // 바깥(어두운 곳)을 눌러도 닫힌다
+})();
+</script>
 
 <div id="hud">
   <button id="free" type="button" hidden>무료 미션으로 엽전 받기</button>

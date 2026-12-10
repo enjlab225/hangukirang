@@ -199,7 +199,7 @@ if (document.fonts && document.fonts.load) {
 }
 
 /* ================= 아바타 ================= */
-if (!D.outfits[S.outfit]) S.outfit = 'hwangto';
+if (!D.outfits[S.outfit] || S.outfit === 'basic') S.outfit = 'hwangto';   // 한복이 아닌 옛 기본 옷(basic)으로 저장돼 있어도 첫 등장은 한복
 const avatar = W.buildAvatar(Object.assign({}, D.outfits.hwangto, { wardrobe: true })); if (S.outfit !== 'hwangto') W.dressAvatar(avatar, D.outfits[S.outfit]);
 scene.add(avatar.root);
 const P = {
@@ -490,7 +490,7 @@ function react(kind) {
   if (kind === 'wave') { P.wave = 1.5; setTimeout(() => { npc.wave = 1.5; }, 600); }
   else { say(() => headPos(avatar), '맛있게 드세요', 2200); setTimeout(() => { npc.wave = 1.4; say(() => headPos(npcA), '맛있게 드세요!', 2200); }, 700); }
 }
-function readSpot(s) { if (S.walked.indexOf(s.id) < 0) { S.walked.push(s.id); writeSave(); if (S.walked.length === D.walkSpots.length) hint('고궁 산책 다섯 곳을 모두 둘러봤어요', 4200); } infoSpot = s; renderCtx(); }
+function readSpot(s) { if (S.walked.indexOf(s.id) < 0) { S.walked.push(s.id); writeSave(); if (S.walked.length === D.walkSpots.length) hint('고궁 산책 다섯 곳을 모두 둘러봤어요', 4200); } infoSpot = s; renderCtx(); emit('spot', s); }   // spot: 월간 도장 대신 칸(town3)이 마지막에 도장 안내를 띄운다
 
 /* ================= 가게 실내: 문 → 자리 → 차림표 주문 → 서빙 → 먹기 → 문 =================
    통인 도시락과 같은 부품을 쓴다: charge()로 한 주문에 한 번만 차감, startSit()/standUp()으로 착석, P.eat으로 한입.
@@ -524,7 +524,7 @@ function shopSit(seat) {
   const id = seat.indoor, m = S.meal && S.meal.shop === id ? S.meal : null, room = rooms[id], sd = room.seats[seat.key].side, t = sideT[id];
   t.x = sd.x; t.z = sd.z; syncThing(t);
   Object.keys(room.seats).forEach(k => room.seats[k].slices.forEach(sl => { sl.visible = true; }));
-  if (m && m.state !== 'ordered') { showDish(seat.key); const it = menuItem(m); hint(m.state === 'done' ? TX.mealDone : (it.mixTurns && m.mix < 1 ? (it.mix ? it.mix.hint : TX.mixHint) : it.hand ? '접시의 ' + it.name + '을 누르면 한입 먹어요' : TX.eatBowl), 4600); }
+  if (m && m.state !== 'ordered') { showDish(seat.key); const it = menuItem(m); hint(m.state === 'done' ? TX.mealDone : (it.mixTurns && m.mix < 1 ? (it.mix ? it.mix.hint : TX.mixHint) : it.hand ? '접시의 ' + it.name + '을 누르면 한입 먹어요' : it.drink ? '잔을 누르면 한 모금 마셔요' : TX.eatBowl), 4600); }
   else hint(m ? TX.ordered : TX.shopSeat, 4600);
 }
 function shopStand(seat) {
@@ -638,7 +638,7 @@ function updateStaff(n, dt) {
     n.t += dt; bow = .32 * Math.sin(Math.PI * clamp(n.t / .95, 0, 1)); reach = bow * 2;
     if (n.holding && n.t > .45) {
       n.holding = false;
-      if (m) { m.state = 'served'; showDish(s.id); const it = menuItem(m); say(() => headPos(n.A), it.name + ' ' + sd.serveLine, 2000); hint(it.mixTurns ? (it.mix ? it.mix.hint : TX.mixHint) : it.hand ? '접시의 ' + it.name + '을 누르면 한입 먹어요' : TX.eatBowl, 5200); sfx.cup(); saveNow(); renderCtx(); }
+      if (m) { m.state = 'served'; showDish(s.id); const it = menuItem(m); say(() => headPos(n.A), it.name + ' ' + sd.serveLine, 2000); hint(it.mixTurns ? (it.mix ? it.mix.hint : TX.mixHint) : it.hand ? '접시의 ' + it.name + '을 누르면 한입 먹어요' : it.drink ? '잔을 누르면 한 모금 마셔요' : TX.eatBowl, 5200); sfx.cup(); saveNow(); renderCtx(); }
     }
     if (n.t > 1.05) staffGo(n, [at(sd.aisle), at(sd.home)], 'idle');
   }
@@ -726,6 +726,7 @@ function setDestination(x, z, pending) {
 const isLocal = t => typeof t.local === 'function' ? t.local() : !!t.local;
 function activate(t) {
   if (!t.enabled() || P.mode === 'warp') return;
+  if (!t.snapped) { t.snapped = true; if (!isLocal(t) && !inWalk(t.ax, t.az)) { const c = clampToWalk(t.ax, t.az); if (c && Math.hypot(c.x - t.ax, c.z - t.az) < 6) { t.ax = c.x; t.az = c.z; } } }   // 서는 자리가 길 밖(잔디·담 안)이면 가장 가까운 길바닥으로: 그대로 두면 길 끝에서 멈추고 아무 일도 안 일어난다
   hideHint(); if (sheetOpen) closeSheet();
   if (isLocal(t)) { t.act(); return; }
   if (P.mode === 'sit') { standUp(() => setDestination(t.ax, t.az, t)); return; }

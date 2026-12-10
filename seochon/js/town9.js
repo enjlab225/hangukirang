@@ -23,23 +23,23 @@ hooks.update.push(() => { const on = X.isNight() && !G.indoor(); if (glowG.visib
    초록 자전거를 탄 사람들이 광장 가장자리를 서로 다른 간격으로 지나간다. 한 명은 가끔 거치대 앞에서 내려 자전거를 세우고 걸어간다.
    길을 막지 않는다: 부딪힘이 없고, 걷는 길·길찾기에 아무 영향을 주지 않는다 */
 const BK = D.bikes, bikeG = new THREE.Group(); G.outG.add(bikeG);
-const GREEN = 0x3fae5a;
+const GREEN = 0x353a38, BASKET = 0xdba85f, HANJI9 = 0xf8f2e7, INK9 = 0x353a38;   // 자체 디자인: 실제 공공자전거의 초록·흰 디자인을 따르지 않고 먹빛 차체·호박색 바구니(이름은 글자로만)
 function bike(parent) {
   const g = new THREE.Group(); parent.add(g);
   [-.46, .46].forEach(z => { const w = W.part(g, W.uCyl, 0x23262b, 0, .31, z, .31, .05, .31); w.rotation.z = Math.PI / 2; const r = W.part(g, W.uCyl, 0xdfe6e0, 0, .31, z, .2, .055, .2); r.rotation.z = Math.PI / 2; });
   const a = W.part(g, W.uBox, GREEN, 0, .52, 0, .05, .05, .86); a.rotation.x = .28; W.part(g, W.uBox, GREEN, 0, .62, -.2, .05, .46, .05); W.part(g, W.uBox, GREEN, 0, .68, .4, .05, .56, .05);
-  W.part(g, W.uBox, 0x23262b, 0, .87, -.22, .12, .04, .24); W.part(g, W.uBox, 0x23262b, 0, .97, .4, .46, .035, .035); W.part(g, W.uBox, GREEN, 0, .78, .62, .26, .2, .2);   // 안장, 손잡이, 앞 바구니
-  W.part(g, W.uBox, GREEN, 0, .58, -.48, .16, .03, .34);   // 뒷바퀴 덮개(이름 자리)
+  W.part(g, W.uBox, 0x23262b, 0, .87, -.22, .12, .04, .24); W.part(g, W.uBox, 0x23262b, 0, .97, .4, .46, .035, .035); W.part(g, W.uBox, BASKET, 0, .78, .62, .26, .2, .2);   // 안장, 손잡이, 앞 바구니
+  W.part(g, W.uBox, BASKET, 0, .58, -.48, .16, .03, .34);   // 뒷바퀴 덮개(이름 자리)
   return g;
 }
 (function rack() {
   const zn = 'bikerack', x = BK.rack.x, z = BK.rack.z; W.box(zn, x, 0, z, 2.6, .06, .5, 0x8a8f96); [-1, -.33, .33, 1].forEach(k => { W.cyl(zn, x + k, 0, z, .03, .62, 0x8a8f96, 6); });
   W.cyl(zn, x + 1.5, 0, z, .04, 1.9, 0x3a3f47, 6); const m = W.flushZone(zn); if (m) bikeG.add(m);
-  W.sign(bikeG, BK.name, x + 1.5, 1.72, z + .03, 'S', { w: 1.3, h: .36, bg: GREEN, fg: 0xffffff }); W.sign(bikeG, BK.name + ' 거치대', x - .2, .98, z + .28, 'S', { w: 1.5, h: .24, bg: 0xffffff, fg: 0x1f6b35 });
-  [-1, -.33].forEach(k => { const b = bike(bikeG); b.position.set(x + k + .16, 0, z); W.sign(b, BK.name, .09, .6, -.48, 'E', { w: .34, h: .1, bg: GREEN, fg: 0xffffff }); });   // 세워 둔 자전거 두 대
+  W.sign(bikeG, '자전거 대여소', x + 1.5, 1.72, z + .03, 'S', { w: 1.3, h: .36, bg: HANJI9, fg: INK9, border: true }); W.sign(bikeG, BK.name + ' 거치대', x - .2, .98, z + .28, 'S', { w: 1.5, h: .24, bg: HANJI9, fg: INK9 });
+  [-1, -.33].forEach(k => { const b = bike(bikeG); b.position.set(x + k + .16, 0, z); W.sign(b, BK.name, .09, .6, -.48, 'E', { w: .34, h: .1, bg: BASKET, fg: INK9 }); });   // 세워 둔 자전거 두 대
 })();
 const riders = BK.riders.map((c, i) => {
-  const root = new THREE.Group(); bikeG.add(root); const b = bike(root); W.sign(b, BK.name, .09, .6, -.48, 'E', { w: .34, h: .1, bg: GREEN, fg: 0xffffff }); W.sign(b, BK.name, -.09, .6, -.48, 'E', { w: .34, h: .1, bg: GREEN, fg: 0xffffff }).rotation.y += Math.PI;
+  const root = new THREE.Group(); bikeG.add(root); const b = bike(root); W.sign(b, BK.name, .09, .6, -.48, 'E', { w: .34, h: .1, bg: BASKET, fg: INK9 }); W.sign(b, BK.name, -.09, .6, -.48, 'E', { w: .34, h: .1, bg: GREEN, fg: 0xffffff }).rotation.y += Math.PI;
   const A = W.buildAvatar({ top: c.top, pants: c.pants, shoe: 0x2a2320, hair: c.hair, lite: true, bun: !!c.bun }); root.add(A.root); A.root.position.set(0, .5, -.16);
   return { c, root, b, A, x: c.route[0][0], z: c.route[0][1], h: 0, i: 1, wait: c.delay, st: 'ride', t: 0, phase: 0, time: i * 3, lap: 0, speed: 0, sit: 1, reachL: .5, reachR: .5 };
 });
@@ -68,7 +68,7 @@ api.bikes = { riders, rack: BK.rack };
    도중에 그만 타면 그 자리에서 내리고 자전거는 거치대로 돌아간다(환불 없음, 추가 차감 없음). 타던 중 새로고침하면 거치대에서 남은 바퀴를 이어 탄다 */
 const RT = BK.rental, LOOP = RT.loop, HOME = RT.home;
 const ride = { on: false, i: 0, lap: 0, v: 0, k: 0, ending: false, id: null };
-const myBike = bike(G.avatar.root); myBike.visible = false; W.sign(myBike, BK.name, .09, .6, -.48, 'E', { w: .34, h: .1, bg: GREEN, fg: 0xffffff });
+const myBike = bike(G.avatar.root); myBike.visible = false; W.sign(myBike, BK.name, .09, .6, -.48, 'E', { w: .34, h: .1, bg: BASKET, fg: INK9 });
 let rackOpen = false;
 const rackT = G.addThing({ id: 'bikerack', label: BK.name + ' 거치대', aria: BK.name + ' 빌리기 · 광화문 두 바퀴 ' + RT.price + '냥', x: BK.rack.x, z: BK.rack.z, ringY: .03, ringR: 1.1, hitY: .7, hit: [3.0, 1.5, 1.1], labelY: 1.35, ax: HOME.x, az: HOME.z, ah: Math.PI,
   enabled: () => !ride.on, act: () => { rackOpen = true; G.hideHint(); G.renderCtx(); } });

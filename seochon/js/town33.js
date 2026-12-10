@@ -9,7 +9,7 @@ HG.town.parts.push(function (G, api, X) {
 const THREE = G.THREE, D = G.D, W = G.W, P = G.P, el = G.el, btn = G.btn;
 const URL_OFFICIAL = 'https://www.thesalvationarmy.or.kr/kettle/2026';
 const yi = D.statues.find(s => s.id === 'yi'); if (!yi) return;
-const KX = yi.x + 2.9, KZ = yi.z - 1.0;   // 이순신 동상 받침 동쪽 옆 약 1.7m(받침 x 1.25 끝), 첫 화면(동상 서쪽 옆에서 북쪽을 봄)에서 동상 오른쪽에 함께 보이는 자리
+const KX = yi.x - 6.2, KZ = yi.z - .7;   // 2026-12-10 대표: 이순신 동상 왼쪽(서쪽). 첫 화면에서 걷는 길(x -2.6 줄)은 비우고, 냄비 오른쪽(동쪽)에 종 치는 사람을 둔다
 const g = new THREE.Group(); g.position.set(KX, 0, KZ); g.scale.setScalar(1.2); G.outG.add(g);   // 폰 화면에서 작아 놓치기 쉬워 1.2배(받침·판은 동상 받침 바깥 0.6m 이상 유지)
 const dark = 0x2d2f33, red = 0xd9453a, redD = 0xa8332a, wood = 0x8a6a45, gold = 0xe8b84a, cream = 0xfff3d6, pink = 0xf59aa0;
 // 삼각대: 통통한 검은 다리 셋이 위에서 모인다
@@ -31,6 +31,25 @@ W.part(g, W.uCyl, wood, -.75, .42, .34, .03, .84, .03); W.part(g, W.uBox, cream,
 W.part(g, W.uSph, red, -.81, .97, .364, .06, .06, .02); W.part(g, W.uSph, red, -.69, .97, .364, .06, .06, .02); W.part(g, W.uBox, red, -.75, .91, .364, .09, .09, .02).rotation.z = Math.PI / 4;
 // 바닥 받침(눈에 띄는 작은 원)
 const pad = new THREE.Mesh(new THREE.CircleGeometry(.75, 20), new THREE.MeshBasicMaterial({ color: 0xd8cbb7, transparent: true, opacity: .55, depthWrite: false })); pad.rotation.x = -Math.PI / 2; pad.position.y = .035; g.add(pad);
+/* 종 치는 사람(자체 디자인 · 실제 단체 제복·로고 없음): 냄비 오른쪽에서 웃으며 손종을 흔든다. 호박색 겨울 외투, 빨간 목도리, 털모자 */
+const ringer = W.buildAvatar({ top: 0xdba85f, pants: 0x353a38, shoe: 0x2a2320, hair: 0x2f2a28 });
+ringer.root.position.set(KX + 1.0, 0, KZ + .2); ringer.root.rotation.y = -.25; G.outG.add(ringer.root);
+W.part(ringer.head, W.uSphLo, 0x9d5144, 0, .2, -.01, .25, .17, .25);                    // 털모자
+W.part(ringer.head, W.uSphLo, 0xf8f2e7, 0, .36, -.01, .07, .07, .07);                   // 모자 방울
+W.part(ringer.body, W.uCyl, 0xc8453b, 0, .74, .01, .14, .06, .13);                       // 목도리
+W.part(ringer.body, W.uBox, 0xc8453b, .07, .62, .14, .05, .16, .02).rotation.z = -.15;  // 목도리 끝
+const bell = new THREE.Group(); bell.position.set(0, -.34, .02); ringer.armR.add(bell);
+W.part(bell, W.uCyl, 0x5f3f2b, 0, .05, 0, .016, .1, .016);                               // 손잡이
+{ const m = new THREE.Mesh(new THREE.CylinderGeometry(.03, .075, .1, 14), W.lam(0xe8b84a)); m.position.y = -.04; bell.add(m); }   // 금빛 종
+ringer.mouth.scale.set(1.5, 1.5, 1.5);                                                    // 활짝 웃는 입
+let ringT = 0;
+G.hooks.update.push(dt => {
+  if (!ringer.root.visible || Math.hypot(P.x - KX, P.z - KZ) > 60) return; ringT += dt;
+  const sw = Math.sin(ringT * 9) * .35;                                                   // 종을 앞뒤로 딸랑딸랑
+  ringer.armR.rotation.set(-1.1 + sw * .4, 0, -.15); bell.rotation.x = 1.1 + sw;
+  ringer.armL.rotation.set(-.15, 0, .25 + Math.sin(ringT * 1.3) * .05);
+  ringer.head.rotation.y = Math.sin(ringT * .7) * .25;
+});
 const ax = KX + .3, az = KZ + 2.0;   // 가까이 서는 자리: 냄비 남쪽 보행 공간(동상 받침 바깥)
 let open = false;
 const t = G.addThing({ id: 'kettle:salvation', reach: 14, label: '구세군 자선냄비', aria: '구세군 자선냄비 · 공식 후원 페이지 안내', x: KX, z: KZ, ringY: .03, ringR: .62, hitY: .85, hit: [1.5, 1.9, 1.5], labelY: 1.75, ax: ax, az: az, ah: Math.atan2(KX - ax, KZ - az), enabled: () => true,
