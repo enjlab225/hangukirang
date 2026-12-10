@@ -71,4 +71,40 @@ if (ybs && R.links) R.links.sites.forEach(s => { if (s.id === 'ccourt' || s.id =
 { const an = d.places.find(p => p.id === 'anguk'); if (an && an.at) { an.at.x = 122; an.at.z = 4.5; } }
 { const cr = d.places.find(p => p.id === 'craft'); if (cr && cr.at && gmg) { cr.at.x = r3(gmg.x2 - .4); } }
 { const bk = d.places.find(p => p.id === 'bukchon'); if (bk && bk.at && gmg) { bk.at.x = r3((gmg.x1 + gmg.x2) / 2); } }
+/* 북촌 북쪽(12-10 OSM 대조): 정독도서관은 실제 건물 자리(z ≈ -140)로, 감고당길 끝에서 앞마당 길로 오른다.
+   가회동 한옥길은 북촌로 동쪽(예전 모형)이 아니라 실제처럼 북촌로11길: 북촌로를 z -143까지 올린 뒤 서쪽 · 남서로 내려가
+   가회동 31번지 내리막(x ≈ 108, z -164 ~ -190)이 한옥 사진 거리다 */
+{
+  const LW = (R.links && R.links.walk) || [];
+  const both = (id, fn) => [d.walk, LW].forEach(L => L.filter(r => r.id === id).forEach(fn));
+  const jd = R.links && R.links.sites.find(s => s.id === 'jeongdok');
+  if (jd && gmg) {
+    jd.x = r3((gmg.x1 + gmg.x2) / 2); jd.z = -139.6; jd.w = 19; jd.d = 7;
+    const ap = { id: 'jdk', name: '정독도서관 앞마당 길', x1: gmg.x1, x2: gmg.x2, z1: r3(jd.z + jd.d / 2 - .4), z2: -109, f: 0 };
+    d.walk.push(ap); if (LW !== d.walk) LW.push(Object.assign({}, ap));
+  }
+  const bk = wk('bkr');
+  if (bk) {
+    const bx = r3((bk.x1 + bk.x2) / 2);
+    both('bkr', r => { r.z1 = -145.2; });
+    both('hok', r => { r.x1 = 106.6; r.x2 = 110.4; r.z1 = -190.4; r.z2 = -163; });
+    const pts = [[bx, -143], [129, -143], [126.4, -149.2], [123, -152.2], [114, -157], [110.6, -161.4], [108.5, -164]];
+    pts.slice(1).forEach((b, i) => { const a = pts[i]; d.walk.push({ id: 'hkl' + i, seg: true, ax: a[0], az: a[1], bx: b[0], bz: b[1], hw: 1.3, kind: 2, name: '북촌로11길 · 가회동 한옥길 가는 길' }); });
+    /* 강아지런 귀: 가회동 한옥길 입구(내리막 남쪽 끝). 길은 북촌로 → 북촌로11길 */
+    const DR = R.dogrun;
+    if (DR) {
+      const ear = DR.cps.find(c => /가회동/.test(c.name)); if (ear) { ear.x = 108.5; ear.z = -168; }
+      const P = DR.path, i0 = P.findIndex(q => q[1] === -132);
+      if (i0 > 1) {
+        const go = [[bx, -108], [bx, -143], [129, -143], [126.4, -149.2], [123, -152.2], [114, -157], [110.6, -161.4], [108.5, -164], [108.5, -168]];
+        const back = go.slice(0, -1).reverse();
+        const head = P.slice(0, i0 - 2), tail = P.slice(i0 + 3);   // 예전: [.., (bx,-108), (150,-108), (150,-132), (150,-108), (bx,-108), ..]
+        const np = head.concat(go, back, tail);
+        const oldEar = P.length; DR.path.length = 0; np.forEach(q => DR.path.push(q));
+        const diff = DR.path.length - oldEar, k = DR.cps.indexOf(ear);
+        DR.cpAt.forEach((v, j) => { if (j === k) DR.cpAt[j] = head.length + go.length - 1; else if (j > k) DR.cpAt[j] = v + diff; });
+      }
+    }
+  }
+}
 })();
