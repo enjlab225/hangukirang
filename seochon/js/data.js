@@ -248,8 +248,9 @@ HG.data = {
     reward: 500, payoutOpen: true,   // 다섯 미션이 모두 플레이·검증된 뒤에 켰다(2026-12-06)
     missions: [
       { id: 'lunch',   name: '통인시장 도시락 한 끼',       how: '반찬 세 가지 도시락을 사서 공동 식탁에서 한입', ready: true },
-      { id: 'latte',   name: '카라멜커피 휘핑라떼',         how: '휘핑라떼를 주문해 마시기. 이달 첫 주문에 에코백', ready: true, realMapOff: true },
-      { id: 'gallery', name: '통의동 전시 한 바퀴',         how: '전시관에서 티켓을 받고 작품을 본 뒤 출구로', ready: true, realMapOff: true },
+      { id: 'latte',   name: '카라멜커피 휘핑라떼',         how: '휘핑라떼를 주문해 마시기. 이달 첫 주문에 에코백', ready: true },   // 2026-12-10 카라멜커피 다시 엶 → 실측 지도에서도 켠다
+      { id: 'gallery', name: '통의동 전시 한 바퀴',         how: '전시관에서 티켓을 받고 작품을 본 뒤 출구로', ready: true, realMapOff: true,
+        realMapSwap: { id: 'palacewalk', name: '경복궁 고궁 산책 다섯 곳', how: '경복궁 안 안내판 다섯 곳(영제교 · 근정문 · 품계석 · 근정전 · 경회루)을 이달에 모두 읽기' } },   // 실측 지도: 대림미술관은 실제 장소라 문을 잠갔다 → 같은 칸을 고궁 산책으로
       { id: 'hike',    name: '인왕산 정상에서 라면 한 끼',   how: '등산크루와 올라 정상 쉼터에서 먹고 내려오기', ready: true },
       { id: 'dogrun',  name: '광화문 강아지런과 생크림 빵', how: '우유통을 차고 한 바퀴 돌아 생크림 빵 먹기', ready: true }
     ]
@@ -395,7 +396,7 @@ HG.data = {
     { id: 'jogye',     realMap: true, x: 76.25, z: 18.4,  face: 'N', to: ['plaza', 'anguk', 'bukchon'],   arrow: ['↓', '↓', '↓'] }
   ],
   /* 지금 미리보기가 어느 판인지 지갑 맨 아래에 적는다 */
-  build: '2026-12-10 통합 미리보기: 실제 가게 두 곳 + 구세군 자선냄비 · 천원숍 · 편의점 · 서촌탕 매점 · 강아지런 실측 길 + 배경음악 Seochon Snow Walk(반복)',
+  build: '2026-12-10 고정 통합 미리보기(preview/integrated): 실제 가게 두 곳 + 구세군 자선냄비 · 천원숍 · 편의점 · 서촌탕 매점 + 강아지런 실측 길 + 교보문고 빈백 · 신간 + 원장 일러스트 · 전체 점검 수정 + 배경음악 Seochon Snow Walk(반복)',
   /* 간판만 있는 가게(준비 중). 이용 가능으로 바꾸려면 입장부터 퇴장까지 직접 확인한 뒤에만 */
   soonShops: [],
   /* 한국이랑 야간 산책(경복궁 안, 게임 속 연출. 실제 행사 일정이 아니다): 흥례문·영제교 → 근정전 마당 → 서쪽 행각 → 경회루 연못가 → 출구 */
@@ -707,7 +708,7 @@ HG.data = {
     hide: ['소주마을', '서촌다락집'],   /* 2026-12-10 대표 지시로 빵집·중국집·카페·한복·분식·삼계탕·운동화·서촌 마루를 다시 연다(가게마다 들어가기→사기→나오기 확인 뒤) */
     exteriorOnly: ['gallery', 'joyongsa'],
     marketHide: ['mandu', 'gangjeong'],
-    rename: { gallery: '대림미술관', joyongsa: '조계사' },
+    rename: { gallery: '대림미술관', joyongsa: '조계사', chinese: '한국이랑 반점' },   // chinese: 게임 속 중국집. 실제 영화루(자하문로7길, 겉모습만)와 헷갈리지 않게 실측 지도에서는 지어낸 이름으로
     jogyesa: { gate: { x: 71.9, z: 20 }, old: { x: -49.8, z: 17.45 }, lane: .7 },   // 일주문은 우정국로 서쪽 보도에 바로 붙어 있다(OSM: 일주문과 대로 사이에 골목 없음). 2026-12-08 골목 깊이 2.2 → 0.7
     /* 율곡로 동쪽(2026-12-08 OpenStreetMap 대조). 실제 동서 위치를 게임 율곡로에 옮겼다: 동십자각(실제 x 27) → 게임 48.6, 안국역 사거리(실제 96.8) → 게임 98, 사이는 같은 비율(0.708).
        남북은 곧게 편 게임 율곡로를 기준으로 같은 비율로 줄였다. 이번 범위는 두 길뿐: 안국동사거리에서 북쪽 감고당길(열린송현녹지광장 옆)과 남쪽 우정국로(조계사 일주문 앞).
@@ -876,7 +877,7 @@ HG.data = {
     { id: 'market', major: true, name: '통인시장', keys: ['통인시장', '시장', '도시락', '반찬', '닭강정', '떡볶이', '포장', 'Tongin Market', 'market'], desc: '반찬 세 가지 도시락 10냥, 닭강정 포장 8냥', at: { x: -74.5, z: -45, h: -Math.PI / 2 },
       real: { name: '통인시장', text: '실제 통인시장은 서울 종로구 자하문로15길 18. 경복궁역 2번 출구에서 자하문로를 따라 북쪽으로 약 550m(걸어서 8분쯤), 길 왼편이에요.' } },
     { id: 'table', name: '공동 식탁', keys: ['식탁', '공동 식탁', '앉'], desc: '사 온 음식을 펼쳐 놓고 먹는 자리', at: { x: -99, z: -45, h: -Math.PI / 2 } },
-    { id: 'chinese', partner: 'chinese', keys: ['중국집', '짜장면', '짬뽕', '탕수육', '영화루'], desc: '짜장면 10냥. 면은 직접 비벼요', at: { x: -100.68, z: -0.85, h: Math.PI } },
+    { id: 'chinese', partner: 'chinese', keys: ['중국집', '짜장면', '짬뽕', '탕수육', '반점'], desc: '짜장면 10냥. 면은 직접 비벼요', at: { x: -100.68, z: -0.85, h: Math.PI } },
     { id: 'palace', major: true, name: '경복궁 관람 입구', keys: ['경복궁', '궁', '고궁', '관람', '야간', '근정전', '경회루', '산책', 'Gyeongbokgung Palace', 'palace'], desc: '관람 입구에서 낮 관람과 야간 산책을 골라요. 야간 산책은 게임 속 연출이에요(실제 행사 일정이 아니에요)', at: { x: 0, z: -3.2, h: Math.PI },
       real: { name: '경복궁', text: '실제 경복궁은 서울 종로구 사직로 161. 표 확인은 흥례문에서 해요. 실제 야간 관람은 기간이 정해져 있으니 공식 안내를 확인하세요.' } },
     { id: 'caramel', partner: 'caramel', keys: ['카라멜커피', '카페', '커피', '라떼', '휘핑라떼', '에코백'], desc: '', at: { x: -93.18, z: 7.6, h: 0 } },
@@ -982,8 +983,8 @@ HG.data = {
                 locateNote: '가게 문 위치를 확인하는 중이라 아직 게임 속에서 바로 가지 않아요.' } },
       { id: 'shill', t1: '에스힐척척한의원', t2: '서울역 3번 출구에서 172m', bg: '#526454', fg: '#F8F2E7', link: '',
         pending: '에스힐척척의원한의원의 홈페이지·예약 주소를 아직 확인하지 못해서 연결하지 않았어요',
-        /* 의원 안내판. 원장 사진(팔짱 낀 흰 가운)은 2026-12-08 사용자가 공개 사용을 허락함 → ads/shill-doctor.webp, 오른쪽에 둔다 */
-        art: { layout: 'clinic', img: 'ads/shill-doctor.webp', bg: '#F8F2E7', bg2: '#EFE6D6', fg: '#22324F', accent: '#9D5144',
+        /* 의원 안내판. 2026-12-10 대표 지시(초상권·사진 저작권): 실사 원장 사진(ads/shill-doctor.webp, 파일은 그대로 둠) 대신 자체 일러스트 의사 캐릭터(adstill.js doctor)를 오른쪽에 그린다 */
+        art: { layout: 'clinic', illust: 'doctor', bg: '#F8F2E7', bg2: '#EFE6D6', fg: '#22324F', accent: '#9D5144',
                name: '에스힐척척의원한의원', role: '이인환 대표원장 · 의사·한의사', addr: '서울역 3번 출구에서 172m' },
         card: { title: '에스힐척척의원한의원', menu: '서울역 3번 출구에서 172m', place: '의사·한의사 진료', note: '공식 홈페이지와 예약 주소는 확인 중이라 아직 연결하지 않았어요.', locate: '가게 위치 보기' } },
       { id: 'nightpalace', t1: '경복궁 야간개장', t2: '광화문 → 경복궁 관람 입구', note: '게임 속 야간 산책', bg: '#1b2440', fg: '#DBA85F', go: { door: 'palace-in' },
@@ -1118,7 +1119,7 @@ HG.data = {
   /* 지도·검색 */
   d.places.forEach(p => { const k = p.partner || p.id; if (hide.has(k)) { p.hidden = true; p.nomap = true; } });
   d.marketShops = d.marketShops.filter(m => R.marketHide.indexOf(m.id) < 0);
-  d.monthly.missions.forEach(m => { if (m.realMapOff) { m.ready = false; m.how += ' · 실측 지도 미리보기에서는 잠시 쉬어요'; } });
+  d.monthly.missions.forEach((m, i) => { if (m.realMapSwap) d.monthly.missions[i] = Object.assign({ ready: true }, m.realMapSwap); else if (m.realMapOff) { m.ready = false; m.how += ' · 실측 지도 미리보기에서는 잠시 쉬어요'; } });
   /* 조계사: 예전 골목 모형(남북 골목 끝 일주문)을 시계 방향으로 90도 돌려 우정국로 서쪽에 둔다(일주문이 동쪽을 본다) */
   const J = R.jogyesa, tf = (x, z) => ({ x: J.gate.x + J.old.z - z, z: J.gate.z - J.old.x + x });
   const I = d.interiors.joyongsa; if (I) { const a = tf(I.street.x, I.street.z), b = tf(I.street.ax, I.street.az); I.street.x = a.x; I.street.z = a.z; I.street.ax = b.x; I.street.az = b.z; I.street.ah = -Math.PI / 2; I.street.exitH = Math.PI / 2; I.street.lean = 0; I.moved = { gate: J.gate, old: J.old }; }
@@ -1137,7 +1138,7 @@ HG.data = {
   const an = d.places.find(p => p.id === 'anguk'); if (an) { an.at = { x: 81.2, z: 6.4, h: Math.PI / 2 }; an.desc = '율곡로 안국동사거리 동쪽. 1번(북)·6번(남) 출구에서 서쪽 안국동사거리로 가면 남쪽이 우정국로(조계사), 북쪽이 감고당길(열린송현녹지광장 옆). 2번 출구는 북촌로 쪽'; }
   const bk = d.places.find(p => p.id === 'bukchon');
   if (bk) Object.assign(bk, { major: true, name: '열린송현녹지광장 옆 감고당길', keys: ['북촌', '북촌 방향', '송현', '송현공원', '열린송현', '녹지광장', '감고당길', '율곡로3길', '공예박물관'],
-    desc: '안국동사거리에서 북쪽으로 감고당길(율곡로3길). 왼편(서쪽)이 열린송현녹지광장, 오른편이 서울공예박물관. 이번 미리보기는 공원 북쪽 끝까지예요(그 너머 북촌 골목은 아직 없어요)', at: { x: 74.7, z: -13.2, h: Math.PI },
+    desc: '안국동사거리에서 북쪽으로 감고당길(율곡로3길). 왼편(서쪽)이 열린송현녹지광장, 오른편이 서울공예박물관. 감고당길을 따라 북쪽 끝까지 가면 정독도서관 앞이에요', at: { x: 74.7, z: -13.2, h: Math.PI },
     real: { name: '열린송현녹지광장', text: '실제 열린송현녹지광장은 율곡로 북쪽, 경복궁 동십자각과 안국동사거리 사이 옛 송현동 부지예요. 감고당길이 공원 동쪽을 따라 북쪽 정독도서관·북촌으로 이어져요.' } });
   /* 강아지런: 가상 골목이 빠졌으니 실측 길 위의 경유지와 윤곽으로 바꾼다(R.dogrun) */
   const DR = R.dogrun, dc = d.courses.dogrun;
@@ -1208,6 +1209,11 @@ HG.data = {
     for (let i = 0; i < 6; i++) { const x = O.x - 10 + i * 4;
       d.seats.push({ id: 'kbn' + i, kind: 'bench', custom: true, kyobo: true, label: '독서 책상 의자', x, z: O.z - 1.85, h: 0, ax: x, az: O.z - 2.9 },
                    { id: 'kbs' + i, kind: 'bench', custom: true, kyobo: true, label: '독서 책상 의자', x, z: O.z + 1.85, h: Math.PI, ax: x, az: O.z + 2.9 }); }
+    /* 빈백 독서 쉼터(남서쪽, 계단 왼쪽): 빈백 셋. 등을 북쪽에 두고 남쪽(계단 쪽)을 보며 비스듬히 눕는다(카메라가 누운 얼굴 쪽에서 보게). 신간 진열대(남동쪽)는 town30.js */
+    [-22, -17.5, -13].forEach((dx, i) => { const x = O.x + dx, z = O.z + 14.2;
+      d.blocks.push({ id: 'kbbag' + i, x1: x - .55, x2: x + .55, z1: z - .75, z2: z + .2 });
+      d.seats.push({ id: 'kbbag' + i, kind: 'bench', custom: true, kyobo: true, beanbag: true, label: '빈백 · 누워서 읽기', x, z: z + .05, h: 0, ax: x, az: z + 1.25 }); });
+    d.blocks.push({ id: 'kbnew', x1: O.x + 14.6, x2: O.x + 21.4, z1: O.z + 12.5, z2: O.z + 13.3 });
     d.places.push({ id: 'kyobo', major: true, name: '교보문고 광화문', keys: ['교보문고', '교보', '서점', '책', '책방', '광화문글판', 'Kyobo', 'bookstore'], desc: '광화문광장 남쪽 끝에서 동쪽 횡단보도를 건너 교보생명빌딩 지하. 안에서 책을 골라 읽어요', at: { x: 23.7, z: 59.4, h: Math.PI / 2 },
       real: { name: '교보문고 광화문점', text: '실제 교보문고 광화문점은 세종로 사거리 북동쪽 교보생명빌딩 지하예요. 게임 속 매장 배치는 분위기만 살렸고, 책은 저작권이 끝난 옛 시와 한국이랑이 쓴 글만 읽을 수 있어요.' } });
   }
