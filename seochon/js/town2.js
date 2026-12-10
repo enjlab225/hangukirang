@@ -224,8 +224,8 @@ const press = { a: null, t: 0 };
 addEventListener('pointerdown', () => { press.a = shownAd(); press.t = performance.now(); }, true);
 function goAd(a) {
   if (!a) return; api.lastAd = a.id; if (a.go) G.hideHint();
-  if (a.go && a.go.thing) { const t = G.things.find(k => k.id === a.go.thing); if (!t) return; G.warp({ x: t.ax, z: t.az, h: Math.atan2(t.x - t.ax, t.z - t.az) }); return; }
-  if (a.go && a.go.door) { const d = D.doors.find(k => k.id === a.go.door); if (!d) return; G.warp({ x: d.ax, z: d.az, h: d.ah }); return; }
+  if (a.go && a.go.thing) { const t = G.things.find(k => k.id === a.go.thing); if (!t) return; if (G.indoor() || !G.findPath(P.x, P.z, t.ax, t.az).length) { G.warp({ x: t.ax, z: t.az, h: Math.atan2(t.x - t.ax, t.z - t.az) }); return; } G.setDestination(t.ax, t.az); G.hint((t.label || '그곳') + '까지 걸어가요', 3600); return; }   // 2026-12-10 대표: 순간이동 말고 걸어가기
+  if (a.go && a.go.door) { const d = D.doors.find(k => k.id === a.go.door); if (!d) return; if (G.indoor() || !G.findPath(P.x, P.z, d.ax, d.az).length) { G.warp({ x: d.ax, z: d.az, h: d.ah }); return; } G.setDestination(d.ax, d.az); G.hint((d.label || '그곳') + '까지 걸어가요', 3600); return; }
   if (a.link) { window.open(a.link, '_blank', 'noopener'); return; }
   if (a.pending) G.hint(a.pending, 5200);
 }

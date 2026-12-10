@@ -66,9 +66,12 @@ const gRidge = r => geo('ridge' + r, () => {
 });
 
 const OFF = { x: 0, z: 0 };
+/* 실측 지도로 다시 깐 구역(seochon-remap.js): 예전 축소판 서촌에 짓던 것은 건너뛴다. 통째로 옮겨 짓는 묶음(OFF가 0이 아닐 때)은 그대로 */
+const culled = (x, z) => !OFF.x && !OFF.z && HG.cullOld && HG.cullOld(x, z);
 /* 바닥의 부드러운 그림자(가구·좌판·사람 밑). 한 번에 그리는 묶음으로 만든다 */
-const SH = []; const shade = (x, z, w, d, y) => SH.push([x + OFF.x, y || .02, z + OFF.z, w, d]);   // 덩어리째 옮겨 짓는 구역(통인시장)에서 쓰는 밀어내기 값
+const SH = []; const shade = (x, z, w, d, y) => { if (culled(x, z)) return; SH.push([x + OFF.x, y || .02, z + OFF.z, w, d]); };   // 덩어리째 옮겨 짓는 구역(통인시장)에서 쓰는 밀어내기 값
 function put(zn, g, col, x, y, z, sx, sy, sz, ry, rx, rz) {
+  if (culled(x, z) && !indoorZone(zn)) return;
   _e.set(rx || 0, ry || 0, rz || 0, 'YXZ'); _q.setFromEuler(_e);
   _m.compose(_p.set(x + OFF.x, y, z + OFF.z), _q, _s.set(sx, sy, sz));
   if (col === WIN_SMALL && DETAIL.on && !indoorZone(zn)) {   /* 실측 지도 가게·빌라의 작은 창: 칸마다 밤 불빛 여부를 정하고 십자 창살을 붙인다 */
@@ -109,6 +112,7 @@ const propPart = (P, only) => {   // 역할 글자 몇 개만 담은 부분 모�
 };
 function prop(zn, name, roles, x, y, z, sx, sy, sz, ry, only) {
   let P = propGeo(name); if (!P) return false;
+  if (culled(x, z) && !indoorZone(zn)) return true;
   if (only) P = propPart(P, only);
   const rc = {}; for (const k in roles) rc[k] = recolor(zn, roles[k]);
   const vc = new Float32Array(P.r.length * 3);
@@ -275,7 +279,8 @@ function makeSign(text, o) {
 }
 /* face: 'E' 동쪽(서쪽으로 걷는 사람이 읽음), 'S' 남쪽(북쪽을 보는 사람이 읽음) */
 function sign(scene, text, x, y, z, face, o) {
-  const m = makeSign(text, o); m.position.set(x + OFF.x, y, z + OFF.z); if (face === 'E') m.rotation.y = Math.PI / 2; else if (face === 'W') m.rotation.y = -Math.PI / 2; else if (face === 'N') m.rotation.y = Math.PI; scene.add(m); return m;
+  if (culled(x, z)) { const d = new THREE.Object3D(); d.visible = false; return d; }
+  const m = makeSign(text, o); if (OFF.x || OFF.z) m.userData.keep = true; m.position.set(x + OFF.x, y, z + OFF.z); if (face === 'E') m.rotation.y = Math.PI / 2; else if (face === 'W') m.rotation.y = -Math.PI / 2; else if (face === 'N') m.rotation.y = Math.PI; scene.add(m); return m;
 }
 
 /* ---------- 반복 소품 ---------- */
@@ -549,7 +554,7 @@ function build(scene) {
   [-139, -148].forEach(x => { box(Wz, x, 0, -66.4, 7.4, 2.2, 6, C.plaster); ridge(Wz, x, 2.2, -66.4, 8.4, 1.1, 7, .8, C.tile); });
   arch('archMaru', -127.4, -61, -55.4, 3.5, RM ? '↑ 수성동계곡 · 인왕산' : '오른쪽 골목 끝 → ' + D.partners.maru.signName, 0x5f3f2b, 0xfff3d6, .6);
   /* ===== 수성동계곡 입구와 인왕산 길: 계곡 → 숲길 → 성곽 → 정상 (거리는 줄이고 방향만 실제처럼) ===== */
-  if (LK) OFF.x = LK.shift.dx;   // 계곡 · 인왕산 묶음을 통째로 서쪽으로(옥인길이 실제 비율만큼 길어진다)
+  if (LK) { OFF.x = LK.shift.dx; OFF.z = LK.shift.dz || 0; }   // 계곡 · 인왕산 묶음을 통째로 서쪽으로(옥인길이 실제 비율만큼 길어진다)
   const M = 'mt', dirt = 0xcbb894, grn = 0x8fb07a, grnD = 0x7da06c, rock = 0xb9b3a6;
   const pineY = (x, y, z, s) => { cyl(M, x, y, z, .14 * s, 1.1 * s, C.trunk, 6); cyl(M, x, y + 1.0 * s, z, 1.0 * s, 1.6 * s, C.pine, 8, .08); cyl(M, x, y + 2.0 * s, z, .72 * s, 1.4 * s, C.pine, 8, .06); };
   box(M, -157, -.2, -58.2, 10.6, .2, 6.2, 0xd3ccbc); box(M, -166, -.25, -58, 30, .2, 26, grn);
@@ -571,15 +576,15 @@ function build(scene) {
   for (let z = -92.4; z <= -79.4; z += 2.6) cyl(M, -213.95, 26, z, .05, .9, 0x5f3f2b, 6); box(M, -213.95, 26.8, -85.9, .06, .06, 13.4, 0x5f3f2b);
   box(M, -215.3, 26.3, -86.05, .5, .08, 3.4, C.wood); [-87.5, -86.05, -84.6].forEach(z => box(M, -215.3, 26, z, .44, .3, .08, 0x4a4f57));
   /* 게임 속 쉼터 편의점과 온수기 */
-  OFF.x = 0;   // 편의점 자리(data peakShop)는 이미 옮겨 둔 값
+  OFF.x = 0; OFF.z = 0;   // 편의점 자리(data peakShop)는 이미 옮겨 둔 값
   const PS = D.peakShop;
   box(M, PS.x, 26, PS.z - .9, 3.0, 2.3, 1.6, 0xf2e3c2); box(M, PS.x, 26.9, PS.z - .12, 2.6, .06, .5, C.wood); put(M, gBox(), 0x2f7d6b, PS.x, 28.3, PS.z + .1, 3.3, .06, 1.4, 0, .28);
   [0xc8553d, 0xe2b33c, 0x3f6aa8, 0xc8553d].forEach((c, i) => cyl(M, PS.x - .9 + i * .6, 26.96, PS.z - .12, .12, .22, c, 10, 1.15));
   sign(scene, PS.name, PS.x, 28.75, PS.z + .82, 'S', { w: 2.9, h: .4, bg: 0x2f7d6b, fg: 0xffffff }); sign(scene, '게임 속 가게 · 실제 정상에는 매점이 없어요', PS.x, 26.55, PS.z - .06, 'S', { w: 2.8, h: .3, bg: 0xf4ecd8, fg: 0x3b2a20 });
   box(M, PS.water.x, 26, PS.water.z - .5, .6, 1.3, .5, C.steel); box(M, PS.water.x, 26.75, PS.water.z - .22, .12, .1, .1, 0xc8322a); box(M, PS.water.x, 26.4, PS.water.z - .24, .5, .04, .2, 0x4a4f57);
-  if (LK) OFF.x = LK.shift.dx;
+  if (LK) { OFF.x = LK.shift.dx; OFF.z = LK.shift.dz || 0; }
   [[-181, 2.2, -63.4, 1.2], [-177, .6, -63, 1], [-184, 5, -52.5, 1.1], [-193.5, 6, -66, 1.3], [-193.8, 9, -76, 1.2], [-182.6, 6, -70, 1.1], [-182.4, 9.5, -80, 1], [-196, 14, -92.5, 1.2], [-205, 17, -80.6, 1.1], [-210, 21, -91.6, 1], [-230, 23.6, -78, 1.2], [-231, 23.6, -92, 1.3], [-170, 0, -64, 1.3], [-164, 0, -66, 1.1], [-160, 0, -50, 1.2]].forEach(a => pineY(a[0], a[1], a[2], a[3]));
-  OFF.x = 0;
+  OFF.x = 0; OFF.z = 0;
 
   /* ===== 강아지런 길: 율곡로와 경복궁 동쪽(삼청로·삼청동·북촌·인사동 쪽). 한옥 지붕은 낮게 ===== */
   const E = 'east', hanokB = (x, z, w, d) => { box(E, x, 0, z, w, 2.0, d, C.plaster); ridge(E, x, 2.0, z, w + .8, .9, d + .8, .8, C.tile); };
@@ -1102,5 +1107,5 @@ function flushZone(zn, basic) {
 const poolMap = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
   g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.78)'); g.addColorStop(.7, 'rgba(255,255,255,.3)'); g.addColorStop(1, 'rgba(255,255,255,0)');
   x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
-HG.world = { poolMap, detailU: DU, PAL, ridge, hip, tree, pine, prop, streetLamp, potProp, corridor, infoPost, wallRun, bldg, roadBand, zebra, build, stall, stool, buildAvatar, poseAvatar, dressAvatar, cupTilt, banchanGroup, buildTray, part, lam, C, uBox, uCyl, uSph, uSphLo, box, cyl, ball, put, gBox, gCyl, sign, signs, drawSign, flushZone, Zb };
+HG.world = { setOff(x, z) { OFF.x = x || 0; OFF.z = z || 0; }, culled, poolMap, detailU: DU, PAL, ridge, hip, tree, pine, prop, streetLamp, potProp, corridor, infoPost, wallRun, bldg, roadBand, zebra, build, stall, stool, buildAvatar, poseAvatar, dressAvatar, cupTilt, banchanGroup, buildTray, part, lam, C, uBox, uCyl, uSph, uSphLo, box, cyl, ball, put, gBox, gCyl, sign, signs, drawSign, flushZone, Zb };
 })();

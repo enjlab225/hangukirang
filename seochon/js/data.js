@@ -768,7 +768,7 @@ HG.data = {
     links: {
       jahaN: -60,          // 자하문로 북쪽 끝: 창성동 골목까지
       gmgN: -110,          // 감고당길 북쪽 끝: 정독도서관 앞까지
-      shift: { dx: -24, x: -150.5, z1: -100, z2: -40 },   // 수성동계곡·인왕산 묶음을 서쪽으로(옥인길이 실제 비율만큼 길어진다: 약 430m → 64칸)
+      shift: { dx: -48.1, dz: -77.75, x: -150.5, z1: -100, z2: -40 },   // 2026-12-10 실측 서촌: 옥인길 끝(수성동계곡 입구)으로. 예전 값 dx -24   // 수성동계곡·인왕산 묶음을 서쪽으로(옥인길이 실제 비율만큼 길어진다: 약 430m → 64칸)
       walk: [
         { id: 'cs',   name: '창성동 골목 · 효자로 길목', x1: -70.4, x2: -47.9, z1: -60, z2: -56, f: -1 },
         { id: 'hyS',  name: '효자로 · 경복궁 서쪽 담', x1: -51.6, x2: -47.9, z1: -60, z2: -.8, f: 0 },
@@ -821,7 +821,7 @@ HG.data = {
   },
 
   /* 통인시장 덩어리를 자하문로 서쪽(실제 방향)으로 옮긴 거리. 시장 안 좌표(반찬·식탁·좌판)는 예전 값 그대로 두고 파일 끝에서 한 번에 옮긴다 */
-  market: { dx: 28, dz: -48.5 },
+  market: { dx: -12.6, dz: -125.8 },   // 2026-12-10 실측 서촌(seochon-remap.js): 자하문로15길 18, 시장 골목 동쪽 입구가 자하문로에 닿는다. 예전 축소판 값 { dx: 28, dz: -48.5 }
 
   /* 통인시장 가게: 실제 상호(참고용, 화면에 쓰지 않음)와 게임 속 가상 간판을 구분한다. 협업하면 signName만 바꾼다. 값은 게임 초안.
      locationVerified: 실제 시장 안 자리를 확인했는지. 확인한 곳만 실제 자리에 맞췄다. */
@@ -1150,13 +1150,13 @@ HG.data = {
   /* 막혀 있던 길 끝 잇기(R.links): 계곡 묶음을 서쪽으로 밀어 옥인길을 늘린 뒤, 새 길을 더한다 */
   const LK = R.links; if (!LK) return;
   const wk = id => d.walk.find(r => r.id === id), S = LK.shift, inBox = (x, z) => x < S.x && z > S.z1 && z < S.z2;
-  d.walk.forEach(r => { if (r.palace || r.id === 'ogin' || !(r.x2 <= S.x + .1 && r.z1 >= S.z1 && r.z2 <= S.z2)) return; r.x1 += S.dx; r.x2 += S.dx; if (r.gy && r.gy.axis === 'x') { r.gy.from += S.dx; r.gy.to += S.dx; } });
+  d.walk.forEach(r => { if (r.palace || r.id === 'ogin' || !(r.x2 <= S.x + .1 && r.z1 >= S.z1 && r.z2 <= S.z2)) return; r.x1 += S.dx; r.x2 += S.dx; r.z1 += S.dz || 0; r.z2 += S.dz || 0; if (r.gy && r.gy.axis === 'x') { r.gy.from += S.dx; r.gy.to += S.dx; } if (r.gy && r.gy.axis === 'z') { r.gy.from += S.dz || 0; r.gy.to += S.dz || 0; } });
   const og = wk('ogin'); if (og) og.x1 += S.dx;
   const seen = new Set(), mv = o => {
     if (!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o);
-    if (Array.isArray(o)) { if (o.length >= 2 && typeof o[0] === 'number' && typeof o[1] === 'number') { if (inBox(o[0], o[1])) o[0] += S.dx; return; } o.forEach(mv); return; }
-    if (typeof o.x === 'number' && typeof o.z === 'number' && inBox(o.x, o.z)) { o.x += S.dx; if (typeof o.ax === 'number') o.ax += S.dx; }
-    if (typeof o.x1 === 'number' && typeof o.x2 === 'number' && typeof o.z1 === 'number' && o.x2 <= S.x && o.z1 >= S.z1 && o.z2 <= S.z2) { o.x1 += S.dx; o.x2 += S.dx; }
+    if (Array.isArray(o)) { if (o.length >= 2 && typeof o[0] === 'number' && typeof o[1] === 'number') { if (inBox(o[0], o[1])) { o[0] += S.dx; o[1] += S.dz || 0; } return; } o.forEach(mv); return; }
+    if (typeof o.x === 'number' && typeof o.z === 'number' && inBox(o.x, o.z)) { o.x += S.dx; o.z += S.dz || 0; if (typeof o.ax === 'number') o.ax += S.dx; if (typeof o.az === 'number') o.az += S.dz || 0; }
+    if (typeof o.x1 === 'number' && typeof o.x2 === 'number' && typeof o.z1 === 'number' && o.x2 <= S.x && o.z1 >= S.z1 && o.z2 <= S.z2) { o.x1 += S.dx; o.x2 += S.dx; o.z1 += S.dz || 0; o.z2 += S.dz || 0; }
     Object.keys(o).forEach(k => { if (k !== 'walk' && k !== 'realMap' && k !== 'interiors') mv(o[k]); });
   };
   mv(d);

@@ -204,7 +204,7 @@ function follow(p) {
   else if (FCa) { at = p.inside === 'palace' ? { x: FCa.x, z: FCa.z - 9.6 } : { x: FCa.x, z: FCa.z + 9.2 }; note = p.inside === 'palace' ? '흥례문 앞까지 걸어가요. 관람권이 있으면 흥례문을 눌러 들어가요' : '광화문 안쪽이에요. 광화문을 눌러 나간 뒤 다시 눌러요'; }
   else if (p.inside === 'palace' && !inP) { at = { x: DIN.ax, z: DIN.az }; note = '관람 입구까지 걸어가요. 입구에서 관람을 고른 뒤 안쪽 이정표를 눌러요'; }
   else if (p.inside !== 'palace' && inP) { const ex = D.nightWalk.exit, a = { x: ex.x, z: ex.z + .85 }, b = { x: DOUT.ax, z: DOUT.az }; at = Math.hypot(P.x - a.x, P.z - a.z) < Math.hypot(P.x - b.x, P.z - b.z) ? a : b; note = '궁 안이에요. 나가는 곳까지 걸어가요. 나간 뒤 다시 눌러요'; }
-  if (!G.findPath(P.x, P.z, at.x, at.z).length) { G.hint('여기서는 걸어갈 길이 이어져 있지 않아요. 입구로 바로 가기를 눌러요', 4600); return false; }
+  if (!G.findPath(P.x, P.z, at.x, at.z).length) { return false; }
   G.hooks.manual.forEach(f => f('route'));   // 다른 자동 이동(크루 동행)은 푼다
   const path = G.setDestination(at.x, at.z); P.auto = true;
   const pts = []; let px = P.x, pz = P.z, carry = 1.2;
@@ -214,7 +214,7 @@ function follow(p) {
 }
 function endRoute(msg) { route = null; drawRoute(); if (msg) G.hint(msg, 3600); }
 G.hooks.manual.push(why => { if (route && why !== 'route') endRoute(); });   // 직접 다른 바닥을 누르거나 멈추면 길 표시도 지운다
-function jump(p) { endRoute(); G.warp({ x: p.at.x, z: p.at.z, h: p.at.h }); }
+function jump(p) { if (follow(p)) return; endRoute(); G.warp({ x: p.at.x, z: p.at.z, h: p.at.h }); }   // 2026-12-10 대표: 순간이동 말고 걸어가기. 길이 정말 없을 때만 옮긴다
 const placeById = id => D.places.find(p => p.id === (D.placeAlias[id] || id));   // 예전 이름으로 저장된 기록도 같은 장소로
 api.search = search; api.follow = id => follow(placeById(id)); api.jump = id => jump(placeById(id)); api.place = placeById; api.route = () => route;
 
@@ -262,7 +262,7 @@ function resultBlock(p) {
   const b = el('div', 'res'), h3 = el('h3', '', placeName(p) + ' '); h3.appendChild(stateTag(p)); b.appendChild(h3);
   const g = el('p'); g.appendChild(el('span', 'tag game', '한국이랑 안')); g.appendChild(document.createTextNode(' ' + p.desc)); b.appendChild(g);
   if (p.real && !(api.card && api.card.has(p))) { const r = el('p'); r.appendChild(el('span', 'tag real', '실제 장소')); r.appendChild(document.createTextNode(' ' + p.real.text)); b.appendChild(r); }
-  const row = el('div', 'row'); if (p.at) { row.appendChild(btn('', '길 따라가기', () => { G.closeSheet(); follow(p); })); row.appendChild(btn('', '입구로 바로 가기', () => { G.closeSheet(); jump(p); })); }
+  const row = el('div', 'row'); if (p.at) { row.appendChild(btn('', '걸어가기', () => { G.closeSheet(); jump(p); })); }
   if (api.card) api.card.decorate(p, b, row);   // 한영 장소 카드 · 가게 카드 · 쿠폰(town24)
   b.appendChild(row);
   return b;

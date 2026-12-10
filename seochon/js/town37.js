@@ -17,7 +17,9 @@ const box = (x, y, z, sx, sy, sz, col) => W.box(Z, x, y, z, sx, sy, sz, col);
 
 /* ================= 바깥 ================= */
 /* 카멜커피 서촌점: 효자로 서쪽 2층 건물, 동쪽(효자로)으로 난 1층 유리 가게 앞. 겉모습은 게임 디자인(실제 외관 사진을 본뜨지 않음) */
-{ const x1 = -74, x2 = -64.9, z1 = -116.4, z2 = -107.6, cx = (x1 + x2) / 2, cz = (z1 + z2) / 2, w = x2 - x1, d = z2 - z1, fx = x2 + .03, WOOD = 0x4a3324, dz = IC.street.z;
+const CS = (D.realMap && D.realMap.camelShift) || { dx: 0, dz: 0 }, SS = (D.realMap && D.realMap.saloShift) || { dx: 0, dz: 0 };   // 실측 서촌: 겉모습 묶음을 실제 자리로 민다(seochon-remap.js)
+W.setOff(CS.dx, CS.dz);
+{ const x1 = -74, x2 = -64.9, z1 = -116.4, z2 = -107.6, cx = (x1 + x2) / 2, cz = (z1 + z2) / 2, w = x2 - x1, d = z2 - z1, fx = x2 + .03, WOOD = 0x4a3324, dz = IC.street.z - CS.dz;
   box(cx, 0, cz, w, 3.3, d, 0xcdbfa6); box(cx, 3.3, cz, w + .1, .16, d + .1, 0x8f8270); box(cx, 3.46, cz, w, 2.9, d, 0xe6dccb); box(cx, 6.36, cz, w + .3, .26, d + .3, 0x6b5844);
   box(fx, 0, cz, .1, .45, d - .4, 0x8f8676);                                   // 낮은 돌 턱
   [[z1 + .5, dz - .7], [dz + .7, z2 - .5]].forEach(a => { const c = (a[0] + a[1]) / 2, l = a[1] - a[0]; box(fx + .02, .45, c, .06, 2.3, l, C.glass); box(fx + .05, 2.75, c, .1, .1, l, WOOD); box(fx + .05, .45, c, .1, .08, l, WOOD);
@@ -30,7 +32,8 @@ const box = (x, y, z, sx, sy, sz, col) => W.box(Z, x, y, z, sx, sy, sz, col);
   box(fx + .35, 3.75, z2 - .9, .7, .05, .05, WOOD);
   ['S', 'N'].forEach((f, i) => W.sign(SG, '카멜커피', fx + .7, 3.45, z2 - .9 + (i ? -.03 : .03), f, { w: 1.1, h: .4, bg: 0x3b2a20, fg: 0xf1e3c4, border: true }));
 }
-/* 자하문로10길: 효자로에서 서쪽으로 든 골목. 게임은 앞 17칸만, 끝은 낮은 담과 안내 */
+W.setOff(0, 0);
+/* 자하문로10길: 효자로에서 서쪽으로 든 골목. 게임은 앞 17칸만, 끝은 낮은 담과 안내(실측 서촌에서는 골목이 끝까지 있어 쓰지 않는다) */
 const AL = D.walk.find(r => r.id === 'zh10');
 if (AL) {
   box(AL.x1 - .25, 0, (AL.z1 + AL.z2) / 2, .3, 1.4, AL.z2 - AL.z1 + 1.2, C.wall); box(AL.x1 - .25, 1.4, (AL.z1 + AL.z2) / 2, .5, .12, AL.z2 - AL.z1 + 1.4, C.tile);
@@ -41,7 +44,8 @@ if (AL) {
   W.sign(SG, '살로몬 트레일런 서울', -63.95, 2.4, AL.z1 - .6, 'E', { w: 2.0, h: .34, bg: 0x2f5d50, fg: 0xfff3d6 });
 }
 /* 살로몬 트레일런 서울: 골목 남쪽 건물, 북쪽(골목)으로 난 유리 가게 앞. 로고 없이 글자 간판만 */
-{ const x1 = -80, x2 = -70.6, z1 = -124.2, z2 = -117.4, cx = (x1 + x2) / 2, cz = (z1 + z2) / 2, w = x2 - x1, d = z2 - z1, fz = z1 - .03, dx = IS.street.x, WOOD = 0x9c7a55;
+W.setOff(SS.dx, SS.dz);
+{ const x1 = -80, x2 = -70.6, z1 = -124.2, z2 = -117.4, cx = (x1 + x2) / 2, cz = (z1 + z2) / 2, w = x2 - x1, d = z2 - z1, fz = z1 - .03, dx = IS.street.x - SS.dx, WOOD = 0x9c7a55;
   box(cx, 0, cz, w, 3.4, d, 0xdedbd3); box(cx, 3.4, cz, w, 2.4, d, 0xc9c6bd); box(cx, 5.8, cz, w + .2, .22, d + .2, 0x5a5f66);
   [[x1 + .5, dx - .7], [dx + .7, x2 - .5]].forEach(a => { const c = (a[0] + a[1]) / 2, l = a[1] - a[0]; box(c, .35, fz - .02, l, 2.4, .06, C.glass); box(c, .3, fz - .05, l, .08, .1, 0x3a3f47); box(c, 2.75, fz - .05, l, .1, .1, 0x3a3f47);
     for (let u = .4; u < l - .2; u += .5) box(a[0] + u, .5, fz + .15, .4, 1.9, .03, (u * 10 | 0) % 2 ? 0xb8916a : 0xae8860);   // 유리 너머 나무 벽
@@ -54,6 +58,7 @@ if (AL) {
   box(x2 - .7, 3.55, fz - .3, .05, .05, .6, 0x3a3f47);
   ['E', 'W'].forEach((f, i) => W.sign(SG, '살로몬 트레일런', x2 - .7 + (i ? -.03 : .03), 3.25, fz - .62, f, { w: 1.5, h: .38, bg: 0x2b2f36, fg: 0xf3efe6, border: true }));
 }
+W.setOff(0, 0);
 { const m = W.flushZone(Z); if (m) OUT.add(m); }
 
 /* ================= 카멜커피 서촌점: 음료 체험 ================= */
