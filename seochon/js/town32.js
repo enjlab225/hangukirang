@@ -40,9 +40,9 @@ if (CC) {
 }
 /* 재동 백송(헌법재판소 안 뒤편): 담 너머 흰 줄기 소나무. 숫자는 예전 좁은 판 기준 → 실제 동서 거리로(east-real.js) */
 const PMe = HG.plazaMap, EX = (x, z) => PMe && PMe.eaX ? PMe.eaX(x, z) : x, ea = on => { if (PMe && PMe.inEA) PMe.eaOn = on; };
-const BS = { x: CC ? CC.x + .2 : EX(93.0, -83.4), z: -83.4 }, bx0 = BS.x - 93.0;   // 헌법재판소 안 뒤편: 건물 자리를 따라간다
+const BS = { x: CC ? CC.x + .2 : EX(93.0, -83.4), z: CC && CC.z === -45 ? -65 : -83.4 }, bx0 = BS.x - 93.0;   // 12-10 OSM 대조: 백송 z≈-66   // 헌법재판소 안 뒤편: 건물 자리를 따라간다
 box(90.62 + bx0, 0, BS.z, .34, 1.7, 10.4, 0xbdb6a8); box(90.62 + bx0, 1.7, BS.z, .5, .14, 10.6, 0x9a9488);
-box(92.8 + bx0, 0, -88.75, 4.8, 1.7, .3, 0xbdb6a8);
+box(92.8 + bx0, 0, BS.z - 5.35, 4.8, 1.7, .3, 0xbdb6a8);
 const BARK = 0xe9e5da;
 W.cyl(Z, BS.x, 0, BS.z, .34, 2.0, BARK, 8);
 [[-.42, -.2, .2], [.36, .28, .22], [.05, .45, .18]].forEach(a => { W.cyl(Z, BS.x + a[0], 1.8, BS.z + a[1], a[2], 2.8, BARK, 7); });

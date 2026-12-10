@@ -65,7 +65,9 @@ if (J && ujg) {
 { const sh = d.signposts.find(s => s.id === 'songhyeon'); if (sh && gmg) sh.x = r3(gmg.x1 - .5); }
 /* 안국역: 출구는 사거리 동쪽 율곡로 양옆(1번 공예박물관 앞, 6번 조계사 쪽), 2번은 북촌로 서쪽. 역 이름은 그 사이 */
 /* 윤보선길 양옆 실제 장소는 길에 붙여 둔다(늘린 만큼 떨어지지 않게): 동쪽 헌법재판소 뒤편 · 윤보선가, 서쪽 덕성여고 */
-if (ybs && R.links) R.links.sites.forEach(s => { if (s.id === 'ccourt' || s.id === 'yunbo') s.x = r3(ybs.x2 + s.d / 2 + .2); else if (s.id === 'deoksung') s.x = r3(ybs.x1 - s.d / 2 - .2); });
+/* 남북 자리도 OSM 대조(12-10): 덕성여고 z≈-52(남쪽 한옥을 비켜 -56), 윤보선가 z≈-77(게임 -79), 헌법재판소는 북촌로 쪽 z≈-49라 뒤편을 -45에 */
+const SZ = { deoksung: -56, yunbo: -79, ccourt: -45 };
+if (ybs && R.links) R.links.sites.forEach(s => { if (s.id === 'ccourt' || s.id === 'yunbo') s.x = r3(ybs.x2 + s.d / 2 + .2); else if (s.id === 'deoksung') s.x = r3(ybs.x1 - s.d / 2 - .2); if (SZ[s.id] !== undefined) s.z = SZ[s.id]; });
 { const an = d.places.find(p => p.id === 'anguk'); if (an && an.at) { an.at.x = 122; an.at.z = 4.5; } }
 { const cr = d.places.find(p => p.id === 'craft'); if (cr && cr.at && gmg) { cr.at.x = r3(gmg.x2 - .4); } }
 { const bk = d.places.find(p => p.id === 'bukchon'); if (bk && bk.at && gmg) { bk.at.x = r3((gmg.x1 + gmg.x2) / 2); } }
