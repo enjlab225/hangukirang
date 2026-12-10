@@ -70,7 +70,10 @@ const OFF = { x: 0, z: 0 };
 const culled = (x, z) => !OFF.x && !OFF.z && HG.cullOld && HG.cullOld(x, z);
 /* 덕수궁 동서로 줄이기(plaza-real.js DSW): town29가 숫자로 그리는 동안(PM.dsOn)만, 궁 · 돌담길 범위의 x를 옮긴다 */
 const dsOn = (x, qz) => { const PM = HG.plazaMap; return !!(PM && PM.lit && PM.dsOn && PM.inDS(x, qz)); };
-const dsX = (x, qz) => dsOn(x, qz) ? HG.plazaMap.dsx(x) : x;
+/* 안국 · 북촌 실제 동서 거리(east-real.js): town21 · 27 · 32가 숫자로 그리는 동안(PM.eaOn)만 삼청로 동쪽 x를 옮긴다 */
+const eaOn = (x, qz) => { const PM = HG.plazaMap; return !!(PM && PM.eaOn && (PM.eaAnc != null || PM.inEA(x, qz))); };
+const eaShift = x => { const PM = HG.plazaMap; return PM.eaAnc != null ? x + PM.eaAnc : PM.eaF(x); };   // 나무 · 건물 한 채는 기준점 하나로 통째로
+const dsX = (x, qz) => dsOn(x, qz) ? HG.plazaMap.dsx(x) : eaOn(x, qz) ? eaShift(x) : x;
 /* 바닥의 부드러운 그림자(가구·좌판·사람 밑). 한 번에 그리는 묶음으로 만든다 */
 const SH = []; const shade = (x, z, w, d, y) => { if (culled(x, z)) return; const PM = HG.plazaMap; let qz = z + OFF.z; if (PM && PM.lit) qz = PM.anchor != null ? qz + PM.anchor : PM.inX(x + OFF.x) ? PM.mapZE(qz) : qz; SH.push([dsX(x + OFF.x, qz), y || .02, qz, w, d]); };   // 덩어리째 옮겨 짓는 구역(통인시장)에서 쓰는 밀어내기 값
 function put(zn, g, col, x, y, z, sx, sy, sz, ry, rx, rz) {
@@ -86,6 +89,8 @@ function put(zn, g, col, x, y, z, sx, sy, sz, ry, rx, rz) {
   let qx = x + OFF.x;
   if (dsOn(qx, qz)) { const a = Math.abs(Math.sin(ry || 0)), ex = a < .02 ? qsx : a > .998 ? qsz : 0;
     if (ex <= 85) { qx = HG.plazaMap.dsx(qx); if (Math.abs(qsx - qsz) > 1e-6) { if (a < .02) qsx *= HG.plazaMap.DSW.s; else if (a > .998) qsz *= HG.plazaMap.DSW.s; } } }
+  else if (eaOn(qx, qz)) { const a = Math.abs(Math.sin(ry || 0)), ex = a < .02 ? qsx : a > .998 ? qsz : 0, F = HG.plazaMap.eaF;
+    if (sy <= .35 && ex > 6 && HG.plazaMap.eaAnc == null) { const x0 = F(qx - ex / 2), x1 = F(qx + ex / 2); qx = (x0 + x1) / 2; if (a < .02) qsx = x1 - x0; else qsz = x1 - x0; } else qx = eaShift(qx); }
   _m.compose(_p.set(qx, y, qz), _q, _s.set(qsx, sy, qsz));
   if (col === WIN_SMALL && DETAIL.on && !indoorZone(zn)) {   /* 실측 지도 가게·빌라의 작은 창: 칸마다 밤 불빛 여부를 정하고 십자 창살을 붙인다 */
     WFLAG.v = hash01(x * 1.7 + y * 3.1, z * 1.3 - y) > .42 ? 2 : 1; Zb(zn).add(g, _m, recolor(zn, col)); WFLAG.v = 0;
@@ -138,7 +143,7 @@ function prop(zn, name, roles, x, y, z, sx, sy, sz, ry, only) {
 const hash01 = (x, z) => { const r = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return r - Math.floor(r); };
 /* 가로등(KayKit streetlight): 팔이 (ax, az) 쪽을 향한다. 밤 불빛은 등갓 밑에 둔다 */
 const LAMP = { h: 3.9, arm: .2 };
-function streetLamp(zn, x, z, ...r) { const PM = HG.plazaMap, own = PM && PM.lit && PM.anchor == null && PM.inX(x + OFF.x); if (own) PM.at(z + OFF.z); try { return streetLamp_0(zn, x, z, ...r); } finally { if (own) PM.at(null); } }
+function streetLamp(zn, x, z, ...r) { const PM = HG.plazaMap, own = PM && PM.lit && PM.anchor == null && PM.inX(x + OFF.x), ea = PM && PM.eaOn && PM.eaAnc == null && PM.inEA(x + OFF.x, z + OFF.z); if (own) PM.at(z + OFF.z); if (ea) PM.eaAnc = PM.eaF(x + OFF.x) - x - OFF.x; try { return streetLamp_0(zn, x, z, ...r); } finally { if (own) PM.at(null); if (ea) PM.eaAnc = null; } }
 function streetLamp_0(zn, x, z, ax, az, h, glowR) {
   h = h || LAMP.h; const k = h / .96, ry = Math.atan2(az, -ax);   // 모형의 팔은 -x 쪽
   if (!prop(zn, 'lamp', { S: 0x4a4f57 }, x, 0, z, k, k, k, ry, 'S')) { cyl(zn, x, 0, z, .05, h - .3, 0x4a4f57, 8); ball('glow', x, h - .2, z, .17, .17, .17, 0xfff0c4); return; }
@@ -299,7 +304,7 @@ function sign(scene, text, x, y, z, face, o) {
 }
 
 /* ---------- 반복 소품 ---------- */
-function tree(zn, x, z, ...r) { const PM = HG.plazaMap, own = PM && PM.lit && PM.anchor == null && PM.inX(x + OFF.x); if (own) PM.at(z + OFF.z); try { return tree_0(zn, x, z, ...r); } finally { if (own) PM.at(null); } }
+function tree(zn, x, z, ...r) { const PM = HG.plazaMap, own = PM && PM.lit && PM.anchor == null && PM.inX(x + OFF.x), ea = PM && PM.eaOn && PM.eaAnc == null && PM.inEA(x + OFF.x, z + OFF.z); if (own) PM.at(z + OFF.z); if (ea) PM.eaAnc = PM.eaF(x + OFF.x) - x - OFF.x; try { return tree_0(zn, x, z, ...r); } finally { if (own) PM.at(null); if (ea) PM.eaAnc = null; } }
 function tree_0(zn, x, z, s) {
   s = s || 1; cyl(zn, x, 0, z, .16 * s, 2.3 * s, C.trunk, 8); if (!indoorZone(zn)) shade(x + .25 * s, z + .2 * s, 3.2 * s, 3.2 * s);   // 잎 그늘(가짜 원형 그림자)
   /* 잎 덩어리 셋: 아래 큰 덩어리는 짙게, 위·옆 작은 덩어리는 해 쪽이 밝게. 자리마다 조금씩 돌려서 나무가 똑같이 찍혀 보이지 않게 */
@@ -376,7 +381,7 @@ function pine(zn, x, z, s) {
 }
 /* 화분(KayKit bush, CC0): 높이 h */
 function potProp(zn, x, z, h, ry) { const k = (h || 1.35) / .38; return prop(zn, 'pot', { P: 0x9c6b4a, L: C.leafD }, x, 0, z, k, k, k, ry === undefined ? hash01(x, z) * 6.28 : ry); }
-function bldg(zn, x, z, ...r) { const PM = HG.plazaMap, own = PM && PM.lit && PM.anchor == null && PM.inX(x + OFF.x); if (own) PM.at(z + OFF.z); try { return bldg_0(zn, x, z, ...r); } finally { if (own) PM.at(null); } }
+function bldg(zn, x, z, ...r) { const PM = HG.plazaMap, own = PM && PM.lit && PM.anchor == null && PM.inX(x + OFF.x), ea = PM && PM.eaOn && PM.eaAnc == null && PM.inEA(x + OFF.x, z + OFF.z); if (own) PM.at(z + OFF.z); if (ea) PM.eaAnc = PM.eaF(x + OFF.x) - x - OFF.x; try { return bldg_0(zn, x, z, ...r); } finally { if (own) PM.at(null); if (ea) PM.eaAnc = null; } }
 function bldg_0(zn, x, z, w, d, h, col) {
   box(zn, x, 0, z, w, h, d, col);
   const win = DETAIL.on ? WINC : C.glassD;
@@ -533,7 +538,7 @@ function build(scene) {
   box('gate', 26.3, -.2, -3.9, 35.4, .26, 5.2, C.grass);
   box('st1', -24.6, -.2, 10.6, 30.8, .24, 4.6, 0xbfb8a8);
   /* 사직로·율곡로 차도(가운데)와 보도(양옆). 광장 북쪽 끝 ↔ 월대, 경복궁역 앞은 횡단보도로 건넌다 */
-  roadBand('st1', -30.6, 3.5, 79.2, 4.4, 'x'); roadBand('east', 54.8, 3.5, 91.6, 4.4, 'x');
+  roadBand('st1', -30.6, 3.5, 79.2, 4.4, 'x'); roadBand('east', 79.5, 3.5, 141, 4.4, 'x');
   zebra('st1', 0, 3.5, 4.4, 4.6, 'x'); zebra('st2', -56.5, 3.5, 4.0, 4.6, 'x');
   for (let x = -38; x <= -14; x += 6) pine('st1', x, -3.9);
   for (let x = 15; x <= 40; x += 6) pine('gate', x, -3.9);
@@ -608,8 +613,8 @@ function build(scene) {
   /* ===== 강아지런 길: 율곡로와 경복궁 동쪽(삼청로·삼청동·북촌·인사동 쪽). 한옥 지붕은 낮게 ===== */
   const E = 'east', hanokB = (x, z, w, d) => { box(E, x, 0, z, w, 2.0, d, C.plaster); ridge(E, x, 2.0, z, w + .8, .9, d + .8, .8, C.tile); };
   D.walk.filter(r => r.id === 'yul' || /^d[A-Z]{2}$/.test(r.id)).forEach(r => box(E, (r.x1 + r.x2) / 2, -.2, (r.z1 + r.z2) / 2, r.x2 - r.x1 + .4, r.id === 'yul' ? .2 : .205, r.z2 - r.z1 + .4, r.id === 'yul' ? 0xc9c4b8 : 0xd3ccbc));
-  box(E, 82, -.25, -12, 66, .2, 74, 0xbfb8a8);
-  for (let x = 14; x <= 98; x += 6) box(E, x, 0, 3.5, 2.2, .012, .12, C.cap);
+  box(E, 104.5, -.25, -12, 111, .2, 74, 0xbfb8a8);   // 12-10 안국 · 북촌 실제 거리(east-real.js)로 동쪽 160까지
+  for (let x = 14; x <= 148; x += 6) box(E, x, 0, 3.5, 2.2, .012, .12, C.cap);
   box(E, 49.3, 0, -20, .8, 2.9, 27, C.wall); box(E, 49.3, 2.9, -20, 1.3, .3, 27.2, C.tile);
   box(E, 48.6, 0, -6.4, 2.6, 3.2, 2.6, C.wall); hip(E, 48.6, 3.2, -6.4, 4.2, 1.2, 4.2, .5, C.tile);
   const EA = RM && D.realMap.east;   /* 실측 지도: 안국동사거리 둘레를 실제 배치로(열린송현녹지광장 자리는 비우고 건물은 길 바깥으로) */

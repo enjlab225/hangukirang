@@ -40,23 +40,27 @@ W.sign(G.outG, '← 자하문로5길 · 토속촌 삼계탕', -72.6, 3.2, -12.46
 /* ---------- 율곡로 동쪽(실제 지도 대조, data.js realMap.east) ----------
    안국동사거리에서 북쪽 감고당길(왼편 열린송현녹지광장)과 남쪽 우정국로(조계사 일주문)만 걷는다.
    범위 밖 길(삼청로·북촌로·율곡로 동쪽)은 입구를 화분으로 막고 표지로 알린다: 보이지 않는 벽이 생기지 않게 */
-const EA = R.east, X0 = EA.cross, PK = EA.park, MU = EA.museum;
+const EA = R.east, X0 = EA.cross, PK = EA.park, MU = EA.museum, PMe = HG.plazaMap, ea = on => { if (PMe && PMe.inEA) PMe.eaOn = on; };   // ea(true) 동안 숫자로 적은 자리는 실제 동서 거리로(east-real.js)
+const gmg = D.walk.find(r => r.id === 'gmg'), ujg = D.walk.find(r => r.id === 'ujg');
 const GREY = 0x4a4f57, ALLEY = 0xd3ccbc, INK = 0x2f4b6e, HANJI = 0xfff3d6;
 const planter = (x, z) => { if (W.potProp && W.potProp(Z, x, z, 1.4)) return; W.cyl(Z, x, 0, z, .42, .55, 0x9c6b4a, 10, 1.15); W.ball(Z, x, .95, z, .55, .5, .55, C.leafD); };   // CC0 화분 모형(KayKit), 없으면 예전 모양
 const post = (x, z, h) => { W.cyl(Z, x, 0, z, .05, h, GREY, 8); };
 /* 바닥: 율곡로 남쪽 보도, 우정국로(차도 가운데 줄), 감고당길(공원 북쪽 끝 너머까지 조금 더 보이게) */
-W.box(Z, 80, -.2, 20, 40, .2, 24, 0xc9c4b8);
-W.roadBand(Z, X0, 19.5, 3.0, 24, 'z');
+ea(true); W.box(Z, 80, -.2, 20, 40, .2, 24, 0xc9c4b8); ea(false);
+W.box(Z, (ujg.x1 + ujg.x2) / 2, -.2, (8 + ujg.z2 + 1) / 2, ujg.x2 - ujg.x1 + 4, .2, ujg.z2 + 1 - 8, 0xc9c4b8);   // 우정국로 양쪽 보도(조계사 앞을 지나 남쪽으로)
+W.roadBand(Z, (ujg.x1 + ujg.x2) / 2, (ujg.z1 + ujg.z2) / 2 + 4, 3.0, ujg.z2 - ujg.z1, 'z');
 W.box(Z, X0 + .1, -.2, -13.3, 4.2, .205, 25, ALLEY);
 W.zebra(Z, X0, 3.5, 4.0, 4.6, 'x');                                   // 안국동사거리: 율곡로를 남북으로 건너는 횡단보도
-W.box(Z, 103, -.25, -12, 16, .2, 26, 0xbfb8a8);
+ea(true); W.box(Z, 103, -.25, -12, 16, .2, 26, 0xbfb8a8); ea(false);
 /* 열린송현녹지광장: 넓은 잔디와 가장자리 나무. 걷는 길은 공원 옆 보도(율곡로 북쪽 보도, 감고당길)라서 가장자리에 낮은 산울타리를 둔다 */
 W.box(Z, (PK.x1 + PK.x2) / 2, -.2, (PK.z1 + PK.z2) / 2, PK.x2 - PK.x1, .26, PK.z2 - PK.z1, C.grass);
 W.box(Z, (PK.x1 + PK.x2) / 2, 0, PK.z2 - .22, PK.x2 - PK.x1, .45, .36, C.leafD);
 W.box(Z, PK.x2 - .22, 0, (PK.z1 + PK.z2) / 2, .36, .45, PK.z2 - PK.z1, C.leafD);
+ea(true);
 [[57.4, -14.6, 1], [60.8, -15.4, .9], [64.6, -14.8, 1.05], [68.4, -15.2, .9], [56.6, -10.2, .95], [56.9, -5.2, .85], [70.6, -14.2, .8]].forEach(a => W.tree(Z, a[0], a[1], a[2]));
 post(71.6, -2.1, 1.5); post(73.4 - 1.2, -6.2, 1.5);
 W.sign(G.outG, '열린송현녹지광장', 68.6, 1.28, -1.3, 'S', { w: 2.6, h: .44, bg: 0x2f5d50, fg: HANJI, border: true });
+ea(false);
 W.sign(G.outG, '열린송현녹지광장', PK.x2 + .02, 1.28, -6.2, 'E', { w: 2.6, h: .44, bg: 0x2f5d50, fg: HANJI, border: true });
 /* 서울공예박물관(감고당길 동쪽) */
 W.bldg(Z, (MU.x1 + MU.x2) / 2, (MU.z1 + MU.z2) / 2, MU.x2 - MU.x1, MU.z2 - MU.z1, 6.5, 0xd9d3c8);
@@ -87,7 +91,6 @@ post(EA.yulEnd + .55, 8.6, 2.3);
 W.sign(G.outG, '율곡로 동쪽 · 이번 미리보기 범위 밖', EA.yulEnd + .51, 2.1, 8.6, 'W', { w: 3.0, h: .34, bg: 0xf4ecd8, fg: 0x3b2a20 });
 W.sign(G.outG, '← 안국동사거리 · 광화문', EA.yulEnd + .51, 1.72, 8.6, 'W', { w: 3.0, h: .34, bg: INK, fg: HANJI });
 /* 두 길의 끝: 화분 한 줄과 '여기까지' 표지(도착한 사람이 읽는 쪽). 돌아가는 길은 이정표를 누르거나 온 길로 */
-const gmg = D.walk.find(r => r.id === 'gmg'), ujg = D.walk.find(r => r.id === 'ujg');
 if (!R.links) {   // 길 잇기 판(town27.js)에서는 감고당길이 정독도서관 앞까지 이어진다
 for (let x = gmg.x1 + .45; x <= gmg.x2 - .3; x += 1.0) planter(x, gmg.z1 - .5);
 post(X0 - 1.2, gmg.z1 - .5, 2.3);
