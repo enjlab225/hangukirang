@@ -93,7 +93,7 @@ const place = id => d.places.find(p => p.id === id);
 R.shops.forEach(s => { const p = place(s.id); if (p) p.at = front(s); });
 if (!place('adidas')) d.places.push({ id: 'adidas', name: '아디다스 퍼포먼스 서촌', keys: ['아디다스', 'adidas', '러닝', '운동화', '자하문로10길'],
   desc: '자하문로10길 7. 아디다스 러닝 매장(장기 팝업, 2026-02 문 엶). 게임에서는 겉모습과 간판만 있어요 · 제휴 아님', at: front(R.shops.find(s => s.id === 'adidas')) });
-{ const g = place('gallery'); if (g) { const s = R.shops.find(s => s.id === 'gallery'); g.at = front(s); g.desc = '자하문로4길 21. 경복궁역 3번 출구에서 자하문로를 따라 북쪽으로 가다 오른쪽 골목. 게임에서는 겉모습과 간판만 있어요'; } }
+{ const g = place('gallery'); if (g) { const s = R.shops.find(s => s.id === 'gallery'); g.at = front(s); g.desc = '자하문로4길 21. 경복궁역 3번 출구에서 자하문로를 따라 북쪽으로 가다 오른쪽 골목. 문으로 들어가면 게임 속 전시실을 둘러볼 수 있어요(실제 전시와 달라요)'; } }
 
 /* 실제 장소(town27.js links.sites): 이름으로 OSM 위치를 찾아 정면을 길 쪽으로 */
 const SITE = { boan: { x: -65.1, z: -79.9 }, sarang: { x: -77.5, z: -170.6 }, leesang: '이상의집', hong: '채부동 홍종문 가옥', parkns: '종로구립 박노수미술관', sangchon: { x: -136.7, z: -152.2 } };
