@@ -422,7 +422,7 @@ function build(scene) {
   const LK = RM && D.realMap.links;            // 막혀 있던 길 끝을 잇는 판(town27.js가 새 길을 짓는다)
   const out = { arches: [] };
   /* 바탕 땅 */
-  box('base', -60, -.6, 0, 560, .57, 460, C.base);
+  { const co = HG.cullOld; HG.cullOld = null; box('base', -60, -.6, 30, 560, .57, 580, C.base); HG.cullOld = co; }   // 바탕 땅은 실측 서촌 가리기(cullOld)에 걸리지 않게(가운데가 옛 구역이라 통째로 빠져 밤에 길 밖이 하늘색으로 비었다). 광장 실측으로 남쪽(덕수궁)까지 넓힘
 
   /* 먼 산: 북악산(북쪽), 인왕산(서쪽) */
   const FZ = LK ? -150 : 0;   // 새 길(청와대로)이 산자락에 묻히지 않게 북쪽으로 민다

@@ -329,7 +329,7 @@ G.addThing({ id: 'kiosk', label: '안내소', aria: '경복궁역 안내소에�
 G.addThing({ id: 'haechi', label: '해치 길잡이', aria: '해치 길잡이에게 지도와 오늘의 관람 안내 묻기', x: K.x + .15, z: K.z + 1.2, ringY: .03, ringR: .45, hitY: .6, hit: [.8, 1.2, .8], labelY: 1.3, ax: K.x + 1.15, az: K.z + 1.5, ah: -Math.PI / 2, enabled: () => true, act: () => { G.say(() => _v.set(K.x + .2, 1.25, K.z + 1.2), '어디로 갈까요?', 1800); openGuide(); } });
 
 /* ================= 밤·트리 상태(4, 5에서 채운다) ================= */
-let nightPreview = null, nightOn = false;
+let nightPreview = /[?&]night=1/.test(location.search) ? true : false, nightOn = false;   // 12-10 대표 요청: 잠시 낮으로 고정(밤은 ?night=1 이나 '밤 풍경 미리 보기'로). 시간대로 되돌릴 땐 null
 let walkMode = null;   // 경복궁 안에서 고른 관람(낮 관람 / 야간 산책). 궁 안에 있는 동안에는 이것이 먼저다
 api.setWalkMode = v => { walkMode = v; applyNight(true); }; api.walkMode = () => walkMode;
 const isNight = () => walkMode ? walkMode === 'night' : nightPreview !== null ? nightPreview : (() => { const h = kstNow().getUTCHours(); return h >= D.night.from || h < D.night.to; })();
