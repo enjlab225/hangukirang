@@ -19,8 +19,9 @@ for (const id in G.IN) { const s = G.IN[id].street; if (!s || G.IN[id].closed) c
 }
 hooks.update.push(() => { const on = X.isNight() && !G.indoor(); if (glowG.visible !== on) glowG.visible = on; });
 
-/* ================= 따릉따릉(광장 풍경) =================
-   초록 자전거를 탄 사람들이 광장 가장자리를 서로 다른 간격으로 지나간다. 한 명은 가끔 거치대 앞에서 내려 자전거를 세우고 걸어간다.
+/* ================= 따릉따릉(거리 풍경) =================
+   초록 자전거를 탄 사람들이 큰 대로변(세종대로 서쪽 보도, 사직로~율곡로 남쪽 가장자리)을 한 번씩 달려 지나가고 사라졌다가 잠시 뒤 다시 온다.
+   한 명은 광장 서쪽 가장자리를 따라 내려와 거치대에 자전거를 세우고 걸어간다(2026-12-10 대표: 혼자 계속 빙빙 돌지 않게).
    길을 막지 않는다: 부딪힘이 없고, 걷는 길·길찾기에 아무 영향을 주지 않는다 */
 const BK = D.bikes, bikeG = new THREE.Group(); G.outG.add(bikeG);
 const GREEN = 0x3fae5a, BASKET = GREEN, HANJI9 = 0xf8f2e7, INK9 = 0x353a38;   // 대표가 정한 색: 실제 따릉이처럼 초록 차체·초록 바구니·초록 덮개. 로고와 글자는 자전거에 넣지 않는다(PR 11의 먹빛·호박색에서 되돌림)
@@ -49,26 +50,36 @@ function bike(parent) {
   W.sign(bikeG, '자전거 대여소', x + 1.5, 1.72, z + .03, 'S', { w: 1.3, h: .36, bg: HANJI9, fg: INK9, border: true }); W.sign(bikeG, BK.name + ' 거치대', x - .2, .98, z + .28, 'S', { w: 1.5, h: .24, bg: HANJI9, fg: INK9 });
   [-1, -.33].forEach(k => { const b = bike(bikeG); b.position.set(x + k + .16, 0, z); });   // 세워 둔 자전거 두 대
 })();
+/* 지나가는 길(실제 축척 좌표, plaza-real.js 뒤). 걷는 사람(streetfolk.js) 줄과 겹치지 않는 가운데쯤 선 */
+const RIDE_WAYS = {
+  sjd: [[-9.0, 150], [-9.0, 289]],                                   // 세종대로 서쪽 보도, 남쪽으로
+  sajik: [[-56, 6.2], [98, 6.2]],                                    // 사직로 → 율곡로, 광화문 앞을 동쪽으로
+  park: [[-8.55, 8.5], [-8.55, BK.rack.z - 3]]                       // 광장 서쪽 가장자리를 내려와 거치대 앞
+};
+const riderG = new THREE.Group(); G.outG.add(riderG);
 const riders = BK.riders.map((c, i) => {
-  const root = new THREE.Group(); bikeG.add(root); const b = bike(root);
+  const root = new THREE.Group(); riderG.add(root); const b = bike(root); root.visible = false;
   const A = W.buildAvatar({ top: c.top, pants: c.pants, shoe: 0x2a2320, hair: c.hair, lite: true, bun: !!c.bun }); root.add(A.root);
-  return { c, root, b, A, x: c.route[0][0], z: c.route[0][1], h: 0, i: 1, wait: c.delay, st: 'ride', t: 0, phase: 0, time: i * 3, lap: 0, speed: 0, sit: 1, reachL: .5, reachR: .5 };
+  const way = RIDE_WAYS[c.way] || RIDE_WAYS.sjd;
+  return { c, way, root, b, A, x: way[0][0], z: way[0][1], h: 0, i: 1, wait: c.delay, st: 'off', t: 0, phase: 0, time: i * 3, speed: 0, sit: 1, reachL: .5, reachR: .5 };
 });
+function startRider(r) { const w = r.way; r.x = w[0][0]; r.z = w[0][1]; r.i = 1; r.h = Math.atan2(w[1][0] - w[0][0], w[1][1] - w[0][1]); r.st = 'ride'; r.sit = 1; r.wx = 0; r.A.root.position.set(0, 0, 0); r.A.root.rotation.y = 0; }
 hooks.update.push(dt => {
-  const on = !G.indoor() && P.z > -8 && P.x > -30; bikeG.visible = on; if (!on) return;
+  const out = !G.indoor(); bikeG.visible = out && P.z > -8 && P.x > -30; riderG.visible = out; if (!out) return;
   riders.forEach(r => {
     r.time += dt; const c = r.c;
-    if (r.wait > 0) { r.wait -= dt; r.root.visible = r.st !== 'ride' || r.wait <= 0 || r.lap > 0; }
-    else if (r.st === 'ride') {
-      const t = c.route[r.i], dx = t[0] - r.x, dz = t[1] - r.z, d = Math.hypot(dx, dz);
-      if (d < .2) { r.i = (r.i + 1) % c.route.length; if (r.i === 1) { r.lap++; r.wait = 2 + (r.lap * 3 + r.c.delay) % 7; }   // 한 바퀴마다 다른 간격
-        if (c.park && r.i === 2 && r.lap % 2 === 1) { r.st = 'park'; r.t = 0; } }
-      else { const hh = Math.atan2(dx, dz); r.h += clamp(G.angDiff(hh, r.h), -dt * 3.2, dt * 3.2); const s = Math.min(d, c.speed * dt); r.x += Math.sin(r.h) * s; r.z += Math.cos(r.h) * s; if (Math.abs(G.angDiff(hh, r.h)) > 1.2) { r.x += dx / d * s * .5; r.z += dz / d * s * .5; } r.phase += dt * 7; }
-    } else if (r.st === 'park') {   // 거치대 앞에서 내려 자전거를 세우고 걸어간다
+    if (r.st === 'off') { r.wait -= dt; if (r.wait <= 0) startRider(r); else { r.root.visible = false; return; } }
+    if (r.st === 'ride') {
+      const t = r.way[r.i], dx = t[0] - r.x, dz = t[1] - r.z, d = Math.hypot(dx, dz);
+      if (d < .2) { r.i++; if (r.i >= r.way.length) { if (c.park) { r.st = 'park'; r.t = 0; } else { r.st = 'off'; r.wait = c.gap; } } }   // 끝까지 가면 사라졌다가 gap초 뒤 처음부터
+      else { const hh = Math.atan2(dx, dz); r.h += clamp(G.angDiff(hh, r.h), -dt * 3.2, dt * 3.2); const s = Math.min(d, c.speed * dt); r.x += dx / d * s; r.z += dz / d * s; r.phase += dt * 7; }
+    } else if (r.st === 'park') {   // 거치대 앞에서 내려 자전거를 세우고 걸어간다. 다 걸어가면 사라진다
       r.t += dt; if (r.t < 1.2) { r.sit = 1 - r.t / 1.2; r.A.root.position.set(-.5 * (r.t / 1.2), 0, 0); }
-      else if (r.t < 9) { r.sit = 0; r.speed = 1.3; r.phase += dt * 5; r.A.root.position.x = -.5; r.A.root.position.z -= dt * 1.3 * .0; r.wx = (r.wx || 0) + dt * 1.3; r.A.root.position.set(-.5 - Math.min(r.wx, .8), 0, -.16 - Math.max(0, r.wx - .8)); r.A.root.rotation.y = Math.PI; }
-      else { r.st = 'ride'; r.sit = 1; r.speed = 0; r.wx = 0; r.A.root.position.set(0, 0, 0); r.A.root.rotation.y = 0; r.wait = 3; }
+      else if (r.t < 9) { r.sit = 0; r.speed = 1.3; r.phase += dt * 5; r.wx = (r.wx || 0) + dt * 1.3; r.A.root.position.set(-.5 - Math.min(r.wx, .8), 0, -.16 - Math.max(0, r.wx - .8)); r.A.root.rotation.y = Math.PI; }
+      else { r.st = 'off'; r.speed = 0; r.wait = c.gap; r.root.visible = false; return; }
     }
+    if (r.st === 'off') { r.root.visible = false; return; }
+    r.root.visible = (r.x - P.x) ** 2 + (r.z - P.z) ** 2 < 3600;   // 가까이(60m) 있을 때만 그린다
     r.root.position.set(r.x, 0, r.z); r.root.rotation.y = r.h; r.reachL = r.reachR = 0; r.rideLift = r.bike = r.sit; r.crank = r.phase; spinBike(r.b, r.phase); W.poseAvatar(r.A, r);   // 손은 손잡이, 발은 페달
   });
 });

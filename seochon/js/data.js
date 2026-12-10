@@ -373,10 +373,12 @@ HG.data = {
   bikeTravel: { price: 20, sec: 20, speed: 7, dests: ['plaza', 'palace', 'station', 'food', 'market', 'daeo', 'valley', 'anguk', 'bukchon'] },
   bikes: { name: '따릉이', rack: { x: -8.0, z: 47.4 },
     rental: { price: 10, laps: 2, speed: 3.4, home: { x: -7.6, z: 48.8 }, loop: [ { x: -6.2, z: 48.8 }, { x: -6.2, z: 46.2 }, { x: -7.2, z: 44.4 }, { x: -7.2, z: 13.8 }, { x: -3.6, z: 13.8 }, { x: -3.6, z: 48.8 }, { x: -6.2, z: 48.8 } ] },
+    /* 지나가는 따릉이(2026-12-10 대표: 광장에서 혼자 빙빙 돌지 말고, 사람 없는 큰 대로변을 한두 명씩 달려 지나가게).
+       way: town9.js RIDE_WAYS(실제 축척 좌표) — 한쪽 끝에서 다른 쪽 끝까지 한 번 달리고 사라졌다가 gap초 뒤 다시 출발. park: 끝에서 거치대에 세우고 걸어간다 */
     riders: [
-    { top: 0xe58a2a, pants: 0x3a3f47, hair: 0x2a2320, speed: 3.4, delay: 0,  route: [[-8.55, 50.6], [-8.55, 15], [-7.75, 15], [-7.75, 50.6]] },
-    { top: 0x6b7a8f, pants: 0x2d3340, hair: 0x4a3a30, bun: true, speed: 2.7, delay: 7, route: [[7.6, 50.9], [-7.2, 50.9], [-7.2, 50.1], [7.6, 50.1]] },
-    { top: 0xb98a9a, pants: 0x4a4f57, hair: 0x3a2a22, speed: 3.0, delay: 15, park: true, route: [[-8.55, 20], [-8.55, 46.2], [-7.75, 46.2], [-7.75, 20]] } ] },
+    { top: 0xe58a2a, pants: 0x3a3f47, hair: 0x2a2320, speed: 3.6, delay: 0,  gap: 16, way: 'sjd' },
+    { top: 0x6b7a8f, pants: 0x2d3340, hair: 0x4a3a30, bun: true, speed: 3.4, delay: 9, gap: 20, way: 'sajik' },
+    { top: 0xb98a9a, pants: 0x4a4f57, hair: 0x3a2a22, speed: 3.0, delay: 22, gap: 30, park: true, way: 'park' } ] },
   /* 궁 안 발자국 길안내: 볼거리 순서. 발자국은 내 앞에서 ahead 미터까지만, step 간격으로 보인다.
      서쪽 행각은 근정전 앞까지 곧게 간 뒤(via) 서쪽으로 꺾는다: 꺾이는 발자국이 세로 화면에 보이게 */
   palaceTrail: { start: { x: 0, z: -26 }, ahead: 10.5, step: .85, stops: [
