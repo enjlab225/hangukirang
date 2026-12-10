@@ -108,6 +108,16 @@ function ring() {   // 목탁 한 번: 채가 내려와 치고, 속이 빈 나�
   ringT = .5; api.temple.rings++;
   if (G.isSnd()) { G.tone(560, .2, 'triangle', .26, 0, 430); G.tone(1120, .06, 'sine', .08); G.noise(.03, 1400, 2, .14); }
 }
+/* 다 쓰면 목탁 열 번: 탁 탁 탁 … 고른 간격으로(채도 열 번 내려온다) */
+let ringTimers = [];
+function ring10() { ringTimers.forEach(clearTimeout); ringTimers = []; for (let i = 0; i < 10; i++) ringTimers.push(setTimeout(ring, i * 420)); }
+/* 따라 쓰는 동안: 옹달샘에 물방울 떨어지듯 맑은 소리(자체 합성, 음원 파일 없음). 글자마다 한 번, 너무 잦으면 건너뛴다 */
+const DROP = [659, 740, 880, 988, 1109, 1319]; let dropAt = 0, dropI = 0;
+function drop() {
+  const now = performance.now(); if (!G.isSnd() || now - dropAt < 70) return; dropAt = now;
+  dropI = (dropI + 1 + Math.floor(Math.random() * 3)) % DROP.length; const f = DROP[dropI];
+  G.tone(f, .16, 'sine', .075, 0, f * 1.9); G.tone(f * 2, .09, 'sine', .022, .012, f * 3.2); G.noise(.09, 2600, 4, .012, .02);
+}
 hooks.sheets = hooks.sheets || {};
 hooks.sheets.pilsa = sheet => {
   const st = state(), ln = todayLine(), target = ln.line;
@@ -121,14 +131,14 @@ hooks.sheets.pilsa = sheet => {
   let composing = false;
   const show = () => {
     const r = judge(inp.value, target, composing); spans.forEach((s, i) => { s.className = r.marks[i]; });
-    if (st.done) { note.textContent = '다 썼어요. 목탁이 한 번 울렸어요. 내일은 새 문장이 놓여요.'; note.className = 'note done'; inp.readOnly = true; return r; }
+    if (st.done) { note.textContent = '다 썼어요. 목탁이 열 번 울렸어요. 내일은 새 문장이 놓여요.'; note.className = 'note done'; inp.readOnly = true; return r; }
     if (r.bad >= 0) { note.textContent = '‘' + (target[r.bad] === ' ' ? '띄어쓰기' : target[r.bad]) + '’ 자리를 다시 봐 주세요. 지우고 고쳐 쓰면 돼요.'; note.className = 'note fix'; }
     else { note.textContent = r.v.length ? target.length - r.marks.filter(m => m === 'ok').length + '자 남았어요. 서두르지 않아도 돼요.' : '시간 제한은 없어요. 쓰다 닫아도 오늘 동안 남아 있어요.'; note.className = 'note'; }
     return r;
   };
   const onInput = () => {
-    if (st.done) return; const r = show(); st.draft = inp.value.slice(0, target.length + 6);
-    if (r.done) { st.done = true; st.draft = target; inp.value = target; composing = false; inp.blur(); show(); ring(); bowT = 1.4; G.hint('오늘의 한 문장을 다 썼어요', 3600); }
+    if (st.done) return; const was = st.draft || ''; const r = show(); st.draft = inp.value.slice(0, target.length + 6); if (inp.value.length > was.length || composing) drop();
+    if (r.done) { st.done = true; st.draft = target; inp.value = target; composing = false; inp.blur(); show(); ring10(); bowT = 1.4; G.hint('오늘의 한 문장을 다 썼어요', 3600); }
     G.saveNow();
   };
   inp.addEventListener('compositionstart', () => { composing = true; });
@@ -152,7 +162,7 @@ const seated = () => P.mode === 'sit' && !!P.seat && P.seat.indoor === 'joyongsa
 G.addThing({ id: 'book', room: 'joyongsa', label: '책 · 오늘의 한 문장', aria: '경상 위의 책 펴고 오늘의 한 문장 따라 쓰기', x: ox + dk.x - .08, z: oz + dk.z, ringY: .54, ringR: .16, hitY: .6, hit: [.4, .24, .34], labelY: 1.02, local: true, enabled: seated,
   act: () => { G.hideHint(); P.headY = P.seat.x < ox ? .75 : -.75; G.openSheet('pilsa'); } });
 G.addThing({ id: 'moktak', room: 'joyongsa', label: '목탁', aria: '목탁', x: MX, z: MZ, ringY: .54, ringR: .1, hitY: .6, hit: [.2, .2, .2], labelY: .5, below: true, local: true, enabled: seated,
-  act: () => { if (state().done) { if (ringT <= 0) ring(); G.hint('목탁 한 번', 1800); } else G.hint('책을 눌러 오늘의 한 문장을 다 쓰면 목탁이 한 번 울려요', 4200); } });
+  act: () => { if (state().done) { if (ringT <= 0) ring(); G.hint('목탁 한 번', 1800); } else G.hint('책을 눌러 오늘의 한 문장을 다 쓰면 목탁이 열 번 울려요', 4200); } });
 
 let lit = null, inLit = null;
 hooks.update.push(dt => {
