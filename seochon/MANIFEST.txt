@@ -45,6 +45,6 @@ e06512c90347e8629f97691c6f6aff3ada485a5f2ae678e99ab672a1f6a60bd2 *./js/town5.js
 e0bb7f10ffe978db5dc803a7c020108a51dbebe72611ffbc3ee76aeb9adf547a *./js/town8.js
 767185cdaca56fc194d92ba7a0e125879c6650d4302729ec853772ed94cdad0f *./js/town9.js
 568baea680f63ed828976f0ffe485efc64c34a58b45572e71fa5434257aacf3f *./js/winter-music.js
-c2f652d440cdfbf2e80c9b56d7d8c3e3b0a10a5d803deef991b4a41182f58f79 *./js/world.js
+897cf689b0879a7cbe7ebda9745a9ab5c7b7a1a02cab8ee59557eb0a64518cee *./js/world.js
 7dddf7c5b8fd10ee654db8857d75d104b5557889aa5a91fc4ca545ea7c07062f *./vendor/three.LICENSE.txt
 9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2 *./vendor/three.min.js
