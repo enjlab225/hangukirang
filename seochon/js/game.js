@@ -253,9 +253,13 @@ if (document.fonts && document.fonts.load) {
 }
 
 /* ================= 아바타 ================= */
-if (!D.outfits[S.outfit] || S.outfit === 'basic' || S.outfit === 'hwangto') S.outfit = D.startOutfit;   // 옛 기본 옷(basic·황토 한복)은 고른 옷이 아니라 그때의 첫 옷이었다 → 지금 첫 옷으로
+if (!D.outfits[S.outfit] || S.outfit === 'basic' || S.outfit === 'hwangto' || (S.outfit === 'saekdong' && !(S.owned || []).includes('saekdong'))) S.outfit = D.startOutfit;   // 예전 첫 옷(황토·색동)은 고른 옷이 아니었다 → 지금 첫 옷으로. 색동은 한복집에서 산 경우만 유지   // 옛 기본 옷(basic·황토 한복)은 고른 옷이 아니라 그때의 첫 옷이었다 → 지금 첫 옷으로
 /* 갈아입는 아바타는 치마 없이 뼈대를 만들고(치마·스란단·색동은 표를 단 부품으로 숨겨 둔다) 바로 지금 옷을 입힌다 */
 const avatar = W.buildAvatar(Object.assign({}, D.outfits[D.startOutfit], { wardrobe: true, skirt: 0, hem: 0, saek: null, bun: false }))   /* 머리는 남녀 구분 없는 짧은 머리(정수리 묶음 없음) */; W.dressAvatar(avatar, D.outfits[S.outfit]);
+/* 한복집에서 고른 머리·신발·장신구(S.look). 없거나 모르는 값이면 처음 것(짧은 머리·흰 고무신·없음) */
+{ const WD = D.wardrobe, ok = (c, v) => WD[c].items.some(it => it.id === v); S.look = S.look || {}; ['hair', 'shoe', 'acc'].forEach(c => { if (!ok(c, S.look[c])) S.look[c] = WD[c].items[0].id; }); }
+const lookStyle = l => ({ hair: l.hair, acc: l.acc, shoe: D.wardrobe.shoe.items.find(it => it.id === l.shoe).col });
+W.styleAvatar(avatar, lookStyle(S.look), D.outfits[S.outfit]);
 scene.add(avatar.root);
 const P = {
   x: D.spawn.x, z: D.spawn.z, h: D.spawn.h, speed: 0, phase: 0, gait: 0, time: 0,
@@ -940,6 +944,8 @@ function updatePlayer(dt) {
     ({ x: nx, z: nz } = pushPeople(nx, nz, mx, mz));
     if (!inWalk(nx, nz)) { if (inWalk(nx, P.z)) nz = P.z; else if (inWalk(P.x, nz)) nx = P.x; else { nx = P.x; nz = P.z; P.speed = 0; } }
     const moved = Math.hypot(nx - P.x, nz - P.z); P.x = nx; P.z = nz;
+    /* 막힘: 가려던 만큼의 30%도 못 나아가면 걷는 동작을 실제 움직임에 맞춰 줄이고, 0.35초 넘게 이어지면 자동 이동을 멈춘다(제자리 걸음 방지) */
+    if (step > 1e-4 && moved < step * .3) { P.blk = (P.blk || 0) + dt; P.speed = Math.min(P.speed, moved / Math.max(dt, 1e-3)); if (P.blk > .35) { P.blk = 0; P.speed = 0; if (P.path.length && !(kx || ky)) { P.stk = null; stopAuto('stuck'); stats.stucks++; hint('이쪽은 막혀 있어요. 화면을 옆으로 밀어 둘러보고 다른 곳을 눌러 주세요', 4600); } } } else P.blk = 0;
     if (P.pathRun && P.path.length && !(kx || ky) && P.runLeft !== undefined) { P.runLeft -= moved; if (P.runLeft <= 0) P.pathRun = false; }
     const before = Math.sin(P.phase); P.phase += moved / lerp(T.walkCycle, T.runCycle, P.gait) * Math.PI * 2;
     if (before * Math.sin(P.phase) < 0 && P.speed > .5) { sfx.step(); stats.steps++; }

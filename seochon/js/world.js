@@ -612,9 +612,9 @@ function build(scene) {
   (EA ? EA.trees : [[57.6, -25, .9], [92, -47, 1], [112.5, -40, 1.1], [45, -2.6, .9], [75, -2.6, .8], [84, -24, .8]]).forEach(a => tree(E, a[0], a[1], a[2]));
   (EA ? [] : [[54, 3.6, -17.3, '삼청로'], [70, 3.4, -27.3, '삼청동'], [96, 3.4, -31.3, '북촌'], [98, 3.6, -19.3, '북촌로']]).forEach(a => { box(E, a[0], 3.75, a[2] - .06, 2.4, .08, .08, 0x4a4f57); cyl(E, a[0] - 1.25, 0, a[2] - .06, .05, 3.8, 0x4a4f57, 8); sign(scene, a[3], a[0], a[1], a[2], 'S', { w: 2.0, h: .46, bg: 0x2f4b6e, fg: 0xfff3d6 }); });
   /* 광장 빵 수레 */
-  const BC = D.breadCart; box('plaza', BC.x, 0, BC.z, 1.9, .8, .9, 0x8a5a33); box('plaza', BC.x, .8, BC.z, 2.0, .05, 1.0, 0xf2e3c2); [-.7, .7].forEach(k => cyl('plaza', BC.x + k, .1, BC.z + .5, .22, .06, 0x3a2a22, 12)); put('plaza', gBox(), 0xc98a3a, BC.x, 2.0, BC.z + .1, 2.3, .05, 1.4, 0, .22); [-.9, .9].forEach(k => box('plaza', BC.x + k, .85, BC.z - .4, .05, 1.15, .05, 0x5f3f2b));
+  const BC = D.breadCart; if (!BC.hidden) { box('plaza', BC.x, 0, BC.z, 1.9, .8, .9, 0x8a5a33); box('plaza', BC.x, .8, BC.z, 2.0, .05, 1.0, 0xf2e3c2); [-.7, .7].forEach(k => cyl('plaza', BC.x + k, .1, BC.z + .5, .22, .06, 0x3a2a22, 12)); put('plaza', gBox(), 0xc98a3a, BC.x, 2.0, BC.z + .1, 2.3, .05, 1.4, 0, .22); [-.9, .9].forEach(k => box('plaza', BC.x + k, .85, BC.z - .4, .05, 1.15, .05, 0x5f3f2b));
   [0, 1, 2].forEach(i => box('plaza', BC.x - .6 + i * .3, .85, BC.z, .22, .16, .2, 0xe6c58a)); [0, 1].forEach(i => ball('plaza', BC.x + .45 + i * .26, .93, BC.z, .11, .07, .07, 0xd9963a));
-  sign(scene, BC.name, BC.x, 2.42, BC.z + .78, 'S', { w: 1.8, h: .36, bg: 0x8a5a33, fg: 0xfff3d6 });
+  sign(scene, BC.name, BC.x, 2.42, BC.z + .78, 'S', { w: 1.8, h: .36, bg: 0x8a5a33, fg: 0xfff3d6 }); }   // 2026-12-10 대표: 빵수레 뺌(data.breadCart.hidden)
 
   /* 서촌 안쪽 골목과 대문 */
   box(Wz, -131.5, -.2, -66.6, 3.7, .2, 11.4, 0xd3ccbc);
@@ -987,13 +987,13 @@ function buildAvatar(o) {
     if (!o.lite) part(head, uSphLo, skin, s * .155, -.095, .105, .108, .095, .105);                       // 통통한 볼
     eyes.push(part(head, uSphLo, 0x2b2320, s * .1, -.015, .257, .03, .038, .016));
     if (!o.lite) { part(head, uSphLo, 0xffffff, s * .1 + .009, .0, .27, .008, .009, .005); part(head, uSphLo, 0xf0a39a, s * .176, -.09, .21, .047, .031, .02); }   // 눈빛, 볼터치
-    part(head, uSphLo, o.hair, s * .264, -.05, -.02, .072, .104, .104);
+    if (!o.wardrobe) part(head, uSphLo, o.hair, s * .264, -.05, -.02, .072, .104, .104);
   });
-  const hair = new THREE.Mesh(hairGeo, lam(o.hair)); hair.scale.set(.287 * K, .275 * K, .28 * K); hair.rotation.x = -.42; head.add(hair);
-  if (o.bun !== false) part(head, uSphLo, o.hair, 0, .285, -.074, .094, .088, .094);
-  if (!o.lite) {   /* 덩어리감 있는 머리카락: 이마 위 앞머리 뭉치와 뒤통수·목덜미 뭉치 */
-    [[-.165, .185, .15, .092], [-.058, .215, .185, .098], [.058, .215, .185, .098], [.165, .185, .15, .092]].forEach(a => part(head, uSphLo, o.hair, a[0], a[1], a[2], a[3], a[3] * .72, a[3] * .7));
-    [[-.15, -.1, -.2, .12], [.15, -.1, -.2, .12], [0, -.15, -.215, .13], [0, .06, -.25, .13]].forEach(a => part(head, uSphLo, o.hair, a[0], a[1], a[2], a[3], a[3] * .95, a[3] * .8));
+  if (o.wardrobe) hairSets(head, o.hair, K);   /* 내 아바타: 가발(머리 모양)을 모두 만들어 두고 styleAvatar가 하나만 켠다 */
+  else {
+    const hair = new THREE.Mesh(hairGeo, lam(o.hair)); hair.scale.set(.287 * K, .275 * K, .28 * K); hair.rotation.x = -.42; head.add(hair);
+    if (o.bun !== false) part(head, uSphLo, o.hair, 0, .285, -.074, .094, .088, .094);
+    if (!o.lite) curls(head, o.hair);
   }
   const mouth = new THREE.Mesh(mouthGeo, lam(0x8a3b2e)); mouth.position.set(0, -.094, .26); mouth.rotation.z = Math.PI; head.add(mouth);
   if (o.apron) part(body, uBox, o.apron, 0, .47, .138, .28, .33, .1);
@@ -1011,11 +1011,45 @@ function buildAvatar(o) {
       if (m.material === mTop) role(m, 'top'); else if (m.material === mPants) role(m, 'pants'); else if (mTie && m.material === mTie) role(m, 'tie'); else if (m.material === mCol) role(m, 'collar'); });
     [role(part(body, skirtGeo, 0xc8456b, 0, .3, 0, .262, .4, .236), 'skirt'), role(part(body, uCyl, 0xf7f3ea, 0, .505, 0, .2, .03, .178), 'skirtBand'), role(part(body, skirtHemGeo, 0xd9a63a, 0, .1375, 0, .265, .035, .239), 'hem')].forEach(m => { m.visible = false; });
     [part(head, uCyl, 0x1f1f24, 0, .2, -.01, .4, .012, .4), part(head, uCyl, 0x1f1f24, 0, .29, -.01, .15, .17, .15), part(head, uCyl, 0x2c2c33, 0, .215, -.01, .156, .02, .156)].forEach(m => { role(m, 'gat'); m.visible = false; });
+    accSets(body, head);
   }
   if (o.gat) { part(head, uCyl, 0x1f1f24, 0, .2, -.01, .4, .012, .4); part(head, uCyl, 0x1f1f24, 0, .29, -.01, .15, .17, .15); part(head, uCyl, 0x2c2c33, 0, .215, -.01, .156, .02, .156); }   /* 갓: 넓은 양태와 대우 */
   if (o.hat) { part(head, uCyl, o.hat, 0, .262, -.01, .212, .09, .212); part(head, uSph, o.hat, 0, .322, -.01, .222, .1, .222); }
   const anchor = new THREE.Group(); anchor.position.set(0, .575, .3); body.add(anchor);
   return { root, body, head, legL, legR, armL, armR, anchor, shadow, eyes, mouth, seed: Math.random() * 4, hy: 0, ph: null };
+}
+/* 덩어리감 있는 머리카락: 이마 위 앞머리 뭉치와 뒤통수·목덜미 뭉치 */
+function curls(head, col) {
+  [[-.165, .185, .15, .092], [-.058, .215, .185, .098], [.058, .215, .185, .098], [.165, .185, .15, .092]].forEach(a => part(head, uSphLo, col, a[0], a[1], a[2], a[3], a[3] * .72, a[3] * .7));
+  [[-.15, -.1, -.2, .12], [.15, -.1, -.2, .12], [0, -.15, -.215, .13], [0, .06, -.25, .13]].forEach(a => part(head, uSphLo, col, a[0], a[1], a[2], a[3], a[3] * .95, a[3] * .8));
+}
+/* 내 아바타의 머리 모양(한복집 가발). 2026-12-10 대표: 기본은 남녀 구분 없는 단순한 짧은 머리. 뭉치·묶음 없이 매끈한 머리덮개 + 일자 앞머리 + 짧은 옆머리.
+   다른 모양은 한복집에서 고른다: 곱슬(예전 기본), 단발, 댕기 땋은 머리. 그룹마다 표(role 'hairset', v)를 달아 styleAvatar가 켜고 끈다 */
+function hairSets(head, col, K) {
+  const set = v => { const g = new THREE.Group(); g.userData.role = 'hairset'; g.userData.v = v; g.visible = v === 'short'; head.add(g); return g; };
+  const cap = (g, sx) => { const m = new THREE.Mesh(hairGeo, lam(col)); m.scale.set((sx || .283) * K, .272 * K, .277 * K); m.rotation.x = -.42; g.add(m); };
+  const fringe = g => part(g, uSphLo, col, 0, .165, .195, .205, .07, .09);
+  let g = set('short'); cap(g); fringe(g); [-1, 1].forEach(s => part(g, uSphLo, col, s * .272, -.02, -.03, .035, .085, .075));
+  g = set('curly'); cap(g, .287); curls(g, col); [-1, 1].forEach(s => part(g, uSphLo, col, s * .264, -.05, -.02, .072, .104, .104));
+  g = set('bob'); cap(g, .29); fringe(g); [-1, 1].forEach(s => part(g, uSphLo, col, s * .255, -.1, -.04, .085, .17, .19)); part(g, uSphLo, col, 0, -.1, -.19, .25, .17, .13);
+  g = set('braid'); cap(g); fringe(g); [-1, 1].forEach(s => part(g, uSphLo, col, s * .27, -.02, -.03, .036, .09, .08));
+  [[-.2, -.25], [-.31, -.26], [-.42, -.25], [-.52, -.23]].forEach((a, i) => part(g, uSphLo, col, 0, a[0], a[1], .06 - i * .006, .07, .055));
+  part(g, uBox, 0xc8456b, 0, -.6, -.22, .07, .1, .016);   // 댕기(붉은 천)
+}
+/* 장신구(한복집): 노리개(가슴 옆 매듭과 술), 복주머니(허리 옆), 남바위(겨울 쓰개). 그룹 표 role 'accset' */
+function accSets(body, head) {
+  const set = (p, v) => { const g = new THREE.Group(); g.userData.role = 'accset'; g.userData.v = v; g.visible = false; p.add(g); return g; };
+  let g = set(body, 'norigae'); part(g, uSphLo, 0xc8456b, -.075, .53, .186, .026, .024, .016); part(g, uSphLo, 0x6fae8f, -.075, .49, .186, .022, .022, .014); part(g, uBox, 0xc8456b, -.075, .435, .184, .022, .07, .01);
+  g = set(body, 'jumeoni'); part(g, uSphLo, 0xc8456b, .205, .43, .07, .055, .065, .045); part(g, uCyl, 0xdba85f, .205, .485, .07, .03, .012, .025); part(g, uSphLo, 0xdba85f, .205, .5, .07, .014);
+  g = set(head, 'nambawi'); part(g, uSph, 0x2b3346, 0, .07, -.02, .315, .25, .31); part(g, uCyl, 0x8a6a4a, 0, .02, .01, .322, .045, .318).rotation.x = -.25; part(g, uSphLo, 0xc8456b, 0, .32, -.02, .035);
+}
+/* 한복집에서 고른 머리·신발·장신구를 내 아바타에 입힌다. look: { hair, acc, shoe(색) }. 갓을 쓰는 옷(도포)에서는 남바위를 감춘다 */
+function styleAvatar(A, look, o) {
+  look = look || {};
+  A.root.traverse(m => { const r = m.userData && m.userData.role;
+    if (r === 'hairset') m.visible = m.userData.v === (look.hair || 'short');
+    else if (r === 'accset') m.visible = m.userData.v === look.acc && !(look.acc === 'nambawi' && o && o.gat); });
+  if (look.shoe != null) [A.legL, A.legR].forEach(l => { l.children[1].material = lam(look.shoe); });
 }
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t;
 /* 옷 갈아입기: wardrobe로 만든 아바타의 옷 색을 바꾸고 치마·갓을 켜고 끈다(몸·머리·신발은 그대로) */
@@ -1145,5 +1179,5 @@ const poolMap = (() => { const c = document.createElement('canvas'); c.width = c
 /* 사람 목록: 내 아바타가 다른 사람을 뚫고 지나가지 않게(game.js 이동에서 쓴다) */
 const PEOPLE = [];
 function buildAvatarReg(o) { const a = buildAvatar(o); PEOPLE.push(a.root); return a; }
-HG.world = { BIKE_BB, people: PEOPLE, setOff(x, z) { OFF.x = x || 0; OFF.z = z || 0; }, culled, poolMap, detailU: DU, PAL, ridge, hip, tree, pine, prop, streetLamp, potProp, corridor, infoPost, wallRun, bldg, roadBand, zebra, build, stall, stool, buildAvatar: buildAvatarReg, poseAvatar, dressAvatar, cupTilt, banchanGroup, buildTray, part, lam, C, uBox, uCyl, uSph, uSphLo, box, cyl, ball, put, gBox, gCyl, sign, signs, drawSign, flushZone, Zb };
+HG.world = { BIKE_BB, people: PEOPLE, setOff(x, z) { OFF.x = x || 0; OFF.z = z || 0; }, culled, poolMap, detailU: DU, PAL, ridge, hip, tree, pine, prop, streetLamp, potProp, corridor, infoPost, wallRun, bldg, roadBand, zebra, build, stall, stool, buildAvatar: buildAvatarReg, poseAvatar, dressAvatar, styleAvatar, cupTilt, banchanGroup, buildTray, part, lam, C, uBox, uCyl, uSph, uSphLo, box, cyl, ball, put, gBox, gCyl, sign, signs, drawSign, flushZone, Zb };
 })();

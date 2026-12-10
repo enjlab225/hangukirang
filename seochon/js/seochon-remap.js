@@ -179,7 +179,7 @@ if (d.daily && d.daily.slots) d.daily.slots.forEach(sl => sl.forEach(m => { if (
 /* ---------- 10. 이정표: 꼭 필요한 곳만, 걷는 길 한가운데가 아니라 길가(가장자리 안쪽 .5)에 ---------- */
 {
   const sp = id => d.signposts.find(s => s.id === id);
-  const pl = sp('plaza'); if (pl) { pl.to = ['palace', 'station', 'anguk', 'deoksu', 'kyobo']; pl.arrow = ['↑', '←', '→', '↓', '↘']; }
+  const pl = sp('plaza'); if (pl) { pl.to = ['palace', 'deoksu', 'kyobo']; pl.arrow = ['↑', '↓', '↘']; }   // 2026-12-10 대표: 광장 안내판 정리(역 화살표는 뺌)
   const st = sp('station'); if (st) { st.to = ['food', 'market', 'valley', 'gallery', 'plaza']; st.arrow = ['↑', '→', '↗', '→', '↓']; }
   /* 세종대로 대한문 앞: 남쪽으로 걸어온 사람이 읽는다(얼굴은 남쪽, 오른쪽이 서쪽) */
   if (d.walk.some(r => r.id === 'dsgF') && !sp('daehan')) d.signposts.push({ id: 'daehan', x: -7.5, z: 231.5, face: 'N', to: ['deoksu', 'doldam', 'plaza', 'kyobo'], arrow: ['→', '↗', '↓', '↓'] });

@@ -46,8 +46,8 @@ function bike(parent) {
 }
 (function rack() {
   const zn = 'bikerack', x = BK.rack.x, z = BK.rack.z; W.box(zn, x, 0, z, 2.6, .06, .5, 0x8a8f96); [-1, -.33, .33, 1].forEach(k => { W.cyl(zn, x + k, 0, z, .03, .62, 0x8a8f96, 6); });
-  W.cyl(zn, x + 1.5, 0, z, .04, 1.9, 0x3a3f47, 6); const m = W.flushZone(zn); if (m) bikeG.add(m);
-  W.sign(bikeG, '자전거 대여소', x + 1.5, 1.72, z + .03, 'S', { w: 1.3, h: .36, bg: HANJI9, fg: INK9, border: true }); W.sign(bikeG, BK.name + ' 거치대', x - .2, .98, z + .28, 'S', { w: 1.5, h: .24, bg: HANJI9, fg: INK9 });
+  const m = W.flushZone(zn); if (m) bikeG.add(m);
+  /* '자전거 대여소' 판은 거치대 표지와 겹쳐 2026-12-10 뺌(안내판 정리) */ W.sign(bikeG, BK.name + ' 거치대', x - .2, .98, z + .28, 'S', { w: 1.5, h: .24, bg: HANJI9, fg: INK9 });
   [-1, -.33].forEach(k => { const b = bike(bikeG); b.position.set(x + k + .16, 0, z); });   // 세워 둔 자전거 두 대
 })();
 /* 지나가는 길(실제 축척 좌표, plaza-real.js 뒤). 걷는 사람(streetfolk.js) 줄과 겹치지 않는 가운데쯤 선 */
