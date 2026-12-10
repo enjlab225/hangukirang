@@ -71,17 +71,18 @@ if (DS) {
   const xe = DS.x + DS.d / 2, z = DS.z, L = DS.w;
   box(xe + .15, 0, z, .3, 1.4, L, 0x9c5a44); box(xe + .15, 1.4, z, .36, .1, L + .1, 0x6b6f75);
   for (let u = -L / 2 + .6; u <= L / 2 - .5; u += 1.2) box(xe + .15, 1.5, z + u, .05, .55, .05, 0x6b6f75);
-  W.bldg(Z, DS.x - 1.1, z + 2, 6.2, 22, 7.2, 0xe8dcc6); box(DS.x - 1.1, 7.2, z + 2, 6.4, .25, 22.2, 0xa4583f);
-  [-14, -2, 10].forEach(u => W.tree(Z, xe - 1.3, z + u, .75));
+  const BL = Math.min(22, L - 3); W.bldg(Z, DS.x - 1.1, z + 1, 6.2, BL, 7.2, 0xe8dcc6); box(DS.x - 1.1, 7.2, z + 1, 6.4, .25, BL + .2, 0xa4583f);
+  [-14, -2, 10].filter(u => Math.abs(u) < L / 2 - 1).forEach(u => W.tree(Z, xe - 1.3, z + u, .75));
 }
 
 /* ---------- 길 바닥 가장자리 · 갈림길 안내 ---------- */
 box(yb.x1 - .08, -.06, (yb.z1 + yb.z2) / 2, .16, .1, yb.z2 - yb.z1, 0xb3ad9f); box(yb.x2 + .08, -.06, (yb.z1 + yb.z2) / 2, .16, .1, yb.z2 - yb.z1, 0xb3ad9f);
 ea(true);
 guide(90.45, -1.3, 'S', [['↑ 윤보선길 · 헌법재판소'], ['윤보선가 · 북촌로5길', PINE]]);
-guide(90.5, -105.0, 'S', [['← 정독도서관 · 감고당길'], ['→ 북촌로 · 가회동 한옥길', PINE]]);
-guide(88.4, -110.6, 'S', [['↓ 윤보선길 · 헌법재판소'], ['안국역 1번 출구 · 율곡로', PINE]]);
 ea(false);
+/* 12-10 윤보선길 · 북촌로5길이 실제 꺾은선(east-real.js): 갈림길 안내도 그 자리로 */
+guide(121.5, -90.6, 'S', [['← 정독도서관 · 감고당길'], ['→ 북촌로 · 가회동 한옥길', PINE]]);
+guide(108.6, -92.2, 'S', [['↓ 윤보선길 · 헌법재판소'], ['안국역 1번 출구 · 율곡로', PINE]]);
 
 const m = W.flushZone(Z); if (m) OUT.add(m);
 api.yunboseon = { on: true, walk: [yb.x1, yb.x2, yb.z1, yb.z2], sites: ['ccourt', 'deoksung', 'yunbo', 'baeksong'] };

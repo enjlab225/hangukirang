@@ -145,4 +145,58 @@ if (ybs && R.links) R.links.sites.forEach(s => { if (s.id === 'ccourt' || s.id =
     }
   }
 }
+/* 비스듬한 길을 실제 선대로(12-10 3차 대조): 감고당길 · 북촌로5길 · 북촌로5가길(정독도서관) · 윤보선길.
+   예전엔 네모 길이라 곧게 폈다(실제와 40~50m 차이). 네모는 입구 한 토막만 남기고(그 길에 붙은 체험이 쓰는 자리), 나머지는 OSM 꺾은선.
+   길가 장소(덕성여고 · 헌법재판소 뒤편 · 윤보선가 · 백송)는 비스듬한 길에 닿게 자리 · 길이를 맞추고, 앞에 짧은 들어가는 길을 낸다 */
+{
+  const lists = [d.walk, (R.links && R.links.walk) || [], EA.walk || []];
+  const both = (id, fn) => lists.forEach(L => L.filter(r => r.id === id).forEach(fn));
+  const drop = id => lists.forEach(L => { for (let i = L.length - 1; i >= 0; i--) if (L[i].id === id) L.splice(i, 1); });
+  const seg = (id, name, kind, hw, pts) => pts.slice(1).forEach((b, i) => { const a = pts[i]; d.walk.push({ id: id + i, seg: true, ax: a[0], az: a[1], bx: b[0], bz: b[1], hw, kind, name }); });
+  const xAt = (pl, z) => { for (let i = 1; i < pl.length; i++) { const a = pl[i - 1], b = pl[i]; if ((z - a[1]) * (z - b[1]) <= 0 && a[1] !== b[1]) return a[0] + (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]); } return null; };
+  const span = (pl, z1, z2, fn) => { let v = fn === Math.max ? -1e9 : 1e9; for (let z = z1; z <= z2 + 1e-6; z += .5) { const x = xAt(pl, Math.min(z, z2)); if (x !== null) v = fn(v, x); } return v; };
+  const HW = 1.6;
+  /* 감고당길(율곡로3길): 율곡로 쪽 한 토막은 네모(송현공원 낮잠 벤치 · 공예박물관이 쓰는 자리), 그 위는 꺾은선 */
+  const GMN = [[96.6, -12], [95, -15], [93, -23], [92, -33], [90, -47], [86, -64], [85, -68], [85, -78], [86, -84], [86, -89], [87, -93]];
+  both('gmg', r => { r.x1 = 95.6; r.x2 = 99.6; r.z1 = -17; r.z2 = -.8; });
+  seg('gmn', '감고당길 · 정독도서관 가는 길', 2, HW, GMN);
+  if (EA.park) EA.park.x2 = r3(95.6 - 1.4);
+  /* 북촌로5길(삼청로 → 감고당길 끝 → 윤보선길 끝 → 북촌로) */
+  drop('bc5a'); drop('bc5b');
+  const BC5 = [[51.4, -105.2], [61, -102], [74, -98], [80, -96], [87, -93], [90, -91], [105, -90], [112, -89], [118, -88], [129, -86], [132, -85], [141, -83.6]];
+  seg('bc5', '북촌로5길 · 정독도서관 앞', 2, HW, BC5);
+  /* 정독도서관 가는 길(북촌로5가길): 감고당길 끝에서 북쪽으로 올라 도서관 정문 */
+  drop('jdk');
+  const JDK = [[87, -93], [89, -102], [91.5, -111], [94.5, -121], [98, -129], [98, -136.3]];
+  seg('jdk', '북촌로5가길 · 정독도서관 가는 길', 2, 1.3, JDK); EA.jdkLine = JDK;
+  /* 윤보선길: 율곡로 쪽 입구만 네모(town32가 찾는 자리), 나머지는 꺾은선. 끝에서 동쪽으로 꺾여 북촌로5길 */
+  const YBS = [[124, 1.5], [122, -5], [121, -10], [120, -16], [119, -22], [118, -24], [116, -31], [114, -38], [113, -42], [110, -56], [103, -76], [112, -89]];
+  both('ybs', r => { r.x1 = 122.2; r.x2 = 125.6; r.z1 = -4.5; r.z2 = -.8; });
+  seg('ybl', '윤보선길 · 헌법재판소 옆', 2, HW, YBS);
+  if (EA.museum) { EA.museum.x1 = r3(99.6 + 1.4); EA.museum.x2 = r3(span(YBS, -16.4, -5, Math.min) - HW - .3); }
+  /* 길가 장소: 서쪽(덕성여고)은 동쪽 끝을, 동쪽(헌법재판소 · 윤보선가)은 서쪽 끝을 길가에 */
+  const S = id => R.links && R.links.sites.find(q => q.id === id), spur = (z, x2, name) => { const x1 = xAt(YBS, z); if (x1 !== null) seg('ybsp' + name, '윤보선길 · ' + name, 2, .9, [[x1, z], [x2, z]]); };
+  const ds = S('deoksung'), cc = S('ccourt'), yb = S('yunbo');
+  if (ds) { ds.w = 18; ds.z = -56; ds.x = r3(span(YBS, ds.z - 9, ds.z + 9, Math.min) - HW - .3 - ds.d / 2); spur(ds.z, ds.x + ds.d / 2 - .2, '덕성여고'); }
+  if (cc) { cc.w = 20; cc.z = -45; cc.x = r3(span(YBS, cc.z - 10, cc.z + 10, Math.max) + HW + .3 + cc.d / 2); spur(cc.z, cc.x - cc.d / 2 + .2, '헌법재판소'); }
+  if (yb) { yb.z = -79; yb.x = r3(span(YBS, yb.z - yb.w / 2, yb.z + yb.w / 2, Math.max) + HW + .3 + yb.d / 2); spur(yb.z, yb.x - yb.d / 2 + .2, '윤보선가'); }
+  if (cc) spur(-65, cc.x + .2 - 3.6, '백송');   // town32: 백송 보는 자리 x = CC.x + .2 - 4
+  const yp = d.places.find(p => p.id === 'yunboseon'); if (yp && yp.at) { const x = xAt(YBS, yp.at.z); if (x !== null) yp.at.x = r3(x); }
+  /* 꺾은선 길 · 늘린 북촌로에 걸치는 한옥(EA.hanok, 늘린 뒤 자리)을 비킨다 */
+  const MV = [[107.6, -36, 106.8, -36], [107.6, -93, 107.6, -98.5], [158, -90, 158, -94.2], [139.3, -124, 133, -124]];
+  (EA.hanok || []).forEach(a => MV.forEach(m => { if (Math.abs(a[0] - m[0]) < .3 && a[1] === m[1]) { a[0] = m[2]; a[1] = m[3]; } }));
+  /* 강아지런 정수리: 감고당길 끝(북촌로5길 · 북촌로5가길 갈림) */
+  const DR = R.dogrun;
+  if (DR) {
+    const P = DR.path, top = DR.cps.find(c => /정수리/.test(c.name)), k = DR.cps.indexOf(top);
+    const iA = P.findIndex(q => q[0] === 52.2 && q[1] === -108), iB = P.findIndex(q => q[1] === -108 && Math.abs(q[0] - top.x) < .01);
+    if (top && iA > 0 && iB === iA + 1 && P[iB + 1] && P[iB + 1][1] === -108) {
+      const nOld = P.length, run = BC5.slice(1), cpPos = iA + 1 + run.findIndex(q => q[0] === 87 && q[1] === -93);
+      P.splice(iA, 3, [52.2, -105.2], ...run.map(q => q.slice()), [142, -83.6]);
+      top.x = 87; top.z = -93;
+      const diff = P.length - nOld;
+      DR.cpAt.forEach((v, j) => { if (j === k) DR.cpAt[j] = cpPos; else if (j > k) DR.cpAt[j] = v + diff; });
+    }
+  }
+}
 })();
