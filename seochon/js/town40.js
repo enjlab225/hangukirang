@@ -60,7 +60,7 @@ function wallQuad(ax, az, bx, bz, y0, y1, c) {
   const v = [ax, y0, az, bx, y0, bz, bx, y1, bz, ax, y0, az, bx, y1, bz, ax, y1, az];
   for (let i = 0; i < 6; i++) { BP.push(v[i * 3], v[i * 3 + 1], v[i * 3 + 2]); BN.push(nx, 0, nz); BC.push(col.r * sh, col.g * sh, col.b * sh); }
 }
-let nB = 0;
+let nB = 0; const BG = {};
 SR.blds.forEach(b => {
   const f = b[0], pts = []; for (let i = 0; i < f.length; i += 2) pts.push(new THREE.Vector2(f[i], f[i + 1]));
   let cx = 0, cz = 0; pts.forEach(p => { cx += p.x; cz += p.y; }); cx /= pts.length; cz /= pts.length;
@@ -75,8 +75,14 @@ SR.blds.forEach(b => {
   const tri = THREE.ShapeUtils.triangulateShape(pts, []), yR = hanok ? h + .5 : h; col.setHex(rc);
   tri.forEach(t => { [t[0], t[2], t[1]].forEach(k => { BP.push(pts[k].x, yR, pts[k].y); BN.push(0, 1, 0); BC.push(col.r, col.g, col.b); }); });
   if (hanok) { /* 지붕 둘레를 벽 위로 잇는 짧은 기와 면 */ for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; wallQuad(p.x, p.y, q.x, q.y, h + .12, yR, TILE); } }
+  { let x1 = 1e9, x2 = -1e9, z1 = 1e9, z2 = -1e9; pts.forEach(p => { x1 = Math.min(x1, p.x); x2 = Math.max(x2, p.x); z1 = Math.min(z1, p.y); z2 = Math.max(z2, p.y); });
+    const e = { pts: pts.map(p => [p.x, p.y]), top: yR + .2, x1, x2, z1, z2 };
+    for (let gx = Math.floor(x1 / 4); gx <= Math.floor(x2 / 4); gx++) for (let gz = Math.floor(z1 / 4); gz <= Math.floor(z2 / 4); gz++) { const k = gx + ',' + gz; (BG[k] || (BG[k] = [])).push(e); } }
   nB++;
 });
+/* 카메라가 건물 속·뒤로 들어가지 않게: (x, z) 높이 y가 어느 건물 안이면 막힘(game.js 카메라 당기기가 쓴다) */
+function inPoly(a, x, z) { let c = false; for (let i = 0, j = a.length - 1; i < a.length; j = i++) { const p = a[i], q = a[j]; if ((p[1] > z) !== (q[1] > z) && x < (q[0] - p[0]) * (z - p[1]) / (q[1] - p[1]) + p[0]) c = !c; } return c; }
+G.hooks.camBlock = (x, z, y) => { const L = BG[Math.floor(x / 4) + ',' + Math.floor(z / 4)]; if (!L) return false; for (let i = 0; i < L.length; i++) { const e = L[i]; if (y < e.top && x >= e.x1 - .4 && x <= e.x2 + .4 && z >= e.z1 - .4 && z <= e.z2 + .4 && (inPoly(e.pts, x, z) || inPoly(e.pts, x + .4, z) || inPoly(e.pts, x - .4, z) || inPoly(e.pts, x, z + .4) || inPoly(e.pts, x, z - .4))) return true; } return false; };
 { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(BP, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(BN, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(BC, 3)); g.computeBoundingSphere();
   /* 좁은 골목에서 카메라와 내 사이를 가리는 건물 면은 잘라 보인다(건물을 뚫고 가지는 않는다. 보이기만) */
   const bm = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });

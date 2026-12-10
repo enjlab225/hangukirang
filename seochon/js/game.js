@@ -1060,10 +1060,13 @@ function updateCamera(dt) {
   const bd = rad * Math.cos(ev), bh = cam.lookY + rad * Math.sin(ev);
   /* 카메라 뒤쪽이 건물·산이면 카메라를 아바타 쪽으로 당기고 조금 낮춘다(아바타가 가려지지 않게). 길 방향과 어긋나게 보거나 멀리 뺐을 때만 살피고, 위에서 내려다볼수록 덜 당긴다 */
   let pull = 0; const off = seatedTable ? 0 : Math.max(Math.min(1, Math.abs(angDiff(cam.yaw, auto)) / .35), clamp((uz - 1) * 4, 0, 1)) * (1 - ut);
-  if (off > 0 && !indoor) {
-    let ok = bd; const n = Math.ceil(bd / .5);
-    for (let i = 1; i <= n; i++) { const t = Math.min(bd, i * .5); if (!camFree(cam.fx - fx * t, cam.fz - fz * t)) { ok = Math.max(1.6, t - .5); break; } }   /* 벽에 바짝 붙어도 아바타 바로 위로 올라가지 않는다 */
-    pull = (bd - ok) * off;
+  if (!indoor && !seatedTable) {
+    /* 건물(실측 서촌 · hooks.camBlock)이 카메라와 아바타 사이에 있으면 늘 당긴다. 그 밖의 길 밖(산 등)은 예전처럼 멀리 뺐거나 옆으로 볼 때만 */
+    let ok = bd, hard = false; const n = Math.ceil(bd / .5), cb = hooks.camBlock;
+    for (let i = 1; i <= n; i++) { const t = Math.min(bd, i * .5), x = cam.fx - fx * t + rx * cam.side * t / bd, z = cam.fz - fz * t + rz * cam.side * t / bd, y = cam.lookY + (bh - cam.lookY) * t / bd;
+      if (cb && cb(x, z, y + cam.gy)) { ok = Math.max(1.2, t - .6); hard = true; break; }
+      if (off > 0 && !camFree(x, z)) { ok = Math.max(1.6, t - .5); break; } }   /* 벽에 바짝 붙어도 아바타 바로 위로 올라가지 않는다 */
+    pull = (bd - ok) * (hard ? 1 : off);
   }
   cam.pull += (pull - cam.pull) * (1 - Math.exp(-dt / .28)); if (cam.pull < .01 && !pull) cam.pull = 0;
   const cd = Math.max(.8, bd - cam.pull), ch = seatedTable ? cam.h : (ut > .02 ? bh : Math.min(bh, Math.max(2.4, bh * cd / bd))), ca = (cam.ahead - cam.pull * .6) * (1 - ut);   // 벽에 가까우면 아바타 쪽으로 당긴다(높이도 같이 낮춰 내려다보는 각도를 지킨다). 내려다볼수록 시선은 아바타로
