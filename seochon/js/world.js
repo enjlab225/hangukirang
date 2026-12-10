@@ -143,7 +143,7 @@ float hgN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); 
     float lum = dot(diffuseColor.rgb, vec3(.3, .59, .11)), near = 1. - smoothstep(14., 38., vHgD);
     vec2 t = vHgW.xz * vec2(1. / 1.2, 1. / .8); t.x += floor(t.y) * .5;
     vec2 f = fract(t); float e = min(min(f.x, 1. - f.x) * 1.2, min(f.y, 1. - f.y) * .8);
-    float paved = step(.45, lum) * step(vHgW.y, .25);
+    float paved = step(.45, lum) * step(lum, .91) * step(vHgW.y, .25);   // 아주 흰 면(횡단보도·차선)은 빼고
     k *= 1. + paved * near * ((hgH(floor(t)) - .5) * .07 - (1. - smoothstep(.012, .035, e)) * .1);
   } else {
     k = 1. + (hgN(vec2(vHgW.x + vHgW.z, vHgW.y * 1.6) * .35) - .5) * .08;
