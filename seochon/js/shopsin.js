@@ -12,7 +12,7 @@ if (!R || !R.on || !R.shops) return;
 const box = W.box, cyl = W.cyl, ball = W.ball, PI = Math.PI;
 
 /* 가게 종류: 아는 가게는 직접, 새로 더해진 가게는 이름으로 짐작한다 */
-const KIND = { tosok: 'soup', yeonghwa: 'chinese', hyoja: 'bakery', daeo: 'books', daiso: 'store', oliveyoung: 'beauty' };
+const KIND = { tosok: 'soup', yeonghwa: 'chinese', hyoja: 'bakery', daeo: 'books', daiso: 'store', oliveyoung: 'beauty', adidas: 'shoes' };
 function kindOf(o) {
   if (KIND[o.id]) return KIND[o.id];
   const n = o.name || '';
@@ -22,11 +22,12 @@ function kindOf(o) {
   if (/반점|루$|중국|짜장/.test(n)) return 'chinese';
   if (/식당|국밥|삼계|탕|면|밥|집$/.test(n)) return 'soup';
   if (/올리브영|화장품|뷰티/.test(n)) return 'beauty';
+  if (/아디다스|나이키|러닝|운동화|신발/.test(n)) return 'shoes';
   return 'store';
 }
-const PAL = { soup: 'hanji', chinese: 'shop', bakery: 'bakery', books: 'hanji', store: 'store', beauty: 'store', cafe: 'cafe' };
+const PAL = { soup: 'hanji', chinese: 'shop', bakery: 'bakery', books: 'hanji', store: 'store', beauty: 'store', cafe: 'cafe', shoes: 'trail' };
 const LINE = {
-  soup: '뚝배기 식당 구경', chinese: '중국집 구경', bakery: '빵집 구경', books: '옛 책방 구경', store: '생활용품 가게 구경', beauty: '화장품 가게 구경', cafe: '카페 구경'
+  soup: '뚝배기 식당 구경', chinese: '중국집 구경', bakery: '빵집 구경', books: '옛 책방 구경', store: '생활용품 가게 구경', beauty: '화장품 가게 구경', cafe: '카페 구경', shoes: '운동화 가게 구경'
 };
 
 /* 가게 앞면 기준(town21.js facade와 같은 약속): u 가로, d 안쪽 + / 바깥 - */
@@ -43,7 +44,7 @@ const WALK = {
   store: [ { x1: -2.25, x2: 2.25, z1: -1.7, z2: -0.35 }, { x1: -2.25, x2: 2.25, z1: -4.9, z2: -4.05 }, { x1: -2.25, x2: -1.5, z1: -4.9, z2: -0.35 }, { x1: -.35, x2: .35, z1: -4.9, z2: -0.35 }, { x1: 1.5, x2: 2.25, z1: -4.9, z2: -0.35 } ],
   wide: [ { x1: -1.75, x2: 1.95, z1: -4.9, z2: -0.35 }, { x1: -2.0, x2: -1.2, z1: -1.0, z2: -0.35 } ]
 };
-WALK.beauty = WALK.store;
+WALK.beauty = WALK.store; WALK.shoes = WALK.store;
 const made = [];
 let n = 0;
 R.shops.forEach(o => {
@@ -95,6 +96,35 @@ function tableSet(zn, x, z, round, col, chairCol) {
   if (round) { cyl(zn, x, .7, z, .5, .04, col, 18); cyl(zn, x, 0, z, .05, .7, 0x3a3230, 8); }
   else { box(zn, x, .7, z, .8, .04, .7, col); [[-.33, -.28], [.33, -.28], [-.33, .28], [.33, .28]].forEach(p => box(zn, x + p[0], 0, z + p[1], .05, .7, .05, 0x3a3230)); }
   [-1, 1].forEach(s => { box(zn, x, .42, z + s * .62, .38, .05, .34, chairCol); box(zn, x, 0, z + s * .62, .3, .42, .26, 0x3a3230); });
+}
+/* 가게 대표 상품(shopgoods.js의 look: 손바닥만 한 자체 모형, 로고 · 사진 없음)을 가게 안 진열대 맨 위 칸에 */
+const GD = window.HG.goods;
+const WORD = { pack: '핫팩 · 마스크팩', sock: '수면 양말', roll: '넥워머', glove: '장갑', cup: '보온 머그', bottle: '보온병', box: '간식', dropper: '세럼', tube: '크림', jar: '수분크림', stick: '립 에센스', pump: '로션' };
+function product(zn, x, y, z, look) {
+  const s = look.shape, c = look.c;
+  if (s === 'pack') { box(zn, x, y, z, .05, .26, .2, c); box(zn, x - .03, y + .08, z, .01, .08, .12, 0xfff6e6); }
+  else if (s === 'sock') { box(zn, x, y, z, .06, .24, .08, c); box(zn, x, y, z + .04, .06, .07, .14, c); }
+  else if (s === 'roll') { cyl(zn, x, y, z, .1, .14, c, 12); }
+  else if (s === 'glove') { box(zn, x, y, z, .05, .18, .14, c); box(zn, x, y + .06, z + .09, .05, .08, .05, c); }
+  else if (s === 'cup') { cyl(zn, x, y, z, .07, .2, c, 12); cyl(zn, x, y + .2, z, .072, .03, 0x3a3f47, 12); }
+  else if (s === 'bottle') { cyl(zn, x, y, z, .06, .26, c, 12); cyl(zn, x, y + .26, z, .045, .05, 0x3a3f47, 12); }
+  else if (s === 'dropper') { cyl(zn, x, y, z, .045, .13, c, 10); cyl(zn, x, y + .13, z, .03, .03, 0xf4f1ea, 10); ball(zn, x, y + .19, z, .03, .04, .03, 0x3a3f47); }
+  else if (s === 'tube') { box(zn, x, y, z, .05, .22, .07, c); box(zn, x, y - .0, z, .045, .05, .05, 0x6b7680); }
+  else if (s === 'jar') { cyl(zn, x, y, z, .08, .09, c, 14); cyl(zn, x, y + .09, z, .082, .04, 0xf4f1ea, 14); }
+  else if (s === 'stick') { [-.04, 0, .04].forEach(o => cyl(zn, x, y, z + o, .018, .14, c, 8)); }
+  else if (s === 'pump') { cyl(zn, x, y, z, .07, .26, c, 12); cyl(zn, x, y + .26, z, .02, .06, 0x6b7680, 8); }
+  else box(zn, x, y, z, .12, .22, .18, c);
+}
+/* 가운데 진열대(x ±0.93) 꼭대기 판에 대표 상품을 반씩: 각 상품을 같은 모양 셋씩 쌓아 진열한 느낌 */
+function featured(zn, g, I, sid) {
+  const sh = GD && GD.shops && GD.shops[sid]; if (!sh || sh.kind !== 'goods') return null;
+  const ox = I.origin.x, oz = I.origin.z, items = sh.items.filter(it => it.look), half = Math.ceil(items.length / 2);
+  [-.93, .93].forEach(x => box(zn, ox + x, 1.4, oz - 2.85, .74, .04, 2.04, 0xfffaf0));
+  items.forEach((it, i) => { const x = ox + (i < half ? -.93 : .93), k = i % half, z = oz - 3.6 + k * (1.5 / Math.max(1, half - 1));
+    [-.2, 0, .2].forEach(dx => product(zn, x + dx, 1.44, z, it.look)); });
+  const words = []; items.forEach(it => { const w = WORD[it.look.shape]; if (w && words.indexOf(w) < 0) words.push(w); });
+  W.sign(g, '겨울 인기 상품 · 게임 속 모형', ox, 1.95, oz - 1.82, 'S', { w: 1.9, h: .22, bg: 0xf8f2e7, fg: 0x353a38 });
+  return words;
 }
 const sign = (g, text, x, y, z, face, w, h, bg, fg, border) => W.sign(g, text, x, y, z, face, { w, h, bg, fg, border: !!border });
 
@@ -157,6 +187,19 @@ const PLAN = {
   /* 생활용품 · 화장품 가게: 세 벽 선반과 가운데 진열대 두 줄, 계산대 */
   store(zn, gz, I, g) { return shopPlan(zn, gz, I, g, TOY, 'box', '생활용품'); },
   beauty(zn, gz, I, g) { return shopPlan(zn, gz, I, g, PASTEL, 'bottle', '화장품'); },
+  /* 운동화 가게: 세 벽 신발 선반과 가운데 신어 보는 의자 */
+  shoes(zn, gz, I, g) {
+    const ox = I.origin.x, oz = I.origin.z, SH = [0x23262b, 0xf4f1ea, 0x2f4b6e, 0xd9482f, 0x5f7d5a, 0xc9a24a, 0x8fbfe8];
+    const shoe = (x, y, z, c, along) => { if (along) { box(zn, x, y, z, .28, .04, .1, 0xf4f1ea); box(zn, x - .02, y + .04, z, .22, .08, .1, c); } else { box(zn, x, y, z, .1, .04, .28, 0xf4f1ea); box(zn, x, y + .04, z - .02, .1, .08, .22, c); } };
+    box(zn, ox, 0, oz - 5.75, 5.4, 2.2, .1, 0x3a3f47);
+    [.5, .9, 1.3, 1.7].forEach((y, r) => { box(zn, ox, y, oz - 5.6, 5.2, .03, .3, 0xd9d2c4); for (let i = 0; i < 12; i++) shoe(ox - 2.4 + i * .43, y + .03, oz - 5.6, SH[(i + r) % SH.length], true); });
+    [-2.8, 2.8].forEach((x, j) => { box(zn, ox + x, 0, oz - 3.2, .1, 2.2, 4.4, 0x3a3f47); [.6, 1.1, 1.6].forEach((y, r) => { box(zn, ox + x - Math.sign(x) * .17, y, oz - 3.2, .3, .03, 4.2, 0xd9d2c4); for (let i = 0; i < 9; i++) shoe(ox + x - Math.sign(x) * .17, y + .03, oz - 5.0 + i * .45, SH[(i + r + j) % SH.length], false); }); });
+    [-.93, .93].forEach(x => { box(zn, ox + x, 0, oz - 2.85, .6, .42, 1.6, 0x8a6a45); box(zn, ox + x, .42, oz - 2.85, .64, .06, 1.64, 0x4a4f57); });
+    box(zn, ox + 2.7, .3, oz - 1.2, .05, 1.7, .8, 0x3a3f47); box(zn, ox + 2.67, .36, oz - 1.2, .03, 1.58, .7, C.glass);
+    [-1.4, 0, 1.4].forEach(x => { box(gz, ox + x, 2.86, oz - 2.8, .86, .03, .1, 0xfff3d6); });
+    return [ { key: 'wall', label: '운동화 벽', x: 0, z: -5.6, ax: 0, az: -4.6, ah: PI, text: '색색의 러닝화가 벽 가득해요(게임 속 모형, 로고 없음). 사고파는 건 없고 구경만 해요.' },
+             { key: 'bench', label: '신어 보는 의자', x: -.93, z: -2.85, ax: -1.85, az: -2.85, ah: PI / 2, text: '가운데 낮은 의자에 앉아 신어 보는 자리예요. 실제 재고 · 값과는 관계없어요.' } ];
+  },
   /* 카페: 창가 바, 식탁 둘, 뒷벽 커피 기계 */
   cafe(zn, gz, I, g) {
     const ox = I.origin.x, oz = I.origin.z;
@@ -175,8 +218,10 @@ function shopPlan(zn, gz, I, g, cols, shape, what) {
       for (let i = 0; i < 9; i++) { const c = cols[(i + r * 2 + (s > 0 ? 3 : 0)) % cols.length], z = oz - 3.7 + i * .21;
         if (shape === 'bottle' && i % 2) cyl(zn, ox + x + s * .2, y + .03, z, .045, .22, c, 8); else box(zn, ox + x + s * .2, y + .03, z, .14, .2 - (i % 3) * .03, .15, c); } }); }); });
   [-1.4, 0, 1.4].forEach(x => { box(zn, ox + x, 2.9, oz - 2.8, .9, .04, .14, 0xfffaf0); box(gz, ox + x, 2.86, oz - 2.8, .86, .03, .1, 0xfff3d6); });
-  return [ { key: 'aisle', label: '가운데 진열대', x: -.93, z: -2.85, ax: -1.85, az: -2.85, ah: PI / 2, text: '작은 ' + what + '이 빼곡한 진열대(게임 속 그림, 로고 없음). 사고파는 건 없고 구경만 해요.' },
-           { key: 'wall', label: '벽 선반', x: 0, z: -5.7, ax: 0, az: -4.6, ah: PI, text: '천장까지 닿을 듯한 벽 선반. 실제 매장 진열과는 달라요.' } ];
+  const words = featured(zn, g, I, I.realShop);
+  const top = words ? [ { key: 'best', label: '인기 상품 진열', x: .93, z: -2.85, ax: 0, az: -2.85, ah: PI / 2, text: '진열대 맨 위에 겨울 인기 상품 모형(' + words.join(' · ') + ')이 놓여 있어요. 게임 속 모형이라 값 · 판매 · 쿠폰은 없어요.' } ] : [];
+  return top.concat([ { key: 'aisle', label: '가운데 진열대', x: -.93, z: -2.85, ax: -1.85, az: -2.85, ah: PI / 2, text: '작은 ' + what + '이 빼곡한 진열대(게임 속 그림, 로고 없음). 사고파는 건 없고 구경만 해요.' },
+           { key: 'wall', label: '벽 선반', x: 0, z: -5.7, ax: 0, az: -4.6, ah: PI, text: '천장까지 닿을 듯한 벽 선반. 실제 매장 진열과는 달라요.' } ]);
 }
 
 const looks = {};
