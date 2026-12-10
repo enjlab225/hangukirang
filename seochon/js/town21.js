@@ -101,15 +101,15 @@ W.sign(G.outG, '돌아가는 길: 뒤로 → 안국동사거리 → 광화문', 
 /* 동십자각(경복궁 동남쪽 모퉁이 망루) 이름표: 율곡로를 동쪽으로 걸을 때 왼편 */
 W.sign(G.outG, '동십자각', 48.6, 5.4, -5.0, 'S', { w: 1.3, h: .36, bg: 0x1d1a18, fg: 0xe9c46a, border: true });
 
-/* ---------- 따릉이 대여소(실제 이름·번호) ---------- */
-const GREEN = 0x3fae5a;
+/* ---------- 따릉이 대여소(실제 이름·번호). 위치 안내용 글자만, 실제 로고·초록 디자인은 쓰지 않는다 ---------- */
+const GREEN = 0x353a38;
 function rack(st) {
   const h = st.h || 0, ux = Math.cos(h), uz = -Math.sin(h);   // 거치대가 늘어선 방향
   W.box(Z, st.x, 0, st.z, h ? .5 : 3.4, .08, h ? 3.4 : .5, 0x4a4f57);
   for (let i = -1; i <= 1; i++) { const x = st.x + ux * i * 1.0, z = st.z + uz * i * 1.0;
     W.box(Z, x, .08, z, h ? 1.3 : .06, .5, h ? .06 : 1.3, GREEN); W.cyl(Z, x, .08, z, .05, .7, 0x23262b, 6); }
   W.cyl(Z, st.x + ux * 2.0, 0, st.z + uz * 2.0, .05, 2.1, 0x4a4f57, 6);
-  W.sign(G.outG, '따릉이 ' + st.no + ' · ' + st.name, st.x + ux * 2.0, 2.0, st.z + uz * 2.0, h ? 'S' : 'E', { w: 2.2, h: .32, bg: GREEN, fg: 0xffffff });
+  W.sign(G.outG, '따릉이 ' + st.no + ' · ' + st.name, st.x + ux * 2.0, 2.0, st.z + uz * 2.0, h ? 'S' : 'E', { w: 2.2, h: .32, bg: 0xf8f2e7, fg: 0x353a38, border: true });
 }
 R.bikeStations.filter(s => !s.game).forEach(rack);
 

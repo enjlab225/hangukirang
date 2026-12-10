@@ -76,16 +76,51 @@ function poster(x, W, H, a, img, k) {
   x.save(); x.imageSmoothingQuality = 'high'; x.drawImage(img, ax - ax * z, ay - ay * z, w, h); x.restore();
   if (a.note) { x.save(); const u = H / 100; x.font = '600 ' + (3.6 * u) + 'px ' + F; x.textAlign = 'right'; x.textBaseline = 'alphabetic'; x.fillStyle = 'rgba(248,242,231,.9)'; x.shadowColor = 'rgba(0,0,0,.8)'; x.shadowBlur = 1.4 * u; x.fillText(a.note, W - 3.2 * u, H - 3.2 * u); x.restore(); }
 }
-/* 의원 안내(지하철 광고풍): 한지색 바탕, 남색 글자, 오른쪽에 인물 사진(있을 때만). 이름 > 직함 > 주소. 효능·가격 같은 문구는 넣지 않는다.
+/* 의원 안내(지하철 광고풍): 한지색 바탕, 남색 글자, 오른쪽에 자체 일러스트 캐릭터(art.illust) 또는 인물 사진(art.img, 비공개 시안에서만). 이름 > 직함 > 주소. 효능·가격 같은 문구는 넣지 않는다.
    인물 사진은 비공개 에셋이라 공개 미리보기에는 없다 → 사진·원장 이름 줄 없이 의원 이름과 주소만 넓게 쓴다 */
 function clinic(x, W, H, a, img) {
   const u = H / 100, L = W * .06, g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, a.bg || '#F8F2E7'); g.addColorStop(1, a.bg2 || '#EFE6D6'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   x.fillStyle = a.accent || '#9D5144'; x.fillRect(L, H * .25, 9 * u, 1.2 * u);   // 짧은 단청색 선
+  const pic = !!img || !!a.illust;
   if (img) { const h = H * 1.0, w = img.width * h / img.height; x.save(); x.imageSmoothingQuality = 'high'; x.drawImage(img, W * .78 - w / 2, H - h, w, h); x.restore(); }
-  const wide = img ? 1 : 1.6;
-  text(x, a.name, L, H * .42, { w: 800, size: 9.6 * u * (img ? 1 : 1.25), color: a.fg || '#22324F', maxW: W * .5 * wide });
-  if (img) text(x, a.role, L, H * .56, { w: 600, size: 5.6 * u, color: a.fg2 || '#3E4C66', maxW: W * .5 });   // 원장 이름 줄은 사진과 함께(비공개 시안)에서만
-  text(x, a.addr, L, H * (img ? .69 : .58), { w: 600, size: 4.4 * u * (img ? 1 : 1.25), color: a.fg3 || '#5E6470', maxW: W * .5 * wide });
+  else if (a.illust) doctor(x, W * .78, H, H, a);
+  const wide = pic ? 1 : 1.6;
+  text(x, a.name, L, H * .42, { w: 800, size: 9.6 * u * (pic ? 1 : 1.25), color: a.fg || '#22324F', maxW: W * .5 * wide });
+  if (pic) text(x, a.role, L, H * .56, { w: 600, size: 5.6 * u, color: a.fg2 || '#3E4C66', maxW: W * .5 });
+  text(x, a.addr, L, H * (pic ? .69 : .58), { w: 600, size: 4.4 * u * (pic ? 1 : 1.25), color: a.fg3 || '#5E6470', maxW: W * .5 * wide });
+}
+/* 자체 일러스트 의사 캐릭터(실제 인물 사진·초상을 쓰지 않는다. 특정인을 닮게 그리지 않은 동그란 게임 캐릭터).
+   흰 가운에 팔짱, 청진기, 웃는 얼굴. cx: 가운데, by: 발밑(아래 끝), h: 높이 */
+function doctor(x, cx, by, h, a) {
+  const s = h / 100, ink = '#353A38', skin = '#F4D2B4', coat = '#FFFFFF', coatL = '#E6E1D8', shirt = a.accent || '#9D5144', hair = '#2F2A28';
+  x.save(); x.lineJoin = 'round'; x.lineCap = 'round';
+  const P = (f) => { x.beginPath(); f(); };
+  /* 몸통(가운): 아래가 화면 밖으로 이어지는 둥근 어깨 */
+  P(() => { x.moveTo(cx - 30 * s, by); x.lineTo(cx - 30 * s, by - 34 * s); x.quadraticCurveTo(cx - 30 * s, by - 50 * s, cx - 14 * s, by - 52 * s); x.lineTo(cx + 14 * s, by - 52 * s); x.quadraticCurveTo(cx + 30 * s, by - 50 * s, cx + 30 * s, by - 34 * s); x.lineTo(cx + 30 * s, by); x.closePath(); });
+  x.fillStyle = coat; x.fill(); x.lineWidth = 1.6 * s; x.strokeStyle = coatL; x.stroke();
+  /* 셔츠 V와 옷깃 */
+  P(() => { x.moveTo(cx - 9 * s, by - 52 * s); x.lineTo(cx, by - 38 * s); x.lineTo(cx + 9 * s, by - 52 * s); x.closePath(); }); x.fillStyle = shirt; x.fill();
+  P(() => { x.moveTo(cx - 10 * s, by - 52 * s); x.lineTo(cx - 3 * s, by - 34 * s); x.lineTo(cx - 14 * s, by - 40 * s); x.closePath(); x.moveTo(cx + 10 * s, by - 52 * s); x.lineTo(cx + 3 * s, by - 34 * s); x.lineTo(cx + 14 * s, by - 40 * s); x.closePath(); }); x.fillStyle = coatL; x.fill();
+  /* 청진기 */
+  x.strokeStyle = ink; x.lineWidth = 1.4 * s; P(() => { x.moveTo(cx - 9 * s, by - 51 * s); x.quadraticCurveTo(cx - 15 * s, by - 34 * s, cx - 6 * s, by - 28 * s); }); x.stroke();
+  x.fillStyle = '#9AA3AB'; P(() => x.arc(cx - 6 * s, by - 27 * s, 2.4 * s, 0, Math.PI * 2)); x.fill();
+  /* 팔짱: 두 팔이 가슴 앞에서 겹친다 */
+  x.fillStyle = '#F6F2EA'; x.strokeStyle = '#C9C1B4'; x.lineWidth = 1.6 * s;
+  P(() => { x.moveTo(cx - 29 * s, by - 30 * s); x.quadraticCurveTo(cx, by - 14 * s, cx + 24 * s, by - 24 * s); x.lineTo(cx + 24 * s, by - 16 * s); x.quadraticCurveTo(cx, by - 6 * s, cx - 29 * s, by - 20 * s); x.closePath(); }); x.fill(); x.stroke();
+  P(() => { x.moveTo(cx + 29 * s, by - 28 * s); x.quadraticCurveTo(cx + 4 * s, by - 18 * s, cx - 20 * s, by - 26 * s); x.lineTo(cx - 20 * s, by - 18 * s); x.quadraticCurveTo(cx + 4 * s, by - 9 * s, cx + 29 * s, by - 18 * s); x.closePath(); }); x.fill(); x.stroke();
+  x.fillStyle = skin; P(() => x.arc(cx + 23 * s, by - 20 * s, 3.4 * s, 0, Math.PI * 2)); x.fill(); P(() => x.arc(cx - 20 * s, by - 22 * s, 3.4 * s, 0, Math.PI * 2)); x.fill();
+  /* 목·얼굴 */
+  x.fillStyle = skin; x.fillRect(cx - 5 * s, by - 58 * s, 10 * s, 8 * s);
+  P(() => x.ellipse(cx, by - 72 * s, 16 * s, 17 * s, 0, 0, Math.PI * 2)); x.fill();
+  P(() => x.ellipse(cx - 16 * s, by - 71 * s, 3 * s, 4 * s, 0, 0, Math.PI * 2)); x.fill(); P(() => x.ellipse(cx + 16 * s, by - 71 * s, 3 * s, 4 * s, 0, 0, Math.PI * 2)); x.fill();
+  /* 머리카락: 짧고 둥근 앞머리 */
+  x.fillStyle = hair; P(() => { x.moveTo(cx - 16.5 * s, by - 70 * s); x.quadraticCurveTo(cx - 18 * s, by - 92 * s, cx, by - 91 * s); x.quadraticCurveTo(cx + 18 * s, by - 92 * s, cx + 16.5 * s, by - 70 * s); x.quadraticCurveTo(cx + 14 * s, by - 80 * s, cx + 4 * s, by - 81 * s); x.quadraticCurveTo(cx - 6 * s, by - 79 * s, cx - 16.5 * s, by - 70 * s); x.closePath(); }); x.fill();
+  /* 웃는 눈(∩)·볼·입 */
+  x.strokeStyle = ink; x.lineWidth = 1.6 * s;
+  P(() => x.arc(cx - 6 * s, by - 70 * s, 2.6 * s, Math.PI * 1.1, Math.PI * 1.9)); x.stroke(); P(() => x.arc(cx + 6 * s, by - 70 * s, 2.6 * s, Math.PI * 1.1, Math.PI * 1.9)); x.stroke();
+  x.fillStyle = 'rgba(232,140,130,.45)'; P(() => x.ellipse(cx - 10 * s, by - 65 * s, 3.2 * s, 2 * s, 0, 0, Math.PI * 2)); x.fill(); P(() => x.ellipse(cx + 10 * s, by - 65 * s, 3.2 * s, 2 * s, 0, 0, Math.PI * 2)); x.fill();
+  P(() => x.arc(cx, by - 64 * s, 4 * s, Math.PI * .15, Math.PI * .85)); x.stroke();
+  x.restore();
 }
 /* 웹 글꼴(Pretendard 동적 부분집합)은 글자 묶음별로 늦게 받아진다. 그리기 전에 쓰는 글자를 굵기별로 미리 받는다 */
 function fonts(a) {
