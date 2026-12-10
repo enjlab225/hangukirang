@@ -172,7 +172,7 @@ hooks.place.push(id => {
 });
 
 /* ================= 살로몬 트레일런 서울: 신어 보기와 게임 트레일 ================= */
-/* 모델 이름은 공식 카탈로그(salomon.co.kr)에서 확인한 네 개. 아래 특징은 '게임 모형'의 차이이고, 확인 안 된 사양은 '확인 중' */
+/* 모델 이름은 공식몰(salomon.co.kr) 베스트 목록에서 확인한 네 개(2026-12-10). 아래 특징은 '게임 모형'의 차이이고, 확인 안 된 사양은 '확인 중' */
 const MODELS = [
   { id: 'xt6', name: 'XT-6', lace: 'quick', sole: 'lug', wide: 1, upper: 0x3b4048, trim: 0x8a929c, soleC: 0x2a2d33,
     info: ['끈: 당겨 조이는 빠른 끈', '밑창: 두툼한 돌기 밑창', '모양: 보통 폭'] },
@@ -180,8 +180,9 @@ const MODELS = [
     info: ['끈: 당겨 조이는 빠른 끈', '밑창: 두툼한 돌기 밑창', '모양: 발목 둘레를 감싼 짙은 겉감(이름의 GTX 표기)'] },
   { id: 'xapro', name: 'XA 프로 3D', lace: 'quick', sole: 'firm', wide: 1, cage: true, upper: 0x5a6470, trim: 0xd8d2c4, soleC: 0x3a3f47,
     info: ['끈: 당겨 조이는 빠른 끈', '밑창: 단단한 밑창', '모양: 옆면을 감싸는 뼈대 선'] },
-  { id: 'gen2w', name: '제네시스 2 와이드', lace: 'flat', sole: 'lug', wide: 1.18, upper: 0x6a7a62, trim: 0xe4dccb, soleC: 0x2f3328,
-    info: ['끈: 확인 중(게임 모형은 납작한 끈)', '밑창: 돌기 밑창', '모양: 앞부분이 넓은 모양(이름의 와이드)'] }
+  /* 2026-12-10 공식몰 베스트 목록(신발 중 XT-6 GTX 다음)의 XT-위스퍼 GTX로 바꿈. 제네시스 2 와이드는 베스트 목록에 없음 */
+  { id: 'xtwgtx', name: 'XT-위스퍼 GTX', lace: 'quick', sole: 'firm', wide: .95, collar: true, upper: 0xb9b4a8, trim: 0x8a8578, soleC: 0x4a4740,
+    info: ['끈: 당겨 조이는 빠른 끈', '밑창: 얇고 단단한 밑창', '모양: 낮고 날렵한 모양(이름의 GTX 표기)'] }
 ];
 function salShoe(parent, k, y, z) {
   const g = new THREE.Group(); g.position.set(0, y, z); parent.add(g); const sx = k.wide;

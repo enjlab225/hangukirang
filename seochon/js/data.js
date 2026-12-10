@@ -750,7 +750,9 @@ HG.data = {
       { id: 'daeo',     name: '대오서점',     since: '1951', x: -112.45, z: -33.6, face: 'W', w: 3.0, style: 'hanok', wall: 0xe9dcc0, trim: 0x6b4a33, sign: [0x2a3b31, 0xf1e6cf] },
       { id: 'yeonghwa', name: '영화루',       since: '1970년대', x: -119.25, z: -38.5, face: 'E', w: 3.6, style: 'flat', wall: 0xe9dcc6, trim: 0x9c2b22, sign: [0xa3261d, 0xf6d98a] },
       { id: 'hyoja',    name: '효자베이커리', since: '1980년대', x: -112.45, z: -54.5, face: 'W', w: 3.6, style: 'flat', wall: 0xf2e3c2, trim: 0x8a5a33, sign: [0x8a5a33, 0xfff3d6] },
-      { id: 'daiso',    name: '다이소 경복궁역점', x: -57.6, z: -7.75, face: 'S', w: 5.2, style: 'flat', wall: 0xf4f1ea, trim: 0xd9302c, sign: [0xd9302c, 0xffffff] }
+      { id: 'daiso',    name: '다이소 경복궁역점', x: -57.6, z: -7.75, face: 'S', w: 5.2, style: 'flat', wall: 0xf4f1ea, trim: 0xd9302c, sign: [0xd9302c, 0xffffff] },
+      /* 2026-12-10 올리브영 경복궁역점(자하문로 9, OSM node 13955983251): 자하문로 서쪽. 게임은 2번 출구 남쪽 보도 옆(실제는 2번 출구 북쪽 약 50m). 간판은 글자만(로고 없음) */
+      { id: 'oliveyoung', name: '올리브영 경복궁역점', x: -70.55, z: -5.4, face: 'E', w: 4.4, style: 'flat', wall: 0xf4f1ea, trim: 0xd8cbb7, sign: [0x5d7a2a, 0xffffff] }
     ],
     /* 따릉이 대여소(서울시 공공자전거 실시간 대여소 목록에서 확인한 이름·번호). 게임 속 자리는 가까운 길가로 당겼다 */
     bikeStations: [
@@ -913,7 +915,8 @@ HG.data = {
     { id: 'anguk', major: true, name: '안국역', keys: ['안국역', '안국', '율곡로', '3호선'], desc: '율곡로 동쪽 끝. 6번 출구 쪽 우정국로로 내려가면 조계사, 2번 출구 쪽 북촌로로 올라가면 북촌', at: { x: 90, z: 3.5, h: Math.PI / 2 },
       real: { name: '안국역', text: '실제 안국역(3호선)은 율곡로 지하 62. 조계사는 6번 출구, 북촌한옥마을은 2번 출구 쪽이에요. 경복궁 동십자각에서 율곡로를 따라 동쪽으로 약 540m.' } },
     { id: 'bukchon', name: '북촌로 입구', keys: ['북촌', '북촌로', '북촌한옥마을', '한옥마을'], desc: '안국역 2번 출구 쪽에서 북쪽으로 오르는 길', at: { x: 98, z: -6, h: Math.PI } },
-    { id: 'daiso', name: '다이소 경복궁역점', keys: ['다이소', '생활용품'], desc: '자하문로2길 4. 경복궁역 3번 출구 바로 옆(사직로 북쪽). 게임에서는 간판만 있어요', at: { x: -57.6, z: -5.6, h: Math.PI } },
+    { id: 'daiso', name: '다이소 경복궁역점', keys: ['다이소', '생활용품', '핫팩', '수면양말', '보온병'], desc: '자하문로2길 4. 경복궁역 3번 출구 바로 옆(사직로 북쪽). 게임에서는 간판과 가게 앞 겨울 상품 진열대(게임 속 그림)가 있어요', at: { x: -57.6, z: -5.6, h: Math.PI } },
+    { id: 'oliveyoung', name: '올리브영 경복궁역점', keys: ['올리브영', '화장품', '드럭스토어', 'Olive Young'], desc: '자하문로 9. 경복궁역 2번 출구 북쪽 자하문로 서쪽. 게임에서는 간판과 가게 앞 인기 상품 진열대(게임 속 그림)가 있어요', at: { x: -69.0, z: -5.4, h: -Math.PI / 2 } },
     { id: 'camelcoffee', partner: 'camelcoffee', keys: ['카멜커피', '카멜', '서촌 카페', '커피', '헤리티지라떼', '카멜말차', '카멜초코', '바나나 브레드', 'Camel Coffee'],
       desc: '효자로 31(1·2층). 경복궁 영추문 맞은편. 게임에서는 1층 안에서 음료 주문 체험(게임 엽전)만 해요', at: { x: -63.1, z: -110.4, h: -Math.PI / 2 } },
     { id: 'salomontr', partner: 'salomontr', keys: ['살로몬', '트레일런', '트레일 러닝', '등산화', '운동화', 'Salomon'],

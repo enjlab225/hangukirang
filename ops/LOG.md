@@ -13,3 +13,4 @@
 | 2026-12-10 05:25 | Claude | 편집+시험 | seochon/js/game.js | 화면 밀기: 길 방향 52도 안으로 제한, 밀기 민감도 낮춤, 12→16px. sw1 통과 |
 | 2026-12-10 05:25 | Claude | 편집+시험 | seochon/js/game.js, town.js, town4.js | 손·젓가락 한 입이 입까지 닿게(손 9.5cm→1.1cm, 젓가락 6cm→0.9cm, 포장 2.8cm). 포장 먹거리 1.6배, 컵라면·김밥 1.4~1.7배. hm1·hm2·bag1·g3 통과 |
 | 2026-12-10 11:15 | Claude | 편집+작업용 브라우저 시험(Galaxy S9+ 크기) | seochon/js/town30.js, data.js, town4.js, index.html | 교보문고 안 빈백 쉼터·신간 10권 2줄 진열·교보문고 링크(PR #10, 390a9da). 미리보기 36b3bf88 배포·새 코드 확인. 인왕산 안내 오표시 수정. 실기기 미검증 |
+| 2026-12-10 13:30 | Claude | 편집+작업용 브라우저 시험(412×915) | seochon/js/affiliate.js·shopgoods.js·town38.js(새), benefits.html(새), data.js, town37.js, index.html, RESEARCH.md 14절 | 실제 가게 대표 메뉴 입간판 5곳, 다이소·올리브영(새) 두 줄 진열대, 살로몬 베스트 모델로 교체, 서촌 혜택 모음 안내판·페이지, 제휴 링크 설정 한 곳. 콘솔 오류 0. 실기기 미검증 |
