@@ -46,10 +46,10 @@ function bagHand() {
   const want = (api.leftCup && api.leftCup()) || (P.eat > 0 && P.eatLeft) ? G.avatar.armR : G.avatar.armL;
   if (want !== bagArm) { bagArm = want; handBags.forEach(h => want.add(h.g)); }
 }
-G.hooks.leftHold.push(() => bagArm === G.avatar.armL && !placedOn && S.bags.some(b => b.id !== pendingBag));   // 손에 봉투를 든 상태(syncBags와 같은 기준)
+G.hooks.leftHold.push(() => false);   // 봉투를 손에 들고 보이지 않으므로(syncBags) 왼손은 늘 비어 있다   // 손에 봉투를 든 상태(syncBags와 같은 기준)
 function syncBags() {
-  const carried = S.bags.filter(b => b.id !== pendingBag), n = placedOn ? 0 : carried.length;
-  handBags.forEach((h, i) => { h.g.visible = i < n; });
+  const carried = S.bags.filter(b => b.id !== pendingBag);
+  handBags.forEach(h => { h.g.visible = false; });   /* 2026-12-10 대표: 걸어 다닐 때 손에 봉투가 계속 매달려 보이는 게 어색함 → 손에는 들지 않는다(가진 봉투는 앉으면 식탁·벤치에 그대로 나온다) */
   tableBags.forEach((t, i) => {
     const bag = placedOn ? carried[i] : null; t.bag = bag || null; t.g.visible = !!bag; if (!bag) return;
     const m = shopOf(bag.shop), lk = m.look, un = m.unit || '점'; t.top.visible = !bag.open; t.pcs.forEach((p, k) => { p.visible = bag.open && k < bag.left; p.material = W.lam(lk ? lk.col[k % lk.col.length] : (k % 2 ? 0x9c4a1f : 0xb5612a)); if (lk) p.scale.set(lk.s[0] * FS, lk.s[1] * FS, lk.s[2] * FS); else p.scale.set(.034 * FS, .028 * FS, .034 * FS); });

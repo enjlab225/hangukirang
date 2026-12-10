@@ -254,7 +254,7 @@ if (document.fonts && document.fonts.load) {
 /* ================= 아바타 ================= */
 if (!D.outfits[S.outfit] || S.outfit === 'basic' || S.outfit === 'hwangto') S.outfit = D.startOutfit;   // 옛 기본 옷(basic·황토 한복)은 고른 옷이 아니라 그때의 첫 옷이었다 → 지금 첫 옷으로
 /* 갈아입는 아바타는 치마 없이 뼈대를 만들고(치마·스란단·색동은 표를 단 부품으로 숨겨 둔다) 바로 지금 옷을 입힌다 */
-const avatar = W.buildAvatar(Object.assign({}, D.outfits[D.startOutfit], { wardrobe: true, skirt: 0, hem: 0, saek: null })); W.dressAvatar(avatar, D.outfits[S.outfit]);
+const avatar = W.buildAvatar(Object.assign({}, D.outfits[D.startOutfit], { wardrobe: true, skirt: 0, hem: 0, saek: null, bun: false }))   /* 머리는 남녀 구분 없는 짧은 머리(정수리 묶음 없음) */; W.dressAvatar(avatar, D.outfits[S.outfit]);
 scene.add(avatar.root);
 const P = {
   x: D.spawn.x, z: D.spawn.z, h: D.spawn.h, speed: 0, phase: 0, gait: 0, time: 0,
