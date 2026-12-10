@@ -42,7 +42,7 @@ W.sign(G.outG, '← 자하문로5길 · 토속촌 삼계탕', -72.6, 3.2, -12.46
    범위 밖 길(삼청로·북촌로·율곡로 동쪽)은 입구를 화분으로 막고 표지로 알린다: 보이지 않는 벽이 생기지 않게 */
 const EA = R.east, X0 = EA.cross, PK = EA.park, MU = EA.museum;
 const GREY = 0x4a4f57, ALLEY = 0xd3ccbc, INK = 0x2f4b6e, HANJI = 0xfff3d6;
-const planter = (x, z) => { W.cyl(Z, x, 0, z, .42, .55, 0x9c6b4a, 10, 1.15); W.ball(Z, x, .95, z, .55, .5, .55, C.leafD); };
+const planter = (x, z) => { if (W.potProp && W.potProp(Z, x, z, 1.4)) return; W.cyl(Z, x, 0, z, .42, .55, 0x9c6b4a, 10, 1.15); W.ball(Z, x, .95, z, .55, .5, .55, C.leafD); };   // CC0 화분 모형(KayKit), 없으면 예전 모양
 const post = (x, z, h) => { W.cyl(Z, x, 0, z, .05, h, GREY, 8); };
 /* 바닥: 율곡로 남쪽 보도, 우정국로(차도 가운데 줄), 감고당길(공원 북쪽 끝 너머까지 조금 더 보이게) */
 W.box(Z, 80, -.2, 20, 40, .2, 24, 0xc9c4b8);
