@@ -12,6 +12,7 @@ const RUN = api.makeCourse('dogrun', DEF, {
   idle(m, c) { m.reachLt = m.reachRt = m.bowT = undefined; if (m.i === 1) { const k = c < 3.4 ? Math.sin(Math.PI * c / 3.4) : 0; m.bowT = .55 * k; m.reachLt = m.reachRt = .9 * k; } else if (c < 2.2) { const k = Math.sin(Math.PI * c / 2.2); m.reachLt = m.i ? 0 : .95 * k; m.reachRt = m.i ? .95 * k : 0; } }
 });
 const st = RUN.st;
+if (st.next > DEF.cps.length) st.next = 0;   // 경유지 수가 다른 판(실측 지도)에서 저장된 진행은 처음부터
 /* 가슴의 우유통, 손에 든 빵 */
 const can = new THREE.Group(); can.position.set(0, .6, .22); G.avatar.body.add(can);
 W.part(can, W.uCyl, 0xdfe2e5, 0, 0, 0, .085, .17, .085); W.part(can, W.uCyl, 0xb9bcc0, 0, .1, 0, .06, .05, .06); const lid = W.part(can, W.uCyl, 0x9aa0a6, 0, .135, 0, .066, .02, .066), cream = W.part(can, W.uSphLo, 0xfff6e6, 0, .135, 0, .06, .05, .06);
@@ -52,15 +53,17 @@ hooks.update.push(() => {
   /* 빵만 들고 있을 때(완주 전)에도 먹을 수는 없지만 들고 다니는 모습은 보인다 */
 });
 /* 지도에 달린 길: 지나온 만큼 주황 선, 완주하면 강아지 윤곽이 닫힌다 */
-const cpAt = [1, 1, 2, 4, 5, 7, 10, 11, 13, 15, 17, 18];   // 경유지를 지났을 때 dogPath의 어디까지 그릴지(마지막은 광장 복귀)
+const cpAt = D.dogCpAt || [1, 1, 2, 4, 5, 7, 10, 11, 13, 15, 17, 18];   // 경유지를 지났을 때 dogPath의 어디까지 그릴지(마지막은 광장 복귀). 실측 지도는 data.realMap.dogrun.cpAt
+const dogBox = (() => { const xs = D.dogPath.map(p => p[0]), zs = D.dogPath.map(p => p[1]), x0 = Math.min.apply(null, xs) - 8, z0 = Math.min.apply(null, zs) - 8, x1 = Math.max.apply(null, xs) + 8, z1 = Math.max.apply(null, zs) + 8; return { x0, z0, w: x1 - x0, h: z1 - z0 }; })();   // 윤곽 둘레 + 아래 글자 줄
 api.dogMap = () => {
   const done = !!st.ran || !!(api.month().stamps.dogrun && !st.on && st.next === 0 && st.ranAt), n = done ? D.dogPath.length - 1 : st.next > 0 ? cpAt[Math.min(st.next, cpAt.length) - 1] : 0;
   if (!done && !st.on && st.next === 0) return null;
-  const NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'); sv.setAttribute('class', 'dogmap'); sv.setAttribute('viewBox', '-8 -50 124 72'); sv.setAttribute('role', 'img'); sv.setAttribute('aria-label', done ? '달린 길이 강아지 모양으로 완성됐어요' : '강아지런 진행 중. 달린 길이 주황 선으로 보여요');
+  const NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'); sv.setAttribute('class', 'dogmap'); sv.setAttribute('viewBox', dogBox.x0 + ' ' + dogBox.z0 + ' ' + dogBox.w + ' ' + dogBox.h); sv.setAttribute('role', 'img'); sv.setAttribute('aria-label', done ? '달린 길이 강아지 모양으로 완성됐어요' : '강아지런 진행 중. 달린 길이 주황 선으로 보여요');
   const add = (tag, at, txt) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (txt) e.textContent = txt; sv.appendChild(e); return e; }, pts = a => a.map(p => p[0] + ',' + p[1]).join(' ');
   add('polyline', { class: 'todo', points: pts(D.dogPath) }); if (n > 0) add('polyline', { class: 'ran', points: pts(D.dogPath.slice(0, n + 1)) });
-  if (done) { add('circle', { cx: 102, cy: -29, r: 1.8, fill: '#2a2018', stroke: '#fff6e0', 'stroke-width': .6 }); add('circle', { cx: 108, cy: -24, r: 1.5, fill: '#2a2018' }); add('text', { x: 62, y: 18 }, '강아지 완성! · 목줄은 광화문에'); }
-  else add('text', { x: 30, y: 18 }, '구간 도장 ' + st.next + '/' + DEF.cps.length);
+  const ey = D.dogEyes || [[102, -29, 1.8], [108, -24, 1.5]], ty = dogBox.z0 + dogBox.h - 2;
+  if (done) { add('circle', { cx: ey[0][0], cy: ey[0][1], r: ey[0][2], fill: '#2a2018', stroke: '#fff6e0', 'stroke-width': .6 }); add('circle', { cx: ey[1][0], cy: ey[1][1], r: ey[1][2], fill: '#2a2018' }); add('text', { x: dogBox.x0 + dogBox.w / 2, y: ty, 'text-anchor': 'middle' }, '강아지 완성! · 목줄은 광화문에'); }
+  else add('text', { x: dogBox.x0 + dogBox.w / 2, y: ty, 'text-anchor': 'middle' }, '구간 도장 ' + st.next + '/' + DEF.cps.length);
   return sv;
 };
 api.dog = st; api.buyBread = id => buyBread(BC.items.find(i => i.id === id)); api.dogDone = () => !!st.ran;
