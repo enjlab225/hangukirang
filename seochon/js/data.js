@@ -1208,6 +1208,11 @@ HG.data = {
     for (let i = 0; i < 6; i++) { const x = O.x - 10 + i * 4;
       d.seats.push({ id: 'kbn' + i, kind: 'bench', custom: true, kyobo: true, label: '독서 책상 의자', x, z: O.z - 1.85, h: 0, ax: x, az: O.z - 2.9 },
                    { id: 'kbs' + i, kind: 'bench', custom: true, kyobo: true, label: '독서 책상 의자', x, z: O.z + 1.85, h: Math.PI, ax: x, az: O.z + 2.9 }); }
+    /* 빈백 독서 쉼터(남서쪽, 계단 왼쪽): 빈백 셋. 등을 북쪽에 두고 남쪽(계단 쪽)을 보며 비스듬히 눕는다(카메라가 누운 얼굴 쪽에서 보게). 신간 진열대(남동쪽)는 town30.js */
+    [-22, -17.5, -13].forEach((dx, i) => { const x = O.x + dx, z = O.z + 14.2;
+      d.blocks.push({ id: 'kbbag' + i, x1: x - .55, x2: x + .55, z1: z - .75, z2: z + .2 });
+      d.seats.push({ id: 'kbbag' + i, kind: 'bench', custom: true, kyobo: true, beanbag: true, label: '빈백 · 누워서 읽기', x, z: z + .05, h: 0, ax: x, az: z + 1.25 }); });
+    d.blocks.push({ id: 'kbnew', x1: O.x + 14.6, x2: O.x + 21.4, z1: O.z + 12.5, z2: O.z + 13.3 });
     d.places.push({ id: 'kyobo', major: true, name: '교보문고 광화문', keys: ['교보문고', '교보', '서점', '책', '책방', '광화문글판', 'Kyobo', 'bookstore'], desc: '광화문광장 남쪽 끝에서 동쪽 횡단보도를 건너 교보생명빌딩 지하. 안에서 책을 골라 읽어요', at: { x: 23.7, z: 59.4, h: Math.PI / 2 },
       real: { name: '교보문고 광화문점', text: '실제 교보문고 광화문점은 세종로 사거리 북동쪽 교보생명빌딩 지하예요. 게임 속 매장 배치는 분위기만 살렸고, 책은 저작권이 끝난 옛 시와 한국이랑이 쓴 글만 읽을 수 있어요.' } });
   }
