@@ -88,7 +88,7 @@ R.shops = SHOPS.map(o => {
   const s = Object.assign({}, o, { x: f.x, z: f.z, face: f.face, road: f.road }); delete s.osm; delete s.at; delete s.mk; keepBox(f.x, f.z, 3.2); return s;
 }).filter(Boolean);
 /* 장소 카드(검색 · 길 안내)도 같은 자리로 */
-const front = s => { const k = 1.3; return { x: s.x + (s.face === 'E' ? k : s.face === 'W' ? -k : 0), z: s.z + (s.face === 'S' ? k : s.face === 'N' ? -k : 0), h: s.face === 'E' ? -Math.PI / 2 : s.face === 'W' ? Math.PI / 2 : s.face === 'S' ? Math.PI : 0 }; };
+const front = s => { const k = 1.3, fx = s.x + (s.face === 'E' ? k : s.face === 'W' ? -k : 0), fz = s.z + (s.face === 'S' ? k : s.face === 'N' ? -k : 0), n = nearestSeg(fx, fz), c = n && n.d > n.s.hw - .15 ? n : null; return { x: c ? +n.x.toFixed(2) : fx, z: c ? +n.z.toFixed(2) : fz, h: s.face === 'E' ? -Math.PI / 2 : s.face === 'W' ? Math.PI / 2 : s.face === 'S' ? Math.PI : 0 }; };
 const place = id => d.places.find(p => p.id === id);
 R.shops.forEach(s => { const p = place(s.id); if (p) p.at = front(s); });
 if (!place('adidas')) d.places.push({ id: 'adidas', name: '아디다스 퍼포먼스 서촌', keys: ['아디다스', 'adidas', '러닝', '운동화', '자하문로10길'],

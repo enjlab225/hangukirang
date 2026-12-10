@@ -1107,5 +1107,8 @@ function flushZone(zn, basic) {
 const poolMap = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
   g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.78)'); g.addColorStop(.7, 'rgba(255,255,255,.3)'); g.addColorStop(1, 'rgba(255,255,255,0)');
   x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
-HG.world = { setOff(x, z) { OFF.x = x || 0; OFF.z = z || 0; }, culled, poolMap, detailU: DU, PAL, ridge, hip, tree, pine, prop, streetLamp, potProp, corridor, infoPost, wallRun, bldg, roadBand, zebra, build, stall, stool, buildAvatar, poseAvatar, dressAvatar, cupTilt, banchanGroup, buildTray, part, lam, C, uBox, uCyl, uSph, uSphLo, box, cyl, ball, put, gBox, gCyl, sign, signs, drawSign, flushZone, Zb };
+/* 사람 목록: 내 아바타가 다른 사람을 뚫고 지나가지 않게(game.js 이동에서 쓴다) */
+const PEOPLE = [];
+function buildAvatarReg(o) { const a = buildAvatar(o); PEOPLE.push(a.root); return a; }
+HG.world = { people: PEOPLE, setOff(x, z) { OFF.x = x || 0; OFF.z = z || 0; }, culled, poolMap, detailU: DU, PAL, ridge, hip, tree, pine, prop, streetLamp, potProp, corridor, infoPost, wallRun, bldg, roadBand, zebra, build, stall, stool, buildAvatar: buildAvatarReg, poseAvatar, dressAvatar, cupTilt, banchanGroup, buildTray, part, lam, C, uBox, uCyl, uSph, uSphLo, box, cyl, ball, put, gBox, gCyl, sign, signs, drawSign, flushZone, Zb };
 })();

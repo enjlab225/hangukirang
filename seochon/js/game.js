@@ -774,7 +774,7 @@ function setDestination(x, z, pending) {
   if (!path.length) { const n = nearestIn(rectsOf(P.x, P.z).map(i => R[i]), x, z); path = n ? [{ x: n.x, z: n.z }] : []; }
   if (hooks.route) { const r = hooks.route(path); if (r) path = detour(P.x, P.z, r); }   // 구역 문을 거쳐 가야 하는 길(대여 구역). 문 쪽으로 꺾는 점을 넣은 뒤에도 포장마차는 돌아간다
   const L = pathLen(P.x, P.z, path);
-  P.path = path; P.pending = pending || null; P.pathRun = S.move === 'run' ? true : S.move === 'walk' ? false : L > T.runDistance;   /* 하단 '이동'에서 고른 걷기·뛰기(고르기 전에는 먼 길만 달린다) */ P.pace = 0; P.auto = L > 14;   // 긴 이동 중에만 작은 '멈추기'를 보인다
+  P.path = path; P.pending = pending || null; P.pathRun = S.move === 'run' ? true : S.move === 'walk' ? false : L > T.runDistance; P.runLeft = S.move === 'run' ? T.runSteps / 2 * T.runCycle : Infinity;   /* 뛰기를 고르면 한 번 누를 때 15걸음(runSteps)만 뛰고 나머지는 걷는다(2026-12-10 대표) */   /* 하단 '이동'에서 고른 걷기·뛰기(고르기 전에는 먼 길만 달린다) */ P.pace = 0; P.auto = L > 14;   // 긴 이동 중에만 작은 '멈추기'를 보인다
   if (infoSpot) { infoSpot = null; renderCtx(); }
   return path;
 }
@@ -788,12 +788,47 @@ function activate(t) {
   if (P.mode !== 'free') { P.after = () => setDestination(t.ax, t.az, t); return; }
   setDestination(t.ax, t.az, t);
 }
+/* 다른 사람을 뚫고 지나가지 않는다: 앞쪽 가까운 사람(보이는 아바타)이 있으면 옆으로 비켜 간다 */
+const PPL = W.people || [], _pp = new THREE.Vector3(), PR = .48;
+function pushPeople(nx, nz, mx, mz) {
+  const near = [];
+  for (let i = 0; i < PPL.length; i++) {
+    const r = PPL[i]; if (r === avatar.root || !r.parent) continue;
+    let v = r, vis = true; while (v) { if (!v.visible) { vis = false; break; } v = v.parent; } if (!vis) continue;
+    r.getWorldPosition(_pp); const rx = _pp.x - P.x, rz = _pp.z - P.z; if (rx * rx + rz * rz > 4 || Math.abs(_pp.y - groundY(P.x, P.z)) > 1) continue;
+    if (rx * mx + rz * mz < 0) continue;   // 뒤에 있는 사람(따라오는 동행)은 밀지 않는다
+    near.push({ x: _pp.x, z: _pp.z, lat: rx * -mz + rz * mx, along: rx * mx + rz * mz });
+  }
+  if (!near.length) return { x: nx, z: nz };
+  /* 앞을 막은 사람들(무리)의 반대쪽으로 비켜 간다. 그쪽이 막혔으면 다른 쪽 */
+  let sum = 0; near.forEach(q => { if (q.along < 1.6 && Math.abs(q.lat) < 1.1) sum += q.lat; });
+  let side = sum > 0 ? -1 : 1; const ok = sd => inWalk(P.x - mz * sd * .9 + mx * .5, P.z + mx * sd * .9 + mz * .5); if (!ok(side) && ok(-side)) side = -side;
+  const px = -mz * side, pz = mx * side;
+  near.forEach(q => { if (q.along < 1.6 && Math.abs(q.lat) < PR + .15) { nx += px * .035; nz += pz * .035; } });   // 다가가는 동안 미리 옆으로
+  for (let it = 0; it < 2; it++) near.forEach(q => {
+    const dx = nx - q.x, dz = nz - q.z, d = Math.hypot(dx, dz); if (d >= PR) return;
+    let ux = dx / (d || 1), uz = dz / (d || 1); if (d < 1e-3) { ux = px; uz = pz; }
+    const k = ux * px + uz * pz; if (k < .35) { ux = ux * .4 + px * .9; uz = uz * .4 + pz * .9; const l = Math.hypot(ux, uz); ux /= l; uz /= l; }
+    const qx = q.x + ux * PR, qz = q.z + uz * PR; if (inWalk(qx, qz)) { nx = qx; nz = qz; }
+  });
+  return { x: nx, z: nz };
+}
+/* 바닥을 가까이 눌러도 적어도 걷기 10걸음(뛰기를 골랐으면 15걸음)만큼은 그 쪽으로 간다. 더 먼 곳을 누르면 그 자리까지(2026-12-10 대표) */
+function reachOut(x, z) {
+  if (indoor) return { x, z };
+  const run = S.move === 'run', min = run ? T.runSteps / 2 * T.runCycle : T.walkSteps / 2 * T.walkCycle;
+  const dx = x - P.x, dz = z - P.z, d = Math.hypot(dx, dz); if (d >= min || d < .05) return { x, z };
+  const ux = dx / d, uz = dz / d; let bx = x, bz = z;
+  for (let t = d; t <= min + 1e-6; t += .2) { const qx = P.x + ux * t, qz = P.z + uz * t; if (!inWalk(qx, qz)) break; bx = qx; bz = qz; }
+  return { x: bx, z: bz };
+}
 function groundTap(x, z) {
   if (P.mode === 'warp') return;
   if (hooks.tap.some(f => f(x, z))) return;
   hooks.manual.forEach(f => f('tap'));
   if (P.mode === 'sit') { standUp(() => setDestination(x, z)); return; }
   if (P.mode !== 'free') { P.after = () => setDestination(x, z); return; }
+  ({ x, z } = reachOut(x, z));
   setDestination(x, z); ripple(P.path.length ? P.path[P.path.length - 1] : null);
 }
 function startSit(seat) {
@@ -900,8 +935,10 @@ function updatePlayer(dt) {
     let mx = P.mx, mz = P.mz, step = P.speed * dt;
     if (finalD >= 0 && finalD < .6) step = Math.min(step, finalD);
     let nx = P.x + mx * step, nz = P.z + mz * step;
+    ({ x: nx, z: nz } = pushPeople(nx, nz, mx, mz));
     if (!inWalk(nx, nz)) { if (inWalk(nx, P.z)) nz = P.z; else if (inWalk(P.x, nz)) nx = P.x; else { nx = P.x; nz = P.z; P.speed = 0; } }
     const moved = Math.hypot(nx - P.x, nz - P.z); P.x = nx; P.z = nz;
+    if (P.pathRun && P.path.length && !(kx || ky) && P.runLeft !== undefined) { P.runLeft -= moved; if (P.runLeft <= 0) P.pathRun = false; }
     const before = Math.sin(P.phase); P.phase += moved / lerp(T.walkCycle, T.runCycle, P.gait) * Math.PI * 2;
     if (before * Math.sin(P.phase) < 0 && P.speed > .5) { sfx.step(); stats.steps++; }
     stats.dist += moved;

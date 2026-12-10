@@ -12,6 +12,7 @@ const THREE = G.THREE, D = G.D, W = G.W, C = W.C, SR = HG.seochonReal;
 if (!SR || !HG.cullOld) return;
 const OUT = new THREE.Group(); OUT.userData.keep = true; G.outG.add(OUT);
 const KEEP = HG.seochonKeep || [];
+const CUT = { p: { value: new THREE.Vector3(0, -999, 0) }, c: { value: new THREE.Vector3(0, -999, 0) } };
 const inKeep = (x, z, m) => KEEP.some(k => x >= k.x1 - (m || 0) && x <= k.x2 + (m || 0) && z >= k.z1 - (m || 0) && z <= k.z2 + (m || 0));
 const mk = D.walk.find(r => r.id === 'market'), ct = D.walk.find(r => r.id === 'court');
 const inMarketBox = (x, z) => [mk, ct].some(r => r && x >= r.x1 - 1 && x <= r.x2 + 1 && z >= r.z1 - 4 && z <= r.z2 + 4);
@@ -30,6 +31,11 @@ function quad(ax, az, bx, bz, hw, y, c) {
 function disc(x, z, r, y, c) { const n = 10; col.setHex(c); for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, b = (i + 1) / n * Math.PI * 2; P.push(x, y, z, x + Math.cos(b) * r, y, z + Math.sin(b) * r, x + Math.cos(a) * r, y, z + Math.sin(a) * r); for (let k = 0; k < 3; k++) { N.push(0, 1, 0); CC.push(col.r, col.g, col.b); } } }
 SEGS.forEach(s => {
   const mx = (s.ax + s.bx) / 2, mz = (s.az + s.bz) / 2; if (inMarketBox(mx, mz)) return;
+  if (s.name === '경복궁 돌담길') {   // 담 옆 걷는 길: 돌담빛 판석, 이음줄
+    const y = .021, c = 0xcfc2aa; quad(s.ax, s.az, s.bx, s.bz, s.hw, y, c); disc(s.ax, s.az, s.hw, y, c); disc(s.bx, s.bz, s.hw, y, c);
+    const L = Math.hypot(s.bx - s.ax, s.bz - s.az); for (let t = .6; t < L; t += 1.2) { const u = t / L, v = Math.min(1, (t + .05) / L); quad(s.ax + (s.bx - s.ax) * u, s.az + (s.bz - s.az) * u, s.ax + (s.bx - s.ax) * v, s.az + (s.bz - s.az) * v, s.hw, y + .002, 0xb9ab92); }
+    return;
+  }
   const k = s.kind || 0, y0 = .014 - k * .0012;
   quad(s.ax, s.az, s.bx, s.bz, s.hw, y0, RC[k]); disc(s.ax, s.az, s.hw, y0, RC[k]); disc(s.bx, s.bz, s.hw, y0, RC[k]);
   if (k <= 1) {   // 큰길: 가운데 차도(아스팔트)와 가운데 선
@@ -72,12 +78,21 @@ SR.blds.forEach(b => {
   nB++;
 });
 { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(BP, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(BN, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(BC, 3)); g.computeBoundingSphere();
-  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); m.matrixAutoUpdate = false; m.userData.keep = true; OUT.add(m); }
+  /* 좁은 골목에서 카메라와 내 사이를 가리는 건물 면은 잘라 보인다(건물을 뚫고 가지는 않는다. 보이기만) */
+  const bm = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  bm.onBeforeCompile = sh => {
+    sh.uniforms.hgCutP = CUT.p; sh.uniforms.hgCutC = CUT.c;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCutW;').replace('#include <project_vertex>', '#include <project_vertex>\nvCutW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCutW; uniform vec3 hgCutP; uniform vec3 hgCutC;')
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n{ vec3 d = hgCutP - hgCutC; float t = clamp(dot(vCutW - hgCutC, d) / max(dot(d, d), 1e-4), 0., 1.); if (t < .97 && length(vCutW - (hgCutC + d * t)) < mix(.6, 1.7, t)) discard; }');
+  };
+  const m = new THREE.Mesh(g, bm); m.matrixAutoUpdate = false; m.userData.keep = true; OUT.add(m); }
+G.hooks.update.push(() => { if (G.indoor()) { CUT.p.value.set(0, -999, 0); CUT.c.value.set(0, -999, 0); return; } const c = G.camera.position; CUT.c.value.copy(c); CUT.p.value.set(G.P.x, G.groundY(G.P.x, G.P.z) + .9, G.P.z); });
 
 /* ---------- 경복궁 서쪽 돌담(효자로 동쪽) ---------- */
 W.setOff(1e-7, 0);   // 새로 짓는 것은 예전 자리 지우기(cullOld)에 걸리지 않게(아주 작은 밀기 = '옮겨 짓는 묶음' 표시)
 const Z = 'rs40', box = (x, y, z, w, h, d, c, ry) => W.put(Z, W.gBox(), c, x, y + h / 2, z, w, h, d, ry);
-const HYO = [[-52.9, 1.0], [-55.95, -38.6], [-58.3, -55.2], [-60.5, -58.6]];
+const HYO = [[-52.9, 1.0], [-55.95, -38.6], [-58.3, -55.2], [-59.6, -60.0]];
 for (let i = 0; i < HYO.length - 1; i++) { const a = HYO[i], b = HYO[i + 1], cx = (a[0] + b[0]) / 2, cz = (a[1] + b[1]) / 2, L = Math.hypot(b[0] - a[0], b[1] - a[1]), ry = Math.atan2(b[0] - a[0], b[1] - a[1]);
   box(cx, 0, cz, .8, 2.9, L + .4, C.wall, ry); box(cx, 2.9, cz, 1.3, .3, L + .6, C.tile, ry); }
 /* 담 안쪽 궁 터(국립고궁박물관 뒤 숲): 잔디와 나무 */
