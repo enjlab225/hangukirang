@@ -56,6 +56,9 @@ const seen = new Set((d.walk || []).concat(d.camOpen || []));
     HG.plazaMap.rinkDz = dz; } }
 /* 전광판 건물과 판은 한 덩어리로(점마다 늘이면 판이 건물에서 떨어진다) */
 { const B = d.billboard; if (B && typeof B.bz === 'number' && inX(B.bx)) { const dz = mapZ(B.bz) - B.bz; B.bz += dz; B.z += dz; seen.add(B); } }
+/* 12-10 밤 대표 '전광판 다시 나오게': 광장을 실제 길이로 늘린 뒤 첫 화면(이순신 동상 앞)에서 전광판이 약 110칸 떨어져 점처럼 보였다.
+   늘리기 전처럼 첫 화면 왼쪽 앞 약 45칸(광장 서쪽 건물 모서리, 동남쪽을 봄)에 건물과 판을 한 덩어리로 둔다. 서쪽 녹지 띠 바깥 빈 땅이라 화분 · 나무는 그대로 */
+{ const B = d.billboard; if (B && typeof B.bz === 'number') { B.bx = -16.6; B.bz = 91.2; B.x = +(B.bx + B.bw / 2 + .15).toFixed(3); B.z = +(B.bz + B.bd / 2 + .45).toFixed(3); } }
 const skip = new Set(['walk', 'camOpen', 'interiors', 'palaceTrail', 'nightWalk', 'outfits', 'tune', 'text', 'prices', 'partners']);
 function mv(o) {
   if (!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o);
