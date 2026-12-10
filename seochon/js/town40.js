@@ -87,7 +87,7 @@ SR.blds.forEach(b => {
       .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n{ vec3 d = hgCutP - hgCutC; float t = clamp(dot(vCutW - hgCutC, d) / max(dot(d, d), 1e-4), 0., 1.); if (t < .97 && length(vCutW - (hgCutC + d * t)) < mix(.6, 1.7, t)) discard; }');
   };
   const m = new THREE.Mesh(g, bm); m.matrixAutoUpdate = false; m.userData.keep = true; OUT.add(m); }
-G.hooks.update.push(() => { if (G.indoor()) { CUT.p.value.set(0, -999, 0); CUT.c.value.set(0, -999, 0); return; } const c = G.camera.position; CUT.c.value.copy(c); CUT.p.value.set(G.P.x, G.groundY(G.P.x, G.P.z) + .9, G.P.z); });
+G.hooks.update.push(() => { if (G.indoor() || !Number.isFinite(G.P.x) || !Number.isFinite(G.P.z)) { CUT.p.value.set(0, -999, 0); CUT.c.value.set(0, -999, 0); return; } const c = G.camera.position; CUT.c.value.copy(c); CUT.p.value.set(G.P.x, G.groundY(G.P.x, G.P.z) + .9, G.P.z); });
 
 /* ---------- 경복궁 서쪽 돌담(효자로 동쪽) ---------- */
 W.setOff(1e-7, 0);   // 새로 짓는 것은 예전 자리 지우기(cullOld)에 걸리지 않게(아주 작은 밀기 = '옮겨 짓는 묶음' 표시)

@@ -1,0 +1,55 @@
+/* 한국이랑 · 광화문광장 ~ 교보문고 ~ 덕수궁을 실제 거리로(2026-12-10 대표: "모두가 실제와 똑같게")
+   예전 판은 광장(z 6~66)과 세종대로(z 66~264)를 모바일에서 걷기 좋게 줄여 두었다. 서촌(seochon-real.js)과 같은
+   좌표 변환(z = 3.5 - (위도 - 37.5759) * 26143)으로 실제 자리를 재면:
+     이순신 장군 동상(37.57102) z ≈ 131 · 세종로 사거리 횡단보도 ≈ 146 · 덕수궁 대한문(37.5657) ≈ 266~270
+   그래서 남북(z) 방향만 구간별로 늘린다(동서 x는 경복궁 틀에 맞춰 둔 그대로).
+     - 걷는 길 · 바닥 넓이(D.walk, camOpen)는 양 끝을 옮겨 늘인다
+     - 물건(동상 · 냄비 · 벤치 · 수레 · 건물 · 표지 · 막힌 자리)은 모양은 그대로 두고 자리만 옮긴다
+     - 동상은 예전처럼 남쪽(정면)을 본다. 구세군 냄비는 동상 왼쪽 그대로(town33이 동상 자리를 따라간다)
+   world.js의 광장 그림 중 숫자를 직접 적은 부분은 HG.plazaMap.lit 동안 put/sign이 같은 변환을 쓴다.
+   덕수궁(대한문 안) 구간은 늘이지 않고 통째로 남쪽으로 옮긴다(궁 안 배치가 흐트러지지 않게). */
+(function () {
+'use strict';
+const d = HG.data; if (!d) return;
+/* 옛 z → 새 z 마디(그 사이는 직선) */
+const K = [[9.5, 9.5], [58.5, 131], [69.5, 146], [200, 228], [266, 294]];
+const X1 = -112, X2 = 56;   // 이 동서 범위만(서촌 · 안국 쪽은 건드리지 않는다)
+const inX = x => x > X1 && x < X2;
+function mapZ(z) {
+  if (!(z > K[0][0] && z < K[K.length - 1][0])) return z;
+  for (let i = 1; i < K.length; i++) if (z <= K[i][0]) { const a = K[i - 1], b = K[i]; return a[1] + (z - a[0]) * (b[1] - a[1]) / (b[0] - a[0]); }
+  return z;
+}
+const pz = (x, z) => inX(x) ? mapZ(z) : z;
+/* 그림(town29 덕수궁처럼 숫자를 직접 적은 곳)용: 마지막 마디 남쪽도 같은 만큼 계속 민다. 데이터는 mapZ(실내 방 자리를 건드리지 않게) */
+const LAST = K[K.length - 1], mapZE = z => z >= LAST[0] ? z + LAST[1] - LAST[0] : mapZ(z);
+HG.plazaMap = { mapZ, mapZE, pz, inX, K, lit: false, anchor: null, at(z) { this.anchor = z === null ? null : mapZE(z) - z; } };
+
+/* 걷는 길: 양 끝을 옮겨 늘인다 */
+const stretch = r => { if (!inX((r.x1 + r.x2) / 2)) return; r.z1 = +mapZ(r.z1).toFixed(3); r.z2 = +mapZ(r.z2).toFixed(3); };
+const moveRect = r => { const cx = (r.x1 + r.x2) / 2, cz = (r.z1 + r.z2) / 2; if (!inX(cx)) return; const dz = mapZ(cz) - cz; r.z1 += dz; r.z2 += dz; };
+/* 늘이는 것은 길(남북으로 긴 칸)과 광장 바닥뿐. 교보문고 안 · 덕수궁 마당 · 스케이트장 같은 칸은 통째로 옮긴다 */
+(d.walk || []).forEach(r => { if (r.seg || r.indoor || r.x1 === undefined) return; const long = (r.z2 - r.z1) > 3 * (r.x2 - r.x1); if (r.id === 'plaza' || (long && !/^rink|^skate|^kbo|^dsg/.test(r.id || ''))) stretch(r); else moveRect(r); });
+(d.camOpen || []).forEach(stretch);
+const seen = new Set((d.walk || []).concat(d.camOpen || []));
+const skip = new Set(['walk', 'camOpen', 'interiors', 'palaceTrail', 'nightWalk', 'outfits', 'tune', 'text', 'prices', 'partners']);
+function mv(o) {
+  if (!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o);
+  if (Array.isArray(o)) {
+    if (o.length >= 2 && o.length <= 3 && typeof o[0] === 'number' && typeof o[1] === 'number') { o[1] = +pz(o[0], o[1]).toFixed(3); return; }
+    o.forEach(mv); return;
+  }
+  if (o.indoor || o.inside || o.room) return;
+  if (typeof o.x1 === 'number' && typeof o.x2 === 'number' && typeof o.z1 === 'number' && typeof o.z2 === 'number') moveRect(o);
+  if (typeof o.x === 'number' && typeof o.z === 'number') o.z = +pz(o.x, o.z).toFixed(3);
+  if (typeof o.ax === 'number' && typeof o.az === 'number') o.az = +pz(o.ax, o.az).toFixed(3);
+  if (typeof o.bx === 'number' && typeof o.bz === 'number') o.bz = +pz(o.bx, o.bz).toFixed(3);
+  Object.keys(o).forEach(k => { if (!skip.has(k)) mv(o[k]); });
+}
+mv(d);
+/* 전광판(2026-12-10 대표): 실제 광화문의 큰 전광판은 세종대로 건너편 KT 광화문빌딩 West 외벽(세종문화회관을 마주 보는 'KT-스퀘어').
+   실제 자리(37.5719, 126.9775)를 같은 변환에 넣으면 z ≈ 108. 광장 동쪽 차도 건너 건물 줄(x 31)에 두고 판은 서쪽(광장)을 본다.
+   예전 자리(광장 서쪽 건물)에는 남기지 않는다. 돌리는 그림 · 순서는 그대로 */
+const B = d.billboard;
+if (B) Object.assign(B, { bx: 31, bz: 112, bw: 12, bd: 12, bh: 26, x: 24.55, z: 112, y: 13.5, w: 11.2, h: 6.3, yaw: -Math.PI / 2, kt: true });
+})();
