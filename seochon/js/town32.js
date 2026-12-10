@@ -38,18 +38,19 @@ if (CC) {
   box(x, 5.9, z, CC.d + .1, .45, L - .6, 0xcfc8ba); box(x, 6.35, z, CC.d - .8, .3, L - 2, 0x8f8a80);
   W.sign(OUT, '헌법재판소', x + CC.d / 2 + .02, 3.4, z, 'E', { w: 2.3, h: .5, bg: 0x2a2018, fg: 0xf1d9a0, border: true });   // 북촌로 쪽(정문 쪽)에서도 보이게
 }
-/* 재동 백송(헌법재판소 안 뒤편): 담 너머 흰 줄기 소나무 */
-const BS = { x: 93.0, z: -83.4 };
-box(90.62, 0, BS.z, .34, 1.7, 10.4, 0xbdb6a8); box(90.62, 1.7, BS.z, .5, .14, 10.6, 0x9a9488);
-box(92.8, 0, -88.75, 4.8, 1.7, .3, 0xbdb6a8);
+/* 재동 백송(헌법재판소 안 뒤편): 담 너머 흰 줄기 소나무. 숫자는 예전 좁은 판 기준 → 실제 동서 거리로(east-real.js) */
+const PMe = HG.plazaMap, EX = (x, z) => PMe && PMe.eaX ? PMe.eaX(x, z) : x, ea = on => { if (PMe && PMe.inEA) PMe.eaOn = on; };
+const BS = { x: CC ? CC.x + .2 : EX(93.0, -83.4), z: -83.4 }, bx0 = BS.x - 93.0;   // 헌법재판소 안 뒤편: 건물 자리를 따라간다
+box(90.62 + bx0, 0, BS.z, .34, 1.7, 10.4, 0xbdb6a8); box(90.62 + bx0, 1.7, BS.z, .5, .14, 10.6, 0x9a9488);
+box(92.8 + bx0, 0, -88.75, 4.8, 1.7, .3, 0xbdb6a8);
 const BARK = 0xe9e5da;
 W.cyl(Z, BS.x, 0, BS.z, .34, 2.0, BARK, 8);
 [[-.42, -.2, .2], [.36, .28, .22], [.05, .45, .18]].forEach(a => { W.cyl(Z, BS.x + a[0], 1.8, BS.z + a[1], a[2], 2.8, BARK, 7); });
 [[0, 4.1, 0, 1.8], [-.6, 4.9, -.4, 1.3], [.7, 5.0, .4, 1.3], [0, 5.9, 0, 1.0]].forEach(a => W.cyl(Z, BS.x + a[0], a[1], BS.z + a[2], a[3], 1.2, C.pine, 9, .1));
-W.sign(OUT, '서울 재동 백송', 90.42, 1.32, BS.z, 'W', { w: 1.9, h: .36, bg: 0x2a2018, fg: 0xf1d9a0, border: true });
-W.sign(OUT, '천연기념물 · 헌법재판소 안', 90.42, .9, BS.z, 'W', { w: 1.9, h: .28, bg: 0xf4ecd8, fg: 0x3b2a20 });
-G.addThing({ id: 'site:baeksong', label: '서울 재동 백송', aria: '재동 백송 설명 보기', x: 90.42, z: BS.z, ringY: .04, ringR: .001, hitY: 1.1, hit: [.5, 1.2, 2.0], labelY: 2.2, reach: 10, solid: true,
-  ax: 89.0, az: BS.z, ah: -PI / 2, enabled: () => true,
+W.sign(OUT, '서울 재동 백송', 90.42 + bx0, 1.32, BS.z, 'W', { w: 1.9, h: .36, bg: 0x2a2018, fg: 0xf1d9a0, border: true });
+W.sign(OUT, '천연기념물 · 헌법재판소 안', 90.42 + bx0, .9, BS.z, 'W', { w: 1.9, h: .28, bg: 0xf4ecd8, fg: 0x3b2a20 });
+G.addThing({ id: 'site:baeksong', label: '서울 재동 백송', aria: '재동 백송 설명 보기', x: 90.42 + bx0, z: BS.z, ringY: .04, ringR: .001, hitY: 1.1, hit: [.5, 1.2, 2.0], labelY: 2.2, reach: 10, solid: true,
+  ax: 89.0 + bx0, az: BS.z, ah: -PI / 2, enabled: () => true,
   act: () => { G.hint('서울 재동 백송 · 천연기념물. 흰 줄기 소나무로 헌법재판소 안 뒤편에 있어요. 게임에서는 담 너머로 보기만 해요', 6400); G.emit('realSite', 'baeksong'); } });
 
 /* ---------- 안국동 윤보선가(사적): 길 쪽 담과 대문, 안쪽 기와지붕 ---------- */
@@ -76,9 +77,11 @@ if (DS) {
 
 /* ---------- 길 바닥 가장자리 · 갈림길 안내 ---------- */
 box(yb.x1 - .08, -.06, (yb.z1 + yb.z2) / 2, .16, .1, yb.z2 - yb.z1, 0xb3ad9f); box(yb.x2 + .08, -.06, (yb.z1 + yb.z2) / 2, .16, .1, yb.z2 - yb.z1, 0xb3ad9f);
+ea(true);
 guide(90.45, -1.3, 'S', [['↑ 윤보선길 · 헌법재판소'], ['윤보선가 · 북촌로5길', PINE]]);
 guide(90.5, -105.0, 'S', [['← 정독도서관 · 감고당길'], ['→ 북촌로 · 가회동 한옥길', PINE]]);
 guide(88.4, -110.6, 'S', [['↓ 윤보선길 · 헌법재판소'], ['안국역 1번 출구 · 율곡로', PINE]]);
+ea(false);
 
 const m = W.flushZone(Z); if (m) OUT.add(m);
 api.yunboseon = { on: true, walk: [yb.x1, yb.x2, yb.z1, yb.z2], sites: ['ccourt', 'deoksung', 'yunbo', 'baeksong'] };
