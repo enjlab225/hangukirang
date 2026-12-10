@@ -60,7 +60,7 @@ def build(src, dst):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('tracks', nargs=5)
+    ap.add_argument('tracks', nargs='+')
     ap.add_argument('--out', required=True)
     a = ap.parse_args()
     out = pathlib.Path(a.out); out.mkdir(parents=True, exist_ok=True)

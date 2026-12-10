@@ -1,13 +1,14 @@
-/* 한국이랑 배경음악: 대표가 고른 Suno 5곡을 01 → 05 → 01 순서로 계속 튼다.
+/* 한국이랑 배경음악: 대표가 고른 Suno 곡(지금은 'Seochon Snow Walk' 한 곡)을 끝없이 반복한다.
+   곡을 늘리려면 TRACKS에 이름만 더하면 적힌 순서대로 돌아간다.
    - 첫 터치·클릭·키 입력 전에는 음원을 내려받지도 틀지도 않는다(모바일 자동재생 규칙).
    - 하단 '소리 켜기/끄기' 버튼(#b-snd, 저장값 S.soundOff)을 그대로 따른다.
-   - 곡이 끝나기 몇 초 전부터 다음 곡을 겹쳐 틀어 자연스럽게 넘어간다(볼륨 조절이 막힌 iOS는 바로 이어 붙임).
+   - 곡이 끝나기 몇 초 전부터 다음 곡(한 곡이면 같은 곡 처음)을 겹쳐 틀어 자연스럽게 넘어간다(볼륨 조절이 막힌 iOS는 바로 이어 붙임).
    - 음원은 공개 저장소에 없다. Worker가 비공개 저장소(KV)에서 /audio/ 아래로 내려준다. */
 (function (HG) {
   'use strict';
   const CFG = window.HG_BGM || {};
   const BASE = CFG.base || window.HG_AUDIO_BASE || '/audio/';
-  const TRACKS = CFG.tracks || ['track-01.m4a', 'track-02.m4a', 'track-03.m4a', 'track-04.m4a', 'track-05.m4a'];
+  const TRACKS = CFG.tracks || ['seochon-snow-walk.m4a'];
   const VOL = CFG.volume || .32;         // 효과음보다 한 단계 낮게
   const XFADE = CFG.crossfade || 4;      // 곡 사이 겹치는 초
   const FADE_MS = 600;                   // 켜고 끌 때 부드럽게
