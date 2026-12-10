@@ -330,7 +330,7 @@ HG.data = {
   /* 링크 자동 피겨 공연. tricks를 켜면 활주 뒤에 트리플 악셀 → 착지 → 스핀 → 인사가 붙는다 */
   /* 스케이트 대여 구역: 광장 쪽 문 → 데스크 → 링크 입구(북쪽 가장자리) → 링크. 빌리기 전에는 링크에, 반납 전에는 광장에 못 나간다 */
   rinkZone: { laneZ: 41.0, gate: { x: 4.3, z: 41.0 }, home: { x: 6.5, z: 40.45 }, entrance: { x: 5.7, z: 39.35 } },   // 2026-12-10: 걸어오는 남쪽에 문. 문(왼쪽) → 오른쪽 데스크 → 가운데 링크 입구
-  rinkShow: { tricks: true, speed: 3.0, jumpHeight: .78, jumpSec: .95, landSec: .9, spinSec: 1.9, bowSec: 1.7, glideTurn: .8 },
+  rinkShow: { maxSec: 20, tricks: true, speed: 3.0, jumpHeight: .78, jumpSec: .95, landSec: .9, spinSec: 1.9, bowSec: 1.7, glideTurn: .8 },
   /* 링크 옆 작은 블럭월드 체험대(스케이트 시즌에만) */
   /* 켜고 끄는 기능. blocks: 광장 블럭놀이(작은 체험대·본행사·지도 버튼). 실측 지도 미리보기에서는 끈다 */
   features: { blocks: false },

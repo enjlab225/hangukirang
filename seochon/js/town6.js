@@ -10,8 +10,8 @@ const cx = (RK.x1 + RK.x2) / 2, cz = (RK.z1 + RK.z2) / 2, orx = (RK.x2 - RK.x1) 
 const show = { on: false, a: 0, blend: 1, sx: 0, sz: 0, ph: 'glide', t: 0, rot: 0, y: 0, v: 0, lapA: 0, laps: 0, shows: 0, leaving: false, ex: 0, ez: 0, cool: 0, cam: 0, pose: 0 };
 const oval = a => ({ x: cx + orx * Math.sin(a), z: cz + orz * Math.cos(a) });
 function begin() {
-  show.on = true; show.a = Math.atan2((P.x - cx) / orx, (P.z - cz) / orz); show.blend = 0; show.sx = P.x; show.sz = P.z; show.ph = 'glide'; show.t = 0; show.rot = 0; show.y = 0; show.v = Math.min(P.speed, SH.speed); show.lapA = 0; show.leaving = false;
-  P.path = []; P.pending = null; show.want = null; G.hint(SH.tricks ? '편하게 자동으로 타요. 내 아바타를 누르면 묘기, 나가기를 누르면 내려와요' : '자동으로 타요. 나가기를 누르면 가장자리로 내려와요', 5600);
+  show.on = true; show.a = Math.atan2((P.x - cx) / orx, (P.z - cz) / orz); show.blend = 0; show.sx = P.x; show.sz = P.z; show.ph = 'glide'; show.t = 0; show.rot = 0; show.y = 0; show.v = Math.min(P.speed, SH.speed); show.lapA = 0; show.leaving = false; show.ride = 0;
+  P.path = []; P.pending = null; show.want = null; G.hint(SH.tricks ? '자동으로 ' + (SH.maxSec || 20) + '초 타요. 내 아바타를 누르면 묘기, 입구 쪽 나가기를 누르면 내려와요' : '자동으로 타요. 나가기를 누르면 가장자리로 내려와요', 5600);
 }
 function requestExit() { if (!show.on || show.leaving) return; show.leaving = true; show.want = null; G.hideHint(); }
 /* 묘기는 내 아바타를 눌렀을 때만. 짧은 회전과 트리플 악셀을 번갈아 한다. 다음 긴 직선에 들어설 때 시작하고, 하는 중이거나 이미 하나를 기다리는 중이면 더 쌓지 않는다 */
@@ -27,6 +27,7 @@ const next = (ph) => { show.ph = ph; show.t = 0; };
 hooks.drive = dt => {
   if (!show.on) return false;
   P.path = []; P.pending = null; show.t += dt;
+  show.ride = (show.ride || 0) + dt; if (show.ride > (SH.maxSec || 20) && !show.leaving) { requestExit(); G.hint((SH.maxSec || 20) + '초를 다 탔어요. 입구로 나가요', 3600); }   // 12-10 대표: 한 번에 최대 20초
   let vT = SH.speed, onOval = true; const ph = show.ph;
   if (ph === 'glide') {
     show.y = 0; show.rot += (0 - show.rot) * Math.min(1, dt * 5);
@@ -44,7 +45,7 @@ hooks.drive = dt => {
     if (d < .12) { if (show.out) { show.out = false; finish(); return true; } }
     else { P.h += clamp(angDiff(Math.atan2(dx, dz), P.h), -dt * 7, dt * 7); const s = Math.min(d, show.v * dt); P.x += dx / d * s; P.z += dz / d * s; }
   }
-  if (onOval && (W.people || []).some(r => { if (r === G.avatar.root || !r.visible || !r.parent) return false; const dx = r.position.x - P.x, dz = r.position.z - P.z, d = Math.hypot(dx, dz); return d > .01 && d < 1.4 && dx * Math.sin(P.h) + dz * Math.cos(P.h) > .2 && api.onIce(r.position.x, r.position.z); })) vT = Math.min(vT, .4);   // 앞에 다른 손님이 있으면 천천히(뚫고 지나가지 않게)
+  if (onOval && (W.people || []).some(r => { if (r === G.avatar.root || !r.visible || !r.parent) return false; const dx = r.position.x - P.x, dz = r.position.z - P.z, d = Math.hypot(dx, dz); const al = dx * Math.sin(P.h) + dz * Math.cos(P.h), lat = Math.abs(dx * Math.cos(P.h) - dz * Math.sin(P.h)); return d > .01 && al > .2 && al < 1.3 && lat < .5 && api.onIce(r.position.x, r.position.z); })) vT = Math.min(vT, .9);   // 앞에 다른 손님이 있으면 천천히(뚫고 지나가지 않게)
   show.v += (vT - show.v) * Math.min(1, dt * (vT < show.v ? 3.2 : 2.2));
   if (onOval) {
     const sa = Math.sin(show.a), ca = Math.cos(show.a), da = show.v * dt / Math.hypot(orx * ca, orz * sa); show.a += da; show.lapA += da; if (show.lapA > Math.PI * 2) { show.lapA -= Math.PI * 2; show.laps++; }
@@ -57,7 +58,7 @@ hooks.drive = dt => {
 };
 hooks.camX = () => 0;   /* 공연 중에도 카메라는 물러나거나 다가가지 않는다(멀미 줄이기) */
 hooks.tap.push((x, z) => { if (!show.on) return false; if (!api.onIce(x, z)) requestExit(); return true; });
-const exitT = G.addThing({ id: 'rinkexit', reach: 18, pin: true, label: '나가기', aria: '링크에서 나가기', x: RK.x1 - .25, z: cz, ringY: .03, ringR: .001, hitY: .9, hit: [1.5, 1.8, 3.2], labelY: 1.5, local: true, enabled: () => show.on && !show.leaving, act: requestExit });
+const exitT = G.addThing({ id: 'rinkexit', reach: 18, pin: true, label: '나가기', aria: '링크에서 나가기', x: D.rinkZone.entrance.x, z: RK.z2 - .45, ringY: .03, ringR: .001, hitY: .9, hit: [2.0, 1.8, 1.2], labelY: 1.5, local: true, enabled: () => show.on && !show.leaving && Math.hypot(P.x - D.rinkZone.entrance.x, P.z - (RK.z2 - .45)) < 3.4, act: requestExit });   // 12-10 대표: 나가기는 입구 쪽에 다시 왔을 때만(나를 따라다니지 않게)
 /* ----- 스케이트장(2026-12-10 대표: 문은 '스케이트장 입구' 하나만). 걸어와서 오른쪽 데스크에서 빌리고 가운데 입구로 링크에 들어간다.
    빌리기 전에는 링크에 못 들어가고, 신은 채 링크 앞을 떠나면 데스크에 돌려준 것으로 한다 ----- */
 const RZ = D.rinkZone, EX = RZ.entrance.x, zE = RK.z2, TX = G.TX, zoneOn = () => api.plazaMode() === 'rink';
@@ -124,7 +125,6 @@ hooks.update.push(dt => {
     if (api.skate() && show.cool <= 0 && P.mode === 'free' && !G.indoor() && P.x > RK.x1 + .35 && P.x < RK.x2 - .35 && P.z > RK.z1 + .35 && P.z < RK.z2 - .35 && api.onIce(P.x, P.z)) begin();
     return;
   }
-  if (Math.abs(exitT.z - P.z) > .4) { exitT.z = clamp(P.z, RK.z1 + 1, RK.z2 - 1); G.syncThing(exitT); }
   meT.x = P.x; meT.z = P.z; G.syncThing(meT);
   const ph = show.ph, camT = ph === 'prep' || ph === 'jump' || ph === 'land' ? 2.2 : .9;   /* 도약 때만 조금 물러난다. 짧은 회전에서는 카메라를 움직이지 않는다 */ show.cam += (camT - show.cam) * Math.min(1, dt * 2.2);
   /* 자세: 활주(양팔을 벌리고 번갈아 밀기) → 도약 준비 → 공중(팔을 모으고) → 착지(한 다리 뒤로) → 스핀 → 인사 */
@@ -168,7 +168,7 @@ hooks.update.push(dt => {
     else if (n.ph === 'spin') { const u = clamp(n.t / SH.spinSec, 0, 1); vT = .15; n.rot = 6 * Math.PI * ease(u); if (u >= 1) { n.rot = 0; n.ph = 'glide'; n.t = 0; } }
     /* 앞에 누가 있으면 천천히(점프 중엔 이미 떠 있어 그대로) */
     const fx = rx * Math.cos(n.a), fz = -rz * Math.sin(n.a), fl = Math.hypot(fx, fz) || 1;
-    if (n.ph !== 'jump') { const blocked = others.some(o => { const dx = o.x - n.x, dz = o.z - n.z, d = Math.hypot(dx, dz); return d > .01 && d < 1.5 && (dx * fx + dz * fz) / fl > .25; }) || figs.some(o => { if (o === n) return false; const dx = o.x - n.x, dz = o.z - n.z, d = Math.hypot(dx, dz); return d < 1.4 && (dx * fx + dz * fz) / fl > .25; }); if (blocked) vT = Math.min(vT, .2); }
+    if (n.ph !== 'jump') { const blocked = others.some(o => { const dx = o.x - n.x, dz = o.z - n.z, d = Math.hypot(dx, dz); const al = (dx * fx + dz * fz) / fl, lat = Math.abs(dx * fz - dz * fx) / fl; return d > .01 && al > .2 && al < 1.4 && lat < .55; }) || figs.some(o => { if (o === n) return false; const dx = o.x - n.x, dz = o.z - n.z, al = (dx * fx + dz * fz) / fl, lat = Math.abs(dx * fz - dz * fx) / fl; return al > .2 && al < 1.3 && lat < .55; }); if (blocked) vT = Math.min(vT, .35); }
     n.v += (vT - n.v) * Math.min(1, dt * (vT < n.v ? 4 : 2.2));
     n.a += n.v * dt / Math.hypot(rx * Math.cos(n.a), rz * Math.sin(n.a));
     const o = figPos(n, n.a); n.x = o.x; n.z = o.z; n.h = Math.atan2(fx, fz);
