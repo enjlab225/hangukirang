@@ -72,7 +72,7 @@ if (vly) { const vx = vly.x2, vz = (vly.z1 + vly.z2) / 2, n = nearestSeg(vx, vz)
 /* ---------- 5. 실제 가게 · 장소 ---------- */
 /* realMap.shops(town21.js가 겉모습을 짓는다): OSM 위치에서 가장 가까운 길을 보게 놓는다 */
 const SHOPS = [
-  { id: 'daiso', osm: '다이소', name: '다이소 경복궁역점', w: 5.2, style: 'flat', wall: 0xf4f1ea, trim: 0xd9302c, sign: [0xd9302c, 0xffffff] },
+  { id: 'daiso', mk: 0, osm: '다이소', name: '다이소 경복궁역점', w: 5.2, style: 'flat', wall: 0xf4f1ea, trim: 0xd9302c, sign: [0xd9302c, 0xffffff] },
   { id: 'oliveyoung', osm: '올리브영', name: '올리브영 경복궁역점', w: 4.4, style: 'flat', wall: 0xf4f1ea, trim: 0xd8cbb7, sign: [0x5d7a2a, 0xffffff] },
   { id: 'tosok', osm: '토속촌삼계탕', name: '토속촌 삼계탕', since: '1983', w: 3.6, style: 'hanok', wall: 0xefe6d2, trim: 0x5f3f2b, sign: [0x3b2a20, 0xf1d9a0] },
   { id: 'daeo', osm: '대오서점', name: '대오서점', since: '1951', w: 3.0, style: 'hanok', wall: 0xe9dcc0, trim: 0x6b4a33, sign: [0x2a3b31, 0xf1e6cf] },
@@ -84,8 +84,8 @@ const SHOPS = [
 ];
 R.shops = SHOPS.map(o => {
   const p = o.osm ? poi(o.osm) : null, at = p ? { x: p.x, z: p.z } : o.at; if (!at) return null;
-  const f = faceTo(at.x, at.z, 3);
-  const s = Object.assign({}, o, { x: f.x, z: f.z, face: f.face, road: f.road }); delete s.osm; delete s.at; keepBox(f.x, f.z, 3.2); return s;
+  const f = faceTo(at.x, at.z, o.mk === undefined ? 3 : o.mk);
+  const s = Object.assign({}, o, { x: f.x, z: f.z, face: f.face, road: f.road }); delete s.osm; delete s.at; delete s.mk; keepBox(f.x, f.z, 3.2); return s;
 }).filter(Boolean);
 /* 장소 카드(검색 · 길 안내)도 같은 자리로 */
 const front = s => { const k = 1.3; return { x: s.x + (s.face === 'E' ? k : s.face === 'W' ? -k : 0), z: s.z + (s.face === 'S' ? k : s.face === 'N' ? -k : 0), h: s.face === 'E' ? -Math.PI / 2 : s.face === 'W' ? Math.PI / 2 : s.face === 'S' ? Math.PI : 0 }; };
@@ -165,4 +165,26 @@ d.guide = [[-2.6, 36], [-2.6, 12], [-3, 6.5], [-10, 3.8], [-40, 3.5]];   // 발�
 d.nightPath = (d.nightPath || []).filter(a => !HG.cullOld(a[0], a[1]));
 segs.forEach(s => { if (s.kind > 2) return; const L = Math.hypot(s.bx - s.ax, s.bz - s.az); for (let t = 5; t < L; t += 10) d.nightPath.push([s.ax + (s.bx - s.ax) * t / L, s.az + (s.bz - s.az) * t / L, s.kind === 0 ? 2.6 : 2.0]); });
 if (d.daily && d.daily.slots) d.daily.slots.forEach(sl => sl.forEach(m => { if (m.guide && typeof m.guide === 'object' && OLD(m.guide.x, m.guide.z)) m.guide = 'station'; }));
+
+/* ---------- 10. 이정표: 꼭 필요한 곳만, 걷는 길 한가운데가 아니라 길가(가장자리 안쪽 .5)에 ---------- */
+{
+  const sp = id => d.signposts.find(s => s.id === id);
+  const pl = sp('plaza'); if (pl) { pl.to = ['palace', 'station', 'anguk', 'deoksu', 'kyobo']; pl.arrow = ['↑', '←', '→', '↓', '↘']; }
+  const st = sp('station'); if (st) { st.to = ['food', 'market', 'valley', 'gallery', 'plaza']; st.arrow = ['↑', '→', '↗', '→', '↓']; }
+  /* 세종대로 대한문 앞: 남쪽으로 걸어온 사람이 읽는다(얼굴은 남쪽, 오른쪽이 서쪽) */
+  if (d.walk.some(r => r.id === 'dsgF') && !sp('daehan')) d.signposts.push({ id: 'daehan', x: -7.5, z: 231.5, face: 'N', to: ['deoksu', 'doldam', 'plaza', 'kyobo'], arrow: ['→', '↗', '↓', '↓'] });
+  /* 남은 이정표마다 서 있는 길을 찾아 가장자리로 민다. 넓은 광장 · 궁 안 마당은 그대로 */
+  /* 깊이: 그 점이 걷는 길 안쪽으로 얼마나 들어가 있나(겹친 길 중 가장 깊은 값). 0.35~0.8이면 길가 */
+  const depth = (x, z) => { let m = -1; d.walk.forEach(r => { if (r.indoor) return; let k;
+    if (r.seg) { const dx = r.bx - r.ax, dz = r.bz - r.az, L = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - r.ax) * dx + (z - r.az) * dz) / L)); k = r.hw - Math.hypot(r.ax + dx * t - x, r.az + dz * t - z); }
+    else if (r.x1 !== undefined) k = Math.min(x - r.x1, r.x2 - x, z - r.z1, r.z2 - z); else return;
+    if (k > m) m = k; }); return m; };
+  d.signposts.forEach(s => {
+    if (/^p/.test(s.id) && s.id !== 'plaza') return;
+    const d0 = depth(s.x, s.z); if (d0 < 0 || d0 > 7) return;   // 넓은 광장 한가운데(7 넘게 깊은 곳)는 그대로
+    let best = null;
+    for (let dx = -6; dx <= 6; dx += .25) for (let dz = -6; dz <= 6; dz += .25) { const x = s.x + dx, z = s.z + dz, k = depth(x, z); if (k < .4 || k > .75) continue; const c = Math.hypot(dx, dz); if (!best || c < best.c) best = { x, z, c }; }
+    if (best) { s.x = +best.x.toFixed(2); s.z = +best.z.toFixed(2); s.edge = true; }
+  });
+}
 })();

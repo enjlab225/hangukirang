@@ -87,10 +87,11 @@ W.put(Z, W.gBox(), C.grass, -51.2, -.1, -28, 9.6, .2, 58, 0);
 
 /* ---------- 길 이름 표지(실제 도로명) ---------- */
 /* 이름이 있는 길마다 가장 긴 선분 가운데쯤 한 번(큰길은 두 번). 파란 도로명판 모양(글자만, 공공 표지 그림 · 로고 아님) */
-const byName = {}; SEGS.forEach(s => { if (!s.name || s.name === '서촌 골목' || s.kind > 3) return; const L = Math.hypot(s.bx - s.ax, s.bz - s.az); (byName[s.name] = byName[s.name] || []).push({ s, L }); });
+const byName = {}; SEGS.forEach(s => { if (!s.name || s.name === '서촌 골목' || s.kind > 2) return; const L = Math.hypot(s.bx - s.ax, s.bz - s.az); (byName[s.name] = byName[s.name] || []).push({ s, L }); });
 const SIGNG = new THREE.Group(); SIGNG.userData.keep = true; OUT.add(SIGNG);
 Object.keys(byName).forEach(name => {
-  const list = byName[name].sort((a, b) => b.L - a.L), total = list.reduce((a, b) => a + b.L, 0), n = total > 60 ? 2 : 1;
+  const list = byName[name].sort((a, b) => b.L - a.L), total = list.reduce((a, b) => a + b.L, 0), n = total > 120 ? 2 : 1;
+  if (total < 25) return;   // 짧은 골목 이름판은 생략(꼭 필요한 표지만)
   list.slice(0, n).forEach(({ s }) => {
     if (inMarketBox((s.ax + s.bx) / 2, (s.az + s.bz) / 2)) return;
     const t = .5, x = s.ax + (s.bx - s.ax) * t, z = s.az + (s.bz - s.az) * t, L = Math.hypot(s.bx - s.ax, s.bz - s.az), nx = -(s.bz - s.az) / L, nz = (s.bx - s.ax) / L;

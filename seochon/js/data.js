@@ -706,7 +706,7 @@ HG.data = {
   realMap: {
     on: true,
     hide: ['소주마을', '서촌다락집'],   /* 2026-12-10 대표 지시로 빵집·중국집·카페·한복·분식·삼계탕·운동화·서촌 마루를 다시 연다(가게마다 들어가기→사기→나오기 확인 뒤) */
-    exteriorOnly: ['gallery', 'joyongsa'],
+    exteriorOnly: ['gallery'],   // 조계사는 실내 체험(필사 · 목탁)을 연다(2026-12-10 대표 요청: 기존 체험은 빼지 않는다)
     marketHide: ['mandu', 'gangjeong'],
     rename: { gallery: '대림미술관', joyongsa: '조계사', chinese: '한국이랑 반점' },   // chinese: 게임 속 중국집. 실제 영화루(자하문로7길, 겉모습만)와 헷갈리지 않게 실측 지도에서는 지어낸 이름으로
     jogyesa: { gate: { x: 71.9, z: 20 }, old: { x: -49.8, z: 17.45 }, lane: .7 },   // 일주문은 우정국로 서쪽 보도에 바로 붙어 있다(OSM: 일주문과 대로 사이에 골목 없음). 2026-12-08 골목 깊이 2.2 → 0.7
@@ -1129,7 +1129,7 @@ HG.data = {
   const jw = d.walk.find(r => r.id === 'jalley'); if (jw && J.lane) jw.z1 = J.old.z - J.lane - .2;   // 짧게 줄인 골목: 우정국로 보도에서 일주문 앞까지
   if (I && J.lane) I.moved.lane = J.lane;
   if (jw) { const a = tf(jw.x1, jw.z1), b = tf(jw.x2, jw.z2); jw.x1 = Math.min(a.x, b.x); jw.x2 = Math.max(a.x, b.x); jw.z1 = Math.min(a.z, b.z); jw.z2 = Math.max(a.z, b.z); jw.name = '조계사 일주문 앞'; jw.f = 1; }
-  const jp = d.places.find(p => p.id === 'joyongsa'); if (jp && I) { jp.at = { x: I.street.ax, z: I.street.az, h: -Math.PI / 2 }; jp.major = true; jp.desc = '우정국로 55. 안국동사거리에서 우정국로를 따라 남쪽, 길 서쪽(오른편)의 일주문. 게임에서는 일주문과 겉모습만 있어요'; }
+  const jp = d.places.find(p => p.id === 'joyongsa'); if (jp && I) { jp.at = { x: I.street.ax, z: I.street.az, h: -Math.PI / 2 }; jp.major = true; jp.desc = '우정국로 55. 안국동사거리에서 우정국로를 따라 남쪽, 길 서쪽(오른편)의 일주문. 일주문으로 들어가면 법당에서 오늘의 한 문장 따라 쓰기와 목탁 체험을 할 수 있어요(게임 속 연출)'; }
   /* 율곡로 동쪽: 실제 지도에 맞춘 두 길로 바꾼다(R.east). 강아지런 가상 골목과 예전 우정국로 자리는 뺀다 */
   const EA = R.east; if (!EA) return;
   for (let i = d.walk.length - 1; i >= 0; i--) if (/^d[A-Z]{2}$/.test(d.walk[i].id) || d.walk[i].id === 'ujg') d.walk.splice(i, 1);
