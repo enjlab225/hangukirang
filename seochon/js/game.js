@@ -524,7 +524,7 @@ function shopSit(seat) {
   const id = seat.indoor, m = S.meal && S.meal.shop === id ? S.meal : null, room = rooms[id], sd = room.seats[seat.key].side, t = sideT[id];
   t.x = sd.x; t.z = sd.z; syncThing(t);
   Object.keys(room.seats).forEach(k => room.seats[k].slices.forEach(sl => { sl.visible = true; }));
-  if (m && m.state !== 'ordered') { showDish(seat.key); const it = menuItem(m); hint(m.state === 'done' ? TX.mealDone : (it.mixTurns && m.mix < 1 ? (it.mix ? it.mix.hint : TX.mixHint) : it.hand ? '접시의 ' + it.name + '을 누르면 한입 먹어요' : TX.eatBowl), 4600); }
+  if (m && m.state !== 'ordered') { showDish(seat.key); const it = menuItem(m); hint(m.state === 'done' ? TX.mealDone : (it.mixTurns && m.mix < 1 ? (it.mix ? it.mix.hint : TX.mixHint) : it.hand ? '접시의 ' + it.name + '을 누르면 한입 먹어요' : it.drink ? '잔을 누르면 한 모금 마셔요' : TX.eatBowl), 4600); }
   else hint(m ? TX.ordered : TX.shopSeat, 4600);
 }
 function shopStand(seat) {
@@ -638,7 +638,7 @@ function updateStaff(n, dt) {
     n.t += dt; bow = .32 * Math.sin(Math.PI * clamp(n.t / .95, 0, 1)); reach = bow * 2;
     if (n.holding && n.t > .45) {
       n.holding = false;
-      if (m) { m.state = 'served'; showDish(s.id); const it = menuItem(m); say(() => headPos(n.A), it.name + ' ' + sd.serveLine, 2000); hint(it.mixTurns ? (it.mix ? it.mix.hint : TX.mixHint) : it.hand ? '접시의 ' + it.name + '을 누르면 한입 먹어요' : TX.eatBowl, 5200); sfx.cup(); saveNow(); renderCtx(); }
+      if (m) { m.state = 'served'; showDish(s.id); const it = menuItem(m); say(() => headPos(n.A), it.name + ' ' + sd.serveLine, 2000); hint(it.mixTurns ? (it.mix ? it.mix.hint : TX.mixHint) : it.hand ? '접시의 ' + it.name + '을 누르면 한입 먹어요' : it.drink ? '잔을 누르면 한 모금 마셔요' : TX.eatBowl, 5200); sfx.cup(); saveNow(); renderCtx(); }
     }
     if (n.t > 1.05) staffGo(n, [at(sd.aisle), at(sd.home)], 'idle');
   }

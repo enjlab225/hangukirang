@@ -163,6 +163,36 @@ button:focus-visible,canvas:focus-visible{outline:2px solid var(--ivory);outline
   </svg>
 </button>
 
+<style>
+/* 왼쪽 위 작은 안내(i) 단추: 한국이랑 서비스 안내(대표가 준 문구 그대로). 오른쪽 위 엽전 단추와 같은 모양 */
+#about{position:fixed;top:calc(4px + env(safe-area-inset-top,0px));left:calc(4px + env(safe-area-inset-left,0px));width:52px;height:52px;display:grid;place-items:center;z-index:5}
+#about::before{content:"";position:absolute;inset:11px;border-radius:50%;background:rgba(24,20,16,.26);border:1px solid rgba(255,246,224,.3);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#about span{position:relative;font:700 15px/1 Georgia,"Times New Roman",serif;font-style:italic;color:var(--ivory);text-shadow:0 1px 2px rgba(0,0,0,.45)}
+#aboutDlg{max-width:min(92vw,420px);max-height:82vh;padding:20px 20px 14px;border:1px solid rgba(255,246,224,.35);border-radius:22px;background:#F8F2E7;color:#353A38;box-shadow:0 12px 36px rgba(0,0,0,.35);overflow:auto}
+#aboutDlg::backdrop{background:rgba(20,16,12,.45)}
+#aboutDlg h2{margin:0 0 12px;font-size:17px;font-weight:800;letter-spacing:-.01em}
+#aboutDlg p{margin:0 0 10px;font-size:13.5px;line-height:1.62;word-break:keep-all}
+#aboutDlg a{color:#9D5144}
+#aboutDlg .x{display:block;margin:6px 0 0 auto;min-height:44px;min-width:72px;padding:0 16px;border-radius:999px;border:1px solid #D8CBB7;background:#fff;color:#353A38;font-size:14px}
+</style>
+<button id="about" type="button" aria-label="한국이랑 서비스 안내" aria-haspopup="dialog"><span aria-hidden="true">i</span></button>
+<dialog id="aboutDlg" aria-labelledby="aboutTitle">
+  <h2 id="aboutTitle">한국이랑 서비스 안내</h2>
+  <p>한국이랑은 대한민국의 지역, 문화유산, 관광지 및 실제 매장에 대한 정보를 제공하고 방문 전 간접 체험과 길찾기를 돕기 위해 제작된 독립적인 온라인 관광 체험 플랫폼입니다.</p>
+  <p>서비스 내 실제 지명, 시설명 및 상호는 장소 식별과 관광 정보 제공을 목적으로 사용됩니다.</p>
+  <p>별도의 제휴 표시가 없는 업체 및 기관과는 공식적인 제휴·후원 관계가 없습니다.</p>
+  <p>가상 공간의 건물, 거리, 매장 및 체험은 실제 환경과 일부 차이가 있을 수 있으며, 실제 영업정보와 이용 조건은 해당 업체 및 기관의 공식 안내를 확인해 주시기 바랍니다.</p>
+  <p>상표권, 저작권 등 관련 권리는 각 권리자에게 귀속됩니다. 권리 침해 또는 정보 수정에 관한 요청은 운영자에게 문의해 주시기 바랍니다.</p>
+  <p>관리자 문의 : <a href="mailto:enjlab225@gmail.com">enjlab225@gmail.com</a></p>
+  <form method="dialog"><button class="x" type="submit">닫기</button></form>
+</dialog>
+<script>
+(function () { var b = document.getElementById('about'), d = document.getElementById('aboutDlg');
+  b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); });
+  d.addEventListener('click', function (e) { if (e.target === d) d.close(); });   // 바깥(어두운 곳)을 눌러도 닫힌다
+})();
+</script>
+
 <div id="hud">
   <button id="free" type="button" hidden>무료 미션으로 엽전 받기</button>
   <button id="stop" type="button" hidden aria-label="자동 이동 멈추기">■ 멈추기</button>
