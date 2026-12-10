@@ -66,8 +66,16 @@ for wid, (refs, tg) in ways.items():
             if math.hypot(b[0] - a[0], b[1] - a[1]) < .05: continue
             segs.append([round(a[0], 2), round(a[1], 2), round(b[0], 2), round(b[1], 2), W[hw] / 2, KIND[hw], nid(name)])
 # 효자로(경복궁 서쪽 돌담길): 사직로 모퉁이 → 영추문 → 청와대로. 북쪽 반은 예전 효자로 칸(x -61.65)과 겹친다
-HYO = [(-55.4, 3.0), (-58.4, -38.4), (-60.9, -56.0), (-61.65, -60.0), (-61.65, -196.5)]
-for a, b in zip(HYO, HYO[1:]): segs.append([a[0], a[1], b[0], b[1], 2.2, 1, nid('효자로 · 경복궁 돌담길')])
+# 2026-12-10: 실제처럼 세 줄로 — 담 바로 옆 '경복궁 돌담길'(걷는 길, OSM 446744658 자리), 가운데 차도, 서쪽 보도(카멜커피 · 가게 앞)
+WALLW = [(-52.9, 1.0), (-55.95, -38.6), (-58.3, -55.2), (-59.6, -60.0), (-59.6, -196.5)]   # 경복궁 서쪽 담(게임 궁 틀)
+def offset(line, d):
+    out = []
+    for a, b in zip(line, line[1:]):
+        dx, dz = b[0] - a[0], b[1] - a[1]; L = math.hypot(dx, dz); nx, nz = dz / L, -dx / L   # 북쪽으로 갈 때 서쪽(-x)
+        out.append(((a[0] + nx * d, a[1] + nz * d), (b[0] + nx * d, b[1] + nz * d)))
+    return out
+for a, b in offset(WALLW, 3.0): segs.append([round(a[0], 2), round(a[1], 2), round(b[0], 2), round(b[1], 2), 2.0, 1, nid('효자로')])
+for a, b in offset(WALLW, .78): segs.append([round(a[0], 2), round(a[1], 2), round(b[0], 2), round(b[1], 2), .85, 3, nid('경복궁 돌담길')])
 
 blds = []
 def area(p): return abs(sum(p[i][0] * p[i - 1][1] - p[i - 1][0] * p[i][1] for i in range(len(p)))) / 2

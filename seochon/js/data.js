@@ -11,6 +11,8 @@ HG.data = {
   tune: {
     walkSpeed: 1.7,        // m/s
     runSpeed: 4.0,         // m/s
+    walkSteps: 10,         // 바닥을 가까이 눌러도 적어도 이만큼 걷는다
+    runSteps: 15,          // 뛰기: 한 번 누르면 이만큼 뛰고 나머지는 걷는다
     accelMs: 260,          // 0 → 달리기 속도까지
     decelMs: 220,          // 달리기 → 정지
     turnRate: 8,           // rad/s, 몸이 먼저 도는 속도
