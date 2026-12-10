@@ -1013,10 +1013,11 @@ HG.data = {
     ]
   },
   /* 옷차림. 성별 선택 없이 누구나 첫 옷(startOutfit)으로 시작하고, 나중에 머리·옷·소품을 고르면 저장된 것이 먼저다.
-     2026-12-10 대표: 처음부터 화려한 한복 → 자체 디자인 색동 저고리(노랑 몸판, 다섯 색 소매 띠, 흰 동정·끝동, 자주 고름) + 다홍 치마와 금빛 스란단 */
+     2026-12-10 대표: 처음부터 화려한 한복 → 자체 디자인 색동 저고리. 같은 날 대표: 남녀 구분 없이 단순하게 → 치마 대신 바지, 쪽진 머리(정수리 묶음) 없이 짧은 머리(아바타 bun: false).
+     노랑 몸판, 다섯 색 색동 소매, 흰 동정·끝동, 다홍 고름과 발목 대님(cuff = tie: 갈아입을 때 같이 바뀐다), 쪽빛 바지 */
   startOutfit: 'saekdong',
   outfits: {
-    saekdong: { name: '색동 저고리와 다홍 치마', short: '색동 한복', top: 0xf4c542, pants: 0xd63a52, skirt: 0xd63a52, hem: 0xd9a63a, shoe: 0xf7f3ea, hair: 0x3a2a22, collar: 0xf7f3ea, tie: 0x8a2f6b,
+    saekdong: { name: '색동 저고리와 쪽빛 바지', short: '색동 한복', top: 0xf4c542, pants: 0x34507a, shoe: 0xf7f3ea, hair: 0x3a2a22, collar: 0xf7f3ea, tie: 0xd63a52, cuff: 0xd63a52, bun: false,
                 saek: [0xd63a52, 0xf4c542, 0x4fa36a, 0x3f73c4, 0xef8fb3] },
     hwangto: { name: '황토 저고리 한복', top: 0xc79a4b, pants: 0xf1e6cc, shoe: 0xf7f3ea, hair: 0x3a2a22, collar: 0xf7f3ea, tie: 0x9d5144, cuff: 0x9d5144 },   // 2026-12-10 대표: 첫 등장부터 누가 봐도 한복. 뒤에서 봐도 보이게 흰 바지 · 단청색 고름과 대님
     /* 오늘도 한복에서 입어 보고 빌리거나 사는 한복(광장의 한복 여행자와 같은 세 벌) */
