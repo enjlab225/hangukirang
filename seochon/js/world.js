@@ -204,8 +204,13 @@ function sign(scene, text, x, y, z, face, o) {
 /* ---------- 반복 소품 ---------- */
 function tree(zn, x, z, s) {
   s = s || 1; cyl(zn, x, 0, z, .16 * s, 2.3 * s, C.trunk, 8); if (!indoorZone(zn)) shade(x + .25 * s, z + .2 * s, 3.2 * s, 3.2 * s);   // 잎 그늘(가짜 원형 그림자)
-  ball(zn, x, 3.1 * s, z, 1.5 * s, 1.25 * s, 1.5 * s, C.leaf); ball(zn, x + .55 * s, 3.9 * s, z - .3 * s, 1.0 * s, .9 * s, 1.0 * s, C.leafD);
+  /* 잎 덩어리 셋: 아래 큰 덩어리는 짙게, 위·옆 작은 덩어리는 해 쪽이 밝게. 자리마다 조금씩 돌려서 나무가 똑같이 찍혀 보이지 않게 */
+  const r = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453, j = r - Math.floor(r), a = j * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+  const lf = recolor(zn, C.leaf), lfD = recolor(zn, C.leafD), lfL = _c.set(lf).lerp(_cL.set(0xf3e7b8), .16 + j * .08).getHex();
+  ball(zn, x, 3.0 * s, z, 1.5 * s, 1.2 * s, 1.5 * s, lfD); ball(zn, x + .55 * s, 3.9 * s, z - .3 * s, 1.0 * s, .9 * s, 1.0 * s, lf);
+  ball(zn, x + (ca * .6 - .2) * s, 3.55 * s, z + (sa * .6 + .35) * s, .85 * s, .75 * s, .85 * s, lfL);
 }
+const _cL = new THREE.Color();
 function haechi(zn, x, z) {
   const ST = 0xcfc8b6, STD = 0xb1aa98, STL = 0xe1dbcc, DK = 0x8a8375;
   box(zn, x, 0, z, 1.55, .26, 2.55, STD); box(zn, x, .26, z, 1.3, .6, 2.25, ST); box(zn, x, .86, z, 1.45, .12, 2.4, STD);
