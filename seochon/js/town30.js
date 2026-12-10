@@ -267,7 +267,20 @@ const LEAN = .85, LIFT = -.12, BACK = .05; const bagHere = () => P.mode === 'sit
 const bagRead = G.addThing({ id: 'kb:bagread', label: '책 펴기', aria: '빈백에 누워 읽을 책 고르기', x: 0, z: 0, ringY: .9, ringR: .001, hitY: .9, hit: [.5, .4, .5], labelY: 1.5, local: true,
   enabled: () => bagHere(), act: () => openShelf(null) });
 G.hooks.sat.push(seat => { if (!seat.kyobo) return false; if (!seat.beanbag) { G.hint('책상을 누르면 읽을 책을 골라요. 바닥을 누르면 일어나요', 4600); return true; } bagRead.x = seat.x; bagRead.z = seat.z + .7; G.syncThing(bagRead); G.hint('빈백에 기대어 누웠어요. 책 펴기를 누르면 읽을 책을 골라요. 신간 진열대도 둘러봐요', 5200); return true; });
-const held = W.part(G.avatar.armR, W.uBox, 0xb5523d, 0, -.3, .1, .16, .2, .03); held.visible = false;
+/* 손에 든 책: 가슴 앞에서 두 손으로 잡는다. 읽는 동안은 펼치고, 쪽을 넘기면 오른쪽 장이 책등을 축으로 넘어가며 오른손이 따라간다.
+   책 좌표: x = 좌우(책등 0), z = 위아래(읽는 사람에게서 먼 쪽 +), y = 종이 면. 몸 앞에서 얼굴 쪽으로 기울여 든다 */
+const BK_COVER = 0xb5523d, BK_PAPER = 0xf6eedc, BK = { x: 0, y: .585, z: .225, tilt: -.55, w: .15, h: .2 };
+const held = new THREE.Group(); held.position.set(BK.x, BK.y, BK.z); held.rotation.x = BK.tilt; G.avatar.body.add(held); held.visible = false;
+const openB = new THREE.Group(), closedB = new THREE.Group(); held.add(openB); held.add(closedB);
+[-1, 1].forEach(k => { W.part(openB, W.uBox, BK_COVER, k * BK.w / 2, -.012, 0, BK.w + .01, .008, BK.h + .012); W.part(openB, W.uBox, BK_PAPER, k * BK.w / 2, 0, 0, BK.w - .006, .016, BK.h - .006); });   // 겉장, 종이 묶음
+W.part(openB, W.uBox, 0x8f3f2f, 0, -.006, 0, .012, .02, BK.h + .012);   // 책등
+[-1, 1].forEach(k => [-.05, -.02, .01, .04].forEach(z => W.part(openB, W.uBox, 0xb9ad98, k * (BK.w / 2 + .005), .0085, z, BK.w * .7, .001, .006)));   // 글줄
+const flipG = new THREE.Group(); flipG.position.y = .009; openB.add(flipG); W.part(flipG, W.uBox, BK_PAPER, -BK.w / 2, 0, 0, BK.w - .008, .003, BK.h - .01); flipG.visible = false;   // 넘어가는 장
+W.part(closedB, W.uBox, BK_COVER, 0, 0, 0, BK.w + .01, .04, BK.h + .012); W.part(closedB, W.uBox, BK_PAPER, .006, 0, 0, BK.w - .004, .03, BK.h - .006);   // 덮은 책
+let flip = 1, seen = '';
+/* 팔을 책 양쪽 가장자리로: 몸 좌표에서 어깨→손 자리 방향으로 돌린다. 오른손은 장을 넘길 때 책 위로 들렸다 왼쪽으로 쓸고 돌아온다 */
+const bodyPt = (x, y, z) => { const c = Math.cos(BK.tilt), sn = Math.sin(BK.tilt); return [BK.x + x, BK.y + y * c - z * sn, BK.z + y * sn + z * c]; };
+const armTo = (arm, sx, pt) => { const vy = pt[1] - .69, vz = pt[2]; arm.rotation.set(Math.atan2(-vz, -vy), 0, Math.atan2(pt[0] - sx * .205, Math.hypot(vy, vz))); };   // 왼팔은 +x(아바타 왼쪽), 오른팔은 -x
 G.addThing({ id: 'kb:in', label: '교보문고 광화문', aria: '교보문고로 내려가기', x: DR.x + .3, z: DR.z, ringY: .04, ringR: .6, hitY: 1.2, hit: [.4, 2.4, 3.4], labelY: 3.6, reach: 12, solid: true,
   ax: DR.x - 1.6, az: DR.z, ah: PI / 2, enabled: () => true, act: () => G.warp({ x: O.x, z: O.z + 15.6, h: PI }) });
 G.addThing({ id: 'kb:out', label: '나가기 · 광화문 사거리', aria: '계단으로 올라가 광화문 사거리로 나가기', x: O.x, z: O.z + 19.6, ringY: .04, ringR: 1.0, hitY: 1.2, hit: [7.6, 2.4, .6], labelY: 2.8, reach: 12, solid: true,
@@ -275,12 +288,22 @@ G.addThing({ id: 'kb:out', label: '나가기 · 광화문 사거리', aria: '계
 
 /* 안에 있는 동안은 낮 조명(지하 매장). 나오면 원래대로 */
 let lit = false, lean = 0;
-G.hooks.update.push(() => {
+G.hooks.update.push(dt => {
   /* 빈백: 앉는 자세 위에 몸 전체를 뒤로 기울여 비스듬히 눕힌다(앉기 · 일어서기 동안 함께 움직인다) */
   const onBag = !!P.seat && !!P.seat.beanbag && (P.mode === 'sit' || P.mode === 'sitIn' || P.mode === 'sitOut'), k = onBag ? P.sit : 0, R0 = G.avatar.root;
   if (k > 0 || lean > 0) { lean = k; R0.rotation.order = 'YXZ'; R0.rotation.x = -LEAN * k; R0.position.y += LIFT * k;
     const back = BACK * k; R0.position.x += Math.sin(P.h) * -back; R0.position.z += Math.cos(P.h) * -back; if (!k) R0.rotation.x = 0; }
-  held.visible = onBag && P.sit > .6;
+  const reading = !!book && G.sheetOpen && G.sheetOpen() === 'kyoboR' && inKB();
+  held.visible = reading || (onBag && P.sit > .6); openB.visible = reading; closedB.visible = !reading;
+  if (held.visible) {
+    const key = reading ? book.id + ':' + page : ''; if (reading && key !== seen) { if (seen) flip = 0; seen = key; } if (!reading) seen = '';
+    if (flip < 1) flip = Math.min(1, flip + dt / .6); const f = flip < 1 ? flip * flip * (3 - 2 * flip) : 1;
+    flipG.visible = reading && flip < 1; flipG.rotation.z = -Math.PI * f;   // 오른쪽(-x) 장이 위로 들려 왼쪽(+x)으로 넘어간다
+    const A = G.avatar, lift = reading ? Math.sin(Math.PI * f) : 0;
+    armTo(A.armL, 1, bodyPt(BK.w * .82, -.01, -.03));
+    armTo(A.armR, -1, lift > .01 ? bodyPt(BK.w * (-.75 + 1.3 * f), .03 + .09 * lift, -.02) : bodyPt(-BK.w * .82, -.01, -.03));
+    A.head.rotation.x = Math.max(A.head.rotation.x, onBag ? .05 : .28);   // 책을 내려다본다
+  }
   const here = inKB() && !G.indoor();
   if (here && !lit && P.mode !== 'warp') { lit = true; if (!api.walkMode()) api.setWalkMode('day'); }
   else if (!here && lit && P.mode !== 'warp') { lit = false; if (api.walkMode() === 'day' && !G.inPalace(P.x, P.z)) api.setWalkMode(null); }
