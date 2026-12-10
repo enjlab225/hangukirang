@@ -68,8 +68,11 @@ const gRidge = r => geo('ridge' + r, () => {
 const OFF = { x: 0, z: 0 };
 /* 실측 지도로 다시 깐 구역(seochon-remap.js): 예전 축소판 서촌에 짓던 것은 건너뛴다. 통째로 옮겨 짓는 묶음(OFF가 0이 아닐 때)은 그대로 */
 const culled = (x, z) => !OFF.x && !OFF.z && HG.cullOld && HG.cullOld(x, z);
+/* 덕수궁 동서로 줄이기(plaza-real.js DSW): town29가 숫자로 그리는 동안(PM.dsOn)만, 궁 · 돌담길 범위의 x를 옮긴다 */
+const dsOn = (x, qz) => { const PM = HG.plazaMap; return !!(PM && PM.lit && PM.dsOn && PM.inDS(x, qz)); };
+const dsX = (x, qz) => dsOn(x, qz) ? HG.plazaMap.dsx(x) : x;
 /* 바닥의 부드러운 그림자(가구·좌판·사람 밑). 한 번에 그리는 묶음으로 만든다 */
-const SH = []; const shade = (x, z, w, d, y) => { if (culled(x, z)) return; const PM = HG.plazaMap; let qz = z + OFF.z; if (PM && PM.lit) qz = PM.anchor != null ? qz + PM.anchor : PM.inX(x + OFF.x) ? PM.mapZE(qz) : qz; SH.push([x + OFF.x, y || .02, qz, w, d]); };   // 덩어리째 옮겨 짓는 구역(통인시장)에서 쓰는 밀어내기 값
+const SH = []; const shade = (x, z, w, d, y) => { if (culled(x, z)) return; const PM = HG.plazaMap; let qz = z + OFF.z; if (PM && PM.lit) qz = PM.anchor != null ? qz + PM.anchor : PM.inX(x + OFF.x) ? PM.mapZE(qz) : qz; SH.push([dsX(x + OFF.x, qz), y || .02, qz, w, d]); };   // 덩어리째 옮겨 짓는 구역(통인시장)에서 쓰는 밀어내기 값
 function put(zn, g, col, x, y, z, sx, sy, sz, ry, rx, rz) {
   if (culled(x, z) && !indoorZone(zn)) return;
   _e.set(rx || 0, ry || 0, rz || 0, 'YXZ'); _q.setFromEuler(_e);
@@ -80,7 +83,10 @@ function put(zn, g, col, x, y, z, sx, sy, sz, ry, rx, rz) {
     if (sy <= .35 && axis && ext > 1.5) { const z0 = PM.mapZE(qz - ext / 2), z1 = PM.mapZE(qz + ext / 2); qz = (z0 + z1) / 2; if (axis === 'z') qsz = z1 - z0; else qsx = z1 - z0; }
     else qz = PM.mapZE(qz);
   }
-  _m.compose(_p.set(x + OFF.x, y, qz), _q, _s.set(qsx, sy, qsz));
+  let qx = x + OFF.x;
+  if (dsOn(qx, qz)) { const a = Math.abs(Math.sin(ry || 0)), ex = a < .02 ? qsx : a > .998 ? qsz : 0;
+    if (ex <= 85) { qx = HG.plazaMap.dsx(qx); if (Math.abs(qsx - qsz) > 1e-6) { if (a < .02) qsx *= HG.plazaMap.DSW.s; else if (a > .998) qsz *= HG.plazaMap.DSW.s; } } }
+  _m.compose(_p.set(qx, y, qz), _q, _s.set(qsx, sy, qsz));
   if (col === WIN_SMALL && DETAIL.on && !indoorZone(zn)) {   /* 실측 지도 가게·빌라의 작은 창: 칸마다 밤 불빛 여부를 정하고 십자 창살을 붙인다 */
     WFLAG.v = hash01(x * 1.7 + y * 3.1, z * 1.3 - y) > .42 ? 2 : 1; Zb(zn).add(g, _m, recolor(zn, col)); WFLAG.v = 0;
     const thinX = sx < sz, fc = 0xd9d2c4;
@@ -126,7 +132,7 @@ function prop(zn, name, roles, x, y, z, sx, sy, sz, ry, only) {
   for (let i = 0; i < P.r.length; i++) { _pc.set(rc[P.r[i]] !== undefined ? rc[P.r[i]] : 0x888888).multiplyScalar(P.m[i]); vc[i * 3] = _pc.r; vc[i * 3 + 1] = _pc.g; vc[i * 3 + 2] = _pc.b; }
   _e.set(0, ry || 0, 0, 'YXZ'); _q.setFromEuler(_e);
   const PM = HG.plazaMap, qz = PM && PM.lit && PM.anchor != null ? z + OFF.z + PM.anchor : PM && PM.lit && PM.inX(x + OFF.x) ? PM.mapZE(z + OFF.z) : z + OFF.z;
-  _m.compose(_p.set(x + OFF.x, y, qz), _q, _s.set(sx, sy, sz)); Zb(zn).add(P.g, _m, 0, vc);
+  _m.compose(_p.set(dsX(x + OFF.x, qz), y, qz), _q, _s.set(sx, sy, sz)); Zb(zn).add(P.g, _m, 0, vc);
   return true;
 }
 const hash01 = (x, z) => { const r = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return r - Math.floor(r); };
@@ -289,7 +295,7 @@ function makeSign(text, o) {
 /* face: 'E' 동쪽(서쪽으로 걷는 사람이 읽음), 'S' 남쪽(북쪽을 보는 사람이 읽음) */
 function sign(scene, text, x, y, z, face, o) {
   if (culled(x, z)) { const d = new THREE.Object3D(); d.visible = false; return d; }
-  const m = makeSign(text, o); if (OFF.x || OFF.z) m.userData.keep = true; m.position.set(x + OFF.x, y, HG.plazaMap && HG.plazaMap.lit && HG.plazaMap.anchor != null ? z + OFF.z + HG.plazaMap.anchor : HG.plazaMap && HG.plazaMap.lit && HG.plazaMap.inX(x + OFF.x) ? HG.plazaMap.mapZE(z + OFF.z) : z + OFF.z); if (face === 'E') m.rotation.y = Math.PI / 2; else if (face === 'W') m.rotation.y = -Math.PI / 2; else if (face === 'N') m.rotation.y = Math.PI; scene.add(m); return m;
+  const m = makeSign(text, o); if (OFF.x || OFF.z) m.userData.keep = true; { const qz = HG.plazaMap && HG.plazaMap.lit && HG.plazaMap.anchor != null ? z + OFF.z + HG.plazaMap.anchor : HG.plazaMap && HG.plazaMap.lit && HG.plazaMap.inX(x + OFF.x) ? HG.plazaMap.mapZE(z + OFF.z) : z + OFF.z; m.position.set(dsX(x + OFF.x, qz), y, qz); }; if (face === 'E') m.rotation.y = Math.PI / 2; else if (face === 'W') m.rotation.y = -Math.PI / 2; else if (face === 'N') m.rotation.y = Math.PI; scene.add(m); return m;
 }
 
 /* ---------- 반복 소품 ---------- */

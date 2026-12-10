@@ -24,6 +24,13 @@ const pz = (x, z) => inX(x) ? mapZ(z) : z;
 /* 그림(town29 덕수궁처럼 숫자를 직접 적은 곳)용: 마지막 마디 남쪽도 같은 만큼 계속 민다. 데이터는 mapZ(실내 방 자리를 건드리지 않게) */
 const LAST = K[K.length - 1], mapZE = z => z >= LAST[0] ? z + LAST[1] - LAST[0] : mapZ(z);
 HG.plazaMap = { mapZ, mapZE, pz, inX, K, lit: false, anchor: null, at(z) { this.anchor = z === null ? null : mapZE(z) - z; } };
+/* 덕수궁 동서 폭(2026-12-10 대표 '모든 길 지도와 맞는지'): 예전 궁은 서쪽 담이 x -98로 실제(OSM 덕수궁 x -71, 서쪽 덕수궁길 x -68~-72)보다
+   27칸 넓어 정동길이 들어갈 자리가 없었다. 대한문 쪽 동쪽 담(x -17)을 그대로 두고 궁 안을 동서로만 0.68배 줄인다(새 서쪽 담 ≈ x -72).
+   범위는 새 좌표(늘인 뒤 z)로 궁 · 돌담길까지. 데이터는 아래에서, 숫자를 적은 그림(town29)은 world.js가 PM.dsOn 동안 같은 식을 쓴다 */
+const DSW = { x1: -99.5, x2: -17, z1: 212, z2: 295.5, s: .68 };
+const inDS = (x, z) => x > DSW.x1 && x < DSW.x2 && z > DSW.z1 && z < DSW.z2;
+const dsx = x => DSW.x2 + (x - DSW.x2) * DSW.s;
+HG.plazaMap.DSW = DSW; HG.plazaMap.inDS = inDS; HG.plazaMap.dsx = dsx; HG.plazaMap.dsOn = false;
 
 /* 걷는 길: 양 끝을 옮겨 늘인다 */
 const stretch = r => { if (!inX((r.x1 + r.x2) / 2)) return; r.z1 = +mapZ(r.z1).toFixed(3); r.z2 = +mapZ(r.z2).toFixed(3); };
@@ -31,6 +38,8 @@ const moveRect = r => { const cx = (r.x1 + r.x2) / 2, cz = (r.z1 + r.z2) / 2; if
 /* 늘이는 것은 길(남북으로 긴 칸)과 광장 바닥뿐. 교보문고 안 · 덕수궁 마당 · 스케이트장 같은 칸은 통째로 옮긴다 */
 (d.walk || []).forEach(r => { if (r.seg || r.indoor || r.x1 === undefined) return; const long = (r.z2 - r.z1) > 3 * (r.x2 - r.x1); if (r.id === 'plaza' || (long && !/^rink|^skate|^kbo|^dsg/.test(r.id || ''))) stretch(r); else moveRect(r); });
 (d.camOpen || []).forEach(stretch);
+const dsRect = r => { const cx = (r.x1 + r.x2) / 2, cz = (r.z1 + r.z2) / 2; if (!inDS(cx, cz)) return; r.x1 = +dsx(r.x1).toFixed(3); r.x2 = r.x2 >= DSW.x2 ? r.x2 : +dsx(r.x2).toFixed(3); };
+(d.walk || []).forEach(r => { if (!r.seg && !r.indoor && r.x1 !== undefined && r.id !== 'jdg') dsRect(r); });
 const seen = new Set((d.walk || []).concat(d.camOpen || []));
 /* 스케이트장 한 묶음(링크 · 대여 데스크 · 입구 · 줄)은 같은 거리만큼 통째로 옮긴다. 점마다 따로 늘이면 데스크가 링크에서 15m 떨어지고
    입구 · 나가기 자리가 어긋나 타다가 밖으로 튀어나왔다(12-10 대표 제보) */
@@ -51,16 +60,29 @@ const skip = new Set(['walk', 'camOpen', 'interiors', 'palaceTrail', 'nightWalk'
 function mv(o) {
   if (!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o);
   if (Array.isArray(o)) {
-    if (o.length >= 2 && o.length <= 3 && typeof o[0] === 'number' && typeof o[1] === 'number') { o[1] = +pz(o[0], o[1]).toFixed(3); return; }
+    if (o.length >= 2 && o.length <= 3 && typeof o[0] === 'number' && typeof o[1] === 'number') { o[1] = +pz(o[0], o[1]).toFixed(3); if (inDS(o[0], o[1])) o[0] = +dsx(o[0]).toFixed(3); return; }
     o.forEach(mv); return;
   }
   if (o.indoor || o.inside || o.room) return;
-  if (typeof o.x1 === 'number' && typeof o.x2 === 'number' && typeof o.z1 === 'number' && typeof o.z2 === 'number') moveRect(o);
-  if (typeof o.x === 'number' && typeof o.z === 'number') o.z = +pz(o.x, o.z).toFixed(3);
-  if (typeof o.ax === 'number' && typeof o.az === 'number') o.az = +pz(o.ax, o.az).toFixed(3);
+  if (typeof o.x1 === 'number' && typeof o.x2 === 'number' && typeof o.z1 === 'number' && typeof o.z2 === 'number') { moveRect(o); dsRect(o); }
+  if (typeof o.x === 'number' && typeof o.z === 'number') { o.z = +pz(o.x, o.z).toFixed(3); if (inDS(o.x, o.z)) o.x = +dsx(o.x).toFixed(3); }
+  if (typeof o.ax === 'number' && typeof o.az === 'number') { o.az = +pz(o.ax, o.az).toFixed(3); if (inDS(o.ax, o.az)) o.ax = +dsx(o.ax).toFixed(3); }
   if (typeof o.bx === 'number' && typeof o.bz === 'number') o.bz = +pz(o.bx, o.bz).toFixed(3);
   Object.keys(o).forEach(k => { if (!skip.has(k)) mv(o[k]); });
 }
 mv(d);
+/* 정동 · 덕수궁 길을 실제(OSM)대로: 예전 '정동길'(x -103 곧은 남북 길)은 실제에 없다 → 뺀다.
+   실제: 돌담길 서쪽 끝 정동 로터리(정동제일교회 · 서울시립미술관 앞)에서 ① 정동길이 북서쪽으로 비스듬히 새문안로(경향신문 앞)까지,
+   ② 덕수궁길이 궁 서쪽 담을 따라 북쪽으로 새문안로까지. 새문안로는 x -100에서 남서쪽(서대문)으로 꺾인다. 좌표는 OSM 선(새 좌표) */
+if (d.walk.some(r => r.id === 'ddg')) {
+  d.walk = d.walk.filter(r => r.id !== 'jdg');
+  const ddg = d.walk.find(r => r.id === 'ddg'), rz = (ddg.z1 + ddg.z2) / 2, rx = ddg.x1 + 1.6;
+  const line = (id, name, kind, hw, pts) => pts.slice(1).forEach((b, i) => { const a = pts[i]; d.walk.push({ id: id + i, seg: true, ax: a[0], az: a[1], bx: b[0], bz: b[1], hw, kind, name }); });
+  line('jdl', '정동길', 2, 1.4, [[rx, rz], [-80, 279], [-88, 265.5], [-98, 257.5], [-109, 249.5], [-120, 241], [-129, 230], [-135, 217], [-140.5, 204.5]]);
+  line('dsgl', '덕수궁길', 2, 1.15, [[rx, rz], [-75.6, 214], [-75.6, 153]]);
+  const sm = d.walk.find(r => r.id === 'smr');
+  line('smw', '새문안로', 1, 2.2, [[sm.x1 + 1.5, (sm.z1 + sm.z2) / 2], [-109.5, 161.5], [-120, 174], [-129, 185], [-136, 193.5], [-141, 202.5], [-146, 208]]);
+  HG.plazaMap.jeongdong = { roundabout: [rx, rz] };
+}
 /* 전광판: 12-10 대표 '원래 그 자리 그대로' → KT 빌딩으로 옮겼던 것을 되돌림. 원래 자리(광장 서쪽 건물 모서리)는 위 묶음 이동에서 건물과 판을 함께 옮긴다 */
 })();

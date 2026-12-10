@@ -13,7 +13,7 @@ const Z = 'ds29', OUT = G.outG, PI = Math.PI;
 /* 광화문~덕수궁 실제 거리(plaza-real.js): 이 파일의 그림은 숫자를 직접 적었으므로 그리는 동안 같은 변환을 쓴다(PM.lit).
    데이터(DS · D.walk)는 이미 옮겼으므로 그 부분은 raw()로 변환 없이 그린다 */
 const PM = HG.plazaMap, ZM = z => PM ? PM.mapZE(z) : z, raw = f => { const l = PM && PM.lit; if (PM) PM.lit = false; try { f(); } finally { if (PM) PM.lit = l; } };
-if (PM) PM.lit = true;
+if (PM) { PM.lit = true; PM.dsOn = true; }   // 궁 · 돌담길 범위는 동서로 줄여 그린다(plaza-real.js DSW)
 const GREY = 0x4a4f57, WALK = 0xc9c4b8, BRICK = 0xcdb9a0, YARD = 0xd8d0bd, PAVE = 0xcfc8b6, INK = 0x2f4b6e, HANJI = 0xfff3d6, PINE = 0x2f5d50;
 const box = (x, y, z, sx, sy, sz, col) => W.box(Z, x, y, z, sx, sy, sz, col);
 const wk = id => D.walk.find(r => r.id === id);
@@ -26,8 +26,8 @@ function guide(x, z, face, lines) {
 const label = (t, x, y, z, face, w) => W.sign(OUT, t, x, y, z, face, { w: w || Math.max(1.6, .6 + t.length * .32), h: .5, bg: 0x2a2018, fg: 0xf1d9a0, border: true });
 let seed = 29; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 /* 누르면 한 줄 설명(겉모습만) */
-function info(id, name, x, z, hit, ax, az, ah, text) {
-  z = ZM(z); az = ZM(az);
+function info(id, name, x, z, hit, ax, az, ah, text, fixed) {
+  if (!fixed) { z = ZM(z); az = ZM(az); if (PM && PM.inDS(x, z)) x = PM.dsx(x); if (PM && PM.inDS(ax, az)) ax = PM.dsx(ax); }
   G.addThing({ id: 'ds:' + id, label: name, aria: name + ' 설명 보기', x, z, ringY: .04, ringR: .001, hitY: hit[1] / 2, hit, labelY: hit[1] + .6, reach: 12, solid: true, ax, az, ah, enabled: () => true,
     act: () => { G.hint(name + ' · ' + text, 6400); G.emit('realSite', id); } });
 }
@@ -41,7 +41,7 @@ W.roadBand(Z, 3.5, 183, 20, 214, 'z');                               // 세종�
 W.roadBand(Z, -63, 72.3, 86, 6.6, 'x');                              // 새문안로(차도)
 W.zebra(Z, -9.5, 71.5, 4.6, 5.6, 'x');
 /* 돌담길 바닥 무늬: 벽돌 줄 */
-for (let x = -104; x < -12; x += 2.4) box(x, .005, 260.5, .06, .006, 5.8, 0xb9a58c);
+for (let x = -98; x < -12; x += 2.4) box(x, .005, 260.5, .06, .006, 5.8, 0xb9a58c);
 
 /* ---------- 덕수궁 담(돌담): 아래는 돌, 위는 회벽, 기와 ---------- */
 const STONE = [0x9c9488, 0xa8a094, 0x8f877b, 0xb1a99c];
@@ -150,7 +150,7 @@ label('咸寧殿', -27, 3.0, 204.62, 'S', 1.8);
   W.cyl(Z, fx, 0, fz, 3.4, .55, STD, 24); W.cyl(Z, fx, .5, fz, 3.05, .06, C.water, 24); W.cyl(Z, fx, .5, fz, .7, 1.1, STD, 12); W.cyl(Z, fx, 1.6, fz, 1.1, .2, STD, 12); W.cyl(Z, fx, 1.8, fz, .3, .7, STD, 10);
   [[-94, 222], [-82, 222], [-94, 238], [-82, 238]].forEach(a => box(a[0], -.02, a[1], 3, .06, 5, C.grass));
 })();
-const jetMat = new THREE.MeshBasicMaterial({ color: 0xdff2f5, transparent: true, opacity: .6 }), jets = new THREE.Group(); jets.position.z = ZM(230) - 230; OUT.add(jets);
+const jetMat = new THREE.MeshBasicMaterial({ color: 0xdff2f5, transparent: true, opacity: .6 }), jets = new THREE.Group(); jets.position.z = ZM(230) - 230; if (PM) jets.position.x = PM.dsx(-88) + 88; OUT.add(jets);
 for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2, m = new THREE.Mesh(new THREE.CylinderGeometry(.03, .06, 1.0, 5), jetMat); m.position.set(-88 + Math.cos(a) * 1.9, 1.0, 230 + Math.sin(a) * 1.9); m.rotation.z = Math.cos(a) * .4; m.rotation.x = -Math.sin(a) * .4; jets.add(m); }
 { const m = new THREE.Mesh(new THREE.CylinderGeometry(.04, .08, 1.4, 6), jetMat); m.position.set(-88, 2.8, 230); jets.add(m); }
 /* 궁 안 나무 */
@@ -192,25 +192,36 @@ label('서울시청', 52.3, 13.2, 238, 'W', 2.2);
 
 /* ---------- 새문안로 북쪽 · 정동 안쪽 블록 ---------- */
 [[-96, 58, 16, 14, 12, 0x9aa1a8], [-78, 58, 16, 14, 16, 0x8d939a], [-60, 58, 16, 14, 10, 0xa59d92], [-44, 58, 12, 14, 14, 0x7f8790]].forEach(b => W.bldg(Z, b[0], b[1], b[2], b[3], b[4], b[5]));
-[[-82, 100, 18, 16, 9, 0xa59d92], [-52, 100, 18, 16, 12, 0x9aa1a8], [-84, 130, 16, 14, 8, 0xb0a594]].forEach(b => W.bldg(Z, b[0], b[1], b[2], b[3], b[4], b[5]));
+[[-88, 100, 16, 16, 9, 0xa59d92], [-52, 100, 18, 16, 12, 0x9aa1a8], [-84, 130, 16, 14, 8, 0xb0a594]].forEach(b => W.bldg(Z, b[0], b[1], b[2], b[3], b[4], b[5]));
 (function anglican() {   // 성공회 서울주교좌성당(로마네스크 양식)
   const x = -60, z = 156;
   box(x, 0, z, 8, 6, 20, 0xc9b9a0); W.ridge(Z, x, 6, z, 20.6, 2.4, 9, .9, 0xa3533c, PI / 2);
   box(x, 0, z + 2, 16, 5, 6, 0xc9b9a0); W.ridge(Z, x, 5, z + 2, 16.6, 2.0, 6.8, .9, 0xa3533c);
   W.cyl(Z, x, 0, z - 10, 3.6, 5.4, 0xc9b9a0, 16); box(x + 3, 0, z + 9, 3, 9, 3, 0xc2b196); W.hip(Z, x + 3, 9, z + 9, 3.6, 1.6, 3.6, .1, 0xa3533c);
 })();
-[[-70, 180], [-46, 180], [-90, 160], [-36, 140], [-92, 112], [-66, 120], [-40, 120]].forEach(a => W.tree(Z, a[0], a[1], 1.1));
-/* 정동길 서쪽 */
-[[-121, 96, 14, 14, 12, 0x9aa1a8], [-121, 126, 14, 16, 9, 0xa59d92], [-121, 156, 14, 14, 14, 0x8d939a], [-121, 186, 14, 14, 8, 0xb0a594], [-121, 216, 14, 12, 10, 0x7f8790]].forEach(b => W.bldg(Z, b[0], b[1], b[2], b[3], b[4], b[5]));
-(function chungdong() {   // 정동제일교회(1897년 붉은 벽돌 예배당)
-  const x = -118.5, z = 250, BR = 0x9c4a3a;
-  box(x, 0, z, 14, 5.4, 11, BR); W.ridge(Z, x, 5.4, z, 14.6, 3.0, 11.6, .92, 0x4a4f57);
-  box(-110, 0, z - 2, 3, 9.6, 3, BR); W.hip(Z, -110, 9.6, z - 2, 3.4, 3.2, 3.4, .02, 0x4a4f57); W.cyl(Z, -110, 12.8, z - 2, .04, .9, 0xe9e2cf, 4);
-  for (let u = -3; u <= 3.1; u += 2) box(-111.47, 1.4, z + u + 1, .06, 2.6, .8, 0x5d6a6e);
-})();
-label('정동제일교회', -108.4, 3.4, 247.4, 'E', 2.6);
-for (let z = 90; z < 250; z += 12) W.tree(Z, -107.4, z, .95);
-for (let z = 96; z < 186; z += 14) W.tree(Z, -98.6, z, .95);
+[[-70, 180], [-46, 180], [-90, 160], [-36, 140], [-92, 112], [-66, 120], [-40, 120]].filter(a => Math.abs(a[0] + 75.6) > 2.5).forEach(a => W.tree(Z, a[0], a[1], 1.1));
+/* 정동길 · 새문안로 서쪽 꺾임(2026-12-10 실제 길대로): 길은 plaza-real.js가 OSM 선으로 깔았다(jdl · dsgl · smw).
+   여기 숫자는 새 좌표 그대로(raw). 정동제일교회는 실제처럼 정동 로터리 북서쪽, 정동길 남서쪽 */
+raw(() => {
+  /* 새문안로 · 정동길 · 덕수궁길 사이(정동 안쪽) 건물 */
+  [[-91, 172, 16, 12, 9, 0x9aa1a8], [-90, 196, 18, 14, 12, 0xa59d92], [-95, 224, 14, 14, 8, 0x8d939a], [-88, 248, 10, 12, 7, 0xb0a594], [-114, 214, 12, 12, 10, 0x7f8790]].forEach(b => W.bldg(Z, b[0], b[1], b[2], b[3], b[4], b[5]));
+  /* 정동길 남서쪽 · 새문안로 북서쪽 */
+  [[-134, 248, 14, 12, 9, 0x9aa1a8], [-146, 228, 12, 14, 12, 0x8d939a], [-130, 165, 14, 12, 14, 0xa59d92], [-150, 186, 12, 12, 8, 0x7f8790]].forEach(b => W.bldg(Z, b[0], b[1], b[2], b[3], b[4], b[5]));
+  (function chungdong() {   // 정동제일교회(1897년 붉은 벽돌 예배당)
+    const x = -106, z = 270, BR = 0x9c4a3a;
+    box(x, 0, z, 12, 5.4, 10, BR); W.ridge(Z, x, 5.4, z, 12.6, 3.0, 10.6, .92, 0x4a4f57);
+    box(x + 7, 0, z - 4, 3, 9.6, 3, BR); W.hip(Z, x + 7, 9.6, z - 4, 3.4, 3.2, 3.4, .02, 0x4a4f57); W.cyl(Z, x + 7, 12.8, z - 4, .04, .9, 0xe9e2cf, 4);
+    for (let u = -3; u <= 3.1; u += 2) box(x + 6.03, 1.4, z + u + 1, .06, 2.6, .8, 0x5d6a6e);
+  })();
+  label('정동제일교회', -99.2, 3.4, 266.5, 'E', 2.6);
+  /* 길가 나무: 정동길 양옆, 덕수궁길 서쪽 */
+  const JD = [[-80, 279], [-88, 265.5], [-98, 257.5], [-109, 249.5], [-120, 241], [-129, 230], [-135, 217]];
+  for (let i = 1; i < JD.length; i++) { const a = JD[i - 1], b = JD[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L;
+    [-1, 1].forEach(s => { const t = .5, x = a[0] + (b[0] - a[0]) * t + nx * s * 2.6, z = a[1] + (b[1] - a[1]) * t + nz * s * 2.6; if (!(Math.abs(x + 106) < 8 && Math.abs(z - 270) < 7)) W.tree(Z, x, z, .95); }); }
+  for (let z = 160; z < 282; z += 13) W.tree(Z, -78.4, z, .9);
+  guide(-78.6, 284.6, 'E', [['↖ 정동길 · 새문안로'], ['↑ 덕수궁길'], ['→ 덕수궁 돌담길', PINE]]);
+});
+info('chungdong', '정동제일교회', -100, 270, [.6, 6, 6], -96.5, 263, -PI * .75, '1897년 지은 붉은 벽돌 예배당이 남아 있는 교회. 게임에서는 겉모습만 있어요', true);
 
 /* ---------- 돌담길 남쪽: 서울시립미술관, 건물, 가로수 · 벤치 · 등 ---------- */
 (function sema() {   // 서울시립미술관(옛 대법원 건물 정면)
@@ -224,14 +235,13 @@ label('서울시립미술관', -72, 5.4, 272.9, 'N', 3.0);
 [[-40, 277, 22, 12, 10, 0x9aa1a8], [-20, 277, 14, 12, 16, 0x8d939a], [-100, 279, 12, 12, 8, 0xa59d92]].forEach(b => W.bldg(Z, b[0], b[1], b[2], b[3], b[4], b[5]));
 const lampPos = [];
 for (let x = -100; x < -14; x += 9) { W.tree(Z, x, 265.2, .9 + rnd() * .2); }
-for (let x = -96; x < -14; x += 18) { W.cyl(Z, x + 4.5, 0, 264.6, .06, 2.6, 0x2f3338, 8); box(x + 4.5, 2.6, 264.6, .38, .5, .38, 0xf3e3c0); lampPos.push([x + 4.5, ZM(264.6)]);
+for (let x = -96; x < -14; x += 18) { W.cyl(Z, x + 4.5, 0, 264.6, .06, 2.6, 0x2f3338, 8); box(x + 4.5, 2.6, 264.6, .38, .5, .38, 0xf3e3c0); lampPos.push([PM ? PM.dsx(x + 4.5) : x + 4.5, ZM(264.6)]);
   box(x + 9, .4, 264.4, 1.8, .08, .5, C.woodD); box(x + 9, 0, 264.4, .1, .4, .4, GREY); }
-[[-11, 120], [-11, 160], [-11, 200], [-104.6, 120], [-104.6, 200], [-60, 80.6]].forEach(a => { W.cyl(Z, a[0] - (a[0] < -100 ? 1.6 : 0) - (a[0] === -11 ? 1.6 : 0), 0, a[1] + (a[1] === 80.6 ? .6 : 0), .06, 2.6, 0x2f3338, 8); });
+[[-11, 120], [-11, 160], [-11, 200], [-60, 80.6]].forEach(a => { W.cyl(Z, a[0] - (a[0] < -100 ? 1.6 : 0) - (a[0] === -11 ? 1.6 : 0), 0, a[1] + (a[1] === 80.6 ? .6 : 0), .06, 2.6, 0x2f3338, 8); });
 guide(-60, 264.6, 'E', [['덕수궁 돌담길', 0x2a2018]]);
 W.sign(OUT, '옛 이야기: 연인이 함께 걸으면 헤어진다는 말이 있었대요', -59.95, 2.1, 264.6, 'E', { w: 4.8, h: .36, bg: 0xf4ecd8, fg: 0x3b2a20 });
 guide(-12.6, 251, 'N', [['→ 덕수궁 돌담길'], ['↑ 광화문광장', PINE]]);
 guide(-9.5, 264.4, 'N', [['↓ 숭례문 · 서울역(준비 중)', GREY]]);
-guide(-103, 255.6, 'E', [['↑ 정동길 · 새문안로'], ['→ 덕수궁 돌담길', PINE]]);
 guide(-12.6, 82.6, 'N', [['↓ 덕수궁 대한문 · 서울광장'], ['← 새문안로 · 정동길', PINE]]);
 
 /* ---------- 누르면 설명 ---------- */
@@ -239,15 +249,14 @@ info('junghwajeon', '중화전', -57, 199.6, [18, 5, .8], -57, 205.6, PI, '덕�
 info('seokjojeon', '석조전', -88, 210.6, [13, 6, .8], -88, 216.4, PI, '1910년 완공한 돌로 지은 서양식 건물. 지금은 대한제국역사관이에요. 게임에서는 겉모습만 있어요');
 info('hamnyeongjeon', '함녕전', -27, 204.6, [12, 3.4, .8], -27, 208.6, PI, '고종이 머물던 침전. 1919년 고종이 이곳에서 세상을 떠났어요. 게임에서는 겉모습만 있어요');
 info('seogeodang', '석어당', -38.5, 214.5, [6, 4.6, .6], -33.4, 214.5, -PI / 2, '단청을 칠하지 않은 2층 목조 건물. 게임에서는 겉모습만 있어요');
-info('sema', '서울시립미술관', -72, 272.9, [8, 4, .6], -72, 262.6, 0, '옛 대법원 건물의 정면을 남긴 미술관이에요. 돌담길 끝 정동 쪽. 게임에서는 겉모습만 있어요');
-info('chungdong', '정동제일교회', -108.6, 250, [.6, 6, 6], -103, 250, -PI / 2, '1897년 지은 붉은 벽돌 예배당이 남아 있는 교회. 게임에서는 겉모습만 있어요');
+info('sema', '서울시립미술관', -72, ZM(272.9), [8, 4, .6], -70, ZM(260.5), 0, '옛 대법원 건물의 정면을 남긴 미술관이에요. 돌담길 끝 정동 쪽. 게임에서는 겉모습만 있어요', true);
 info('cityhall', '서울시청 · 서울광장', 15.2, 238, [.6, 3, 4], -9.6, 238, PI / 2, '대한문 건너편. 앞쪽 옛 청사는 서울도서관, 뒤쪽 유리 건물이 지금의 시청이에요. 게임에서는 건너가지 않아요');
 
 /* ---------- 밤 등 · 분수 · 수문장 ---------- */
 const glow = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffc56a, transparent: true, opacity: .25, depthWrite: false, blending: THREE.AdditiveBlending }), lampPos.length);
 const m4 = new THREE.Matrix4(), q0 = new THREE.Quaternion(), v3 = new THREE.Vector3(), sc = new THREE.Vector3(.7, .7, .7);
 lampPos.forEach((a, i) => { m4.compose(v3.set(a[0], 2.85, a[1]), q0, sc); glow.setMatrixAt(i, m4); }); glow.visible = false; OUT.add(glow);
-if (PM) PM.lit = false;
+if (PM) { PM.lit = false; PM.dsOn = false; }
 const m = W.flushZone(Z); if (m) OUT.add(m);
 const near = () => P.z > 60 && P.z < 330 && P.x > -140 && P.x < 70;
 let ft = 0;
@@ -263,6 +272,6 @@ G.hooks.update.push(dt => {
     if (g.still > .6 && !g.said) { g.said = true; g.bowT = 1.2; } if (d > 6) g.said = false;
     g.headY += ((d < 5 ? G.clamp(G.angDiff(Math.atan2(P.x - g.x, P.z - g.z), PI / 2), -.8, .8) : 0) - g.headY) * k; W.poseAvatar(g.A, g); });
 });
-api.deoksu = { on: true, guards, gate: GT, walk: ['sjdN', 'sjd', 'smr', 'jdg', 'ddg', 'dsg0', 'dsg0b', 'dsg1', 'dsg2a', 'dsg2', 'dsg3', 'dsg4'] };
+api.deoksu = { on: true, guards, gate: GT, walk: ['sjdN', 'sjd', 'smr', 'ddg', 'dsg0', 'dsg0b', 'dsg1', 'dsg2a', 'dsg2', 'dsg3', 'dsg4'] };
 });
 })();
