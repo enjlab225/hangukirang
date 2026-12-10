@@ -941,7 +941,7 @@ function updatePlayer(dt) {
     let mx = P.mx, mz = P.mz, step = P.speed * dt;
     if (finalD >= 0 && finalD < .6) step = Math.min(step, finalD);
     let nx = P.x + mx * step, nz = P.z + mz * step;
-    ({ x: nx, z: nz } = pushPeople(nx, nz, mx, mz));
+    if (!(P.pending && finalD >= 0 && finalD < 1.2)) ({ x: nx, z: nz } = pushPeople(nx, nz, mx, mz));   // 물건 앞 마지막 한 걸음은 비켜 가지 않는다(서가 앞에 서 있는 손님 때문에 제자리를 맴돌다 멈추던 문제 · 2026-12-11)
     if (!inWalk(nx, nz)) { if (inWalk(nx, P.z)) nz = P.z; else if (inWalk(P.x, nz)) nx = P.x; else { nx = P.x; nz = P.z; P.speed = 0; } }
     const moved = Math.hypot(nx - P.x, nz - P.z); P.x = nx; P.z = nz;
     /* 막힘: 가려던 만큼의 30%도 못 나아가면 걷는 동작을 실제 움직임에 맞춰 줄이고, 0.35초 넘게 이어지면 자동 이동을 멈춘다(제자리 걸음 방지) */

@@ -134,7 +134,7 @@ hooks.update.push(dt => {
       const last = st.next >= def.cps.length;
       if (!last) { G.hint('구간 도장 ' + st.next + '/' + def.cps.length + ' · ' + cp.name + (cp.summit ? '' : ' → 다음은 ' + cpName(C, st.next)), 4600); C.crew[0].wave = 1.3; say(C.crew[0], cp.summit ? def.lines.top : def.lines.pass); if (cp.summit) C.crew.forEach(m => { m.wave = 2; }); }
       if (C.ext.onPass) C.ext.onPass(C, st.next - 1, cp);
-      if (last) { st.on = false; st.next = 0; flag.visible = false; C.stay = 14; C.crew.forEach(m => { m.wave = 2; m.path = []; m.tx = null; m.home = null; }); say(C.crew[0], def.lines.end); if (C.ext.onFinish) C.ext.onFinish(C); }
+      if (last) { st.on = false; st.next = 0; flag.visible = false; C.stay = 14; if (C.go) { C.go = false; P.path = []; P.pending = null; P.auto = false; P.pace = 0; }   /* 끝 깃발 안에 들어서면 바로 선다: 깃발 한가운데까지 걷다가 둘러선 크루에 막혀 '막혀 있어요'가 뜨던 문제(2026-12-11) */ C.crew.forEach(m => { m.wave = 2; m.path = []; m.tx = null; m.home = null; }); say(C.crew[0], def.lines.end); if (C.ext.onFinish) C.ext.onFinish(C); }
       G.saveNow();
     }
   }
