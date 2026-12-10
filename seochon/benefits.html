@@ -53,13 +53,14 @@ footer{font-size:12.5px;opacity:.75;padding:0 2px}
   <h2>게임 속 가게 · 대표 메뉴와 인기 상품</h2>
   <p class="note">게임에서 가게 앞 메뉴판이나 진열대를 누르면 같은 내용이 열려요.</p>
   <div id="shops"></div>
+  <div id="offers" hidden></div>
   <h2>여행 준비물 · 쿠팡에서 찾아보기</h2>
   <p class="note">게임 엽전(냥)과는 따로, 실제 쿠팡 상품이에요. 버튼을 누르면 쿠팡 구매 페이지가 새 창으로 열려요.</p>
   <div id="coupang"></div>
   <h2>동네별 대표 가게</h2>
   <p class="note">다이닝코드 지역 순위 상위 가게의 메뉴판에서 고른 대표 메뉴예요. 게임에는 아직 없는 가게도 있어요.</p>
   <div id="areas"></div>
-  <footer><p id="asof"></p><p>한국이랑은 이 가게들과 제휴하지 않았어요(제휴 링크가 따로 표시된 상품 제외). 상호는 안내를 위해 글자로만 적고 로고 · 사진은 쓰지 않아요.</p></footer>
+  <footer><p id="asof"></p><p>한국이랑은 이 가게들과 제휴하지 않았어요(제휴 링크가 따로 표시된 상품 제외). 상호는 안내를 위해 글자로만 적고 로고 · 사진은 쓰지 않아요.</p><p><a href="/ad-disclosure.html">광고·제휴 고지</a> · <a href="/privacy.html">개인정보처리방침</a></p></footer>
 </main>
 <script src="js/affiliate.js"></script>
 <script src="js/shopgoods.js"></script>
@@ -71,7 +72,8 @@ const G = HG.goods, A = HG.affiliate;
 const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const a = (label, url, cls, sponsored) => { const e = mk('a', cls || 'btn', label); e.href = url; e.target = '_blank'; e.rel = 'noopener noreferrer' + (sponsored ? ' sponsored' : ''); return e; };
 function src(box, list) { const p = mk('p', 'src', '출처(' + G.asOf + ' 확인): '); list.forEach((s, i) => { if (i) p.appendChild(document.createTextNode(' · ')); p.appendChild(a(s[0], s[1], ' ')); }); box.appendChild(p); }
-const anyAff = Object.keys(A.links).some(k => { const L = A.links[k], pg = L && A.programs[L.program]; return L && L.url && pg && pg.on; });
+const offers = A.offersFor ? A.offersFor({ region: 'seochon', limit: 6 }) : [];
+const anyAff = offers.length > 0 || Object.keys(A.links).some(k => A.linkFor({ key: k }).kind === 'aff');
 document.getElementById('disc').textContent = anyAff
   ? '이 페이지의 일부 상품 링크는 제휴 링크예요. ‘광고 · 수수료를 받을 수 있음’ 표시가 붙은 링크로 구매하면 한국이랑이 수수료를 받을 수 있어요. 다른 링크는 공식 누리집 링크이고 수수료가 없어요.'
   : '지금 이 페이지의 링크는 모두 공식 누리집 · 출처 링크예요. 한국이랑은 수수료를 받지 않아요. 제휴 링크가 생기면 그 링크 옆에 ‘광고 · 수수료를 받을 수 있음’을 꼭 붙여요.';
@@ -93,7 +95,11 @@ const ar = document.getElementById('areas');
 G.areas.forEach(g => { ar.appendChild(mk('h3', '', g.area)); g.shops.forEach(s => { const d = mk('div', 'card'); d.appendChild(mk('h4', '', s.name)); d.appendChild(mk('p', 'sub', s.addr));
   const ul = mk('ul'); s.items.forEach(x => { const li = mk('li', 'it'); li.appendChild(mk('span', 'n', x[0])); li.appendChild(mk('span', 'p', x[1])); ul.appendChild(li); }); d.appendChild(ul);
   const r = mk('div', 'links'); r.appendChild(a('네이버 지도', 'https://map.naver.com/p/search/' + encodeURIComponent(s.name))); d.appendChild(r); src(d, [['다이닝코드 메뉴판', s.src]]); ar.appendChild(d); }); });
-if (window.HGCoupang) HGCoupang.mount(document.getElementById('coupang'), { keywords: A.programs.coupang.keywords || [] });
+if (offers.length && A.render) { const ob = document.getElementById('offers'); ob.hidden = false; ob.appendChild(A.render(offers, { title: '서촌 여행 준비 · 제휴 링크' })); }
+/* 쿠팡 상자도 affiliate.js 스위치(status 'approved' + on true)를 따른다. 꺼져 있으면 제목째 숨긴다 */
+const cpOn = !A.isOn || A.isOn('coupang'), cpBox = document.getElementById('coupang');
+if (cpOn && window.HGCoupang) HGCoupang.mount(cpBox, { keywords: A.programs.coupang.keywords || [] });
+else { cpBox.hidden = true; [cpBox.previousElementSibling, cpBox.previousElementSibling && cpBox.previousElementSibling.previousElementSibling].forEach(e => { if (e && /^(H2|P)$/.test(e.tagName)) e.hidden = true; }); }
 document.getElementById('asof').textContent = '확인한 날: ' + G.asOf + ' · ' + G.note;
 })();
 </script>
