@@ -108,8 +108,10 @@ api.plazaMode = plazaMode; api.setPlazaMode = v => { modeOverride = v; applyMode
     for (let i = 0; i < 6; i++) W.put(zr, W.gBox(), 0xcfe6ee, cx - 1.6 + (i % 3) * 1.5, .026, RK.z1 + 3 + i * 2.1, 1.6, .003, .03, .5 + i);
     /* 대여대 */
     const sx = RK.stand.x, sz = RK.stand.z;
-    W.box(zr, sx, 0, sz, 2.6, .5, .6, 0x2f7d6b); W.box(zr, sx, .5, sz, 2.7, .06, .7, 0xf7f3ea); W.box(zr, sx - 1.25, .56, sz - .25, .08, 1.5, .08, 0x4a4f57); W.box(zr, sx + 1.25, .56, sz - .25, .08, 1.5, .08, 0x4a4f57); W.box(zr, sx, 2.0, sz - .25, 2.7, .1, .7, 0x2f7d6b);
-    W.sign(rinkG, '스케이트 대여 · 무료', sx, 2.36, sz + .12, 'S', { w: 2.4, h: .4, bg: 0xf7f3ea, fg: 0x2f7d6b });
+    /* 2026-12-10: 데스크는 대여 구역 남쪽 울타리 자리에 서서 북쪽(구역 안)을 본다. 광장에서 걸어오는 쪽에도 간판을 단다 */
+    W.box(zr, sx, 0, sz, 2.6, .5, .6, 0x2f7d6b); W.box(zr, sx, .5, sz, 2.7, .06, .7, 0xf7f3ea); W.box(zr, sx - 1.25, .56, sz + .25, .08, 1.5, .08, 0x4a4f57); W.box(zr, sx + 1.25, .56, sz + .25, .08, 1.5, .08, 0x4a4f57); W.box(zr, sx, 2.0, sz + .25, 2.7, .1, .7, 0x2f7d6b);
+    W.sign(rinkG, '스케이트 대여 · 무료', sx, 2.36, sz - .12, 'N', { w: 2.4, h: .4, bg: 0xf7f3ea, fg: 0x2f7d6b });
+    W.sign(rinkG, '스케이트 대여 · 무료', sx, 2.36, sz + .62, 'S', { w: 2.4, h: .4, bg: 0xf7f3ea, fg: 0x2f7d6b });
     /* 큰 트리 */
     const tx = TR.x, tz = TR.z;
     W.cyl(zt, tx, 0, tz, .5, .5, 0x9c6b4a, 10, 1.1); W.cyl(zt, tx, .5, tz, .16, .6, 0x6b4d36, 8);
@@ -132,18 +134,18 @@ const onIce = (x, z) => rinkOpen() && x > RK.x1 && x < RK.x2 && z > RK.z1 && z <
 const boots = [G.avatar.legL, G.avatar.legR].map(leg => { const g = new THREE.Group(); g.visible = false; leg.add(g); const b = W.part(g, W.uSphLo, 0xffffff, 0, -.29, .035, .092, .075, .135); b.material = new THREE.MeshLambertMaterial({ color: 0xffffff }); W.part(g, W.uBox, 0xdfe2e5, 0, -.375, .04, .018, .03, .24); return { g, b }; });
 if (winter) RK.skates.forEach(k => {
   const sx = k.x, sz = RK.stand.z;
-  const pair = new THREE.Group(); pair.position.set(sx, .56, sz + .05); rinkG.add(pair); k.pair = pair;
+  const pair = new THREE.Group(); pair.position.set(sx, .56, sz - .05); pair.rotation.y = Math.PI; rinkG.add(pair); k.pair = pair;
   [-.12, .12].forEach(o => { W.part(pair, W.uSphLo, k.color, o, .09, 0, .09, .09, .15); W.part(pair, W.uCyl, k.color, o, .2, -.05, .07, .16, .07); W.part(pair, W.uBox, 0xdfe2e5, o, .012, 0, .018, .03, .3); });
-  k.thing = G.addThing({ id: 'skate:' + k.id, label: k.name + ' 스케이트', aria: k.name + ' 스케이트 신기', x: sx, z: sz + .05, ringY: .58, ringR: .3, hitY: .8, hit: [.7, .7, .8], labelY: k.id === 'pink' ? .42 : 1.25, below: k.id === 'pink', ax: sx, az: sz + 1.15, ah: Math.PI, enabled: () => rinkOpen() && !outside(), act: () => { if (skate === k) takeOff(TX.skateBack); else wear(k); } });
+  k.thing = G.addThing({ id: 'skate:' + k.id, label: k.name + ' 스케이트', aria: k.name + ' 스케이트 신기', x: sx, z: sz - .05, ringY: .58, ringR: .3, hitY: .8, hit: [.7, .7, .8], labelY: k.id === 'pink' ? .42 : 1.25, below: k.id === 'pink', ax: sx, az: sz - 1.15, ah: 0, enabled: () => rinkOpen() && !outside(), act: () => { if (skate === k) takeOff(TX.skateBack); else wear(k); } });
 });
 /* 대여대 전체(데스크·간판): 광장에서 누르면 문으로 들어가 데스크 앞에서 하늘색을 신는다. 바깥에서 누른 손가락이 데스크 너머 바닥으로 빠져 광장 쪽에 멈추던 문제를 막는다 */
 const outside = () => !!api.zone && api.zone.region(P.x, P.z) === 'out';
 if (winter) G.addThing({ id: 'rentdesk', reach: 14, solid: true, label: '스케이트 대여', aria: '스케이트 대여 데스크로 가서 빌리기', x: RK.stand.x, z: RK.stand.z, ringY: .03, ringR: .001, hitY: 1.3, hit: [3.0, 2.8, 1.2], labelY: 2.85,
-  ax: RK.skates[0].x, az: RK.stand.z + 1.15, ah: Math.PI, enabled: () => rinkOpen() && (!!skate || outside() || Math.hypot(P.x - RK.skates[0].x, P.z - (RK.stand.z + 1.15)) < .6), act: () => { if (skate) takeOff(TX.skateBack); else wear(RK.skates[0]); } });   // 신고 있으면 데스크를 눌러 반납(링크 출구 안내 '반납은 데스크에서'와 맞춘다)
+  ax: RK.skates[0].x, az: RK.stand.z - 1.15, ah: 0, enabled: () => rinkOpen() && (!!skate || outside() || Math.hypot(P.x - RK.skates[0].x, P.z - (RK.stand.z - 1.15)) < .6), act: () => { if (skate) takeOff(TX.skateBack); else wear(RK.skates[0]); } });   // 신고 있으면 데스크를 눌러 반납(링크 출구 안내 '반납은 데스크에서'와 맞춘다)
 function wear(k, quiet) { const swap = !!skate && skate !== k; if (skate) skate.pair.visible = true; skate = k; k.pair.visible = false; boots.forEach(b => { b.g.visible = true; b.b.material.color.setHex(k.color); }); RK.skates.forEach(s => { s.thing.chip.textContent = s === k ? '반납' : s.name + '으로 바꾸기'; s.thing.chip.setAttribute('aria-label', s === k ? k.name + ' 스케이트 반납하기' : s.name + ' 스케이트로 바꿔 빌리기'); s.thing.chipW = 0; }); if (quiet) return; G.sfx.tray(); G.hint(swap ? k.name + ' 스케이트로 바꿔 빌렸어요. 한 켤레만 빌려요' : k.name + ' 스케이트를 빌렸어요. 바로 앞 링크 입구로 들어가면 자동으로 타요', 4600); }
 function takeOff(msg) { if (!skate) return; skate.pair.visible = true; RK.skates.forEach(s => { s.thing.chip.textContent = s.name + ' 스케이트'; s.thing.chip.setAttribute('aria-label', s.name + ' 스케이트 빌리기'); s.thing.chipW = 0; }); skate = null; boots.forEach(b => { b.g.visible = false; }); if (msg) G.hint(msg, 3600); }
 api.skate = () => skate && skate.id; api.onIce = onIce; api.takeOffSkate = takeOff; api.wearSkate = (id, quiet) => { const k = RK.skates.find(s => s.id === id); if (k) wear(k, quiet); };
-const solids = [].concat(winter ? [[TR.x, TR.z, TR.r + .3, treeLit], [RK.stand.x, RK.stand.z - .1, .95, rinkOpen], [RK.stand.x - .9, RK.stand.z - .1, .8, rinkOpen], [RK.stand.x + .9, RK.stand.z - .1, .8, rinkOpen]] : []);
+const solids = [].concat(winter ? [[TR.x, TR.z, TR.r + .3, treeLit], [RK.stand.x, RK.stand.z + .1, .95, rinkOpen], [RK.stand.x - .9, RK.stand.z + .1, .8, rinkOpen], [RK.stand.x + .9, RK.stand.z + .1, .8, rinkOpen]] : []);
 api.solids = solids;
 let glide = 0;
 function updateSkate(dt) {
