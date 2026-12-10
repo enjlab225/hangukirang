@@ -295,6 +295,7 @@ function updateCrowd(dt) {
     } else if (c.act === 'pose') { headY = (c.grp ? .14 : 0) + Math.sin(n.time * .7 + a) * .15; }
     else if (c.act === 'staff') {         // 스케이트를 닦다가 손님이 오면 인사
       const near = pd < 4.6; if (near && !n.said) { n.said = true; n.wave = 1.4; G.say(() => G.headPos(n.A), '스케이트는 무료로 빌려드려요', 2400); } if (pd > 8) n.said = false;
+      const face = pd < 16 ? Math.atan2(P.x - n.x, P.z - n.z) : c.at[2]; n.h += clamp(angDiff(face, n.h), -dt * 4, dt * 4);   // 2026-12-10 대표: 매대 안에서 다가오는 나를 바라본다
       if (!near) { reachR = .8; sweep = Math.sin(n.time * 4) * .35; look = .25; bow = .08; } else headY = clamp(angDiff(Math.atan2(P.x - n.x, P.z - n.z), n.h), -1, 1);
     } else if (c.act === 'sit') { headY = Math.sin(n.time * .5) * .6; if (n.eat <= 0 && (n.clock % 9) < dt) n.eat = 1; }
     else if (c.act === 'guide') { reachL = .55; const near = pd < 5.5; if (near && !n.said) { n.said = true; n.wave = 1.4; G.say(() => G.headPos(n.A), '야간 산책은 관람 입구로 들어가요', 2600); } if (pd > 9) n.said = false; headY = near ? clamp(angDiff(Math.atan2(P.x - n.x, P.z - n.z), n.h), -1, 1) : Math.sin(n.time * .6) * .5; }

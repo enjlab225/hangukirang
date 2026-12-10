@@ -953,7 +953,7 @@ HG.data = {
     { id: 'hb1',     label: '한복 입은 여행자', hanbok: true, detail: true, bun: true, top: 0xf6dfe6, pants: 0xc8456b, skirt: 0xc8456b, tie: 0x8a2f4b, hair: 0x2a2320, act: 'selfie', grp: 'hb', at: [-3.2, 25.6, 0], delay: 1.6 },
     { id: 'hb2',     label: '한복 입은 여행자', hanbok: true, detail: true, bun: true, top: 0xf4edd2, pants: 0x2f4b7c, skirt: 0x2f4b7c, tie: 0xc8456b, hair: 0x4a3426, act: 'pose', grp: 'hb', at: [-2.52, 25.68, -.12], delay: 2.4 },
     { id: 'hb3',     label: '갓 쓴 여행자',     hanbok: true, detail: true, gat: true, top: 0x5b6fa8, pants: 0xe9dcc0, tie: 0x2f3f66, hair: 0x2a2320, speed: 1.0, delay: 3.0, route: [[0.9, 23.5, 2.5], [0.8, 14.8, 3], [2.0, 9.4, 4.5], [2.0, 20, 0]] },
-    { id: 'staff',   label: '스케이트 대여 직원', hat: 0x2f7d6b, top: 0x2f7d6b, pants: 0x2d3340, hair: 0x5a4a42, act: 'staff', at: [7.1, 42.25, Math.PI], delay: 1.2 },
+    { id: 'staff',   label: '스케이트 대여 직원', hat: 0x2f7d6b, top: 0x2f7d6b, pants: 0x2d3340, hair: 0x5a4a42, act: 'staff', at: [7.1, 42.05, Math.PI], delay: 1.2 },
     { id: 'skater',  label: '초보 손님',       top: 0xe58a2a, pants: 0x4a5568, hair: 0x3a2a22, act: 'skate', speed: 1.1, delay: .4, route: [[4, 28, 0], [7.6, 30, .6], [7.2, 36.5, 0], [4.2, 37.5, 1.2], [3.8, 33, 0]] },
     { id: 'errand',  label: '시장 심부름꾼',   top: 0x8a5d3b, pants: 0x3a3f47, hair: 0x2a2320, speed: 1.9, delay: 2.6, bag: true, route: [[-8.2, 7.2, 0], [-2.2, 7.2, 2], [-2.2, 20, 0], [-8.2, 20, 4]] },
     { id: 'dogwalk', label: '강아지 산책객',   top: 0x9aa7c7, pants: 0x5a5f66, hair: 0x6b4d36, speed: 1.2, delay: 1.5, dog: true, route: [[-2.6, 46, 0], [-3.2, 30, 2.5], [-7.5, 22, 0], [-7.5, 44, 1]] },
