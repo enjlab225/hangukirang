@@ -75,6 +75,10 @@ const siteFront = o => { const F = o.face, fx = F === 'E' ? 1 : F === 'W' ? -1 :
 /* 서울공예박물관: 감고당길 동쪽 건물(realMap.east.museum, town21.js), 정면은 서쪽 감고당길 */
 { const M = R.east && R.east.museum, pl = D.places.find(p => p.id === 'craft');
   if (M && pl && !D.interiors['rs-craft']) { const z = pl.at ? pl.at.z : (M.z1 + M.z2) / 2; add('craft', pl.name, 'craft', { door: { x: M.x1 - .05, z }, stand: { x: M.x1 - .9, z }, ah: PI / 2, exitH: -PI / 2 }, { site: true }); } }
+/* 국립고궁박물관: 경복궁 앞마당(town28.js, realMap.links.forecourt) 서쪽, 남쪽을 보는 정면. 12-10 대표 요청으로 실내 관람 열기 */
+{ const FC = R.links && R.links.forecourt;
+  if (FC && FC.inside && !D.interiors['rs-gogung']) { const x = FC.x - 47, z = FC.z - 14.6;
+    add('gogung', '국립고궁박물관', 'museum', { door: { x, z: z + 3.25 }, stand: { x, z: z + 5.6 }, ah: PI, exitH: 0 }, { site: true }); } }
 if (!made.length) return;
 /* 지도 검색 설명: '겉모습과 간판만'이던 말을 바꾼다 */
 D.places.forEach(p => { const I = D.interiors['rs-' + p.id]; if (!I || typeof p.desc !== 'string') return; let i = p.desc.indexOf('게임에서는'); if (i < 0) i = p.desc.indexOf('실내 관람은 게임 속에서'); const tail = I.site ? '게임에서는 문으로 들어가 안을 둘러볼 수 있어요(게임 속 전시 · 실제 소장품과 달라요).' : '게임에서는 문을 열고 들어가 가게 안을 구경할 수 있어요(게임 속 그림이라 실제 매장과 달라요).';

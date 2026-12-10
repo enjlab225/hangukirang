@@ -77,7 +77,8 @@ for (let i = 0; i < 3; i++) box(MU.x, .02 + i * .08, MU.z + 3.6 + i * .5, 8, .08
 [[-58.5, -8], [-35.5, -8], [-58.5, 6], [-35.5, 6]].forEach(a => W.tree(Z, X0 + a[0], Z0 + a[1], 1.0));
 box(-47, 0, 9.4, 14.4, .9, .3, C.wall);
 W.sign(OUT, '국립고궁박물관', X0 + MU.x, 4.2, Z0 + MU.z + 2.46, 'S', { w: 3.4, h: .56, bg: 0x2a2018, fg: 0xf1d9a0, border: true });
-W.sign(OUT, '조선 왕실 유물 박물관 · 게임에서는 겉모습만', X0 + MU.x, 3.6, Z0 + MU.z + 2.46, 'S', { w: 3.6, h: .3, bg: 0xf4ecd8, fg: 0x3b2a20 });
+const MUIN = !!D.interiors['rs-gogung'];   // shopsin.js가 실내를 열면 문으로 들어간다
+W.sign(OUT, MUIN ? '조선 왕실 유물 박물관 · 문으로 들어가 관람' : '조선 왕실 유물 박물관 · 게임에서는 겉모습만', X0 + MU.x, 3.6, Z0 + MU.z + 2.46, 'S', { w: 3.6, h: .3, bg: 0xf4ecd8, fg: 0x3b2a20 });
 /* ---------- 안내 표지 ---------- */
 const post = (x, z) => W.cyl(Z, X0 + x, 0, Z0 + z, .05, 2.6, 0x4a4f57, 8);
 post(-21.5, 6.5); W.sign(OUT, '← 국립고궁박물관', X0 - 21.5, 2.3, Z0 + 6.55, 'S', { w: 2.3, h: .4, bg: 0x2f5d50, fg: 0xfff3d6 });
@@ -109,7 +110,7 @@ G.addThing({ id: 'fc:heungrye', label: '흥례문 · 들어가기', aria: '흥�
   } });
 G.addThing({ id: 'fc:out', label: '광화문 · 나가기', aria: '광화문 지나 광화문 앞 큰길로 나가기', x: X0, z: Z0 + 17.9, ringY: .08, ringR: 1.2, hitY: 1.8, hit: [3.4, 3.6, .8], labelY: 4.4, reach: 12, solid: true,
   ax: X0, az: Z0 + 9.2, ah: 0, enabled: () => true, act: () => G.warp({ x: 0, z: -4.4, h: 0 }) });
-G.addThing({ id: 'fc:museum', label: '국립고궁박물관', aria: '국립고궁박물관 설명 보기', x: X0 + MU.x, z: Z0 + MU.z + 2.5, ringY: .04, ringR: .001, hitY: 1.6, hit: [6, 3.2, .6], labelY: 3.2, reach: 12, solid: true,
+if (!MUIN) G.addThing({ id: 'fc:museum', label: '국립고궁박물관', aria: '국립고궁박물관 설명 보기', x: X0 + MU.x, z: Z0 + MU.z + 2.5, ringY: .04, ringR: .001, hitY: 1.6, hit: [6, 3.2, .6], labelY: 3.2, reach: 12, solid: true,
   ax: X0 + MU.x, az: Z0 + MU.z + 6.6, ah: PI, enabled: () => true,
   act: () => { G.hint('국립고궁박물관 · 조선 왕실 유물을 모은 박물관이에요. 실제로는 흥례문 앞마당 서쪽 계단으로 내려가요. 게임에서는 겉모습만 있어요', 6400); G.emit('realSite', 'gogung'); } });
 
