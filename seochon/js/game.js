@@ -490,7 +490,7 @@ function react(kind) {
   if (kind === 'wave') { P.wave = 1.5; setTimeout(() => { npc.wave = 1.5; }, 600); }
   else { say(() => headPos(avatar), '맛있게 드세요', 2200); setTimeout(() => { npc.wave = 1.4; say(() => headPos(npcA), '맛있게 드세요!', 2200); }, 700); }
 }
-function readSpot(s) { if (S.walked.indexOf(s.id) < 0) { S.walked.push(s.id); writeSave(); if (S.walked.length === D.walkSpots.length) hint('고궁 산책 다섯 곳을 모두 둘러봤어요', 4200); } infoSpot = s; renderCtx(); }
+function readSpot(s) { emit('spot', s); if (S.walked.indexOf(s.id) < 0) { S.walked.push(s.id); writeSave(); if (S.walked.length === D.walkSpots.length) hint('고궁 산책 다섯 곳을 모두 둘러봤어요', 4200); } infoSpot = s; renderCtx(); }
 
 /* ================= 가게 실내: 문 → 자리 → 차림표 주문 → 서빙 → 먹기 → 문 =================
    통인 도시락과 같은 부품을 쓴다: charge()로 한 주문에 한 번만 차감, startSit()/standUp()으로 착석, P.eat으로 한입.
@@ -726,6 +726,7 @@ function setDestination(x, z, pending) {
 const isLocal = t => typeof t.local === 'function' ? t.local() : !!t.local;
 function activate(t) {
   if (!t.enabled() || P.mode === 'warp') return;
+  if (!t.snapped) { t.snapped = true; if (!isLocal(t) && !inWalk(t.ax, t.az)) { const c = clampToWalk(t.ax, t.az); if (c && Math.hypot(c.x - t.ax, c.z - t.az) < 6) { t.ax = c.x; t.az = c.z; } } }   // 서는 자리가 길 밖(잔디·담 안)이면 가장 가까운 길바닥으로: 그대로 두면 길 끝에서 멈추고 아무 일도 안 일어난다
   hideHint(); if (sheetOpen) closeSheet();
   if (isLocal(t)) { t.act(); return; }
   if (P.mode === 'sit') { standUp(() => setDestination(t.ax, t.az, t)); return; }

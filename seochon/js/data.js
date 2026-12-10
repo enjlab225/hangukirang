@@ -248,8 +248,9 @@ HG.data = {
     reward: 500, payoutOpen: true,   // 다섯 미션이 모두 플레이·검증된 뒤에 켰다(2026-12-06)
     missions: [
       { id: 'lunch',   name: '통인시장 도시락 한 끼',       how: '반찬 세 가지 도시락을 사서 공동 식탁에서 한입', ready: true },
-      { id: 'latte',   name: '카라멜커피 휘핑라떼',         how: '휘핑라떼를 주문해 마시기. 이달 첫 주문에 에코백', ready: true, realMapOff: true },
-      { id: 'gallery', name: '통의동 전시 한 바퀴',         how: '전시관에서 티켓을 받고 작품을 본 뒤 출구로', ready: true, realMapOff: true },
+      { id: 'latte',   name: '카라멜커피 휘핑라떼',         how: '휘핑라떼를 주문해 마시기. 이달 첫 주문에 에코백', ready: true },   // 2026-12-10 카라멜커피 다시 엶 → 실측 지도에서도 켠다
+      { id: 'gallery', name: '통의동 전시 한 바퀴',         how: '전시관에서 티켓을 받고 작품을 본 뒤 출구로', ready: true, realMapOff: true,
+        realMapSwap: { id: 'palacewalk', name: '경복궁 고궁 산책 다섯 곳', how: '경복궁 안 안내판 다섯 곳(영제교 · 근정문 · 품계석 · 근정전 · 경회루)을 이달에 모두 읽기' } },   // 실측 지도: 대림미술관은 실제 장소라 문을 잠갔다 → 같은 칸을 고궁 산책으로
       { id: 'hike',    name: '인왕산 정상에서 라면 한 끼',   how: '등산크루와 올라 정상 쉼터에서 먹고 내려오기', ready: true },
       { id: 'dogrun',  name: '광화문 강아지런과 생크림 빵', how: '우유통을 차고 한 바퀴 돌아 생크림 빵 먹기', ready: true }
     ]
@@ -1118,7 +1119,7 @@ HG.data = {
   /* 지도·검색 */
   d.places.forEach(p => { const k = p.partner || p.id; if (hide.has(k)) { p.hidden = true; p.nomap = true; } });
   d.marketShops = d.marketShops.filter(m => R.marketHide.indexOf(m.id) < 0);
-  d.monthly.missions.forEach(m => { if (m.realMapOff) { m.ready = false; m.how += ' · 실측 지도 미리보기에서는 잠시 쉬어요'; } });
+  d.monthly.missions.forEach((m, i) => { if (m.realMapSwap) d.monthly.missions[i] = Object.assign({ ready: true }, m.realMapSwap); else if (m.realMapOff) { m.ready = false; m.how += ' · 실측 지도 미리보기에서는 잠시 쉬어요'; } });
   /* 조계사: 예전 골목 모형(남북 골목 끝 일주문)을 시계 방향으로 90도 돌려 우정국로 서쪽에 둔다(일주문이 동쪽을 본다) */
   const J = R.jogyesa, tf = (x, z) => ({ x: J.gate.x + J.old.z - z, z: J.gate.z - J.old.x + x });
   const I = d.interiors.joyongsa; if (I) { const a = tf(I.street.x, I.street.z), b = tf(I.street.ax, I.street.az); I.street.x = a.x; I.street.z = a.z; I.street.ax = b.x; I.street.az = b.z; I.street.ah = -Math.PI / 2; I.street.exitH = Math.PI / 2; I.street.lean = 0; I.moved = { gate: J.gate, old: J.old }; }
@@ -1137,7 +1138,7 @@ HG.data = {
   const an = d.places.find(p => p.id === 'anguk'); if (an) { an.at = { x: 81.2, z: 6.4, h: Math.PI / 2 }; an.desc = '율곡로 안국동사거리 동쪽. 1번(북)·6번(남) 출구에서 서쪽 안국동사거리로 가면 남쪽이 우정국로(조계사), 북쪽이 감고당길(열린송현녹지광장 옆). 2번 출구는 북촌로 쪽'; }
   const bk = d.places.find(p => p.id === 'bukchon');
   if (bk) Object.assign(bk, { major: true, name: '열린송현녹지광장 옆 감고당길', keys: ['북촌', '북촌 방향', '송현', '송현공원', '열린송현', '녹지광장', '감고당길', '율곡로3길', '공예박물관'],
-    desc: '안국동사거리에서 북쪽으로 감고당길(율곡로3길). 왼편(서쪽)이 열린송현녹지광장, 오른편이 서울공예박물관. 이번 미리보기는 공원 북쪽 끝까지예요(그 너머 북촌 골목은 아직 없어요)', at: { x: 74.7, z: -13.2, h: Math.PI },
+    desc: '안국동사거리에서 북쪽으로 감고당길(율곡로3길). 왼편(서쪽)이 열린송현녹지광장, 오른편이 서울공예박물관. 감고당길을 따라 북쪽 끝까지 가면 정독도서관 앞이에요', at: { x: 74.7, z: -13.2, h: Math.PI },
     real: { name: '열린송현녹지광장', text: '실제 열린송현녹지광장은 율곡로 북쪽, 경복궁 동십자각과 안국동사거리 사이 옛 송현동 부지예요. 감고당길이 공원 동쪽을 따라 북쪽 정독도서관·북촌으로 이어져요.' } });
   /* 강아지런: 가상 골목이 빠졌으니 실측 길 위의 경유지와 윤곽으로 바꾼다(R.dogrun) */
   const DR = R.dogrun, dc = d.courses.dogrun;
