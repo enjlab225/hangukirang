@@ -30,7 +30,11 @@ HG.plazaMap = { mapZ, mapZE, pz, inX, K, lit: false, anchor: null, at(z) { this.
 const DSW = { x1: -99.5, x2: -17, z1: 212, z2: 295.5, s: .68 };
 const inDS = (x, z) => x > DSW.x1 && x < DSW.x2 && z > DSW.z1 && z < DSW.z2;
 const dsx = x => DSW.x2 + (x - DSW.x2) * DSW.s;
-HG.plazaMap.DSW = DSW; HG.plazaMap.inDS = inDS; HG.plazaMap.dsx = dsx; HG.plazaMap.dsOn = false;
+/* 12-10 밤 대표 '덕수궁 담 실제 모양으로': 게임 궁 북쪽 담이 z 216으로 실제(OSM 서쪽 담 북끝 z 224)보다 8칸 북쪽이었다.
+   대한문(z 266) 쪽은 그대로 두고, 대한문 북쪽(z 262 북쪽)만 남북으로 줄여 북쪽 담을 z 224로 내린다. 궁 안 건물 · 체험은 같은 차례로 조금씩 남쪽으로 */
+const DZ0 = 262, DZK = (DZ0 - 224) / (DZ0 - 216);
+const dsz = z => z >= DZ0 ? z : z > 216 ? DZ0 - (DZ0 - z) * DZK : z > DSW.z1 ? DSW.z1 + (z - DSW.z1) * (224 - DSW.z1) / (216 - DSW.z1) : z;
+HG.plazaMap.DSW = DSW; HG.plazaMap.inDS = inDS; HG.plazaMap.dsx = dsx; HG.plazaMap.dsz = dsz; HG.plazaMap.dsOn = false;
 
 /* 걷는 길: 양 끝을 옮겨 늘인다 */
 const stretch = r => { if (!inX((r.x1 + r.x2) / 2)) return; r.z1 = +mapZ(r.z1).toFixed(3); r.z2 = +mapZ(r.z2).toFixed(3); };
@@ -38,7 +42,7 @@ const moveRect = r => { const cx = (r.x1 + r.x2) / 2, cz = (r.z1 + r.z2) / 2; if
 /* 늘이는 것은 길(남북으로 긴 칸)과 광장 바닥뿐. 교보문고 안 · 덕수궁 마당 · 스케이트장 같은 칸은 통째로 옮긴다 */
 (d.walk || []).forEach(r => { if (r.seg || r.indoor || r.x1 === undefined) return; const long = (r.z2 - r.z1) > 3 * (r.x2 - r.x1); if (r.id === 'plaza' || (long && !/^rink|^skate|^kbo|^dsg/.test(r.id || ''))) stretch(r); else moveRect(r); });
 (d.camOpen || []).forEach(stretch);
-const dsRect = r => { const cx = (r.x1 + r.x2) / 2, cz = (r.z1 + r.z2) / 2; if (!inDS(cx, cz)) return; r.x1 = +dsx(r.x1).toFixed(3); r.x2 = r.x2 >= DSW.x2 ? r.x2 : +dsx(r.x2).toFixed(3); };
+const dsRect = r => { const cx = (r.x1 + r.x2) / 2, cz = (r.z1 + r.z2) / 2; if (!inDS(cx, cz)) return; r.x1 = +dsx(r.x1).toFixed(3); r.x2 = r.x2 >= DSW.x2 ? r.x2 : +dsx(r.x2).toFixed(3); r.z1 = +dsz(r.z1).toFixed(3); r.z2 = +dsz(r.z2).toFixed(3); };
 (d.walk || []).forEach(r => { if (!r.seg && !r.indoor && r.x1 !== undefined && r.id !== 'jdg') dsRect(r); });
 const seen = new Set((d.walk || []).concat(d.camOpen || []));
 /* 스케이트장 한 묶음(링크 · 대여 데스크 · 입구 · 줄)은 같은 거리만큼 통째로 옮긴다. 점마다 따로 늘이면 데스크가 링크에서 15m 떨어지고
@@ -63,13 +67,13 @@ const skip = new Set(['walk', 'camOpen', 'interiors', 'palaceTrail', 'nightWalk'
 function mv(o) {
   if (!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o);
   if (Array.isArray(o)) {
-    if (o.length >= 2 && o.length <= 3 && typeof o[0] === 'number' && typeof o[1] === 'number') { o[1] = +pz(o[0], o[1]).toFixed(3); if (inDS(o[0], o[1])) o[0] = +dsx(o[0]).toFixed(3); return; }
+    if (o.length >= 2 && o.length <= 3 && typeof o[0] === 'number' && typeof o[1] === 'number') { o[1] = +pz(o[0], o[1]).toFixed(3); if (inDS(o[0], o[1])) { o[0] = +dsx(o[0]).toFixed(3); o[1] = +dsz(o[1]).toFixed(3); } return; }
     o.forEach(mv); return;
   }
   if (o.indoor || o.inside || o.room) return;
   if (typeof o.x1 === 'number' && typeof o.x2 === 'number' && typeof o.z1 === 'number' && typeof o.z2 === 'number') { moveRect(o); dsRect(o); }
-  if (typeof o.x === 'number' && typeof o.z === 'number') { o.z = +pz(o.x, o.z).toFixed(3); if (inDS(o.x, o.z)) o.x = +dsx(o.x).toFixed(3); }
-  if (typeof o.ax === 'number' && typeof o.az === 'number') { o.az = +pz(o.ax, o.az).toFixed(3); if (inDS(o.ax, o.az)) o.ax = +dsx(o.ax).toFixed(3); }
+  if (typeof o.x === 'number' && typeof o.z === 'number') { o.z = +pz(o.x, o.z).toFixed(3); if (inDS(o.x, o.z)) { o.x = +dsx(o.x).toFixed(3); o.z = +dsz(o.z).toFixed(3); } }
+  if (typeof o.ax === 'number' && typeof o.az === 'number') { o.az = +pz(o.ax, o.az).toFixed(3); if (inDS(o.ax, o.az)) { o.ax = +dsx(o.ax).toFixed(3); o.az = +dsz(o.az).toFixed(3); } }
   if (typeof o.bx === 'number' && typeof o.bz === 'number') o.bz = +pz(o.bx, o.bz).toFixed(3);
   Object.keys(o).forEach(k => { if (!skip.has(k)) mv(o[k]); });
 }
@@ -82,7 +86,9 @@ if (d.walk.some(r => r.id === 'ddg')) {
   const ddg = d.walk.find(r => r.id === 'ddg'), rz = (ddg.z1 + ddg.z2) / 2, rx = ddg.x1 + 1.6;
   const line = (id, name, kind, hw, pts) => pts.slice(1).forEach((b, i) => { const a = pts[i]; d.walk.push({ id: id + i, seg: true, ax: a[0], az: a[1], bx: b[0], bz: b[1], hw, kind, name }); });
   line('jdl', '정동길', 2, 1.4, [[rx, rz], [-80, 279], [-88, 265.5], [-98, 257.5], [-109, 249.5], [-120, 241], [-129, 230], [-135, 217], [-140.5, 204.5]]);
-  line('dsgl', '덕수궁길', 2, 1.15, [[rx, rz], [-75.6, 214], [-75.6, 153]]);
+  /* 덕수궁길: 궁 서쪽 담을 따라 북쪽으로, 북서 모퉁이(z 224)부터 실제처럼 북동쪽으로 휘어 새문안로(x -51.5)까지(OSM 1509409673 · 183272328 · 183272324) */
+  const DGL = [[-75.6, 226], [-73.6, 219], [-66.4, 208], [-60, 197], [-56.6, 190], [-53.4, 175], [-51.6, 160], [-51.6, 153]];
+  line('dsgl', '덕수궁길', 2, 1.15, [[rx, rz]].concat(DGL)); HG.plazaMap.dsglLine = DGL;
   const sm = d.walk.find(r => r.id === 'smr');
   line('smw', '새문안로', 1, 2.2, [[sm.x1 + 1.5, (sm.z1 + sm.z2) / 2], [-109.5, 161.5], [-120, 174], [-129, 185], [-136, 193.5], [-141, 202.5], [-146, 208]]);
   HG.plazaMap.jeongdong = { roundabout: [rx, rz] };

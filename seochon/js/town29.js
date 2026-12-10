@@ -27,7 +27,7 @@ const label = (t, x, y, z, face, w) => W.sign(OUT, t, x, y, z, face, { w: w || M
 let seed = 29; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 /* 누르면 한 줄 설명(겉모습만) */
 function info(id, name, x, z, hit, ax, az, ah, text, fixed) {
-  if (!fixed) { z = ZM(z); az = ZM(az); if (PM && PM.inDS(x, z)) x = PM.dsx(x); if (PM && PM.inDS(ax, az)) ax = PM.dsx(ax); }
+  if (!fixed) { z = ZM(z); az = ZM(az); if (PM && PM.inDS(x, z)) { x = PM.dsx(x); z = PM.dsz(z); } if (PM && PM.inDS(ax, az)) { ax = PM.dsx(ax); az = PM.dsz(az); } }
   G.addThing({ id: 'ds:' + id, label: name, aria: name + ' 설명 보기', x, z, ringY: .04, ringR: .001, hitY: hit[1] / 2, hit, labelY: hit[1] + .6, reach: 12, solid: true, ax, az, ah, enabled: () => true,
     act: () => { G.hint(name + ' · ' + text, 6400); G.emit('realSite', id); } });
 }
@@ -150,7 +150,7 @@ label('咸寧殿', -27, 3.0, 204.62, 'S', 1.8);
   W.cyl(Z, fx, 0, fz, 3.4, .55, STD, 24); W.cyl(Z, fx, .5, fz, 3.05, .06, C.water, 24); W.cyl(Z, fx, .5, fz, .7, 1.1, STD, 12); W.cyl(Z, fx, 1.6, fz, 1.1, .2, STD, 12); W.cyl(Z, fx, 1.8, fz, .3, .7, STD, 10);
   [[-94, 222], [-82, 222], [-94, 238], [-82, 238]].forEach(a => box(a[0], -.02, a[1], 3, .06, 5, C.grass));
 })();
-const jetMat = new THREE.MeshBasicMaterial({ color: 0xdff2f5, transparent: true, opacity: .6 }), jets = new THREE.Group(); jets.position.z = ZM(230) - 230; if (PM) jets.position.x = PM.dsx(-88) + 88; OUT.add(jets);
+const jetMat = new THREE.MeshBasicMaterial({ color: 0xdff2f5, transparent: true, opacity: .6 }), jets = new THREE.Group(); jets.position.z = (PM ? PM.dsz(ZM(230)) : 230) - 230; if (PM) jets.position.x = PM.dsx(-88) + 88; OUT.add(jets);
 for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2, m = new THREE.Mesh(new THREE.CylinderGeometry(.03, .06, 1.0, 5), jetMat); m.position.set(-88 + Math.cos(a) * 1.9, 1.0, 230 + Math.sin(a) * 1.9); m.rotation.z = Math.cos(a) * .4; m.rotation.x = -Math.sin(a) * .4; jets.add(m); }
 { const m = new THREE.Mesh(new THREE.CylinderGeometry(.04, .08, 1.4, 6), jetMat); m.position.set(-88, 2.8, 230); jets.add(m); }
 /* 궁 안 나무 */
@@ -192,14 +192,21 @@ label('서울시청', 52.3, 13.2, 238, 'W', 2.2);
 
 /* ---------- 새문안로 북쪽 · 정동 안쪽 블록 ---------- */
 [[-96, 58, 16, 14, 12, 0x9aa1a8], [-78, 58, 16, 14, 16, 0x8d939a], [-60, 58, 16, 14, 10, 0xa59d92], [-44, 58, 12, 14, 14, 0x7f8790]].forEach(b => W.bldg(Z, b[0], b[1], b[2], b[3], b[4], b[5]));
-[[-88, 100, 16, 16, 9, 0xa59d92], [-52, 100, 18, 16, 12, 0x9aa1a8], [-84, 130, 16, 14, 8, 0xb0a594]].forEach(b => W.bldg(Z, b[0], b[1], b[2], b[3], b[4], b[5]));
-(function anglican() {   // 성공회 서울주교좌성당(로마네스크 양식)
-  const x = -60, z = 156;
+[[-88, 100, 16, 16, 9, 0xa59d92], PM && PM.dsglLine ? [-63, 100, 12, 16, 12, 0x9aa1a8] : [-52, 100, 18, 16, 12, 0x9aa1a8], [-84, 130, 16, 14, 8, 0xb0a594]].forEach(b => W.bldg(Z, b[0], b[1], b[2], b[3], b[4], b[5]));
+/* 성공회 서울주교좌성당(로마네스크 양식). 12-10 밤: 덕수궁길을 실제처럼 북동쪽으로 휘게 하면서 길 자리(-60, 200)에서 길 동쪽 · 서울시의회 서쪽으로 옮김.
+   실제 자리(-23, 235)는 게임 덕수궁 안이라, 길과 시의회 사이 같은 차례(길 → 성당 → 시의회)로 둔다. 숫자는 새 좌표(raw) */
+const AGC = PM && PM.dsglLine ? { x: -47, z: 209.5 } : null;
+(AGC ? raw : f => f())(function anglican() {
+  const x = AGC ? AGC.x : -60, z = AGC ? AGC.z : 156;
   box(x, 0, z, 8, 6, 20, 0xc9b9a0); W.ridge(Z, x, 6, z, 20.6, 2.4, 9, .9, 0xa3533c, PI / 2);
   box(x, 0, z + 2, 16, 5, 6, 0xc9b9a0); W.ridge(Z, x, 5, z + 2, 16.6, 2.0, 6.8, .9, 0xa3533c);
   W.cyl(Z, x, 0, z - 10, 3.6, 5.4, 0xc9b9a0, 16); box(x + 3, 0, z + 9, 3, 9, 3, 0xc2b196); W.hip(Z, x + 3, 9, z + 9, 3.6, 1.6, 3.6, .1, 0xa3533c);
-})();
-[[-70, 180], [-46, 180], [-90, 160], [-36, 140], [-92, 112], [-66, 120], [-40, 120]].filter(a => Math.abs(a[0] + 75.6) > 2.5).forEach(a => W.tree(Z, a[0], a[1], 1.1));
+  if (AGC) label('성공회 서울주교좌성당', x - 8.05, 3.2, z + 2, 'W', 3.6);
+});
+{ const DG = PM && PM.dsglLine, near = a => { const z = ZM(a[1]), x = PM.inDS(a[0], z) ? PM.dsx(a[0]) : a[0], qz = PM.inDS(a[0], z) ? PM.dsz(z) : z;
+    if (AGC && Math.abs(x - AGC.x) < 10.5 && Math.abs(qz - AGC.z) < 13) return true; if (qz > 212 && qz < 226 && x > -73 && x < -17) return true;
+    for (let i = 1; i < DG.length; i++) { const p = DG[i - 1], q = DG[i], dx = q[0] - p[0], dz = q[1] - p[1], t = Math.max(0, Math.min(1, ((x - p[0]) * dx + (qz - p[1]) * dz) / (dx * dx + dz * dz))); if (Math.hypot(x - p[0] - t * dx, qz - p[1] - t * dz) < 3.5) return true; } return false; };
+  [[-70, 180], [-46, 180], [-90, 160], [-36, 140], [-92, 112], [-66, 120], [-40, 120]].filter(a => DG ? !near(a) : Math.abs(a[0] + 75.6) > 2.5).forEach(a => W.tree(Z, a[0], a[1], 1.1)); }
 /* 정동길 · 새문안로 서쪽 꺾임(2026-12-10 실제 길대로): 길은 plaza-real.js가 OSM 선으로 깔았다(jdl · dsgl · smw).
    여기 숫자는 새 좌표 그대로(raw). 정동제일교회는 실제처럼 정동 로터리 북서쪽, 정동길 남서쪽 */
 raw(() => {

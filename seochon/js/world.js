@@ -75,7 +75,7 @@ const eaOn = (x, qz) => { const PM = HG.plazaMap; return !!(PM && PM.eaOn && (PM
 const eaShift = x => { const PM = HG.plazaMap; return PM.eaAnc != null ? x + PM.eaAnc : PM.eaF(x); };   // 나무 · 건물 한 채는 기준점 하나로 통째로
 const dsX = (x, qz) => dsOn(x, qz) ? HG.plazaMap.dsx(x) : eaOn(x, qz) ? eaShift(x) : x;
 /* 바닥의 부드러운 그림자(가구·좌판·사람 밑). 한 번에 그리는 묶음으로 만든다 */
-const SH = []; const shade = (x, z, w, d, y) => { if (culled(x, z)) return; const PM = HG.plazaMap; let qz = z + OFF.z; if (PM && PM.lit) qz = PM.anchor != null ? qz + PM.anchor : PM.inX(x + OFF.x) ? PM.mapZE(qz) : qz; SH.push([dsX(x + OFF.x, qz), y || .02, qz, w, d]); };   // 덩어리째 옮겨 짓는 구역(통인시장)에서 쓰는 밀어내기 값
+const SH = []; const shade = (x, z, w, d, y) => { if (culled(x, z)) return; const PM = HG.plazaMap; let qz = z + OFF.z; if (PM && PM.lit) qz = PM.anchor != null ? qz + PM.anchor : PM.inX(x + OFF.x) ? PM.mapZE(qz) : qz; const sx = dsX(x + OFF.x, qz); if (dsOn(x + OFF.x, qz) && HG.plazaMap.dsz) qz = HG.plazaMap.dsz(qz); SH.push([sx, y || .02, qz, w, d]); };   // 덩어리째 옮겨 짓는 구역(통인시장)에서 쓰는 밀어내기 값
 function put(zn, g, col, x, y, z, sx, sy, sz, ry, rx, rz) {
   if (culled(x, z) && !indoorZone(zn)) return;
   _e.set(rx || 0, ry || 0, rz || 0, 'YXZ'); _q.setFromEuler(_e);
@@ -88,7 +88,9 @@ function put(zn, g, col, x, y, z, sx, sy, sz, ry, rx, rz) {
   }
   let qx = x + OFF.x;
   if (dsOn(qx, qz)) { const a = Math.abs(Math.sin(ry || 0)), ex = a < .02 ? qsx : a > .998 ? qsz : 0;
-    if (ex <= 85) { qx = HG.plazaMap.dsx(qx); if (Math.abs(qsx - qsz) > 1e-6) { if (a < .02) qsx *= HG.plazaMap.DSW.s; else if (a > .998) qsz *= HG.plazaMap.DSW.s; } } }
+    if (ex <= 85) { qx = HG.plazaMap.dsx(qx); if (Math.abs(qsx - qsz) > 1e-6) { if (a < .02) qsx *= HG.plazaMap.DSW.s; else if (a > .998) qsz *= HG.plazaMap.DSW.s; } }
+    const DZ = HG.plazaMap.dsz; if (DZ) { const ez = a < .02 ? qsz : a > .998 ? qsx : 0;   // 대한문 북쪽 남북 줄이기(plaza-real.js dsz): 길쭉한 것은 양 끝을, 둥근 것은 자리만
+      if (ez > 0 && Math.abs(qsx - qsz) > 1e-6) { const z0 = DZ(qz - ez / 2), z1 = DZ(qz + ez / 2); qz = (z0 + z1) / 2; if (a < .02) qsz = z1 - z0; else qsx = z1 - z0; } else qz = DZ(qz); } }
   else if (eaOn(qx, qz)) { const a = Math.abs(Math.sin(ry || 0)), ex = a < .02 ? qsx : a > .998 ? qsz : 0, F = HG.plazaMap.eaF;
     if (sy <= .35 && ex > 6 && HG.plazaMap.eaAnc == null) { const x0 = F(qx - ex / 2), x1 = F(qx + ex / 2); qx = (x0 + x1) / 2; if (a < .02) qsx = x1 - x0; else qsz = x1 - x0; } else qx = eaShift(qx); }
   _m.compose(_p.set(qx, y, qz), _q, _s.set(qsx, sy, qsz));
