@@ -1,0 +1,26 @@
+name: check
+on:
+  push:
+    branches: ['claude/**', 'preview/**', 'work/**']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: JS 문법 검사
+        run: |
+          fail=0
+          for f in $(git ls-files '*.js' | grep -v vendor/); do
+            node --check "$f" || fail=1
+          done
+          exit $fail
+      - name: 공개 저장소에 올리면 안 되는 파일 검사
+        run: |
+          if git ls-files | grep -Ei '\.(mp3|wav|flac|m4a)$|/private/'; then
+            echo "음원·비공개 에셋이 저장소에 있음"; exit 1
+          fi
+      - name: 진입 페이지 존재 확인
+        run: test -f index.html && test -f seochon/index.html

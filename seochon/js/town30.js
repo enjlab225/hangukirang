@@ -1,0 +1,204 @@
+/* 한국이랑 · 서촌이랑 동네 기능 30: 교보문고 광화문(data.js realMap.links.kyobo)
+   - 광장 남쪽 끝에서 동쪽 횡단보도를 건너 교보생명빌딩 앞. 건물 벽에 광화문글판(글은 한국이랑이 쓴 한 줄), 지하로 내려가는 입구
+   - 안(떨어진 자리에 짓고 문으로 오간다): 벽을 두른 높은 서가, 가운데 긴 독서 책상과 의자, 평대, 천장 조명
+   - 서가 이름표(시 · 한국 이야기 · 서울 산책 · 어린이 · 한국어 배우기)를 누르면 책 목록, 고르면 쪽을 넘기며 읽는다.
+     책은 저작권 보호 기간이 끝난 옛 시(윤동주 · 김소월 · 정지용)와 한국이랑이 쓴 글만 넣는다
+   - 독서 책상 의자에 앉아 책상을 누르면 앉아서 읽기 */
+(function () {
+'use strict';
+HG.town.parts.push(function (G, api, X) {
+const THREE = G.THREE, D = G.D, W = G.W, C = W.C, P = G.P, S = G.S(), el = G.el, btn = G.btn, R = D.realMap, KB = R && R.on && R.links && R.links.kyobo;
+if (!KB) { api.kyobo = { on: false }; return; }
+const Z = 'kb30', OUT = G.outG, PI = Math.PI, O = KB.in, DR = KB.door;
+const box = (x, y, z, sx, sy, sz, col) => W.box(Z, x, y, z, sx, sy, sz, col);
+const ib = (x, y, z, sx, sy, sz, col) => W.box(Z, O.x + x, y, O.z + z, sx, sy, sz, col);   // 매장 안(가운데 기준)
+let seed = 30; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+if (!S.kyobo || typeof S.kyobo !== 'object') S.kyobo = { read: [] };
+if (!Array.isArray(S.kyobo.read)) S.kyobo.read = [];
+
+/* ---------- 책 ---------- */
+const PD = '저작권 보호 기간이 끝난 시', OWN = '한국이랑이 쓴 글';
+const BOOKS = [
+  { id: 'seosi', sec: 'poem', title: '서시', by: '윤동주', year: '1941', src: PD, pages: [
+    '죽는 날까지 하늘을 우러러\n한 점 부끄럼이 없기를,\n잎새에 이는 바람에도\n나는 괴로워했다.',
+    '별을 노래하는 마음으로\n모든 죽어 가는 것을 사랑해야지\n그리고 나한테 주어진 길을\n걸어가야겠다.\n\n오늘 밤에도 별이 바람에 스치운다.'] },
+  { id: 'newroad', sec: 'poem', title: '새로운 길', by: '윤동주', year: '1938', src: PD, pages: [
+    '내를 건너서 숲으로\n고개를 넘어서 마을로\n\n어제도 가고 오늘도 갈\n나의 길 새로운 길',
+    '민들레가 피고 까치가 날고\n아가씨가 지나고 바람이 일고\n\n나의 길은 언제나 새로운 길\n오늘도…… 내일도……\n\n내를 건너서 숲으로\n고개를 넘어서 마을로'] },
+  { id: 'azalea', sec: 'poem', title: '진달래꽃', by: '김소월', year: '1925', src: PD, pages: [
+    '나 보기가 역겨워\n가실 때에는\n말없이 고이 보내 드리우리다\n\n영변에 약산\n진달래꽃\n아름 따다 가실 길에 뿌리우리다',
+    '가시는 걸음걸음\n놓인 그 꽃을\n사뿐히 즈려밟고 가시옵소서\n\n나 보기가 역겨워\n가실 때에는\n죽어도 아니 눈물 흘리우리다'] },
+  { id: 'sanyuhwa', sec: 'poem', title: '산유화', by: '김소월', year: '1925', src: PD, pages: [
+    '산에는 꽃 피네\n꽃이 피네\n갈 봄 여름 없이\n꽃이 피네\n\n산에\n산에\n피는 꽃은\n저만치 혼자서 피어 있네',
+    '산에서 우는 작은 새요\n꽃이 좋아\n산에서\n사노라네\n\n산에는 꽃 지네\n꽃이 지네\n갈 봄 여름 없이\n꽃이 지네'] },
+  { id: 'gangbyeon', sec: 'poem', title: '엄마야 누나야', by: '김소월', year: '1922', src: PD, pages: [
+    '엄마야 누나야 강변 살자\n뜰에는 반짝이는 금모래 빛\n뒷문 밖에는 갈잎의 노래\n엄마야 누나야 강변 살자'] },
+  { id: 'lake', sec: 'poem', title: '호수', by: '정지용', year: '1930년대', src: PD, pages: [
+    '얼굴 하나야\n손바닥 둘로\n폭 가리지만\n\n보고 싶은 마음\n호수만 하니\n눈 감을 수밖에'] },
+  { id: 'gwanghwa', sec: 'story', title: '광화문 이야기', by: '한국이랑', src: OWN, pages: [
+    '1395년, 조선은 한양에 새 궁궐 경복궁을 지었어요. 궁의 남쪽 정문이 광화문이에요. "임금의 큰 덕이 온 나라를 비춘다"는 뜻을 담았대요.',
+    '광화문 앞 넓은 길은 옛날 육조거리예요. 나라 일을 맡은 관청들이 길 양쪽에 늘어서 있었어요. 지금은 그 자리에 광화문광장이 있어요.',
+    '광장 가운데에는 세종대왕 동상(2009년)과 이순신 장군 동상(1968년)이 한 줄로 서 있어요. 세종대왕은 1446년 훈민정음을 펴냈어요.',
+    '광장 남쪽 끝에서 길을 건너면 이 책방이 있어요. 북쪽을 보면 광화문 너머로 북악산이 보여요. 책을 덮고 나가면, 이야기 속 길을 직접 걸어 봐요.'] },
+  { id: 'hong', sec: 'story', title: '홍길동 이야기', by: '옛이야기 · 한국이랑이 다시 씀', src: '옛이야기 줄거리를 ' + OWN, pages: [
+    '옛날 조선에 홍길동이라는 아이가 살았어요. 재주가 많았지만 아버지를 아버지라, 형을 형이라 부르지 못했어요. 신분 때문이었어요.',
+    '길동은 집을 떠나 산속 도적 무리의 우두머리가 되었어요. 무리 이름은 활빈당. 욕심 많은 벼슬아치의 곳간을 털어 가난한 사람들에게 나눠 주었어요.',
+    '나라에서 길동을 잡으려 했지만, 길동은 도술로 몸을 여럿으로 나누어 사람들을 놀라게 했어요.',
+    '마침내 길동은 바다 건너 율도국으로 가서 모두가 고르게 사는 나라를 세웠대요. 오래전부터 전해 오는 이야기예요.'] },
+  { id: 'seochon', sec: 'walk', title: '서촌 한 바퀴', by: '한국이랑', src: OWN, pages: [
+    '경복궁역 2번 출구로 나오면 세종마을 음식문화거리예요. 골목마다 작은 식당이 이어져요. 배가 고프면 여기서 시작해요.',
+    '자하문로를 따라 북쪽으로 걸으면 통인시장. 시장 안 도시락 카페에서 엽전으로 반찬을 골라 담아요.',
+    '옥인길을 따라 서쪽으로 오르면 길 끝이 수성동계곡이에요. 겸재 정선이 그림으로 남긴 곳이에요. 계곡에서 인왕산으로 올라갈 수 있어요.',
+    '돌아오는 길에는 대림미술관 앞을 지나 경복궁 서쪽 담을 따라 걸어요. 담 너머로 지붕 끝이 보여요.'] },
+  { id: 'deoksu', sec: 'walk', title: '덕수궁 돌담길 산책', by: '한국이랑', src: OWN, pages: [
+    '광화문광장 남쪽 끝에서 세종대로를 따라 남쪽으로 걸으면 서울광장 건너편에 대한문이 있어요. 덕수궁의 정문이에요.',
+    '대한문 안에는 중화전, 서쪽에는 돌로 지은 석조전이 있어요. 궁 안에 서양식 건물이 함께 있는 것이 덕수궁의 특징이에요.',
+    '대한문 왼쪽에서 궁 담을 따라 서쪽으로 걸으면 덕수궁 돌담길이에요. 가을에는 은행잎이 노랗게 깔려요.'] },
+  { id: 'haechi', sec: 'kids', title: '해치는 어디 있을까?', by: '한국이랑', src: OWN, pages: [
+    '해치는 옳고 그름을 가려낸다는 상상의 동물이에요. 머리에 뿔이 하나 있고, 몸에는 비늘이 있어요.',
+    '광화문 앞에도 해치가 앉아 있어요. 궁을 지키고, 나쁜 기운이 들어오지 못하게 한대요.',
+    '오늘 동네를 걸으면서 해치를 몇 마리 찾을 수 있을까요? 찾으면 살짝 인사해 줘요. "안녕, 해치야!"'] },
+  { id: 'hangul', sec: 'lang', title: '처음 만나는 한글 · First Hangul', by: '한국이랑', src: OWN, pages: [
+    '한글은 자음 14개와 모음 10개로 시작해요.\nHangul starts with 14 consonants and 10 vowels.\n\nㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ\nㅏ ㅑ ㅓ ㅕ ㅗ ㅛ ㅜ ㅠ ㅡ ㅣ',
+    '자음과 모음을 모으면 글자가 돼요.\nPut a consonant and a vowel together.\n\nㄱ + ㅏ = 가 (ga)\nㄴ + ㅏ = 나 (na)\nㄷ + ㅏ = 다 (da)',
+    '오늘 써 볼 말\nWords for today\n\n안녕하세요 — Hello\n감사합니다 — Thank you\n이거 주세요 — This one, please\n맛있어요 — It\'s delicious',
+    '길에서 쓰는 말\nOn the street\n\n여기가 어디예요? — Where is this?\n화장실 어디예요? — Where is the restroom?\n경복궁 어떻게 가요? — How do I get to Gyeongbokgung?'] }
+];
+const SECS = [
+  { id: 'poem', name: '시', x: -18, z: -17.2, face: 'S' },
+  { id: 'story', name: '한국 이야기', x: -6, z: -17.2, face: 'S' },
+  { id: 'walk', name: '서울 산책', x: 6, z: -17.2, face: 'S' },
+  { id: 'kids', name: '어린이', x: 18, z: -17.2, face: 'S' },
+  { id: 'lang', name: '한국어 배우기 · Korean', x: -28.2, z: 2, face: 'E' }
+];
+
+/* ---------- 바깥: 횡단보도, 교보생명빌딩, 광화문글판, 지하 입구 ---------- */
+const kx = W.zebra; kx(Z, 16.1, 64, 9.4, 3.2, 'z');
+box(23.7, -.2, 58, 2.9, .212, 16.3, 0xc9c4b8); box(15.8, -.2, 64, 14.6, .05, 3.4, 0x6f716c);
+(function tower() {
+  const x = 32, z = 59, w = 13.2, d = 13.2, h = 30, BR = 0x5b4a3c;
+  box(x, 0, z, w, h, d, BR);
+  for (let u = -w / 2 + .8; u < w / 2 - .5; u += 1.1) box(x - w / 2 - .03, 1.2, z + u, .08, h - 2.4, .32, 0x463a30);   // 세로 줄
+  for (let y = 4; y < h - 1; y += 2.6) box(x - w / 2 - .02, y, z, .05, .9, d - 1.2, 0x2f3338);                    // 창 줄
+  box(x, h, z, w + .3, .5, d + .3, 0x3e342c);
+  /* 지하로 내려가는 입구: 유리 지붕과 계단 */
+  box(DR.x + .1, 0, DR.z, .6, .2, 4.4, C.stoneD); box(DR.x + .2, 2.6, DR.z, 1.6, .12, 5.2, C.glass);
+  [-2.4, 2.4].forEach(dz => W.cyl(Z, DR.x - .5, 0, DR.z + dz, .06, 2.6, 0x2f3338, 6));
+  box(DR.x + .45, 0, DR.z, .1, 2.4, 3.4, 0x2a2420);
+})();
+W.sign(OUT, '교보문고 광화문 ↓', DR.x - .6, 2.95, DR.z, 'W', { w: 2.6, h: .46, bg: 0x2a5a3a, fg: 0xfff3d6, border: true });
+/* 광화문글판: 실제 글판의 글은 계절마다 바뀌고 저작권이 있어, 여기에는 한국이랑이 쓴 한 줄을 건다 */
+box(25.32, 11, 59, .1, 5.2, 11.4, 0xf4ecd8);
+W.sign(OUT, '오늘도 한 쪽씩, 천천히 걸어요', 25.25, 14.2, 59, 'W', { w: 10.6, h: 1.3, bg: 0xf4ecd8, fg: 0x2a2018 });
+W.sign(OUT, '광화문글판 자리 · 한국이랑 글', 25.25, 12.3, 59, 'W', { w: 5.6, h: .6, bg: 0xf4ecd8, fg: 0x6b5844 });
+
+/* ---------- 매장 안 ---------- */
+const FLOOR = 0xd9c4a0, WALL = 0xefe8da, SHELF = 0x9c6b3e, SHELFD = 0xc9a77c;
+ib(0, -.22, 4, 62, .22, 46, FLOOR);
+for (let x = -28; x <= 28; x += 4) ib(x, .002, 4, .04, .004, 46, 0xc9b38e);   // 마루 결
+/* 천장: 아래에서 보이는 면만, 조명을 받지 않는 밝은 색(그늘져 어두워 보이지 않게) */
+{ const cg = new THREE.Mesh(new THREE.PlaneGeometry(62, 46), new THREE.MeshBasicMaterial({ color: 0xeae4d8 })); cg.rotation.x = PI / 2; cg.position.set(O.x, 6.6, O.z + 4); OUT.add(cg);
+  const lg = new THREE.InstancedMesh(new THREE.PlaneGeometry(4, 1.2), new THREE.MeshBasicMaterial({ color: 0xfffdf2 }), 35); let k = 0; const mm = new THREE.Matrix4(), qq = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), PI / 2), vv = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
+  for (let x = -24; x <= 24.1; x += 8) for (let z = -12; z <= 22; z += 8) { mm.compose(vv.set(O.x + x, 6.58, O.z + z), qq, one); lg.setMatrixAt(k++, mm); } lg.count = k; OUT.add(lg); }
+ib(0, 0, -19, 62, 6.6, .6, WALL); ib(-30.6, 0, 4, .6, 6.6, 46, WALL); ib(30.6, 0, 4, .6, 6.6, 46, WALL); ib(0, 0, 27, 62, 6.6, .6, WALL);
+/* 벽 서가: 높은 책장 + 색색의 책등 */
+const SPINE = [0xb5523d, 0x2f4b6e, 0x2f6f5e, 0xd9a441, 0x6b4d8a, 0xe9e2cf, 0x3a2a22, 0x8fa7b3, 0xc8553d, 0x4f8f5b];
+function shelfRun(alongX, a1, a2, c, inward) {   // alongX: x 방향으로 늘어선 책장(북쪽 벽), 아니면 z 방향(동 · 서 벽)
+  const len = a2 - a1, mid = (a1 + a2) / 2;
+  const bk = c - inward * .32; if (alongX) ib(mid, 0, bk, len, 5.2, .26, SHELFD); else ib(bk, 0, mid, .26, 5.2, len, SHELFD);   // 얇은 뒤판
+  for (let y = .3; y < 5; y += .82) {
+    if (alongX) ib(mid, y, c + inward * .06, len, .06, .7, SHELF); else ib(c + inward * .06, y, mid, .7, .06, len, SHELF);
+    for (let t = a1 + .1; t < a2 - .15;) { const w = .15 + rnd() * .14, hh = .5 + rnd() * .24, col = SPINE[Math.floor(rnd() * SPINE.length)];
+      if (alongX) ib(t + w / 2, y + .06, c + inward * .02, w, hh, .5, col); else ib(c + inward * .02, y + .06, t + w / 2, .5, hh, w, col);
+      t += w + (rnd() < .06 ? .25 : .005); }
+  }
+}
+shelfRun(true, -28, 28, -18.2, 1); shelfRun(false, -14, 22, -29.8, 1); shelfRun(false, -14, 22, 29.8, -1);
+/* 서가 이름표(위) */
+[['시', -18], ['한국 이야기', -6], ['서울 산책', 6], ['어린이', 18]].forEach(a => W.sign(OUT, a[0], O.x + a[1], 5.55, O.z - 17.68, 'S', { w: 3.2, h: .6, bg: 0x2a5a3a, fg: 0xfff3d6, border: true }));
+W.sign(OUT, '한국어 배우기 · Korean', O.x - 29.28, 5.55, O.z + 2, 'E', { w: 4, h: .6, bg: 0x2a5a3a, fg: 0xfff3d6, border: true });
+[['소설', -8], ['인문 · 역사', 4], ['여행', 16]].forEach(a => W.sign(OUT, a[0], O.x + 29.28, 5.55, O.z + a[1], 'W', { w: 3, h: .6, bg: 0x4a4f57, fg: 0xfff3d6 }));
+[['과학', -4], ['예술', 12]].forEach(a => W.sign(OUT, a[0], O.x - 29.28, 5.55, O.z + a[1], 'E', { w: 2.6, h: .6, bg: 0x4a4f57, fg: 0xfff3d6 }));
+/* 가운데 긴 독서 책상(통나무 한 판 느낌)과 의자 */
+ib(0, .72, 0, 25.6, .16, 2.6, 0x9c6b3e); for (let x = -12; x <= 12.1; x += .9) ib(x, .885, 0, .5, .004, 2.5, rnd() < .5 ? 0xa8774a : 0x92633a);
+[-11, -4, 4, 11].forEach(x => ib(x, 0, 0, .9, .72, 1.6, 0x7a5232));
+D.seats.filter(s => s.kyobo).forEach(s => { const dz = s.z - O.z > 0 ? 1 : -1;
+  W.box(Z, s.x, 0, s.z, .5, .42, .5, 0x5f3f2b); W.box(Z, s.x, .42, s.z, .56, .06, .56, 0x8a5d3b); W.box(Z, s.x, .42, s.z + dz * .27, .56, .6, .06, 0x8a5d3b); });
+for (let i = 0; i < 14; i++) { const x = -12 + rnd() * 24, z = (rnd() - .5) * 1.8; ib(x, .89, z, .42, .05, .3, SPINE[Math.floor(rnd() * SPINE.length)]); }
+/* 평대(낮은 책 진열대) */
+[[-18, 8], [18, 8], [-18, -7], [18, -7]].forEach(t => { ib(t[0], 0, t[1], 6, .85, 2.6, 0xe9e2cf); ib(t[0], .85, t[1], 6.2, .06, 2.8, SHELF);
+  for (let u = -2.6; u <= 2.6; u += .62) for (let v = -.9; v <= .9; v += .6) ib(t[0] + u, .91, t[1] + v, .5, .06 + rnd() * .05, .4, SPINE[Math.floor(rnd() * SPINE.length)]); });
+W.sign(OUT, '오늘의 책', O.x - 18, 1.6, O.z + 9.4, 'S', { w: 1.8, h: .42, bg: 0xb5523d, fg: 0xfff3d6 });
+/* 들어오는 계단(남쪽) */
+for (let k = 0; k < 6; k++) ib(0, k * .35, 20 + k * .9, 8, .35, .9, 0xc9c4b8);
+ib(-4.2, 0, 22.2, .3, 2.6, 5.4, 0x9a9a96); ib(4.2, 0, 22.2, .3, 2.6, 5.4, 0x9a9a96);
+W.sign(OUT, '나가기 · 광화문 사거리 ↑', O.x, 3.5, O.z + 19.2, 'N', { w: 3.4, h: .5, bg: 0x2f4b6e, fg: 0xfff3d6 });
+W.sign(OUT, '교보문고 광화문', O.x, 5.6, O.z + 26.6, 'N', { w: 5, h: .9, bg: 0x2a5a3a, fg: 0xfff3d6, border: true });
+/* 책 고르는 사람들(가만히 서서 책을 본다) */
+const folk = [[-17.6, -14.8, PI, 0xd9a441], [-5.2, -15, PI, 0x6b4d8a], [7.4, -14.6, PI, 0x2f6f5e], [-26.6, 4, -PI / 2, 0xc8553d], [16.8, 10.4, PI, 0x8fa7b3], [26.2, -6, PI / 2, 0x3a2a22]].map(f => {
+  const A = W.buildAvatar({ top: f[3], pants: 0x23262b, shoe: 0x2a2320, hair: 0x2a2320, lite: true }); A.root.position.set(O.x + f[0], 0, O.z + f[1]); A.root.rotation.y = f[2]; OUT.add(A.root);
+  W.part(A.armR, W.uBox, SPINE[Math.floor(rnd() * 10)], 0, -.3, .1, .14, .18, .03);
+  const n = { A, speed: 0, phase: 0, gait: 0, time: rnd() * 5, reachL: .5, reachR: .55, headY: 0, look: .45, bow: .08 }; W.poseAvatar(A, n); return n; });
+const m = W.flushZone(Z); if (m) OUT.add(m);
+
+/* ---------- 읽기 판 ---------- */
+let pick = null, book = null, page = 0;
+const inKB = () => G.inWalk(P.x, P.z) && P.z > O.z - 30 && P.z < O.z + 30 && Math.abs(P.x - O.x) < 40;
+G.hooks.sheets = G.hooks.sheets || {};
+G.hooks.sheets.kyobo = sheet => {
+  const head = el('header'); const t = el('h2', '', book ? book.title : '교보문고 · ' + (pick ? pick.name : '읽을 책 고르기')); t.id = 'sheet-t'; head.appendChild(t);
+  const x = btn('x round', '×', G.closeSheet); x.setAttribute('aria-label', '책 덮기'); x.title = '책 덮기'; head.appendChild(x); sheet.appendChild(head);
+  if (!book) {
+    sheet.appendChild(el('p', 'small', '저작권이 끝난 옛 시와 한국이랑이 쓴 글만 읽을 수 있어요. 다른 책은 표지만 있어요.'));
+    const list = BOOKS.filter(b => !pick || b.sec === pick.id), box2 = el('div', 'kblist');
+    list.forEach(b => { const r = btn('kbitem', '', () => { book = b; page = 0; show('kyoboR'); }); r.appendChild(el('b', '', b.title)); r.appendChild(el('span', '', ' · ' + b.by + (S.kyobo.read.includes(b.id) ? ' · 읽음' : ''))); box2.appendChild(r); });
+    sheet.appendChild(box2); return;
+  }
+};
+G.hooks.sheets.kyoboR = sheet => {
+  const b = book; if (!b) return;
+  const head = el('header'); const t = el('h2', '', b.title); t.id = 'sheet-t'; head.appendChild(t);
+  const x = btn('x round', '×', () => { book = null; G.closeSheet(); }); x.setAttribute('aria-label', '책 덮기'); x.title = '책 덮기'; head.appendChild(x); sheet.appendChild(head);
+  sheet.appendChild(el('p', 'kbby', b.by + (b.year ? ' · ' + b.year : '') + ' · ' + b.src));
+  const pg = el('p', 'kbpage', b.pages[page]); pg.setAttribute('aria-live', 'polite'); sheet.appendChild(pg);
+  const row = el('div', 'row kbnav');
+  const prev = btn('', '← 앞쪽', () => { if (page > 0) { page--; G.tone(900, .03, 'triangle', .03); show('kyoboR'); } }); prev.disabled = page === 0;
+  const next = btn('go', page < b.pages.length - 1 ? '다음 쪽 →' : '다 읽었어요', () => {
+    if (page < b.pages.length - 1) { page++; G.tone(900, .03, 'triangle', .03); show('kyoboR'); return; }
+    if (!S.kyobo.read.includes(b.id)) { S.kyobo.read.push(b.id); G.saveNow(); G.emit('bookRead', b.id); }
+    book = null; show('kyobo');
+  });
+  row.appendChild(prev); row.appendChild(el('span', 'kbpn', (page + 1) + ' / ' + b.pages.length)); row.appendChild(next);
+  row.appendChild(btn('sub', '책 목록', () => { book = null; show('kyobo'); })); sheet.appendChild(row);
+};
+/* openSheet는 같은 이름이면 닫으므로, 쪽을 넘길 때는 닫았다가 다시 연다 */
+const show = kind => { if (G.sheetOpen && G.sheetOpen() === kind) G.closeSheet(); G.openSheet(kind); };
+function openShelf(sec) { pick = sec; book = null; G.hideHint(); show('kyobo'); }
+
+/* ---------- 누르는 것 ---------- */
+SECS.forEach(sc => {
+  const E = sc.face === 'E', sx = O.x + sc.x, sz = O.z + sc.z;
+  G.addThing({ id: 'kb:shelf:' + sc.id, label: sc.name + ' 서가', aria: sc.name + ' 서가에서 책 고르기', x: sx + (E ? .5 : 0), z: sz + (E ? 0 : .5), ringY: .04, ringR: .001, hitY: 2.2, hit: E ? [.6, 3.8, 6] : [6, 3.8, .6], labelY: 4.6, reach: 14, solid: true,
+    ax: E ? sx + 2.4 : sx, az: E ? sz : sz + 2.6, ah: E ? -PI / 2 : PI, enabled: () => true, act: () => openShelf(sc) });
+});
+G.addThing({ id: 'kb:today', label: '오늘의 책', aria: '오늘의 책 펴 보기', x: O.x - 18, z: O.z + 8, ringY: .9, ringR: .001, hitY: .9, hit: [6, .5, 2.6], labelY: 2.1, reach: 12, solid: true,
+  ax: O.x - 18, az: O.z + 10.4, ah: PI, enabled: () => true,
+  act: () => { const k = Math.floor(Date.now() / 864e5) % BOOKS.length; pick = null; book = BOOKS[k]; page = 0; G.hideHint(); show('kyoboR'); } });
+G.addThing({ id: 'kb:table', label: '책상 · 앉아서 읽기', aria: '독서 책상에서 책 고르기', x: O.x, z: O.z, ringY: .9, ringR: .001, hitY: .9, hit: [25, .4, 2.6], labelY: 1.6, local: true,
+  enabled: () => P.mode === 'sit' && !!P.seat && !!P.seat.kyobo, act: () => openShelf(null) });
+G.addThing({ id: 'kb:in', label: '교보문고 광화문', aria: '교보문고로 내려가기', x: DR.x + .3, z: DR.z, ringY: .04, ringR: .6, hitY: 1.2, hit: [.4, 2.4, 3.4], labelY: 3.6, reach: 12, solid: true,
+  ax: DR.x - 1.6, az: DR.z, ah: PI / 2, enabled: () => true, act: () => G.warp({ x: O.x, z: O.z + 15.6, h: PI }) });
+G.addThing({ id: 'kb:out', label: '나가기 · 광화문 사거리', aria: '계단으로 올라가 광화문 사거리로 나가기', x: O.x, z: O.z + 19.6, ringY: .04, ringR: 1.0, hitY: 1.2, hit: [7.6, 2.4, .6], labelY: 2.8, reach: 12, solid: true,
+  ax: O.x, az: O.z + 16.4, ah: 0, enabled: () => true, act: () => G.warp({ x: DR.x - 1.6, z: DR.z, h: -PI / 2 }) });
+
+/* 안에 있는 동안은 낮 조명(지하 매장). 나오면 원래대로 */
+let lit = false;
+G.hooks.update.push(() => {
+  const here = inKB() && !G.indoor();
+  if (here && !lit && P.mode !== 'warp') { lit = true; if (!api.walkMode()) api.setWalkMode('day'); }
+  else if (!here && lit && P.mode !== 'warp') { lit = false; if (api.walkMode() === 'day' && !G.inPalace(P.x, P.z)) api.setWalkMode(null); }
+  if (!here && G.sheetOpen && (G.sheetOpen() === 'kyobo' || G.sheetOpen() === 'kyoboR')) G.closeSheet();
+});
+api.kyobo = { on: true, books: BOOKS, secs: SECS, open: openShelf, read: () => S.kyobo.read.slice(), book: () => book, page: () => page, inKB };
+});
+})();
