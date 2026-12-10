@@ -49,7 +49,7 @@ const post = (x, z, h) => { W.cyl(Z, x, 0, z, .05, h, GREY, 8); };
 ea(true); W.box(Z, 80, -.2, 20, 40, .2, 24, 0xc9c4b8); ea(false);
 W.box(Z, (ujg.x1 + ujg.x2) / 2, -.2, (8 + ujg.z2 + 1) / 2, ujg.x2 - ujg.x1 + 4, .2, ujg.z2 + 1 - 8, 0xc9c4b8);   // 우정국로 양쪽 보도(조계사 앞을 지나 남쪽으로)
 W.roadBand(Z, (ujg.x1 + ujg.x2) / 2, (ujg.z1 + ujg.z2) / 2 + 4, 3.0, ujg.z2 - ujg.z1, 'z');
-W.box(Z, X0 + .1, -.2, -13.3, 4.2, .205, 25, ALLEY);
+W.box(Z, (gmg.x1 + gmg.x2) / 2, -.2, (gmg.z1 - .8) / 2, gmg.x2 - gmg.x1 + .2, .205, -.8 - gmg.z1, ALLEY);   // 12-10: 위쪽은 비스듬한 선분 길(east-real.js)
 W.zebra(Z, X0, 3.5, 4.0, 4.6, 'x');                                   // 안국동사거리: 율곡로를 남북으로 건너는 횡단보도
 ea(true); W.box(Z, 103, -.25, -12, 16, .2, 26, 0xbfb8a8); ea(false);
 /* 열린송현녹지광장: 넓은 잔디와 가장자리 나무. 걷는 길은 공원 옆 보도(율곡로 북쪽 보도, 감고당길)라서 가장자리에 낮은 산울타리를 둔다 */
