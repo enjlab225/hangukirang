@@ -198,11 +198,11 @@ function surfaceDetail(mat, winOnly) {   // winOnly: 판석·얼룩 없이 창 �
   if (!DETAIL.on) return mat;
   if (winOnly) mat.defines = Object.assign(mat.defines || {}, { HG_WIN_ONLY: '' });
   mat.onBeforeCompile = sh => {
-    sh.uniforms.hgNight = DU.night; sh.uniforms.hgWin = DU.win;
+    sh.uniforms.hgNight = DU.night; sh.uniforms.hgWinC = DU.win;   /* 꼭짓점 속성 hgWin과 이름이 같으면 갤럭시(모바일 GPU)에서 셰이더 연결이 실패해 땅·건물이 통째로 안 보였다 */
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHgW; varying float vHgUp; varying float vHgD; varying float vHgNx; attribute float hgWin; varying float vHgWf;')
       .replace('#include <fog_vertex>', '#include <fog_vertex>\nvHgW = (modelMatrix * vec4(transformed, 1.0)).xyz; vec3 hgN = normalize(mat3(modelMatrix) * objectNormal); vHgUp = hgN.y; vHgNx = hgN.x; vHgD = -mvPosition.z; vHgWf = hgWin;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vHgW; varying float vHgUp; varying float vHgD; varying float vHgNx; varying float vHgWf; uniform float hgNight; uniform vec3 hgWin;
+varying vec3 vHgW; varying float vHgUp; varying float vHgD; varying float vHgNx; varying float vHgWf; uniform float hgNight; uniform vec3 hgWinC;
 float hgH(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float hgN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hgH(i), hgH(i + vec2(1., 0.)), f.x), mix(hgH(i + vec2(0., 1.)), hgH(i + vec2(1., 1.)), f.x), f.y); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -222,7 +222,7 @@ float hgN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); 
       float lit = step(1.5, vHgWf);
       diffuseColor.rgb *= 1. - hgNight * .4 * (1. - lit);
       totalEmissiveRadiance += vec3(1., .72, .4) * .5 * hgNight * lit;
-    } else if (dot(normalize(diffuseColor.rgb + 1e-6), normalize(hgWin)) > .99997) {   /* 건물 유리띠 */
+    } else if (dot(normalize(diffuseColor.rgb + 1e-6), normalize(hgWinC)) > .99997) {   /* 건물 유리띠 */
       bool ew = abs(vHgNx) > .5;
       float u = (ew ? vHgW.z : vHgW.x) / 1.7, side = floor((ew ? vHgW.x : vHgW.z) * 2.);
       float fu = fract(u), yy = clamp(mod(vHgW.y - 2.4, 2.6) / 1.2, 0., 1.);

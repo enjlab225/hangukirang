@@ -1276,10 +1276,24 @@ function update(dt) {
   if (coinShown !== S.coins) { const d = S.coins - coinShown, st = Math.max(1, Math.abs(d) * dt * 3.5) * Math.sign(d); coinShown = Math.abs(d) <= Math.abs(st) ? S.coins : coinShown + st; coinLabel(); }
 }
 let last = performance.now(), running = true, saveT = 0, slowT = 0, slowN = 0;
+/* 안전장치: 바닥 판석·창 셰이더(onBeforeCompile)가 어떤 기기 GPU에서 연결에 실패하면 그 재질은 아예 안 그려져 땅·건물이 사라진다.
+   첫 화면을 그린 뒤 프로그램 연결 상태를 보고, 실패한 것이 있으면 덧붙인 셰이더를 떼고 기본 재질로 다시 그린다 */
+let shaderChecked = false;
+function checkShaders() {
+  shaderChecked = true;
+  try {
+    const gl = renderer.getContext(), bad = (renderer.info.programs || []).some(p => p.program && !gl.getProgramParameter(p.program, gl.LINK_STATUS));
+    if (!bad) return;
+    scene.traverse(o => { (Array.isArray(o.material) ? o.material : o.material ? [o.material] : []).forEach(m => {
+      if (m.onBeforeCompile && m.onBeforeCompile.toString().indexOf('sh.') >= 0) { m.onBeforeCompile = function () {}; m.customProgramCacheKey = () => 'hgPlain'; if (m.defines) delete m.defines.HG_WIN_ONLY; m.needsUpdate = true; }
+    }); });
+    console.warn('[hg] 셰이더 연결 실패: 기본 재질로 바꿈');
+  } catch (e) {}
+}
 function frame(now) {
   if (!running) return;
   const raw = Math.max(0, (now - last) / 1000); last = now; const dt = Math.min(raw, .05);
-  update(dt); if (!glLost) renderer.render(scene, camera);
+  update(dt); if (!glLost) { renderer.render(scene, camera); if (!shaderChecked) checkShaders(); }
   stats.frames++; if (raw > .034) stats.slow++;
   slowT += raw; slowN++;
   if (slowN >= 90) { if (slowT / slowN > .03 && pixelRatio > 1) { pixelRatio = Math.max(1, pixelRatio - .25); resize(); } slowT = 0; slowN = 0; }   // 느린 기기에서는 해상도를 낮춘다
