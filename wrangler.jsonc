@@ -5,7 +5,11 @@
   "compatibility_date": "2026-12-01",
   // 기존 Worker의 미리보기 배포 명령(npx wrangler preview)이 이 항목을 요구한다
   "previews": {},
+  // /audio/* 만 Worker 코드가 받아 비공개 KV(AUDIO)에서 음원을 내려준다. 나머지는 정적 파일 그대로.
+  "main": "worker/index.js",
   "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": ["/audio/*"],
     "directory": "./",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "none"
