@@ -33,7 +33,7 @@ const nightG = new THREE.Group(); nightG.visible = false; G.outG.add(nightG);
   [-7.2, -3.6, 0, 3.6, 7.2].forEach(x => W.box(z1, x, 6.62, -5.3, 2.5, .5, .04, (W.PAL && W.PAL.amber) || 0xe9b45a));
   const m = W.flushZone(z1, true); if (m) nightG.add(m);
   /* 바닥에 번지는 빛 */
-  const pool = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 16), new THREE.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: .06, depthWrite: false, blending: THREE.AdditiveBlending }), lows.length);
+  const pool = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 16), new THREE.MeshBasicMaterial({ color: 0xffd98a, map: HG.world.poolMap, transparent: true, opacity: .08, depthWrite: false, blending: THREE.AdditiveBlending }), lows.length);
   const mm = new THREE.Matrix4(), q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2), v = new THREE.Vector3(), sc = new THREE.Vector3(.6, .6, 1);
   lows.forEach((p, i) => { mm.compose(v.set(p[0], .03, p[1]), q, sc); pool.setMatrixAt(i, mm); }); pool.frustumCulled = false; pool.renderOrder = 2; nightG.add(pool);
   /* 경회루 연못의 물그림자: 기둥마다 길게, 살짝 일렁인다 */

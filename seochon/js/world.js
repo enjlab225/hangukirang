@@ -165,13 +165,18 @@ const recolor = (zn, col) => { if (typeof col !== 'number' || indoorZone(zn)) re
    바깥 정적 묶음의 Lambert 재질에만 붙인다. 밝은 돌바닥(높이 0 근처)에는 엇갈린 판석 줄과 돌마다 조금 다른 밝기,
    모든 면에는 아주 큰 얼룩을 얹어 넓은 면이 한 가지 색으로 납작해 보이지 않게 한다. 줄은 멀어지면 사라진다(깜빡임 방지) */
 const DETAIL = { on: !/[?&]flat=1/.test(location.search) };   // ?flat=1 이면 예전처럼(비교·성능 확인용)
+/* 건물 유리띠(bldg) 전용 색: 컬러표 유리색을 하늘빛 쪽으로 조금 옮긴 값. 셰이더는 이 색 '방향'(밝기와 상관없이 rgb 비율)으로 유리띠만 골라
+   창틀 세로살·위아래 밝기 차이를 그리고, 밤에는 칸마다 절반쯤 불을 켠다(꼭짓점·드로콜 추가 없음) */
+const WINC = new THREE.Color(PAL.glass !== undefined ? PAL.glass : C.glassD).lerp(new THREE.Color(0x9fb6c8), .4).getHex();
+const DU = { night: { value: 0 }, win: { value: new THREE.Color(WINC) } };
 function surfaceDetail(mat) {
   if (!DETAIL.on) return mat;
   mat.onBeforeCompile = sh => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHgW; varying float vHgUp; varying float vHgD;')
-      .replace('#include <fog_vertex>', '#include <fog_vertex>\nvHgW = (modelMatrix * vec4(transformed, 1.0)).xyz; vHgUp = normalize(mat3(modelMatrix) * objectNormal).y; vHgD = -mvPosition.z;');
+    sh.uniforms.hgNight = DU.night; sh.uniforms.hgWin = DU.win;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHgW; varying float vHgUp; varying float vHgD; varying float vHgNx;')
+      .replace('#include <fog_vertex>', '#include <fog_vertex>\nvHgW = (modelMatrix * vec4(transformed, 1.0)).xyz; vec3 hgN = normalize(mat3(modelMatrix) * objectNormal); vHgUp = hgN.y; vHgNx = hgN.x; vHgD = -mvPosition.z;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vHgW; varying float vHgUp; varying float vHgD;
+varying vec3 vHgW; varying float vHgUp; varying float vHgD; varying float vHgNx; uniform float hgNight; uniform vec3 hgWin;
 float hgH(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float hgN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hgH(i), hgH(i + vec2(1., 0.)), f.x), mix(hgH(i + vec2(0., 1.)), hgH(i + vec2(1., 1.)), f.x), f.y); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -187,6 +192,18 @@ float hgN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); 
     k *= 1. + paved * near * ((hgH(floor(t)) - .5) * .07 - (1. - smoothstep(.012, .035, e)) * .1);
   } else {
     k = 1. + (hgN(vec2(vHgW.x + vHgW.z, vHgW.y * 1.6) * .35) - .5) * .08;
+    if (dot(normalize(diffuseColor.rgb + 1e-6), normalize(hgWin)) > .99997) {   /* 건물 유리띠 */
+      bool ew = abs(vHgNx) > .5;
+      float u = (ew ? vHgW.z : vHgW.x) / 1.7, side = floor((ew ? vHgW.x : vHgW.z) * 2.);
+      float fu = fract(u), yy = clamp(mod(vHgW.y - 2.4, 2.6) / 1.2, 0., 1.);
+      float pane = hgH(vec2(floor(u) + side * 7.13, floor((vHgW.y - 2.4) / 2.6) + side * 3.71));
+      float mull = 1. - step(.045, fu) * step(fu, .955) * step(.05, yy) * step(yy, .95);
+      vec3 gl = diffuseColor.rgb * (.82 + .3 * yy) * (1. + (pane - .5) * .1);
+      diffuseColor.rgb = mix(gl, diffuseColor.rgb * 1.6, mull);
+      float lit = step(.45, pane) * (1. - mull);
+      diffuseColor.rgb *= 1. - hgNight * .45 * (1. - lit) * (1. - mull);
+      totalEmissiveRadiance += vec3(1., .72, .4) * (.42 + .12 * pane) * hgNight * lit * (.75 + .25 * yy);
+    }
   }
   diffuseColor.rgb *= k;
 }`);
@@ -320,7 +337,11 @@ function pine(zn, x, z, s) {
 function potProp(zn, x, z, h, ry) { const k = (h || 1.35) / .38; return prop(zn, 'pot', { P: 0x9c6b4a, L: C.leafD }, x, 0, z, k, k, k, ry === undefined ? hash01(x, z) * 6.28 : ry); }
 function bldg(zn, x, z, w, d, h, col) {
   box(zn, x, 0, z, w, h, d, col);
-  for (let y = 2.4; y < h - 1.4; y += 2.6) box(zn, x, y, z, w + .05, 1.2, d + .05, C.glassD);
+  const win = DETAIL.on ? WINC : C.glassD;
+  for (let y = 2.4; y < h - 1.4; y += 2.6) box(zn, x, y, z, w + .05, 1.2, d + .05, win);
+  if (!DETAIL.on) return;
+  box(zn, x, 0, z, w + .08, .42, d + .08, new THREE.Color(col).multiplyScalar(.78).getHex());   // 밑돌: 길과 벽 사이 짙은 띠
+  box(zn, x, h - .02, z, w + .24, .2, d + .24, new THREE.Color(col).lerp(new THREE.Color(0x353a38), .45).getHex());   // 옥상 난간 머리
 }
 function wallRun(zn, x1, x2, z) {
   const len = Math.abs(x2 - x1), cx = (x1 + x2) / 2;
@@ -1054,5 +1075,9 @@ function flushZone(zn, basic) {
   const b = zones[zn]; if (!b) return null; delete zones[zn];
   return b.mesh(basic ? new THREE.MeshBasicMaterial({ vertexColors: true }) : new THREE.MeshLambertMaterial({ vertexColors: true }));
 }
-HG.world = { PAL, ridge, hip, tree, pine, prop, streetLamp, potProp, corridor, infoPost, wallRun, bldg, roadBand, zebra, build, stall, stool, buildAvatar, poseAvatar, dressAvatar, cupTilt, banchanGroup, buildTray, part, lam, C, uBox, uCyl, uSph, uSphLo, box, cyl, ball, put, gBox, gCyl, sign, signs, drawSign, flushZone, Zb };
+/* 바닥 빛 웅덩이용 둥근 번짐(가운데 밝고 가장자리로 사라짐). 밤 길빛·좌판빛 원판에 map으로 붙인다 */
+const poolMap = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.35, 'rgba(255,255,255,.78)'); g.addColorStop(.7, 'rgba(255,255,255,.3)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+HG.world = { poolMap, detailU: DU, PAL, ridge, hip, tree, pine, prop, streetLamp, potProp, corridor, infoPost, wallRun, bldg, roadBand, zebra, build, stall, stool, buildAvatar, poseAvatar, dressAvatar, cupTilt, banchanGroup, buildTray, part, lam, C, uBox, uCyl, uSph, uSphLo, box, cyl, ball, put, gBox, gCyl, sign, signs, drawSign, flushZone, Zb };
 })();

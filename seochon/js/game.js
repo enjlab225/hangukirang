@@ -1004,7 +1004,14 @@ let ripT = 0;
 function ripple(p) { if (!p) return; rip.position.set(p.x, .04 + groundY(p.x, p.z), p.z); rip.visible = true; ripT = 1; }
 /* 이름표끼리 겹치면 위(아래 이름표는 아래)로 비켜 띄운다. 겹친 채 두면 손가락이 엉뚱한 단추를 누른다 */
 const chipBoxes = [];
+/* 이름표·말풍선이 올라갈 수 있는 가장 위: 맨 위 검색창(#ysearch)·버튼 줄 아래. 화면 크기가 바뀔 때만 다시 잰다 */
+let topSafeV = 0, topSafeW = 0;
+function topSafe() {
+  if (topSafeW !== window.innerWidth + window.innerHeight * 1e4) { const e = document.getElementById('ysearch'); if (e) topSafeW = window.innerWidth + window.innerHeight * 1e4; const r = e ? e.getBoundingClientRect() : null; topSafeV = r && r.height ? Math.round(r.bottom) + 6 : 56; if (topSafeV > 140) topSafeV = 56; }
+  return topSafeV;
+}
 function unclash(cx, y, w, h, below) {
+  y = Math.max(y, below ? topSafe() - 10 : topSafe() + h);   /* 맨 위 검색창 밑으로만 */
   const box = () => below ? [cx - w / 2, y + 10, cx + w / 2, y + 10 + h] : [cx - w / 2, y - h, cx + w / 2, y];
   for (let k = 0; k < 6; k++) {
     const b = box(), hit = chipBoxes.find(o => b[0] < o[2] + 4 && b[2] > o[0] - 4 && b[1] < o[3] + 4 && b[3] > o[1] - 4);
@@ -1137,7 +1144,7 @@ function update(dt) {
   const now = performance.now();
   for (let i = says.length - 1; i >= 0; i--) {
     const s = says[i]; if (now > s.until) { s.e.remove(); says.splice(i, 1); continue; }
-    const p = s.getPos(), q = project(p.x, p.y, p.z), hw = (s.w || (s.w = s.e.offsetWidth)) / 2 + 8; s.e.style.visibility = q.ok && q.x > -30 && q.x < window.innerWidth + 30 && q.y > -10 ? '' : 'hidden'; s.e.style.transform = 'translate(' + clamp(q.x, hw, window.innerWidth - hw).toFixed(1) + 'px,' + Math.max(40, q.y).toFixed(1) + 'px) translate(-50%,-100%)';
+    const p = s.getPos(), q = project(p.x, p.y, p.z), hw = (s.w || (s.w = s.e.offsetWidth)) / 2 + 8; s.e.style.visibility = q.ok && q.x > -30 && q.x < window.innerWidth + 30 && q.y > -10 ? '' : 'hidden'; s.e.style.transform = 'translate(' + clamp(q.x, hw, window.innerWidth - hw).toFixed(1) + 'px,' + Math.max(topSafe() + (s.h || (s.h = s.e.offsetHeight)), q.y).toFixed(1) + 'px) translate(-50%,-100%)';
   }
   if (ripT > 0) { ripT -= dt / .5; rip.scale.setScalar(.25 + (1 - ripT) * .45); rip.material.opacity = Math.max(0, ripT) * .7; if (ripT <= 0) rip.visible = false; }
   if (coinShown !== S.coins) { const d = S.coins - coinShown, st = Math.max(1, Math.abs(d) * dt * 3.5) * Math.sign(d); coinShown = Math.abs(d) <= Math.abs(st) ? S.coins : coinShown + st; coinLabel(); }

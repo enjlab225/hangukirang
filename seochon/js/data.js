@@ -54,7 +54,7 @@ HG.data = {
     day: { sky: '#F1F3F4', ground: '#8F877A', skyI: .6, sun: '#FFF7EA', sunI: .6, fog: '#E6E4DC', fogNear: 70, fogFar: 230 },
     /* 밤: 재질 색은 그대로 두고 빛만 바꾼다. 하늘빛은 너무 푸르지 않게(돌·얼굴이 보라로 뜨지 않게), 호박빛은 좌판·창 둘레에만 */
     /* 주변 밝기(sky·ground·moon)는 호박빛과 따로 맞춘다: 길과 아바타가 읽히는 중간 밝기의 푸른 회색. 호박빛은 창·좌판 둘레(marketPool)와 시장 안 작은 등(marketLamp)에만 */
-    night: { sky: '#A4ABC0', ground: '#55504A', skyI: .86, moon: '#C8CDE0', moonI: .24, marketPool: 'amber', marketPoolA: .16, marketPoolR: .9, marketPoolZ: 2.0, marketEmissive: '#0E0B08', marketLamp: .55, fog: '#39405F' },
+    night: { sky: '#A4ABC0', ground: '#55504A', skyI: .86, moon: '#C8CDE0', moonI: .24, marketPool: 'amber', marketPoolA: .2, marketPoolR: .9, marketPoolZ: 2.0, marketEmissive: '#0E0B08', marketLamp: .55, fog: '#39405F' },
     /* 지도·엽전·소리 띠: 작고 반투명하게. 밝은 돌바닥과 어두운 골목 위에서 모두 읽히게 바탕은 먹빛, 글자는 한지 */
     ui: { band: 'ink', bandA: .6, hintA: .5, bandStrongA: .84, text: 'hanji', line: 'hanji', lineA: .38, coin: 'amber', map: 'pineUi' }
   },

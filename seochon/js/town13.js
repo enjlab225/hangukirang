@@ -10,7 +10,7 @@ const LN = []; [-.75, 7.75].forEach(lz => { for (let x = -73.4; x >= -111.2; x -
 const nightG = new THREE.Group(); nightG.visible = false; G.outG.add(nightG);
 const halo = new THREE.InstancedMesh(W.uSphLo, new THREE.MeshBasicMaterial({ color: 0xffc56a, transparent: true, opacity: .22, depthWrite: false, blending: THREE.AdditiveBlending }), LN.length);
 LN.forEach((p, i) => { m4.compose(v.set(p[0], 2.84, p[1]), q0, sc.set(.42, .5, .42)); halo.setMatrixAt(i, m4); }); halo.frustumCulled = false; halo.renderOrder = 3; nightG.add(halo);
-const pool = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 18), new THREE.MeshBasicMaterial({ color: 0xffc77a, transparent: true, opacity: .1, depthWrite: false, blending: THREE.AdditiveBlending }), LN.length);
+const pool = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 18), new THREE.MeshBasicMaterial({ color: 0xffc77a, map: HG.world.poolMap, transparent: true, opacity: .14, depthWrite: false, blending: THREE.AdditiveBlending }), LN.length);
 LN.forEach((p, i) => { m4.compose(v.set(p[0], .05, p[1] + (p[1] < 3 ? 1.5 : -1.5)), qf, sc.set(1.5, 1.9, 1)); pool.setMatrixAt(i, m4); }); pool.frustumCulled = false; pool.renderOrder = 2; nightG.add(pool);
 
 /* 2) 광장 트리: 전구가 서로 다른 박자로 부드럽게 밝아졌다 어두워진다(트리가 켜져 있는 기간에만) */

@@ -9,7 +9,7 @@ const MZ = -45, inMk = () => !G.indoor() && ((P.x < -66 && P.x > -112 && P.z < -
 const stalls = D.banchan.map(b => ({ x: b.x, side: b.side })).concat([{ x: D.trayStand.x, side: D.trayStand.side }], D.marketShops.filter(m => m.x !== undefined && m.side).map(m => ({ x: m.x, side: m.side })));
 const lightG = new THREE.Group(); lightG.visible = false; G.outG.add(lightG);
 const NL = (D.palette && D.palette.night) || {}, PAL = G.world.PAL || {}, poolR = NL.marketPoolR || 1;   /* 호박빛은 컬러표에서: 좌판·창 둘레에만 모은다 */
-const pool = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 20), new THREE.MeshBasicMaterial({ color: PAL[NL.marketPool] !== undefined ? PAL[NL.marketPool] : 0xffc77a, transparent: true, opacity: NL.marketPoolA || .13, depthWrite: false, blending: THREE.AdditiveBlending }), stalls.length + 2);
+const pool = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 20), new THREE.MeshBasicMaterial({ map: HG.world.poolMap, color: PAL[NL.marketPool] !== undefined ? PAL[NL.marketPool] : 0xffc77a, transparent: true, opacity: NL.marketPoolA || .13, depthWrite: false, blending: THREE.AdditiveBlending }), stalls.length + 2);
 const m4 = new THREE.Matrix4(), q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2), v = new THREE.Vector3(), sc = new THREE.Vector3();
 stalls.forEach((s, i) => { const N = s.side === 'N'; m4.compose(v.set(s.x, .045, MZ + (N ? -1 : 1) * (NL.marketPoolZ || 1.3)), q, sc.set(1.5 * poolR, .75 * poolR, 1)); pool.setMatrixAt(i, m4); });
 m4.compose(v.set(-103.6, .045, MZ), q, sc.set(2.4, 3.0, 1)); pool.setMatrixAt(stalls.length, m4);        // 공동 식탁 마당
