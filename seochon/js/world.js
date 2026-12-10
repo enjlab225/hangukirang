@@ -1014,6 +1014,8 @@ function dressAvatar(A, o) {
 const cupTilt = w => { const a = clamp((w - .5) / .1, 0, 1), b = 1 - clamp((w - .68) / .1, 0, 1), v = Math.min(a, b); return v * v * (3 - 2 * v); };
 /* 상태 s: speed, gait(0 걷기~1 달리기), phase, time, carry, sit, atTable, pick, eat, wave (모두 0~1 섞기 값)
    가게 사람용: reachL/reachR(팔 뻗기), sweep(닦기), bow(숙이기), look(고개 숙이기), headY(고개 돌리기), stir(젓기) */
+/* 따릉이 치수: 크랭크 축(y·z)과 크랭크 길이 r, 안장에 앉을 때 몸을 올리는 높이 lift, 앞으로 숙이는 정도 */
+const BIKE_BB = { y: .55, z: .02, r: .065, lift: .4 }, BIKE_LEAN = .3;
 function poseAvatar(A, s) {
   const mv = clamp(s.speed / 1.2, 0, 1), g = s.gait || 0, sw = Math.sin(s.phase), t = s.time;
   const legA = lerp(.55, .95, g) * mv, armA = lerp(.45, .95, g) * mv;
@@ -1062,7 +1064,22 @@ function poseAvatar(A, s) {
   A.legL.rotation.x = lL; A.legR.rotation.x = lR;
   A.armL.rotation.set(aLx, 0, aLz); A.armR.rotation.set(aRx, 0, aRz);
   const rl = s.rideLift || 0;   /* 따릉이 안장 높이: 타는 동안만 s.rideLift(0~1)가 있고, 내리면 0이라 몸이 바로 땅으로 돌아온다 */
-  A.body.position.y = by + .5 * rl; A.body.position.z = -.16 * rl; A.body.rotation.x = lean; A.head.rotation.x = hx;
+  const bk = s.bike || 0;
+  if (bk > 0) lean = lerp(lean, BIKE_LEAN, bk);
+  const bY = by + BIKE_BB.lift * rl, bZ = -.16 * rl;
+  A.body.position.y = bY; A.body.position.z = bZ; A.body.rotation.x = lean; A.head.rotation.x = hx;
+  A.legL.scale.y = A.legR.scale.y = 1;
+  if (bk > 0) {
+    /* 따릉이: 손은 손잡이(x ±.22, y .98, z .22), 발은 돌아가는 페달 위. 아바타 뿌리(=자전거) 좌표의 점을 몸 좌표로 옮겨 팔·다리가 그쪽을 가리키게 한다.
+       다리는 한 마디라 페달이 멀어지고 가까워지는 만큼 조금 늘고 줄어든다 */
+    const cL = Math.cos(lean), sL = Math.sin(lean), B = BIKE_BB, c = s.crank || 0;
+    const aim = (jx, jy, px, py, pz) => { const dy = py - bY, dz = pz - bZ, ly = dy * cL + dz * sL - jy, lz = -dy * sL + dz * cL; return [Math.atan2(-lz, -ly), Math.hypot(px - jx, ly, lz)]; };
+    const hl = aim(.205, .69, .22, .98, .22), hr = aim(-.205, .69, -.22, .98, .22);
+    aLx = lerp(aLx, hl[0], bk); aRx = lerp(aRx, hr[0], bk); aLz = lerp(aLz, .05, bk); aRz = lerp(aRz, -.05, bk);
+    A.armL.rotation.set(aLx, 0, aLz); A.armR.rotation.set(aRx, 0, aRz);
+    [[A.legL, 1, 0], [A.legR, -1, Math.PI]].forEach(q => { const k = q[1], a = c + q[2], f = aim(k * .09, .36, k * .13, B.y - B.r * Math.cos(a), B.z - B.r * Math.sin(a));
+      q[0].rotation.x = lerp(q[0].rotation.x, f[0], bk); q[0].rotation.z = lerp(q[0].rotation.z, k * .13, bk); q[0].scale.y = lerp(1, clamp(f[1] / .3, .8, 1.25), bk); });
+  }
 }
 
 /* ---------- 반찬과 도시락판 ---------- */
@@ -1110,5 +1127,5 @@ const poolMap = (() => { const c = document.createElement('canvas'); c.width = c
 /* 사람 목록: 내 아바타가 다른 사람을 뚫고 지나가지 않게(game.js 이동에서 쓴다) */
 const PEOPLE = [];
 function buildAvatarReg(o) { const a = buildAvatar(o); PEOPLE.push(a.root); return a; }
-HG.world = { people: PEOPLE, setOff(x, z) { OFF.x = x || 0; OFF.z = z || 0; }, culled, poolMap, detailU: DU, PAL, ridge, hip, tree, pine, prop, streetLamp, potProp, corridor, infoPost, wallRun, bldg, roadBand, zebra, build, stall, stool, buildAvatar: buildAvatarReg, poseAvatar, dressAvatar, cupTilt, banchanGroup, buildTray, part, lam, C, uBox, uCyl, uSph, uSphLo, box, cyl, ball, put, gBox, gCyl, sign, signs, drawSign, flushZone, Zb };
+HG.world = { BIKE_BB, people: PEOPLE, setOff(x, z) { OFF.x = x || 0; OFF.z = z || 0; }, culled, poolMap, detailU: DU, PAL, ridge, hip, tree, pine, prop, streetLamp, potProp, corridor, infoPost, wallRun, bldg, roadBand, zebra, build, stall, stool, buildAvatar: buildAvatarReg, poseAvatar, dressAvatar, cupTilt, banchanGroup, buildTray, part, lam, C, uBox, uCyl, uSph, uSphLo, box, cyl, ball, put, gBox, gCyl, sign, signs, drawSign, flushZone, Zb };
 })();

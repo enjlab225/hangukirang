@@ -846,7 +846,7 @@ function standUp(then) {
 function warp(to, snd) {
   if (hooks.guard && hooks.guard(to)) return;   // 반납 같은 조건이 남아 있으면 지도 이동도 같은 규칙으로 막는다
   if (P.mode === 'warp') return; if (P.mode === 'sit') { standUp(() => warp(to, snd)); return; }
-  const go = () => { P.x = to.x; P.z = to.z; P.h = to.h; P.path = []; P.pending = null; P.speed = 0; P.mode = 'free'; P.lastSafe = { x: P.x, z: P.z }; infoSpot = null; camSnap = true; syncPlace(); if (snd) sfx[snd](); renderCtx(); saveNow(); };
+  const go = () => { P.x = to.x; P.z = to.z; P.h = to.h; P.path = []; P.pending = null; P.speed = 0; P.mode = 'free'; P.lastSafe = { x: P.x, z: P.z }; infoSpot = null; camHome(true); syncPlace(); if (snd) sfx[snd](); renderCtx(); saveNow(); };
   P.path = []; P.pending = null;
   if (reduceMotion || warpInstant) { go(); return; }
   P.mode = 'warp'; fadeEl.classList.add('on'); setTimeout(() => { go(); fadeEl.classList.remove('on'); }, 200);
@@ -876,7 +876,7 @@ function updatePlayer(dt) {
   const hasTray = (!!S.order && !trayOnTable) || !!(hooks.carry && hooks.carry());
   P.carry += clamp((hasTray ? 1 : 0) - P.carry, -dt * 6, dt * 6);
 
-  if (hooks.drive && P.mode === 'free' && hooks.drive(dt)) return;   // 자동으로 움직이는 구간(스케이트 공연)
+  P.driven = !!(hooks.drive && P.mode === 'free' && hooks.drive(dt)); if (P.driven) return;   // 자동으로 움직이는 구간(스케이트 공연·따릉이). 끝나면 카메라가 기본으로 돌아간다
   if (P.mode === 'sitIn' || P.mode === 'sitOut') {
     const w = P.tw; w.t = Math.min(1, w.t + dt / w.dur); const e = ease(w.t);
     P.x = lerp(w.x0, w.x1, e); P.z = lerp(w.z0, w.z1, e); P.h = w.h0 + angDiff(w.h1, w.h0) * e; P.sit = P.mode === 'sitIn' ? e : 1 - e; P.speed = 0;
@@ -966,7 +966,8 @@ const arrive = (T.runSpeed / (T.decelMs / 1000)) * .5;
 const stats = { steps: 0, dist: 0, frames: 0, slow: 0, looks: 0, stucks: 0, rescues: 0 };
 
 /* ================= 카메라: 고정 높이, 살짝 비스듬한 3인칭 ================= */
-const cam = { free: Math.PI, keepFree: false, gy: 0, yaw: Math.PI, fx: P.x, fz: P.z, d: 8.2, h: 5, side: 0, ahead: 4.5, lookY: 1.1, mk: 0, user: 0, hold: false, holdYaw: Math.PI, holdD: 0, spin: 0, pull: 0, px: P.x, pz: P.z, seatView: false, cut: 0, lookT: -99, turning: false };
+const cam = { free: Math.PI, keepFree: false, gy: 0, yaw: Math.PI, fx: P.x, fz: P.z, d: 8.2, h: 5, side: 0, ahead: 4.5, lookY: 1.1, mk: 0, user: 0, hold: false, holdYaw: Math.PI, holdD: 0, spin: 0, pull: 0, px: P.x, pz: P.z, seatView: false, cut: 0, lookT: -99, turning: false,
+  uz: 1, ut: 0, z: 1, t: 0, foot: true, room: null, home: 0 };   /* uz·ut: 손으로 정한 확대(0.55~1.8배)·내려다보기(0~1). z·t는 화면에 쓰는 값(부드럽게 따라감). foot·room: 전환을 알아채는 데 쓴다 */
 /* 걷는 구역에서 m미터 안쪽인가: 둘러볼 때 카메라가 건물 속으로 들어가지 않게 하는 데 쓴다 */
 const camOpen = D.camOpen || [];
 function camFree(x, z) { if (nearWalk(x, z, .3)) return true; for (let i = 0; i < camOpen.length; i++) { const r = camOpen[i]; if (x >= r.x1 && x <= r.x2 && z >= r.z1 && z <= r.z2) return true; } return false; }
@@ -997,7 +998,20 @@ function yawFor(x, z) {
   return Math.PI + f * Math.PI / 2 + doorLean(x, z);
 }
 let td2 = 0, th2 = 0, ta2 = 0;
+/* 기본 카메라로 돌아가기: 장소 이동·실내 출입·앉기와 체험 끝·따릉이 반납 뒤에는 손으로 바꾼 확대·내려다보기·당김을 지우고 길 방향 기본 시점으로 맞춘다.
+   방향이 많이 어긋나 있으면 짧게 어두워졌다 밝아지며 한 번에 맞추고(돌려 넘기지 않는다), 조금이면 부드럽게 돌아간다 */
+function camHome(now) {
+  cam.uz = 1; cam.ut = 0;
+  if (camSnap && !now) { cam.z = 1; cam.t = 0; cam.pull = 0; return; }   // 이미 순간이동으로 맞출 참이면 겹쳐 어두워지지 않게
+  if (now || reduceMotion) { cam.z = 1; cam.t = 0; cam.pull = 0; camSnap = true; return; }
+  const au = yawFor(P.x, P.z);
+  if (!cam.keepFree && Math.abs(angDiff(au, cam.free)) > .9) { cam.home = .36; fadeEl.classList.add('on'); } else cam.home = -.8;   // 음수: 0.8초 동안 부드럽게 길 방향으로
+}
 function updateCamera(dt) {
+  { const foot = P.mode === 'free' && !P.driven && !(P.rideLift > .01), room = indoor || null;
+    if (room !== cam.room) { cam.room = room; cam.foot = foot; camHome(true); }   // 실내 출입·장소 이동: 페이드 안에서 바로 맞춘다
+    else if (foot !== cam.foot) { cam.foot = foot; if (foot) camHome(false); } }
+  if (cam.home > 0) { cam.home -= dt; if (cam.home <= .18 && fadeEl.classList.contains('on') && !cam.cut) { camHome(true); fadeEl.classList.remove('on'); } if (cam.home <= 0) cam.home = 0; }
   /* 식탁에 앉으면 맞은편에서 정면으로 본다: 앞에 봉투와 의자, 가운데 아바타, 뒤에 엽전깃발과 시장 골목.
      뒤쪽 시점에서 정면 시점으로는 돌려 넘기지 않고(반 바퀴 회전은 어지럽다) 0.2초 어두워졌다 밝아지며 바뀐다. 앉아 있는 동안 카메라는 움직이지 않는다 */
   const wantSeat = (P.mode === 'sit' || P.mode === 'sitIn') && P.seat && P.seat.kind === 'table';
@@ -1026,7 +1040,8 @@ function updateCamera(dt) {
     cam.gy += (groundY(P.x, P.z) - cam.gy) * (1 - Math.exp(-dt / .45));
     /* 코너 따라 돌기: 직진 중에는 돌지 않는다. 길 방향(auto)과 20도 넘게 어긋난 채 걷고 있을 때만 새 골목 쪽으로 초당 36도 이하로 천천히 돌고,
        거의 맞으면(1도) 멈춘다. 손가락으로 민 뒤 4초 동안, 서 있을 때, 실내·식탁에서는 돌지 않는다(손을 떼면 시점 회전이 멈춘다) */
-    if (!seatedTable && !indoor && P.speed > .3 && P.time - cam.lookT > 4) {
+    if (cam.home < 0) { cam.home = Math.min(0, cam.home + dt); if (!seatedTable && !cam.keepFree) cam.free += angDiff(auto, cam.free) * (1 - Math.exp(-dt / .25)); }
+    else if (!seatedTable && !indoor && (P.speed > .3 || P.rideLift > .5) && P.time - cam.lookT > 4) {   // 따릉이를 타는 동안에도 길 방향을 따라 돈다(안 돌면 내린 뒤 벽 쪽을 보고 확대된 채 남았다)
       const dy = angDiff(auto, cam.free);
       if (Math.abs(dy) > .35) cam.turning = true; else if (Math.abs(dy) < .02) cam.turning = false;
       if (cam.turning) cam.free += clamp(dy * (1 - Math.exp(-dt / .7)), -.63 * dt, .63 * dt);
@@ -1037,15 +1052,20 @@ function updateCamera(dt) {
     cam.d += (td2 + cx - cam.d) * ks; cam.h += (th2 + cx * .45 - cam.h) * ks; cam.ahead += (ta2 - cam.ahead) * ks; cam.side += (ts - cam.side) * ks; cam.lookY += (tl - cam.lookY) * ks; cam.mk += (tm - cam.mk) * ks;
   }
   const fx = Math.sin(cam.yaw), fz = Math.cos(cam.yaw), rx = -fz, rz = fx;
-  /* 길 방향과 다르게 보고 있을 때 카메라 뒤쪽이 건물이면 카메라를 아바타 쪽으로 당기고 조금 올린다. 아바타가 벽에 가려지지 않게 */
-  let pull = 0; const off = seatedTable ? 0 : Math.min(1, Math.abs(angDiff(cam.yaw, auto)) / .35);
+  /* 손으로 정한 확대·내려다보기: 기본 거리·높이에서 같은 각도로 멀어지거나 다가가고, 내려다보기는 아바타를 중심으로 위로 돈다 */
+  const kz = 1 - Math.exp(-dt / (reduceMotion ? .05 : .16)); cam.z += (cam.uz - cam.z) * kz; cam.t += (cam.ut - cam.t) * kz;
+  const user = !seatedTable && !indoor, uz = user ? cam.z : 1, ut = user ? cam.t : 0;
+  const e0 = Math.atan2(cam.h - cam.lookY, cam.d), ev = e0 + (1.38 - e0) * ut, rad = Math.hypot(cam.d, cam.h - cam.lookY) * uz;
+  const bd = rad * Math.cos(ev), bh = cam.lookY + rad * Math.sin(ev);
+  /* 카메라 뒤쪽이 건물·산이면 카메라를 아바타 쪽으로 당기고 조금 낮춘다(아바타가 가려지지 않게). 길 방향과 어긋나게 보거나 멀리 뺐을 때만 살피고, 위에서 내려다볼수록 덜 당긴다 */
+  let pull = 0; const off = seatedTable ? 0 : Math.max(Math.min(1, Math.abs(angDiff(cam.yaw, auto)) / .35), clamp((uz - 1) * 4, 0, 1)) * (1 - ut);
   if (off > 0 && !indoor) {
-    let ok = cam.d; const n = Math.ceil(cam.d / .5);
-    for (let i = 1; i <= n; i++) { const t = Math.min(cam.d, i * .5); if (!camFree(cam.fx - fx * t, cam.fz - fz * t)) { ok = Math.max(1.6, t - .5); break; } }   /* 벽에 바짝 붙어도 아바타 바로 위로 올라가지 않는다 */
-    pull = (cam.d - ok) * off;
+    let ok = bd; const n = Math.ceil(bd / .5);
+    for (let i = 1; i <= n; i++) { const t = Math.min(bd, i * .5); if (!camFree(cam.fx - fx * t, cam.fz - fz * t)) { ok = Math.max(1.6, t - .5); break; } }   /* 벽에 바짝 붙어도 아바타 바로 위로 올라가지 않는다 */
+    pull = (bd - ok) * off;
   }
   cam.pull += (pull - cam.pull) * (1 - Math.exp(-dt / .28)); if (cam.pull < .01 && !pull) cam.pull = 0;
-  const cd = cam.d - cam.pull, ch = seatedTable ? cam.h : Math.min(cam.h, Math.max(2.4, cam.h * cd / cam.d)), ca = cam.ahead - cam.pull * .6;   // 벽에 가까우면 위로 올라가지 않고 아바타 쪽으로 당긴다(높이도 같이 낮춰 내려다보는 각도를 지킨다)
+  const cd = Math.max(.8, bd - cam.pull), ch = seatedTable ? cam.h : (ut > .02 ? bh : Math.min(bh, Math.max(2.4, bh * cd / bd))), ca = (cam.ahead - cam.pull * .6) * (1 - ut);   // 벽에 가까우면 아바타 쪽으로 당긴다(높이도 같이 낮춰 내려다보는 각도를 지킨다). 내려다볼수록 시선은 아바타로
   camera.position.set(cam.fx - fx * cd + rx * cam.side, ch + cam.gy, cam.fz - fz * cd + rz * cam.side);
   const mz = cam.mk > .001 ? (MKZ - cam.fz) * .65 * cam.mk : 0;   // 시선 방향은 그대로 두고 통로 가운데 쪽으로 나란히 옮긴다
   camera.position.z += mz;
@@ -1132,14 +1152,18 @@ function pickAt(cx, cy) {
 /* 누르기와 끌기를 가른다.
    - 짧게 눌렀다 떼면 '누르기': 바닥이면 걸어가고, 물건이면 그 물건을 쓴다. 손을 뗄 때 정한다
    - 손가락 하나로 옆으로 끌면 '둘러보기': 카메라만 아바타 둘레를 돈다. 걷지 않는다
-   - 위아래로 끌거나 두 손가락을 대면 아무 일도 하지 않는다(확대는 나중에)
+   - 위아래로 끌면 내려다보기(아래로 끌수록 위에서 본다), 두 손가락을 벌리고 오므리거나 마우스 휠을 굴리면 확대·축소
+   - 옆으로 끌어 도는 양에는 한계가 없다(산이나 건물 뒤도 둘러볼 수 있다). 장소를 옮기거나 체험이 끝나면 기본 카메라로 돌아간다
    버튼·지도·안내판 위에서 끄는 것은 캔버스가 받지 않으므로 화면이 돌지 않는다 */
 const TAPPX = 16, ROTK = 1.7;   // 살짝 스친 손가락으로 화면이 돌지 않게 끌기 기준을 키우고 돌아가는 양을 줄였다
-const touch = { id: null, sx: 0, sy: 0, lx: 0, lt: 0, mode: '', v: 0 };
+const touch = { id: null, sx: 0, sy: 0, lx: 0, ly: 0, lt: 0, mode: '', v: 0, id2: null, x2: 0, y2: 0, pd: 0, pz: 1 };
+const TILTK = 2.2;
+function tiltBy(dy) { if (dy) { cam.ut = clamp(cam.ut + dy, 0, 1); cam.lookT = P.time; } }
+function zoomBy(f) { cam.uz = clamp(cam.uz * f, .55, 1.8); cam.lookT = P.time; }
+function dragLook(e, now) { const da = (e.clientX - touch.lx) / window.innerWidth * ROTK, dy = (e.clientY - touch.ly) / window.innerHeight * TILTK, dt = Math.max(4, now - touch.lt) / 1000; touch.lx = e.clientX; touch.ly = e.clientY; touch.lt = now; lookBy(da); tiltBy(dy); touch.v = touch.v * .45 + (da / dt) * .55; }
 const canLook = () => !indoor && !mix.on;
 function lookBy(da) {
-  /* 길 방향에서 52도 넘게는 더 돌리지 않는다(뒤쪽·빈 공간으로 돌아가 어지러운 것을 막는다). 이미 넘어 있으면 되돌리는 쪽만 허용 */
-  if (!indoor && !cam.seatView) { const au = yawFor(P.x, P.z), d0 = angDiff(cam.free, au), d1 = angDiff(cam.free + da, au); if (Math.abs(d1) > .9 && Math.abs(d1) > Math.abs(d0)) da = 0; }
+  /* 예전에는 길 방향에서 52도 넘게 돌리지 못했다. 산·건물 뒤를 둘러볼 수 없다는 요청으로 한계를 없앴다(장소를 옮기면 기본 방향으로 돌아간다) */
   cam.free += da; cam.yaw = cam.free; cam.lookT = P.time; cam.turning = false; }   /* 옆으로 민 만큼만 돈다. 손을 떼면 그 방향 그대로(관성 없음) */
 function tapAt(x, y) {
   const hit = pickAt(x, y); hideHint();
@@ -1149,28 +1173,37 @@ function tapAt(x, y) {
 }
 canvas.addEventListener('pointerdown', e => {
   if (e.button !== undefined && e.button > 0) return;
-  if (touch.id !== null && touch.id !== e.pointerId) { touch.mode = 'cancel'; cam.spin = 0; return; }
+  if (touch.id !== null && touch.id !== e.pointerId) {   // 두 번째 손가락: 확대·축소(밖에서만)
+    if (touch.id2 === null && canLook()) { touch.id2 = e.pointerId; touch.x2 = e.clientX; touch.y2 = e.clientY; touch.pd = Math.hypot(touch.x2 - touch.lx, touch.y2 - touch.ly) || 1; touch.pz = cam.uz; touch.mode = 'pinch'; hideHint(); try { canvas.setPointerCapture(e.pointerId); } catch (err) {} }
+    else touch.mode = 'cancel';
+    cam.spin = 0; return; }
   if (performance.now() < guardUntil) return;
   if (sheetOpen) { closeSheet(); return; }
   if (mix.on) { mixDown(e); return; }
-  touch.id = e.pointerId; touch.sx = touch.lx = e.clientX; touch.sy = e.clientY; touch.lt = performance.now(); touch.mode = 'tap'; touch.v = 0; cam.spin = 0;
+  touch.id = e.pointerId; touch.sx = touch.lx = e.clientX; touch.sy = touch.ly = e.clientY; touch.lt = performance.now(); touch.mode = 'tap'; touch.v = 0; touch.id2 = null; cam.spin = 0;
   try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
 });
 canvas.addEventListener('pointermove', e => {
   if (mix.on) { if (mix.pid === e.pointerId) mixMove(e); return; }
+  if (touch.mode === 'pinch') {
+    if (e.pointerId === touch.id) { touch.lx = e.clientX; touch.ly = e.clientY; } else if (e.pointerId === touch.id2) { touch.x2 = e.clientX; touch.y2 = e.clientY; } else return;
+    const d = Math.hypot(touch.x2 - touch.lx, touch.y2 - touch.ly) || 1; cam.uz = clamp(touch.pz * touch.pd / d, .55, 1.8); cam.lookT = P.time; return;   // 벌리면 다가가고 오므리면 멀어진다
+  }
   if (touch.id !== e.pointerId || touch.mode === 'cancel') return;
   const now = performance.now();
   if (touch.mode === 'tap') {
     const dx = e.clientX - touch.sx, dy = e.clientY - touch.sy; if (Math.hypot(dx, dy) < TAPPX) return;
-    touch.mode = (Math.abs(dx) >= Math.abs(dy) * .7 && canLook()) ? 'look' : 'cancel';
-    touch.lx = e.clientX; touch.lt = now; if (touch.mode === 'look') { hideHint(); cam.holdD = 0; stats.looks++; }
+    touch.mode = canLook() ? 'look' : 'cancel';
+    touch.lx = e.clientX; touch.ly = e.clientY; touch.lt = now; if (touch.mode === 'look') { hideHint(); cam.holdD = 0; stats.looks++; }
     return;
   }
-  const da = (e.clientX - touch.lx) / window.innerWidth * ROTK, dt = Math.max(4, now - touch.lt) / 1000;
-  touch.lx = e.clientX; touch.lt = now; lookBy(da); touch.v = touch.v * .45 + (da / dt) * .55;
+  dragLook(e, now);
 });
+/* 마우스 휠: 확대·축소(밖에서만) */
+canvas.addEventListener('wheel', e => { if (!canLook() || sheetOpen) return; e.preventDefault(); zoomBy(Math.exp(clamp(e.deltaY, -120, 120) * .0016)); }, { passive: false });
 const endTouch = (e, cancelled) => {
   if (mix.pid === e.pointerId) mix.pid = null;
+  if (touch.mode === 'pinch' && (e.pointerId === touch.id || e.pointerId === touch.id2)) { touch.id = null; touch.id2 = null; touch.mode = ''; return; }   // 확대를 마치면 남은 손가락은 누르기로 치지 않는다
   if (touch.id !== e.pointerId) return;
   const mode = touch.mode; touch.id = null; touch.mode = '';
   if (cancelled) return;
@@ -1180,11 +1213,11 @@ const endTouch = (e, cancelled) => {
 canvas.addEventListener('pointerup', e => endTouch(e, false)); canvas.addEventListener('pointercancel', e => endTouch(e, true));
 /* 이름표(물건 위의 작은 글자) 위에서 시작한 옆으로 밀기도 둘러보기로 친다. 밀었으면 그 이름표는 눌린 것으로 치지 않는다 */
 let chipSwipeT = 0;
-chipsEl.addEventListener('pointerdown', e => { if (touch.id !== null || (e.button !== undefined && e.button > 0) || mix.on || sheetOpen) return; touch.id = e.pointerId; touch.sx = touch.lx = e.clientX; touch.sy = e.clientY; touch.lt = performance.now(); touch.mode = 'chip'; touch.v = 0; cam.spin = 0; });
+chipsEl.addEventListener('pointerdown', e => { if (touch.id !== null || (e.button !== undefined && e.button > 0) || mix.on || sheetOpen) return; touch.id = e.pointerId; touch.sx = touch.lx = e.clientX; touch.sy = touch.ly = e.clientY; touch.lt = performance.now(); touch.mode = 'chip'; touch.v = 0; cam.spin = 0; });
 chipsEl.addEventListener('pointermove', e => {
   if (touch.id !== e.pointerId) return; const now = performance.now();
-  if (touch.mode === 'chip') { const dx = e.clientX - touch.sx, dy = e.clientY - touch.sy; if (Math.hypot(dx, dy) < TAPPX) return; if (!(Math.abs(dx) >= Math.abs(dy) * .7 && canLook())) { touch.mode = 'cancel'; return; } touch.mode = 'look'; touch.lx = e.clientX; touch.lt = now; hideHint(); cam.holdD = 0; stats.looks++; chipSwipeT = now; return; }
-  if (touch.mode !== 'look') return; const da = (e.clientX - touch.lx) / window.innerWidth * ROTK, dt = Math.max(4, now - touch.lt) / 1000; touch.lx = e.clientX; touch.lt = now; lookBy(da); touch.v = touch.v * .45 + (da / dt) * .55; chipSwipeT = now;
+  if (touch.mode === 'chip') { const dx = e.clientX - touch.sx, dy = e.clientY - touch.sy; if (Math.hypot(dx, dy) < TAPPX) return; if (!canLook()) { touch.mode = 'cancel'; return; } touch.mode = 'look'; touch.lx = e.clientX; touch.ly = e.clientY; touch.lt = now; hideHint(); cam.holdD = 0; stats.looks++; chipSwipeT = now; return; }
+  if (touch.mode !== 'look') return; dragLook(e, now); chipSwipeT = now;
 });
 const endChip = e => { if (touch.id !== e.pointerId) return; const mode = touch.mode; touch.id = null; touch.mode = ''; if (mode === 'look') chipSwipeT = performance.now(); };
 chipsEl.addEventListener('pointerup', endChip); chipsEl.addEventListener('pointercancel', endChip);
@@ -1301,7 +1334,7 @@ if (/[?&]qa=1(&|$)/.test(location.search)) window.__hg = {
   P, cam, things, stats, camera, world, get S() { return S; }, get order() { return S.order; }, get infoSpot() { return infoSpot; }, get trayOnTable() { return trayOnTable; },
   get gjmOp() { return occl[0].op; }, occl, get pixelRatio() { return pixelRatio; },
   step(n, dt) { for (let i = 0; i < n; i++) update(dt || 1 / 60); renderer.render(scene, camera); },
-  sim(n, dt) { for (let i = 0; i < n; i++) update(dt || 1 / 60); }, get glLost() { return glLost; }, gl: () => renderer.getContext(),
+  sim(n, dt) { for (let i = 0; i < n; i++) update(dt || 1 / 60); }, render() { renderer.render(scene, camera); }, get glLost() { return glLost; }, gl: () => renderer.getContext(),
   aerial(px, py, pz, lx, lz, fov) { const f = scene.fog; scene.fog = null; const o = camera.fov; camera.fov = fov || 50; camera.updateProjectionMatrix(); camera.position.set(px, py, pz); camera.lookAt(lx, 0, lz); renderer.render(scene, camera); scene.fog = f; camera.fov = o; camera.updateProjectionMatrix(); },
   pause() { running = false; }, resume() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } },
   tapGround: groundTap, tp(x, z, h) { P.x = x; P.z = z; P.h = h; P.path = []; P.pending = null; P.speed = 0; P.seat = null; P.mode = 'free'; P.sit = 0; P.lastSafe = { x: x, z: z }; camSnap = true; syncPlace(); update(0); renderer.render(scene, camera); },
