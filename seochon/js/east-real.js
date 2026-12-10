@@ -199,4 +199,40 @@ if (ybs && R.links) R.links.sites.forEach(s => { if (s.id === 'ccourt' || s.id =
     }
   }
 }
+/* 경복궁 동쪽 담 · 삼청로 · 동십자각 · 건춘문을 실제 모양으로(12-10 밤 대표 'ㅇㅋ' — 궁 담을 실제처럼 다시 그려 삼청로도 맞추기).
+   실제 동쪽 담은 동십자각 모퉁이(35, -13)에서 북쪽으로 x 35~37, 건춘문 지나 북동쪽으로 벌어져 x 48(z -160), 북동 모퉁이에서 둥글게 북쪽 담으로.
+   예전 판은 x 48.6에 곧게 세워 남쪽 절반이 약 12칸 동쪽에 있었다. 궁 안 체험(관람 길 · 물건 찾기)은 x 30 서쪽이라 그대로.
+   삼청로는 담 바깥을 따라 OSM 꺾은선, z -130부터 실제처럼 북동쪽(삼청동)으로 올라가 청와대로 동쪽 끝(삼청로7길)과 만난다 */
+{
+  const lists = [d.walk, (R.links && R.links.walk) || [], EA.walk || []];
+  const both = (id, fn) => lists.forEach(L => L.filter(r => r.id === id).forEach(fn));
+  const drop = id => lists.forEach(L => { for (let i = L.length - 1; i >= 0; i--) if (L[i].id === id) L.splice(i, 1); });
+  const seg = (id, name, kind, hw, pts) => pts.slice(1).forEach((b, i) => { const a = pts[i]; d.walk.push({ id: id + i, seg: true, ax: a[0], az: a[1], bx: b[0], bz: b[1], hw, kind, name }); });
+  const WL = R.links && R.links.wall;
+  if (WL) {
+    WL.eastLine = [[27, -7], [34.8, -14.5], [35.3, -30], [36, -53], [36.8, -78], [37, -91], [37.4, -100], [39, -103], [42, -104], [47, -131], [48, -160], [47, -172], [43, -181], [35, -190.6]];
+    WL.eastX = z => { const L = WL.eastLine; for (let i = 1; i < L.length; i++) { const a = L[i - 1], b = L[i]; if ((z - a[1]) * (z - b[1]) <= 0 && a[1] !== b[1]) return a[0] + (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]); } return 48.6; };
+    const gc = (R.links.gates || []).find(g => g.id === 'geonchun'); if (gc) { gc.x = 36.9; gc.z = -93.5; }
+  }
+  const SCR = [[40.2, -.6], [39.6, -10], [39.1, -27], [39, -55], [39.4, -60], [40, -62], [40, -76], [41, -83], [43, -92], [45, -102], [45.6, -105.6], [47, -110], [51, -127], [52, -130], [58, -134], [63, -138], [69, -146], [72, -154], [76, -161], [79, -168], [80, -174], [79, -185], [81, -193], [80.6, -198]];
+  drop('scr');
+  seg('scr', '삼청로 · 경복궁 동쪽 담', 1, 2.2, SCR); EA.scrLine = SCR;
+  both('cwr', r => { r.x2 = 82.8; });   // 청와대로 → 삼청로7길(삼청로까지)
+  const b0 = d.walk.find(r => r.id === 'bc50'); if (b0) { b0.ax = 45.6; b0.az = -105.6; }
+  /* 국립현대미술관 · 건춘문 앞으로 들어가는 짧은 길 */
+  seg('scrm', '국립현대미술관 마당', 2, 1.1, [[39.5, -66], [54.8, -66]]);
+  seg('scrg', '건춘문 앞', 2, .9, [[43.3, -93.5], [40.2, -93.5]]);
+  /* 강아지런: 목은 실제 동십자각 앞, 뒤통수는 삼청로. 경유지는 그대로, 순서 번호는 다시 센다 */
+  const DR = R.dogrun;
+  if (DR) {
+    const P = DR.path, i1 = P.findIndex(q => q[0] === 52.2 && q[1] === 3.5), i2 = P.findIndex(q => q[0] === 45.6 || (q[0] === 52.2 && q[1] === -105.2));
+    const neck = DR.cps.find(c => /동십자각/.test(c.name)), back = DR.cps.find(c => /뒤통수/.test(c.name));
+    if (i1 > 0 && i2 > i1 && neck && back) {
+      const run = [[37, 3.5], [40.2, 3.5]].concat(SCR.slice(0, 11));
+      P.splice(i1, i2 - i1 + 1, ...run.map(q => q.slice()));
+      neck.x = 37; neck.z = 3.5; back.x = 39.4; back.z = -60;
+      let k = 0; DR.cps.forEach((c, j) => { if (j === DR.cps.length - 1) { DR.cpAt[j] = P.length - 1; return; } const at = P.findIndex((q, i) => i >= k && Math.abs(q[0] - c.x) < .01 && Math.abs(q[1] - c.z) < .01); if (at >= 0) { DR.cpAt[j] = at; k = at; } });
+    }
+  }
+}
 })();
