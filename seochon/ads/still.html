@@ -35,7 +35,7 @@
 <script src="../js/adstill.js"></script>
 <script>
 (function () {
-  const q = new URLSearchParams(location.search), id = q.get('ad') || 'banchan', ad = HG.data.billboard.ads.find(a => a.id === id), a = ad.art;
+  const q = new URLSearchParams(location.search), id = q.get('ad') || 'banchan', ad = HG.data.billboard.ads.concat(HG.data.billboard.adsOld || []).find(a => a.id === id), a = ad.art;
   if (q.get('shot')) document.body.classList.add('shot'); if (q.get('vid')) document.body.classList.add('vid');
   const name = a.shop ? a.shop + ' ' + a.menu : ad.t1; document.getElementById('t').textContent = '전광판 정지 시안 · ' + name + ' (16:9)'; document.title = '전광판 정지 시안 · ' + name;
   const im = new Image(); im.src = '../' + a.img;
