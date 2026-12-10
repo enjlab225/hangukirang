@@ -490,7 +490,7 @@ function react(kind) {
   if (kind === 'wave') { P.wave = 1.5; setTimeout(() => { npc.wave = 1.5; }, 600); }
   else { say(() => headPos(avatar), '맛있게 드세요', 2200); setTimeout(() => { npc.wave = 1.4; say(() => headPos(npcA), '맛있게 드세요!', 2200); }, 700); }
 }
-function readSpot(s) { emit('spot', s); if (S.walked.indexOf(s.id) < 0) { S.walked.push(s.id); writeSave(); if (S.walked.length === D.walkSpots.length) hint('고궁 산책 다섯 곳을 모두 둘러봤어요', 4200); } infoSpot = s; renderCtx(); }
+function readSpot(s) { if (S.walked.indexOf(s.id) < 0) { S.walked.push(s.id); writeSave(); if (S.walked.length === D.walkSpots.length) hint('고궁 산책 다섯 곳을 모두 둘러봤어요', 4200); } infoSpot = s; renderCtx(); emit('spot', s); }   // spot: 월간 도장 대신 칸(town3)이 마지막에 도장 안내를 띄운다
 
 /* ================= 가게 실내: 문 → 자리 → 차림표 주문 → 서빙 → 먹기 → 문 =================
    통인 도시락과 같은 부품을 쓴다: charge()로 한 주문에 한 번만 차감, startSit()/standUp()으로 착석, P.eat으로 한입.

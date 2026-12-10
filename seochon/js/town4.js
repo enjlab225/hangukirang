@@ -50,7 +50,7 @@ function quit(id, quiet) {
 }
 hooks.ctx.push(ctx => {
   if (!crewOpen) return false; const C = courses[crewOpen];
-  if (C.st.on) { const w = el('span', 'what wide', C.def.name + (C.st.lead ? ' · ' + C.def.start.name + '까지 같이 가는 중(기록 전)' : ' · 구간 도장 ' + C.st.next + '/' + C.def.cps.length)); ctx.appendChild(w); if (!C.go) ctx.appendChild(btn('go', '같이 가기', () => { C.go = true; C.goX = null; crewOpen = null; G.renderCtx(); G.hint('크루와 다시 같이 가요', 3000); })); ctx.appendChild(btn('sub', '그만두기', () => quit(C.id))); ctx.appendChild(btn('sub', '닫기', () => { crewOpen = null; G.renderCtx(); })); }
+  if (C.st.on) { const w = el('span', 'what wide', C.def.name + (C.st.lead ? ' · ' + C.def.start.name + '까지 같이 가는 중(기록 전)' : ' · 구간 도장 ' + C.st.next + '/' + C.def.cps.length)); ctx.appendChild(w); if (!C.go || P.mode === 'sit') ctx.appendChild(btn('go', '같이 가기', () => { const go = () => { C.go = true; C.goX = null; crewOpen = null; G.renderCtx(); G.hint('크루와 다시 같이 가요', 3000); }; if (P.mode === 'sit') G.standUp(go); else go(); })); ctx.appendChild(btn('sub', '그만두기', () => quit(C.id))); ctx.appendChild(btn('sub', '닫기', () => { crewOpen = null; G.renderCtx(); })); }
   else if (C.def.off) { ctx.appendChild(el('span', 'what wide', C.def.name + ' · ' + C.def.off)); ctx.appendChild(btn('sub', '닫기', () => { crewOpen = null; G.renderCtx(); })); }   // 실측 지도 미리보기에서 쉬는 코스
   else ctx.appendChild(btn('go', '같이 출발', () => start(C.id)));
   return true;
@@ -126,7 +126,7 @@ hooks.update.push(dt => {
     }
     if (st.next >= def.cps.length) continue;
     const cp = def.cps[st.next], d = Math.hypot(P.x - cp.x, P.z - cp.z);
-    if (C.go && !(cp.need && !st[cp.need] && d < cp.r)) accompany(C, cp);
+    if (C.go && !(cp.need && !st[cp.need])) accompany(C, cp);   // 할 일(정상에서 먹기)이 남았으면 크루와 함께 그 자리에 머문다: 예전에는 내 아바타만 아래 모임 장소로 끌려 내려가 '먹고 내려와야' 안내만 되풀이됐다
     flag.visible = true; shown = true; flag.position.set(cp.x, G.groundY(cp.x, cp.z), cp.z); ring.scale.setScalar(cp.r / 1.1 * (1 + .05 * Math.sin(P.time * 4)));
     if (d < cp.r) {
       if (cp.need && !st[cp.need]) { if (P.time - needTold > 6) { needTold = P.time; G.hint(cp.needHint, 4600); } continue; }
@@ -192,7 +192,7 @@ function ateCheck() {
   if (f.noodle <= 0 && f.side <= 0) {
     const counts = hk.on && HK.def.cps[hk.next] && HK.def.cps[hk.next].need === 'ate';
     if (counts) hk.ate = true;
-    G.hint(counts ? '잘 먹었습니다. 풍경을 더 보다가 내려가도 돼요. 모임 장소로 돌아가면 미션이 끝나요' : '잘 먹었습니다', 6200);
+    G.hint(counts ? '잘 먹었습니다. 풍경을 더 보다가 리더를 눌러 ‘같이 가기’로 함께 내려가요. 모임 장소로 돌아가면 미션이 끝나요' : '잘 먹었습니다', 6200);
   } else G.hint('컵라면 ' + f.noodle + '입, ' + combo(f.combo).side + ' ' + f.side + '입 남았어요', 2600);
   G.saveNow();
 }
