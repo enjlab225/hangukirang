@@ -25,9 +25,9 @@ function kindOf(o) {
   if (/아디다스|나이키|러닝|운동화|신발/.test(n)) return 'shoes';
   return 'store';
 }
-const PAL = { museum: 'gallery', craft: 'gallery', library: 'hanji', hanokhouse: 'hanji', soup: 'hanji', chinese: 'shop', bakery: 'bakery', books: 'hanji', store: 'store', beauty: 'store', cafe: 'cafe', shoes: 'trail' };
+const PAL = { gogung: 'gallery', museum: 'gallery', craft: 'gallery', library: 'hanji', hanokhouse: 'hanji', soup: 'hanji', chinese: 'shop', bakery: 'bakery', books: 'hanji', store: 'store', beauty: 'store', cafe: 'cafe', shoes: 'trail' };
 const LINE = {
-  soup: '뚝배기 식당 구경', chinese: '중국집 구경', bakery: '빵집 구경', books: '옛 책방 구경', museum: '전시실 관람', craft: '공예 전시 관람', library: '열람실 구경', hanokhouse: '한옥 구경', store: '생활용품 가게 구경', beauty: '화장품 가게 구경', cafe: '카페 구경', shoes: '운동화 가게 구경'
+  soup: '뚝배기 식당 구경', chinese: '중국집 구경', bakery: '빵집 구경', books: '옛 책방 구경', gogung: '왕실 유물 전시 관람', museum: '전시실 관람', craft: '공예 전시 관람', library: '열람실 구경', hanokhouse: '한옥 구경', store: '생활용품 가게 구경', beauty: '화장품 가게 구경', cafe: '카페 구경', shoes: '운동화 가게 구경'
 };
 
 /* 가게 앞면 기준(town21.js facade와 같은 약속): u 가로, d 안쪽 + / 바깥 - */
@@ -72,6 +72,9 @@ const SITEKIND = { boan: 'museum', sarang: 'museum', parkns: 'museum', mmca: 'mu
 const siteFront = o => { const F = o.face, fx = F === 'E' ? 1 : F === 'W' ? -1 : 0, fz = F === 'S' ? 1 : F === 'N' ? -1 : 0, at = k => ({ x: o.x + fx * (o.d / 2 + k), z: o.z + fz * (o.d / 2 + k) });
   const ah = F === 'E' ? -PI / 2 : F === 'W' ? PI / 2 : F === 'S' ? PI : 0; return { door: at(.1), stand: at(1.3), ah, exitH: ah + PI }; };
 ((R.links && R.links.sites) || []).forEach(o => { const k = SITEKIND[o.id]; if (k && typeof o.x === 'number' && !D.interiors['rs-' + o.id]) add(o.id, o.name, k, siteFront(o), { site: true }); });
+/* 국립고궁박물관: 흥례문 앞마당 서쪽(town28.js가 겉모습을 짓는다, 정면 남쪽). 앞마당 원점 realMap.links.forecourt, 박물관 정면 (-47, -12.2) */
+{ const FC = R.links && R.links.forecourt;
+  if (FC && !D.interiors['rs-gogung']) add('gogung', '국립고궁박물관', 'gogung', { door: { x: FC.x - 47, z: FC.z - 12.1 }, stand: { x: FC.x - 47, z: FC.z - 8.6 }, ah: PI, exitH: 0 }, { site: true, fcOld: 'fc:museum' }); }
 /* 서울공예박물관: 감고당길 동쪽 건물(realMap.east.museum, town21.js), 정면은 서쪽 감고당길 */
 { const M = R.east && R.east.museum, pl = D.places.find(p => p.id === 'craft');
   if (M && pl && !D.interiors['rs-craft']) { const z = pl.at ? pl.at.z : (M.z1 + M.z2) / 2; add('craft', pl.name, 'craft', { door: { x: M.x1 - .05, z }, stand: { x: M.x1 - .9, z }, ah: PI / 2, exitH: -PI / 2 }, { site: true }); } }
@@ -232,6 +235,24 @@ const PLAN = {
              { key: 'a3', label: '작품 셋', x: -2.9, z: -3.0, ax: -1.6, az: -3.0, ah: -PI / 2, text: '연둣빛과 먹빛이 만나는 그림(게임 속 그림).' },
              { key: 'a4', label: '작품 넷', x: 2.9, z: -3.0, ax: 1.8, az: -3.0, ah: PI / 2, text: '흙색과 한지색으로 그린 골목(게임 속 그림).' } ];
   },
+  /* 왕실 유물 전시: 일월오봉도 병풍, 어보, 가마, 해시계(모두 자체 모형) */
+  gogung(zn, gz, I, g) {
+    const ox = I.origin.x, oz = I.origin.z;
+    box(zn, ox - .6, 0, oz - 5.75, 3.6, .3, .3, 0x5f3f2b);
+    for (let i = 0; i < 5; i++) { const x = ox - 2.0 + i * .7; box(zn, x, .3, oz - 5.8, .68, 1.6, .05, 0x7b2d22); box(zn, x, .38, oz - 5.77, .6, 1.44, .01, 0x2f4b6e); }
+    [[-1.6, .7, .8], [-.6, .85, 1.0], [.4, .7, .8]].forEach(m => { box(zn, ox + m[0], .4, oz - 5.75, m[1], m[2], .01, 0x3f6b4f); box(zn, ox + m[0], .4 + m[2] * .75, oz - 5.745, m[1] * .45, m[2] * .25, .01, 0x5f7d5a); });
+    ball(zn, ox - 1.9, 1.6, oz - 5.74, .16, .16, .02, 0xc8322a); ball(zn, ox + .7, 1.6, oz - 5.74, .14, .14, .02, 0xf4f1ea);
+    box(zn, ox - .6, .4, oz - 5.74, 3.4, .16, .01, 0x8fbfe8);
+    box(zn, ox + 2.35, 0, oz - 5.4, .8, .9, .8, 0xe6e1d6); box(zn, ox + 2.35, .9, oz - 5.4, .44, .08, .44, 0xa3261d); box(zn, ox + 2.35, .98, oz - 5.4, .22, .16, .22, 0xc9a24a); ball(zn, ox + 2.35, 1.2, oz - 5.4, .09, .08, .12, 0xc9a24a);
+    box(zn, ox - 2.4, .15, oz - 3.2, .8, .9, 1.2, 0x7b2d22); box(zn, ox - 2.4, 1.05, oz - 3.2, .9, .1, 1.3, 0x3a3230); W.ridge(zn, ox - 2.4, 1.15, oz - 3.2, .9, .3, 1.3, .8, 0x3a3230);
+    [-.5, .5].forEach(dz => box(zn, ox - 2.4, .5, oz - 3.2 + dz * 2.4, .06, .06, 1.0, 0x5f3f2b)); box(zn, ox - 2.0, .4, oz - 3.2, .02, .6, .7, 0xc9a24a);
+    box(zn, ox + 2.45, 0, oz - 2.6, .6, .85, .6, 0xe6e1d6); cyl(zn, ox + 2.45, .85, oz - 2.6, .26, .14, 0x8a6a45, 18); cyl(zn, ox + 2.45, .99, oz - 2.6, .2, .02, 0xd9b98a, 18); box(zn, ox + 2.45, .99, oz - 2.6, .02, .18, .02, 0x3a3230);
+    [-1.4, 0, 1.4].forEach(x => { box(gz, ox + x, 2.86, oz - 3.0, .86, .03, .1, 0xfff3d6); });
+    return [ { key: 'screen', label: '일월오봉도 병풍', x: -.6, z: -5.75, ax: -.6, az: -4.8, ah: PI, text: '해와 달, 다섯 봉우리를 그린 병풍. 임금의 자리 뒤에 두었어요(게임 속 그림 · 실제 유물과 달라요).' },
+             { key: 'seal', label: '어보', x: 2.35, z: -5.4, ax: 1.6, az: -4.7, ah: PI, text: '왕실의 큰 도장(어보) 모형. 손잡이에 거북을 새겼어요(게임 속 모형).' },
+             { key: 'gama', label: '가마', x: -2.4, z: -3.2, ax: -1.6, az: -3.2, ah: -PI / 2, text: '사람이 메고 다니던 지붕 있는 가마(게임 속 모형).' },
+             { key: 'sundial', label: '해시계', x: 2.45, z: -2.6, ax: 1.75, az: -2.6, ah: PI / 2, text: '오목한 그릇 모양 해시계. 그림자로 시각을 읽었어요(게임 속 모형).' } ];
+  },
   /* 공예 전시: 유리 진열장 셋(도자기 · 보자기 · 나전 함)과 매듭 */
   craft(zn, gz, I, g) {
     const ox = I.origin.x, oz = I.origin.z;
@@ -315,7 +336,7 @@ HG.town.parts.push(function (G) {
     const I = G.IN[id]; if (!I) return;
     const sid = I.realShop, ox = I.origin.x, oz = I.origin.z;
     /* 겉모습 간판 누르기(town21.js)는 문과 같은 자리라 끄고, 문이 그 몫(오래된 가게 간판 찾기 미션)도 한다 */
-    const old = things.find(t => t.id === 'real:' + sid || t.id === 'site:' + sid); if (old) old.enabled = () => false;
+    const old = things.find(t => t.id === 'real:' + sid || t.id === 'site:' + sid || (I.fcOld && t.id === I.fcOld)); if (old) old.enabled = () => false;
     const door = things.find(t => t.id === 'shopdoor:' + id);
     if (door) { const go = door.act; door.label = '문 · ' + I.name + ' 들어가기'; door.act = function () { I.street.ax = door.ax; I.street.az = door.az; if (G.emit) G.emit(I.site ? 'realSite' : 'realShop', sid); seen[id] = seen[id] || {}; return go.apply(this, arguments); }; if (door.chip) door.chip.textContent = door.label; }
     (looks[id] || []).forEach(L => G.addThing({ id: 'look:' + id + ':' + L.key, room: id, label: L.label, aria: L.label + ' 구경하기', x: ox + L.x, z: oz + L.z, ringY: .03, ringR: .45, hitY: .9, hit: [1.1, 1.8, 1.1], labelY: 2.0,
