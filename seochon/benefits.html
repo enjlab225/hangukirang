@@ -9,7 +9,7 @@
 <style>
 :root{--hanji:#F8F2E7;--ink:#353A38;--stone:#D8CBB7;--pine:#526454;--dan:#9D5144;--amber:#DBA85F;--line:rgba(53,58,56,.18)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--hanji);color:var(--ink);font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.5;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--hanji);color:var(--ink);font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
 header{background:var(--pine);color:var(--hanji);padding:20px 18px 16px}
 header h1{margin:0;font-size:24px;font-weight:800}
 header p{margin:6px 0 0;font-size:14px;opacity:.92}
@@ -34,7 +34,7 @@ a.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;bord
 .src{font-size:12.5px;opacity:.8;margin-top:6px}
 .src a{color:inherit}
 .empty{padding:12px 14px;border-radius:14px;border:1px dashed var(--line);font-size:14px}
-.back{display:inline-flex;margin-top:10px;background:var(--amber);color:var(--ink);border:0;font-weight:700}
+a.btn.back{display:inline-flex;margin-top:10px;background:var(--amber);color:var(--ink);border:0;font-weight:700}
 footer{font-size:12.5px;opacity:.75;padding:0 2px}
 </style>
 </head>
@@ -73,9 +73,10 @@ const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.classNam
 const a = (label, url, cls, sponsored) => { const e = mk('a', cls || 'btn', label); e.href = url; e.target = '_blank'; e.rel = 'noopener noreferrer' + (sponsored ? ' sponsored' : ''); return e; };
 function src(box, list) { const p = mk('p', 'src', '출처(' + G.asOf + ' 확인): '); list.forEach((s, i) => { if (i) p.appendChild(document.createTextNode(' · ')); p.appendChild(a(s[0], s[1], ' ')); }); box.appendChild(p); }
 const offers = A.offersFor ? A.offersFor({ region: 'seochon', limit: 6 }) : [];
-const anyAff = offers.length > 0 || Object.keys(A.links).some(k => A.linkFor({ key: k }).kind === 'aff');
+const cpLive = (!A.isOn || A.isOn('coupang')) && !!window.HGCoupang;   // 쿠팡 상자가 보이면 제휴 링크가 있는 페이지다(고지 문구가 '수수료 없음'이면 안 된다)
+const anyAff = cpLive || offers.length > 0 || Object.keys(A.links).some(k => A.linkFor({ key: k }).kind === 'aff');
 document.getElementById('disc').textContent = anyAff
-  ? '이 페이지의 일부 상품 링크는 제휴 링크예요. ‘광고 · 수수료를 받을 수 있음’ 표시가 붙은 링크로 구매하면 한국이랑이 수수료를 받을 수 있어요. 다른 링크는 공식 누리집 링크이고 수수료가 없어요.'
+  ? '이 페이지의 일부 상품 링크는 제휴 링크예요(쿠팡 파트너스 등). ‘광고’ 표시가 붙은 링크로 구매하면 한국이랑이 수수료를 받을 수 있어요. 다른 링크는 공식 누리집 링크이고 수수료가 없어요.'
   : '지금 이 페이지의 링크는 모두 공식 누리집 · 출처 링크예요. 한국이랑은 수수료를 받지 않아요. 제휴 링크가 생기면 그 링크 옆에 ‘광고 · 수수료를 받을 수 있음’을 꼭 붙여요.';
 const bl = document.getElementById('benefits');
 G.benefits.forEach(b => { const li = mk('li', 'card'); li.appendChild(mk('h4', '', b.title)); li.appendChild(mk('p', 'sub', b.where + ' · ' + b.when)); li.appendChild(mk('p', '', b.how)); src(li, b.src); bl.appendChild(li); });
