@@ -17,6 +17,8 @@ const disc = (x, z, r) => { const g = new THREE.Mesh(new THREE.CircleGeometry(r,
 const spot = (x, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(.22, .12, .22), lamp); b.position.set(x, .08, z); lightG.add(b); };
 D.statues.forEach(s => { const b = D.blocks.find(k => k.id === s.id); disc(s.x, (b.z1 + b.z2) / 2 + .6, 2.4);   /* 동상 발치 빛은 받침 둘레만: 출발점 바닥 경계가 지워지지 않게 */ [[b.x1 - .25, b.z2 + .25], [b.x2 + .25, b.z2 + .25]].forEach(c => spot(c[0], c[1])); });
 D.haechi.forEach(h => { disc(h.x, h.z + .9, 2.3); spot(h.x, h.z + 1.55); });
+/* 2026-12-10 대표: 이순신 동상이 걸어 들어오는 나를 바라보게. 받침째 첫 화면 출발점 쪽으로 돌린다(블록 범위 안) */
+{ const yi = D.statues.find(s => s.id === 'yi'), sp = D.spawn, gA = G.world.meshes.statueA.geometry; if (yi && sp && gA) { const th = Math.atan2(sp.x - yi.x, sp.z - yi.z); gA.translate(-yi.x, 0, -yi.z); gA.rotateY(th); gA.translate(yi.x, 0, yi.z); gA.computeBoundingSphere(); } }
 const matA = G.world.meshes.statueA.material, matB = G.world.meshes.statueB.material;   /* 이순신은 어두운 청동, 세종대왕은 금빛 그대로 보이게 따로 밝힌다 */
 hooks.update.push(() => { const on = X.isNight() && !G.indoor(); if (lightG.visible !== on) { lightG.visible = on; matA.emissive.setHex(on ? 0x1e2a24 : 0x000000); matB.emissive.setHex(on ? 0x4a3a1c : 0x000000); } });
 api.statues = { lit: () => lightG.visible };
