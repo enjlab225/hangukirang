@@ -841,7 +841,13 @@ HG.data = {
   /* 붕어빵 포장마차(군고구마 포장마차 바로 왼쪽, 가상의 가게). 값·개수는 cartFoods의 cart: 'fish' 줄에서 바꾼다 */
   fishCart: null,   // 2026-12-10 군고구마 매대로 합침(town19.js는 이 값이 없으면 아무것도 만들지 않는다)
   /* 오늘도 한복: 거울 앞에서 입어 보기는 무료. 빌리기·사기를 누를 때 한 번만 차감. 값은 prices의 임시값 */
-  hanbokShop: { items: ['dopo', 'dahong', 'nam'], rent: 30, buy: 200 },
+  hanbokShop: { items: ['saekdong', 'dopo', 'dahong', 'nam'], rent: 30, buy: 200 },
+  /* 한복집에서 바꾸는 머리(가발)·신발·장신구. 거울 앞에서 써 보기는 무료, 마음에 들면 한 번 사서(냥) 계속 쓴다. price 0은 처음부터 가진 것 */
+  wardrobe: {
+    hair: { label: '머리', items: [ { id: 'short', name: '짧은 머리', price: 0 }, { id: 'curly', name: '곱슬 가발', price: 40 }, { id: 'bob', name: '단발 가발', price: 40 }, { id: 'braid', name: '댕기 머리', price: 50 } ] },
+    shoe: { label: '신발', items: [ { id: 'white', name: '흰 고무신', price: 0, col: 0xf7f3ea }, { id: 'black', name: '검정 고무신', price: 30, col: 0x2a2a2e }, { id: 'red', name: '다홍 꽃신', price: 50, col: 0xc8456b }, { id: 'blue', name: '쪽빛 꽃신', price: 50, col: 0x34507a } ] },
+    acc:  { label: '장신구', items: [ { id: 'none', name: '장신구 없음', price: 0 }, { id: 'norigae', name: '노리개', price: 40 }, { id: 'jumeoni', name: '복주머니', price: 30 }, { id: 'nambawi', name: '남바위', price: 50 } ] }
+  },
   /* 효녀빵집 진열대의 빵: 트레이에 담아 한 번에 계산하면 빵마다 종이봉투 하나(통인시장 닭강정과 같은 봉투 규칙). 값은 prices의 임시값 */
   /* 서촌 편의점 진열대: 바구니에 담아 한 번에 계산하면 먹거리마다 종이봉투 하나 */
   /* 서촌탕 매점 진열대 */
@@ -1012,11 +1018,12 @@ HG.data = {
         art: { layout: 'poster', img: 'ads/nightpalace.webp', bg: '#091b41', note: '게임 속 야간 산책 · 연출 이미지' } }
     ]
   },
-  /* 옷차림. 성별 선택 없이 누구나 첫 옷(startOutfit)으로 시작하고, 나중에 머리·옷·소품을 고르면 저장된 것이 먼저다.
-     2026-12-10 대표: 처음부터 화려한 한복 → 자체 디자인 색동 저고리. 같은 날 대표: 남녀 구분 없이 단순하게 → 치마 대신 바지, 쪽진 머리(정수리 묶음) 없이 짧은 머리(아바타 bun: false).
-     노랑 몸판, 다섯 색 색동 소매, 흰 동정·끝동, 다홍 고름과 발목 대님(cuff = tie: 갈아입을 때 같이 바뀐다), 쪽빛 바지 */
-  startOutfit: 'saekdong',
+  /* 옷차림. 성별 선택 없이 누구나 첫 옷(startOutfit)으로 시작하고, 한복집에서 고른 것이 저장되면 그것이 먼저다.
+     2026-12-10 대표: 처음부터 한복 → 저녁에 다시: "너무 여자 같아 중성적으로" → 치마·묶은 머리·곱슬 뭉치 없이, 옥색 저고리 + 쪽빛 바지 + 짧은 머리.
+     색동 저고리는 한복집에서 고르는 옷으로 옮겼다. 머리(가발)·신발·장신구도 한복집에서 바꾼다(wardrobe) */
+  startOutfit: 'okbit',
   outfits: {
+    okbit:    { name: '옥색 저고리와 쪽빛 바지', short: '옥색 한복', top: 0x8fbcae, pants: 0x34507a, shoe: 0xf7f3ea, hair: 0x3a2a22, collar: 0xf7f3ea, tie: 0x2c3e66, cuff: 0x2c3e66, bun: false },
     saekdong: { name: '색동 저고리와 쪽빛 바지', short: '색동 한복', top: 0xf4c542, pants: 0x34507a, shoe: 0xf7f3ea, hair: 0x3a2a22, collar: 0xf7f3ea, tie: 0xd63a52, cuff: 0xd63a52, bun: false,
                 saek: [0xd63a52, 0xf4c542, 0x4fa36a, 0x3f73c4, 0xef8fb3] },
     hwangto: { name: '황토 저고리 한복', top: 0xc79a4b, pants: 0xf1e6cc, shoe: 0xf7f3ea, hair: 0x3a2a22, collar: 0xf7f3ea, tie: 0x9d5144, cuff: 0x9d5144 },   // 2026-12-10 대표: 첫 등장부터 누가 봐도 한복. 뒤에서 봐도 보이게 흰 바지 · 단청색 고름과 대님
