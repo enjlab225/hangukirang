@@ -982,8 +982,8 @@ HG.data = {
                 locateNote: '가게 문 위치를 확인하는 중이라 아직 게임 속에서 바로 가지 않아요.' } },
       { id: 'shill', t1: '에스힐척척한의원', t2: '서울역 3번 출구에서 172m', bg: '#526454', fg: '#F8F2E7', link: '',
         pending: '에스힐척척의원한의원의 홈페이지·예약 주소를 아직 확인하지 못해서 연결하지 않았어요',
-        /* 의원 안내판. 원장 사진(팔짱 낀 흰 가운)은 2026-12-08 사용자가 공개 사용을 허락함 → ads/shill-doctor.webp, 오른쪽에 둔다 */
-        art: { layout: 'clinic', img: 'ads/shill-doctor.webp', bg: '#F8F2E7', bg2: '#EFE6D6', fg: '#22324F', accent: '#9D5144',
+        /* 의원 안내판. 2026-12-10 대표 지시(초상권·사진 저작권): 실사 원장 사진(ads/shill-doctor.webp, 파일은 그대로 둠) 대신 자체 일러스트 의사 캐릭터(adstill.js doctor)를 오른쪽에 그린다 */
+        art: { layout: 'clinic', illust: 'doctor', bg: '#F8F2E7', bg2: '#EFE6D6', fg: '#22324F', accent: '#9D5144',
                name: '에스힐척척의원한의원', role: '이인환 대표원장 · 의사·한의사', addr: '서울역 3번 출구에서 172m' },
         card: { title: '에스힐척척의원한의원', menu: '서울역 3번 출구에서 172m', place: '의사·한의사 진료', note: '공식 홈페이지와 예약 주소는 확인 중이라 아직 연결하지 않았어요.', locate: '가게 위치 보기' } },
       { id: 'nightpalace', t1: '경복궁 야간개장', t2: '광화문 → 경복궁 관람 입구', note: '게임 속 야간 산책', bg: '#1b2440', fg: '#DBA85F', go: { door: 'palace-in' },

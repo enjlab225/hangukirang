@@ -186,7 +186,7 @@ function artOf(a) {
   const r = a.art; if (!r || !HG.adStill) return null;
   if (!(a.id in artImg)) {
     const done = () => HG.adStill.fonts(r).then(() => { artReady[a.id] = true; if (bbNow === a) drawAd(a, true); });
-    if (r.private && !LOCAL) { artImg[a.id] = null; done(); }
+    if ((r.private && !LOCAL) || !r.img) { artImg[a.id] = null; done(); }   // 그림 파일 없이 그리는 시안(art.illust)
     else { const im = artImg[a.id] = new Image(); im.decoding = 'async'; im.onload = done; im.onerror = () => { artImg[a.id] = null; done(); }; im.src = r.img; }
   }
   return artReady[a.id] ? { img: artImg[a.id] } : null;
