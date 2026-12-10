@@ -27,7 +27,17 @@ npx wrangler preview base-config secret put COUPANG_ACCESS_KEY
 npx wrangler preview base-config secret put COUPANG_SECRET_KEY
 ```
 
-위 두 줄은 **테스트 주소(미리보기)** 용이다. 이미 떠 있는 미리보기에는 안 들어가고 다음에 새로 만들어지는 미리보기부터 들어간다(지금 미리보기에 바로 넣으려면 `npx wrangler preview secret put COUPANG_ACCESS_KEY --name <미리보기 이름>`).
+위 두 줄은 앞으로 **새로 생기는** 미리보기용 공통 값이다. Cloudflare 문서: 공통 값을 바꿔도 이미 있는 미리보기에는 들어가지 않는다. 이미 있는 고정 테스트 주소(preview-integrated)에는 따로 넣는다(wrangler 4.172.1에서 명령 확인):
+
+```powershell
+npx wrangler preview secret put COUPANG_ACCESS_KEY --name preview-integrated
+```
+
+```powershell
+npx wrangler preview secret put COUPANG_SECRET_KEY --name preview-integrated
+```
+
+이 명령은 그 미리보기에 새 배포를 하나 만든다. 그래서 저장소 폴더가 아니라 preview/integrated를 그대로 풀어 둔 깨끗한 폴더(git에 안 올라가는 `_deploy-clean/`)에서 실행한다. 저장소 폴더에는 25MB 넘는 남의 파일(FlowSunoEditor_Windows)이 있어 올리기가 실패한다.
 
 **운영**(대표 최종 승인 뒤에만):
 
