@@ -53,33 +53,46 @@ function bike(parent) {
 /* 지나가는 길(실제 축척 좌표, plaza-real.js 뒤). 걷는 사람(streetfolk.js) 줄과 겹치지 않는 가운데쯤 선 */
 const RIDE_WAYS = {
   sjd: [[-9.0, 150], [-9.0, 289]],                                   // 세종대로 서쪽 보도, 남쪽으로
+  sjdN: [[-10.2, 288], [-10.2, 150]],                                // 같은 보도, 대한문 앞에서 북쪽으로
+  ddg: [[-12, 289.6], [-104, 289.6]],                                // 대한문 옆 덕수궁 돌담길, 서쪽으로
   sajik: [[-56, 6.2], [98, 6.2]],                                    // 사직로 → 율곡로, 광화문 앞을 동쪽으로
   park: [[-8.55, 8.5], [-8.55, BK.rack.z - 3]]                       // 광장 서쪽 가장자리를 내려와 거치대 앞
 };
+/* 갑자기 나타나거나 사라지지 않게(2026-12-10 대표): 화면 밖이거나 아주 멀 때만 나타나고 사라진다.
+   길 끝이 화면 안이면 사라지지 않고 돌아서 반대로 달린다 */
+const _pv = new THREE.Vector3();
+function unseen(x, z) { if ((x - P.x) ** 2 + (z - P.z) ** 2 > 115 * 115) return true; _pv.set(x, 1, z).project(G.camera); return _pv.z > 1 || Math.abs(_pv.x) > 1.2 || Math.abs(_pv.y) > 1.2; }
 const riderG = new THREE.Group(); G.outG.add(riderG);
 const riders = BK.riders.map((c, i) => {
   const root = new THREE.Group(); riderG.add(root); const b = bike(root); root.visible = false;
   const A = W.buildAvatar({ top: c.top, pants: c.pants, shoe: 0x2a2320, hair: c.hair, lite: true, bun: !!c.bun }); root.add(A.root);
-  const way = RIDE_WAYS[c.way] || RIDE_WAYS.sjd;
+  const way = (RIDE_WAYS[c.way] || RIDE_WAYS.sjd).slice();
   return { c, way, root, b, A, x: way[0][0], z: way[0][1], h: 0, i: 1, wait: c.delay, st: 'off', t: 0, phase: 0, time: i * 3, speed: 0, sit: 1, reachL: .5, reachR: .5 };
 });
-function startRider(r) { const w = r.way; r.x = w[0][0]; r.z = w[0][1]; r.i = 1; r.h = Math.atan2(w[1][0] - w[0][0], w[1][1] - w[0][1]); r.st = 'ride'; r.sit = 1; r.wx = 0; r.A.root.position.set(0, 0, 0); r.A.root.rotation.y = 0; }
+function startRider(r) {
+  let w = r.way; const s0 = unseen(w[0][0], w[0][1]), s1 = unseen(w[w.length - 1][0], w[w.length - 1][1]);
+  if (!s0 && (r.c.park || !s1)) return false;   // 나타날 자리가 보이면 기다린다
+  if (!s0) { w.reverse(); }                      // 출발점이 보이면 반대쪽 끝에서 나타난다
+  r.x = w[0][0]; r.z = w[0][1]; r.i = 1; r.h = Math.atan2(w[1][0] - w[0][0], w[1][1] - w[0][1]); r.st = 'ride'; r.sit = 1; r.wx = 0; r.A.root.position.set(0, 0, 0); r.A.root.rotation.y = 0; return true;
+}
 hooks.update.push(dt => {
-  const out = !G.indoor(); bikeG.visible = out && P.z > -8 && P.x > -30; riderG.visible = out; if (!out) return;
+  const out = !G.indoor(); bikeG.visible = out && P.z > -40 && P.x > -90; riderG.visible = out; if (!out) return;
   riders.forEach(r => {
     r.time += dt; const c = r.c;
-    if (r.st === 'off') { r.wait -= dt; if (r.wait <= 0) startRider(r); else { r.root.visible = false; return; } }
+    if (r.st === 'off') { r.wait -= dt; if (r.wait > 0 || !startRider(r)) { r.root.visible = false; return; } }
     if (r.st === 'ride') {
       const t = r.way[r.i], dx = t[0] - r.x, dz = t[1] - r.z, d = Math.hypot(dx, dz);
-      if (d < .2) { r.i++; if (r.i >= r.way.length) { if (c.park) { r.st = 'park'; r.t = 0; } else { r.st = 'off'; r.wait = c.gap; } } }   // 끝까지 가면 사라졌다가 gap초 뒤 처음부터
+      if (d < .2) { r.i++; if (r.i >= r.way.length) {
+          if (c.park) { r.st = 'park'; r.t = 0; }
+          else if (unseen(r.x, r.z)) { r.st = 'off'; r.wait = c.gap; }   // 끝까지 가서 화면 밖이면 사라졌다가 gap초 뒤
+          else { r.way.reverse(); r.i = 1; } } }                                                                       // 끝이 화면 안이면 돌아서 다시 달린다
       else { const hh = Math.atan2(dx, dz); r.h += clamp(G.angDiff(hh, r.h), -dt * 3.2, dt * 3.2); const s = Math.min(d, c.speed * dt); r.x += dx / d * s; r.z += dz / d * s; r.phase += dt * 7; }
-    } else if (r.st === 'park') {   // 거치대 앞에서 내려 자전거를 세우고 걸어간다. 다 걸어가면 사라진다
+    } else if (r.st === 'park') {   // 거치대 앞에서 내려 자전거를 세우고 걸어간다. 화면 밖이 되면 사라진다
       r.t += dt; if (r.t < 1.2) { r.sit = 1 - r.t / 1.2; r.A.root.position.set(-.5 * (r.t / 1.2), 0, 0); }
       else if (r.t < 9) { r.sit = 0; r.speed = 1.3; r.phase += dt * 5; r.wx = (r.wx || 0) + dt * 1.3; r.A.root.position.set(-.5 - Math.min(r.wx, .8), 0, -.16 - Math.max(0, r.wx - .8)); r.A.root.rotation.y = Math.PI; }
-      else { r.st = 'off'; r.speed = 0; r.wait = c.gap; r.root.visible = false; return; }
+      else { r.speed = 0; if (unseen(r.x, r.z)) { r.st = 'off'; r.wait = c.gap; r.root.visible = false; return; } }
     }
-    if (r.st === 'off') { r.root.visible = false; return; }
-    r.root.visible = (r.x - P.x) ** 2 + (r.z - P.z) ** 2 < 3600;   // 가까이(60m) 있을 때만 그린다
+    r.root.visible = (r.x - P.x) ** 2 + (r.z - P.z) ** 2 < 120 * 120;   // 가까이(120m) 있을 때만 그린다(그 너머는 안개 속이라 작게만 보인다)
     r.root.position.set(r.x, 0, r.z); r.root.rotation.y = r.h; r.reachL = r.reachR = 0; r.rideLift = r.bike = r.sit; r.crank = r.phase; spinBike(r.b, r.phase); W.poseAvatar(r.A, r);   // 손은 손잡이, 발은 페달
   });
 });

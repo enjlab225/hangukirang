@@ -150,7 +150,9 @@ const PS = D.peakShop, HK = makeCourse('hike', D.courses.hike, {
 });
 const hk = HK.st, GY = 26;
 /* 산에 오를수록 멀리까지 보인다 */
-hooks.update.push(() => { if (!G.indoor()) { const gy = G.groundY(P.x, P.z); G.scene.fog.far = 180 + gy * 10; G.camera.far = 460 + gy * 6; if (gy !== api._gy) { api._gy = gy; G.camera.updateProjectionMatrix(); } } else if (G.scene.fog.far !== 180) G.scene.fog.far = 180; });
+/* 먼 길이 흐릿하지 않게(2026-12-10 대표): 안개 끝은 컬러표 palette.day.fogFar(380), 카메라 끝(460)보다 앞에서 다 덮이게 */
+const FOG_FAR = (D.palette && D.palette.day && D.palette.day.fogFar) || 180;
+hooks.update.push(() => { if (!G.indoor()) { const gy = G.groundY(P.x, P.z); G.scene.fog.far = FOG_FAR + gy * 10; G.camera.far = 460 + gy * 6; if (gy !== api._gy) { api._gy = gy; G.camera.updateProjectionMatrix(); } } else if (G.scene.fog.far !== 180) G.scene.fog.far = 180; });
 let shopOpen = false;
 const combo = id => PS.combos.find(c => c.id === id), priceOf = c => c.items.reduce((s, k) => s + D.prices[k], 0);
 G.addThing({ id: 'peakshop', label: '쉼터 편의점', aria: PS.name + ' 진열대 보기. ' + PS.note, x: PS.x, z: PS.z - .15, ringY: .03, ringR: .9, hitY: .9, hit: [3.0, 1.8, 1.4], labelY: 1.9, ax: PS.x, az: PS.z + 1.0, ah: Math.PI, enabled: () => true, act: () => { shopOpen = true; G.hideHint(); G.renderCtx(); } });
