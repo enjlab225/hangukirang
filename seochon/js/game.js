@@ -38,6 +38,7 @@ function charge(id, amt) {
   if (S.ledger.some(l => l.id === id)) return 'dup';
   if (S.coins < amt) return 'short';
   S.coins -= amt; S.ledger.push({ id, amt: -amt, t: Date.now() });
+  if (hooks.charged) try { hooks.charged(id, amt); } catch (e) { /* 쿠폰(coupons.js)이 결제를 막지 않게 */ }
   if (S.ledger.length > 80) S.ledger = S.ledger.filter((l, i) => l.id === 'welcome' || i >= S.ledger.length - 60);
   return 'ok';
 }
@@ -450,11 +451,11 @@ function openSheet(kind) {
     if (S.coins < D.lunch.price) sheetEl.appendChild(el('p', '', '도시락 한 판은 ' + D.lunch.price + '냥이라 지금은 ' + (D.lunch.price - S.coins) + '냥이 모자라요.'));
     sheetEl.appendChild(el('p', 'small', storageOK ? '엽전과 주문은 이 브라우저에만 저장돼요. 브라우저 데이터를 지우거나 다른 기기에서 열면 처음부터 시작해요. 카카오 계정 연결은 아직 준비 중이에요. · 미리보기 판 ' + D.build : '이 브라우저는 저장이 막혀 있어서 창을 닫으면 엽전이 처음으로 돌아가요.'));
   }
-  sheetEl.classList.toggle('cheer', kind === 'cheer'); sheetEl.classList.toggle('pilsa', kind === 'pilsa'); bCheer.setAttribute('aria-expanded', kind === 'cheer' ? 'true' : 'false');
+  sheetEl.classList.toggle('cheer', kind === 'cheer'); sheetEl.classList.toggle('pilsa', kind === 'pilsa'); sheetEl.classList.toggle('coupon', kind === 'coupon'); bCheer.setAttribute('aria-expanded', kind === 'cheer' ? 'true' : 'false');
   sheetEl.hidden = false; renderCtx();
   const x = sheetEl.querySelector('.x'); if (x) x.focus({ preventScroll: true });
 }
-function closeSheet() { if (!sheetOpen) return; const was = sheetOpen; sheetOpen = null; koreaView = false; sheetEl.hidden = true; sheetEl.classList.remove('cheer'); sheetEl.classList.remove('pilsa'); if (hooks.sheetClosed) hooks.sheetClosed(was); bCheer.setAttribute('aria-expanded', 'false'); renderCtx(); }
+function closeSheet() { if (!sheetOpen) return; const was = sheetOpen; sheetOpen = null; koreaView = false; sheetEl.hidden = true; sheetEl.classList.remove('cheer'); sheetEl.classList.remove('pilsa'); sheetEl.classList.remove('coupon'); emit('sheetClosed', was); if (hooks.sheetClosed) hooks.sheetClosed(was); bCheer.setAttribute('aria-expanded', 'false'); renderCtx(); }
 let koreaView = false;
 function showKorea() { koreaView = true; sheetOpen = null; openSheet('map'); }
 bMap.addEventListener('click', () => openSheet('map'));
