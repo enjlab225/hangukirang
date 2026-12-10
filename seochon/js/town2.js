@@ -160,39 +160,79 @@ function updateSkate(dt) {
   } else if (!api.showOn()) { G.avatar.legL.rotation.z = 0; G.avatar.legR.rotation.z = 0; G.avatar.body.rotation.z = 0; }
 }
 
-/* ----- 전광판: 건물 한 면에서만, 소리 없이 천천히 바뀐다 ----- */
-const BB = D.billboard, bbC = document.createElement('canvas'); bbC.width = 512; bbC.height = 312; const bbX = bbC.getContext('2d'), bbT = new THREE.CanvasTexture(bbC);
+/* ----- 전광판: 건물 한 면에서만, 소리 없이 천천히 바뀐다(16:9, 한 편 7초) -----
+   광고마다 reel이 있으면 adreel.js로 사진 합성 + 글자 전환을 그린다. 사진이 아직 안 왔으면 대표 정지 컷, 그것도 없으면 글자판.
+   보이는 동안만 1초에 20번 다시 그린다(멀거나 안 보이면 멈춘다) */
+const BB = D.billboard, BW = 768, BH = 432, bbC = document.createElement('canvas'); bbC.width = BW; bbC.height = BH; const bbX = bbC.getContext('2d'), bbT = new THREE.CanvasTexture(bbC);
 const bbM = new THREE.Mesh(new THREE.PlaneGeometry(BB.w, BB.h), new THREE.MeshBasicMaterial({ map: bbT })); bbM.position.set(BB.x, BB.y, BB.z); bbM.rotation.y = BB.yaw; plazaG.add(bbM);
 const bbF = W.part(plazaG, W.uBox, 0x23262b, BB.x - Math.sin(BB.yaw) * .08, BB.y, BB.z - Math.cos(BB.yaw) * .08, BB.w + .3, BB.h + .3, .12); bbF.rotation.y = BB.yaw;
-let bbI = -1, bbClock = 0, bbNow = null;
+let bbI = -1, bbClock = 0, bbNow = null, bbDrawn = -1;
+const PREVIEW = /^preview-|^localhost$|^127\.0\.0\.1$/.test(location.hostname);   // 비공개 내부 시안은 미리보기 주소에서만
+const reelOf = a => a.reel && a.reel.internal && !PREVIEW ? a.reelPublic : a.reel;
+const IMG = {};
+function loadImg(src) { if (!src) return null; let e = IMG[src]; if (!e) { e = IMG[src] = { ok: false, img: new Image() }; e.img.decoding = 'async'; e.img.onload = () => { e.ok = true; if (bbNow) drawAd(bbNow); }; e.img.src = src; } return e.ok ? e.img : null; }
 const adList = () => BB.ads.filter(a => (!a.requires || D.regionsOpen[a.requires]) && (!a.night || X.isNight()));
-function drawAd(a) {
-  const x = bbX, w = 512, h = 312, t1 = a.shop ? D.partners[a.shop].signName : a.t1;
-  x.fillStyle = a.bg; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.08)'; x.fillRect(0, h - 54, w, 54);
+function drawText(a) {
+  const x = bbX, w = BW, h = BH, k = h / 312, t1 = a.shop ? D.partners[a.shop].signName : a.t1;
+  x.fillStyle = a.bg; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.08)'; x.fillRect(0, h - 54 * k, w, 54 * k);
   x.fillStyle = a.fg; x.textAlign = 'center'; x.textBaseline = 'middle';
-  let fs = 84; x.font = fs + 'px Jua, "Gowun Dodum", sans-serif'; while (x.measureText(t1).width > w - 60 && fs > 40) { fs -= 4; x.font = fs + 'px Jua, "Gowun Dodum", sans-serif'; } x.fillText(t1, w / 2, 106);
-  fs = 34; x.font = fs + 'px "Gowun Dodum", Jua, sans-serif'; while (x.measureText(a.t2).width > w - 44 && fs > 20) { fs -= 2; x.font = fs + 'px "Gowun Dodum", Jua, sans-serif'; } x.fillText(a.t2, w / 2, 196);
-  x.globalAlpha = .75; x.font = '20px "Gowun Dodum", sans-serif'; x.fillText(a.note || '한국이랑 동네 광고', w / 2, h - 27); x.globalAlpha = 1;   // note: 실제 행사 안내로 헷갈리지 않게 작은 글씨
-  bbT.needsUpdate = true; bbNow = a;
+  let fs = 84 * k; x.font = fs + 'px Jua, "Gowun Dodum", sans-serif'; while (x.measureText(t1).width > w - 60 && fs > 40) { fs -= 4; x.font = fs + 'px Jua, "Gowun Dodum", sans-serif'; } x.fillText(t1, w / 2, 106 * k);
+  fs = 34 * k; x.font = fs + 'px "Gowun Dodum", Jua, sans-serif'; while (x.measureText(a.t2).width > w - 44 && fs > 20) { fs -= 2; x.font = fs + 'px "Gowun Dodum", Jua, sans-serif'; } x.fillText(a.t2, w / 2, 196 * k);
+  x.globalAlpha = .75; x.font = (20 * k) + 'px "Gowun Dodum", sans-serif'; x.fillText(a.note || '한국이랑 동네 광고', w / 2, h - 27 * k); x.globalAlpha = 1;   // note: 실제 행사 안내로 헷갈리지 않게 작은 글씨
 }
-function nextAd() { const l = adList(); bbI = (bbI + 1) % l.length; drawAd(l[bbI]); }
+let bbMode = 'text';   // 지금 그린 방식: reel | still | text (테스트용)
+function drawAd(a) {
+  bbNow = a; const r = reelOf(a);
+  if (r && HG.adReel) {
+    const img = r.img ? loadImg(r.img) : null, st = loadImg(r.still);
+    if (!r.img || img) { HG.adReel.draw(bbX, BW, BH, r, bbClock, img); bbMode = 'reel'; }
+    else if (st) { bbX.drawImage(st, 0, 0, BW, BH); bbMode = 'still'; }   // 사진이 늦으면 대표 정지 컷 먼저
+    else { drawText(a); bbMode = 'text'; }
+  } else { drawText(a); bbMode = 'text'; }
+  bbT.needsUpdate = true;
+}
+function nextAd() { const l = adList(); bbI = (bbI + 1) % l.length; bbClock = 0; drawAd(l[bbI]); }
 nextAd(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (bbNow) drawAd(bbNow); });
-api.ad = () => bbNow; api.ads = adList; api.nextAd = nextAd;
-/* 전광판 누르기: 보이는 광고의 목적지로 바로 간다(선택 창 없음). 손가락을 댄 순간의 광고를 기억한다: 손을 떼기 전에 광고가 바뀌어도 처음 누른 광고로 간다.
+BB.ads.forEach(a => { const r = reelOf(a); if (r) { loadImg(r.still); if (HG.adReel) HG.adReel.fonts(r).then(() => { if (bbNow === a) drawAd(a); }); } });   // 대표 컷은 미리 받아 둔다(작은 파일)
+api.ad = () => bbNow; api.ads = adList; api.nextAd = nextAd; api.adMode = () => bbMode; api.adClock = v => { if (v !== undefined) { bbClock = v; if (bbNow) drawAd(bbNow); } return bbClock; };
+/* 전광판 누르기: 손가락을 댄 순간에 보이던 가게의 상세 카드를 연다(바뀌는 순간에 눌러도 처음 누른 광고). 카드가 없는 광고(경복궁 야간개장)는 바로 간다.
    게임 안 목적지는 짧은 페이드로 도착한다(카메라가 길을 따라 날아가지 않는다) */
 const press = { a: null, t: 0 };
 addEventListener('pointerdown', () => { press.a = bbNow; press.t = performance.now(); }, true);
-function goAd(a) {
-  if (!a) return; api.lastAd = a.id; if (a.go) G.hideHint();
+function goTo(a) {
+  if (a.go) G.hideHint();
   if (a.go && a.go.thing) { const t = G.things.find(k => k.id === a.go.thing); if (!t) return; G.warp({ x: t.ax, z: t.az, h: Math.atan2(t.x - t.ax, t.z - t.az) }); return; }
   if (a.go && a.go.door) { const d = D.doors.find(k => k.id === a.go.door); if (!d) return; G.warp({ x: d.ax, z: d.az, h: d.ah }); return; }
   if (a.link) { window.open(a.link, '_blank', 'noopener'); return; }
   if (a.pending) G.hint(a.pending, 5200);
 }
-G.addThing({ id: 'billboard', label: '전광판 광고', aria: '전광판 광고 · 누르면 광고한 곳으로 가요', x: BB.x, z: BB.z, ringY: .03, ringR: .001, hitY: BB.y, hit: [4.4, BB.h + .4, 4.4], labelY: BB.y + BB.h / 2 + .45,
+let cardAd = null;
+G.hooks.sheets = G.hooks.sheets || {};
+G.hooks.sheets.adcard = sheet => {
+  const a = cardAd, c = a.card, el = G.el, btn = G.btn;
+  sheet.appendChild(G.sheetHead(c.title));
+  sheet.appendChild(el('p', 'sub', c.sub));
+  const box = el('div', 'card'), line = (k, v) => { const p = el('p', 'kv'); p.appendChild(el('b', '', k + ' ')); p.appendChild(document.createTextNode(v)); box.appendChild(p); };
+  c.rows.forEach(r => line(r[0], r[1])); if (c.tv) line('방송', c.tv);
+  if (c.internalRows && PREVIEW) c.internalRows.forEach(r => line(r[0], r[1]));
+  sheet.appendChild(box);
+  if (c.note) sheet.appendChild(el('p', 'small', c.note));
+  if (a.pending && !a.go) sheet.appendChild(el('p', 'small', a.pending));
+  const row = el('div', 'row');
+  if (a.go) row.appendChild(btn('', c.go || '게임 속 가게 앞으로', () => { G.closeSheet(); goTo(a); }));
+  if (c.map && window.HGCard) { const q = encodeURIComponent(c.map); row.appendChild(HGCard.link('네이버 지도에서 찾기', 'https://map.naver.com/p/search/' + q)); row.appendChild(HGCard.link('구글 지도 Google Maps', 'https://www.google.com/maps/search/?api=1&query=' + q)); }
+  sheet.appendChild(row);
+  sheet.appendChild(el('p', 'small', '광고를 눌러도 엽전이나 미션 보상은 없어요. 광고와 상관없이 미션은 그대로 할 수 있어요'));
+};
+function goAd(a) {
+  if (!a) return; api.lastAd = a.id;
+  if (a.card) { cardAd = a; G.openSheet('adcard'); return; }
+  goTo(a);
+}
+G.addThing({ id: 'billboard', label: '전광판 광고', aria: '전광판 광고 · 누르면 그 가게 안내 카드가 열려요', x: BB.x, z: BB.z, ringY: .03, ringR: .001, hitY: BB.y, hit: [4.4, BB.h + .4, 4.4], labelY: BB.y + BB.h / 2 + .45,
   ax: BB.x, az: BB.z, ah: 0, local: true, solid: true, reach: 60, enabled: () => !G.indoor() && !G.inPalace(P.x, P.z),
   act: () => goAd(press.a && performance.now() - press.t < 2500 ? press.a : bbNow) });
-api.goAd = goAd;
+api.goAd = goAd; api.goTo = goTo; api.cardAd = () => cardAd;
 
 /* ----- 광장 사람들 ----- */
 const crowdG = new THREE.Group(); G.outG.add(crowdG);
@@ -276,7 +316,7 @@ let slow = 0, wasPalace = false, chime = 4;
 hooks.update.push(dt => {
   updateGuards(dt); updateSkate(dt); updateCrowd(dt);
   slow += dt; if (slow > 1) { slow = 0; applyNight(false); api.treeLights(); rinkG.visible = rinkOpen(); }
-  if (crowdG.visible) { bbClock += dt; if (bbClock > BB.everySec) { bbClock = 0; nextAd(); } if (treeLit()) twinkles.forEach((t, i) => { t.scale.setScalar(.06 + .05 * Math.abs(Math.sin(P.time * 2.2 + i * 1.3))); }); }
+  if (crowdG.visible) { bbClock += dt; if (bbClock > BB.everySec) nextAd(); else if (bbMode !== 'text' || (bbNow && reelOf(bbNow))) { const f = Math.floor(bbClock * 20); if (f !== bbDrawn && Math.hypot(P.x - BB.x, P.z - BB.z) < 90) { bbDrawn = f; drawAd(bbNow); } } if (treeLit()) twinkles.forEach((t, i) => { t.scale.setScalar(.06 + .05 * Math.abs(Math.sin(P.time * 2.2 + i * 1.3))); }); }
   const inP = G.inPalace(P.x, P.z);
   if (inP && !wasPalace && night) { /* 안내 한 줄은 관람을 고른 뒤 town7.js가 띄운다(낮 관람을 골랐는데 밤 안내가 뜨던 것을 없앰) */ }
   wasPalace = inP;

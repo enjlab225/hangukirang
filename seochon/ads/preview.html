@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>서촌이랑 전광판 광고 시안 · 비공개</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:#1a1714;color:#f6f0e4;font-family:'Gowun Dodum',sans-serif}
+  main{max-width:1280px;margin:0 auto;padding:12px}
+  h1{font-family:'Jua',sans-serif;font-weight:400;font-size:1.4rem;margin:6px 0}
+  canvas{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:6px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(246,240,228,.4);background:none;color:inherit;font:inherit}
+  button[aria-pressed=true]{background:#f6f0e4;color:#1a1714}
+  p{opacity:.8;font-size:.9rem}
+  body.shot main>*:not(canvas){display:none} body.shot main{padding:0;max-width:none} body.shot canvas{border-radius:0}
+</style>
+</head>
+<body>
+<main>
+  <h1>전광판 광고 시안 (16:9 · 무음 · 한 편 7초) · 비공개 내부 확인용</h1>
+  <canvas id="c" width="1280" height="720"></canvas>
+  <div class="row" id="pick"></div>
+  <p>게임 속 전광판과 같은 그리기 코드(js/adreel.js)를 씁니다. 사진은 받은 투명 PNG를 잘라 합성만 했고, 한글은 모두 글자로 얹었습니다.</p>
+</main>
+<script src="../js/data.js"></script>
+<script src="../js/adreel.js"></script>
+<script>
+/* ?ad=banchan&t=1.6&public=1&shot=1 : 한 장면에 멈춤(대표 컷 만들기용) */
+(function () {
+  const q = new URLSearchParams(location.search), cv = document.getElementById('c'), x = cv.getContext('2d');
+  if (q.get('shot')) document.body.classList.add('shot');
+  const ads = HG.data.billboard.ads.filter(a => a.reel).map(a => ({ id: a.id, name: a.t1, r: q.get('public') && a.reelPublic ? a.reelPublic : a.reel }));
+  const imgs = {}; const load = s => new Promise(res => { if (!s) return res(null); const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = '../' + s; });
+  let cur = ads.findIndex(a => a.id === q.get('ad')); if (cur < 0) cur = 0; let t0 = performance.now(), fixed = q.get('t') !== null ? +q.get('t') : null;
+  const pick = document.getElementById('pick');
+  ads.forEach((a, i) => { const b = document.createElement('button'); b.textContent = a.name; b.onclick = () => { cur = i; t0 = performance.now(); fixed = null; sync(); }; pick.appendChild(b); });
+  const sync = () => [...pick.children].forEach((b, i) => b.setAttribute('aria-pressed', i === cur ? 'true' : 'false'));
+  Promise.all(ads.map(a => load(a.r.img).then(i => { imgs[a.id] = i; }))).then(() => Promise.all(ads.map(a => HG.adReel.fonts(a.r)))).then(() => document.fonts.ready).then(() => {
+    sync();
+    const frame = () => {
+      let t = fixed !== null ? fixed : (performance.now() - t0) / 1000;
+      if (fixed === null && t >= HG.adReel.len) { if (!q.get('one')) cur = (cur + 1) % ads.length; t0 = performance.now(); t = 0; sync(); }
+      const a = ads[cur]; HG.adReel.draw(x, cv.width, cv.height, a.r, t, imgs[a.id]);
+      window.__ready = true; if (fixed === null) requestAnimationFrame(frame);
+    };
+    frame();
+  });
+})();
+</script>
+</body>
+</html>
