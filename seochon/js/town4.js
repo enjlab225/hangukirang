@@ -203,7 +203,8 @@ function syncFood() {
   sideT.chip.textContent = combo(f.combo).side; sideT.chipW = 0;
 }
 hooks.sat.push(seat => {
-  if (!seat.custom || !hk.food) { if (seat.custom) { G.hint('인왕산 정상이에요. 멀리 광화문까지 보여요. 바닥을 누르면 일어나요', 5200); return true; } return false; }
+  if (!/^peak/.test(seat.id || '')) return false;   // 인왕산 정상 전망 의자만(다른 custom 의자 · 교보문고 · 궁 벤치에 이 안내가 뜨지 않게)
+  if (!hk.food) { G.hint('인왕산 정상이에요. 멀리 광화문까지 보여요. 바닥을 누르면 일어나요', 5200); return true; }
   foodSeat = seat; const y = G.groundY(seat.x, seat.z) + .34, s = seat.z > -86 ? 1 : -1;
   cupG.position.set(seat.x + .02, y, seat.z - s * .5); sideG.position.set(seat.x + .02, y, seat.z - s * .82);
   cupT.x = cupG.position.x; cupT.z = cupG.position.z; G.syncThing(cupT); sideT.x = sideG.position.x; sideT.z = sideG.position.z; G.syncThing(sideT); syncFood();
