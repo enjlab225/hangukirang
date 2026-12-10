@@ -1158,6 +1158,10 @@ HG.data = {
   if (bk) Object.assign(bk, { major: true, name: '열린송현녹지광장 옆 감고당길', keys: ['북촌', '북촌 방향', '송현', '송현공원', '열린송현', '녹지광장', '감고당길', '율곡로3길', '공예박물관'],
     desc: '안국동사거리에서 북쪽으로 감고당길(율곡로3길). 왼편(서쪽)이 열린송현녹지광장, 오른편이 서울공예박물관. 감고당길을 따라 북쪽 끝까지 가면 정독도서관 앞이에요', at: { x: 74.7, z: -13.2, h: Math.PI },
     real: { name: '열린송현녹지광장', text: '실제 열린송현녹지광장은 율곡로 북쪽, 경복궁 동십자각과 안국동사거리 사이 옛 송현동 부지예요. 감고당길이 공원 동쪽을 따라 북쪽 정독도서관·북촌으로 이어져요.' } });
+  /* 서울공예박물관(율곡로3길 4): 감고당길 동쪽. 이정표 두 곳(안국동사거리 남서쪽, 감고당길)에서 가리킨다 */
+  if (!d.places.find(p => p.id === 'craft')) d.places.push({ id: 'craft', major: true, name: '서울공예박물관', keys: ['서울공예박물관', '공예박물관', '공예', '박물관', '안국', '감고당길'],
+    desc: '율곡로3길 4. 안국동사거리에서 감고당길로 들어서면 오른편(동쪽). 안국역 1번 출구 바로 위. 실내 관람은 게임 속에서 곧 열어요. 실제 관람 시간은 박물관 공식 안내를 확인하세요', at: { x: 76.3, z: -9.6, h: -Math.PI / 2 } });
+  { const s1 = sp('songhyeon'); if (s1 && s1.to.indexOf('craft') < 0) { s1.to.push('craft'); s1.arrow.push('→'); } if (ag && ag.to.indexOf('craft') < 0) { ag.to.push('craft'); ag.arrow.push('↖'); } }
   /* 강아지런: 가상 골목이 빠졌으니 실측 길 위의 경유지와 윤곽으로 바꾼다(R.dogrun) */
   const DR = R.dogrun, dc = d.courses.dogrun;
   if (dc && DR) { dc.cps = DR.cps; d.dogPath = DR.path; d.dogCpAt = DR.cpAt; d.dogEyes = DR.eyes; const rc = d.places.find(p => p.id === 'runcrew'); if (rc && rc.real) rc.real.text = DR.real; }
