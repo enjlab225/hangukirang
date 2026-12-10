@@ -939,6 +939,8 @@ function updatePlayer(dt) {
     ({ x: nx, z: nz } = pushPeople(nx, nz, mx, mz));
     if (!inWalk(nx, nz)) { if (inWalk(nx, P.z)) nz = P.z; else if (inWalk(P.x, nz)) nx = P.x; else { nx = P.x; nz = P.z; P.speed = 0; } }
     const moved = Math.hypot(nx - P.x, nz - P.z); P.x = nx; P.z = nz;
+    /* 막힘: 가려던 만큼의 30%도 못 나아가면 걷는 동작을 실제 움직임에 맞춰 줄이고, 0.35초 넘게 이어지면 자동 이동을 멈춘다(제자리 걸음 방지) */
+    if (step > 1e-4 && moved < step * .3) { P.blk = (P.blk || 0) + dt; P.speed = Math.min(P.speed, moved / Math.max(dt, 1e-3)); if (P.blk > .35) { P.blk = 0; P.speed = 0; if (P.path.length && !(kx || ky)) { P.stk = null; stopAuto('stuck'); stats.stucks++; hint('이쪽은 막혀 있어요. 화면을 옆으로 밀어 둘러보고 다른 곳을 눌러 주세요', 4600); } } } else P.blk = 0;
     if (P.pathRun && P.path.length && !(kx || ky) && P.runLeft !== undefined) { P.runLeft -= moved; if (P.runLeft <= 0) P.pathRun = false; }
     const before = Math.sin(P.phase); P.phase += moved / lerp(T.walkCycle, T.runCycle, P.gait) * Math.PI * 2;
     if (before * Math.sin(P.phase) < 0 && P.speed > .5) { sfx.step(); stats.steps++; }
