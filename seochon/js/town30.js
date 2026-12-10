@@ -190,6 +190,59 @@ const folk = [[-17.6, -14.8, PI, 0xd9a441], [-5.2, -15, PI, 0x6b4d8a], [7.4, -14
   const A = W.buildAvatar({ top: f[3], pants: 0x23262b, shoe: 0x2a2320, hair: 0x2a2320, lite: true }); A.root.position.set(O.x + f[0], 0, O.z + f[1]); A.root.rotation.y = f[2]; OUT.add(A.root);
   W.part(A.armR, W.uBox, SPINE[Math.floor(rnd() * 10)], 0, -.3, .1, .14, .18, .03);
   const n = { A, speed: 0, phase: 0, gait: 0, time: rnd() * 5, reachL: .5, reachR: .55, headY: 0, look: .45, bow: .08 }; W.poseAvatar(A, n); return n; });
+/* 매장 안 손님들(2026-12-10 대표: 책 읽는 사람, 빈백에 누워 자는 사람, 누워서 책 보는 사람, 책장에서 책 고르는 사람 등 다양하게).
+   지어낸 연출용 인물. 내가 앉는 의자 · 빈백(D.seats)은 비워 두고, 손님 자리는 따로 놓는다(막힌 자리는 D.blocks) */
+const GUEST = [], clamp = G.clamp;
+const guest = (o, x, z, h) => { const A = W.buildAvatar(Object.assign({ pants: 0x23262b, shoe: 0x2a2320, hair: 0x2a2320, lite: true, bun: false }, o)); A.root.position.set(O.x + x, 0, O.z + z); A.root.rotation.order = 'YXZ'; A.root.rotation.y = h; OUT.add(A.root);
+  const n = { A, speed: 0, phase: 0, gait: 0, time: rnd() * 5, reachL: 0, reachR: 0, headY: 0, look: 0, bow: 0, sit: 0, k: GUEST.length }; GUEST.push(n); return n; };
+const bookIn = (A, col, open) => open ? (W.part(A.armR, W.uBox, 0xfffaf0, -.08, -.3, .1, .3, .2, .02), W.part(A.armR, W.uBox, col, -.08, -.3, .09, .32, .22, .01))
+                                      : W.part(A.armR, W.uBox, col, 0, -.3, .1, .14, .18, .03);
+const block = (x, z, rx, rz) => D.blocks.push({ id: 'kbguest' + D.blocks.length, x1: O.x + x - rx, x2: O.x + x + rx, z1: O.z + z - rz, z2: O.z + z + rz });
+/* 1) 독서 책상 양 끝 의자에서 책 읽는 사람(책상 위에 펼친 책) */
+[[-13.6, PI / 2, 0x2f6f5e, 0x5a3a2a], [13.6, -PI / 2, 0xc8553d, 0x2a2320]].forEach(a => { const x = a[0], e = Math.sign(x);
+  W.box(Z, O.x + x, 0, O.z, .5, .42, .5, 0x5f3f2b); W.box(Z, O.x + x, .42, O.z, .56, .06, .56, 0x8a5d3b); W.box(Z, O.x + x + e * .27, .42, O.z, .06, .6, .56, 0x8a5d3b);
+  ib(x - e * 1.15, .89, 0, .34, .02, .46, 0xfffaf0); ib(x - e * 1.15, .885, 0, .36, .015, .48, SPINE[2 + (e > 0 ? 3 : 0)]);   // 펼친 책
+  block(x, 0, .35, .35); const n = guest({ top: a[2], hair: a[3] }, x, 0, a[1]); Object.assign(n, { sit: 1, atTable: true, bow: .16, look: .42 }); n.read = 'table'; });
+/* 2) 바닥에 앉아 서가에 기대어 읽는 사람(서쪽 '한국어 배우기' 서가 앞) · 어린이 서가 앞에 앉은 아이 */
+{ const n = guest({ top: 0xdba85f, pants: 0x3a4f6e, hair: 0x2a2320, bun: true }, -28.85, -9.5, PI / 2); Object.assign(n, { sit: 1, reachL: .62, reachR: .62, bow: -.12, look: .5, floor: true }); bookIn(n.A, SPINE[1], true); n.read = 'floor'; }
+{ const n = guest({ top: 0xf2d36b, pants: 0x6fa8c7, hair: 0x3a2a22 }, 16.4, -16.9, 0); n.A.root.scale.setScalar(.8); Object.assign(n, { sit: 1, reachL: .6, reachR: .6, bow: .18, look: .45, floor: true }); bookIn(n.A, SPINE[3], true); n.read = 'floor'; }
+/* 3) 두 번째 빈백 쉼터(서쪽 벽 앞): 누워서 자는 사람, 누워서 책 보는 사람. 등을 서쪽 벽에 두고 동쪽을 보며 비스듬히 눕는다 */
+const BAG2 = [[-25.4, -2.6, 0x526454, 'sleep'], [-25.4, .9, 0xb5523d, 'read']];
+{ const rug = new THREE.Mesh(new THREE.CircleGeometry(1, 32), new THREE.MeshLambertMaterial({ color: 0xc9b089 })); rug.rotation.x = -PI / 2; rug.scale.set(2.4, 3.6, 1); rug.position.set(O.x - 25.2, .012, O.z - .85); OUT.add(rug); }
+let zzz = null;
+BAG2.forEach(b => { const x = O.x + b[0], z = O.z + b[1], c = b[2];
+  W.ball(Z, x + .15, .14, z, .68, .2, .64, c); W.ball(Z, x - .62, .32, z, .36, .46, .58, c); W.ball(Z, x + .42 + .1, .1, z, .24, .1, .42, c);
+  block(b[0], b[1], .8, .75);
+  const sleep = b[3] === 'sleep', n = guest(sleep ? { top: 0x8fa7b3, pants: 0x4a4f57, hair: 0x4a3a30 } : { top: 0xd65b6b, pants: 0x2d3340, hair: 0x2a2320, bun: true }, b[0] + .05, b[1], PI / 2);
+  n.sit = 1; n.lie = sleep ? 1.0 : .85; n.A.root.rotation.x = -n.lie; n.A.root.position.y = -.12; n.A.root.position.x -= .05;
+  if (sleep) { n.sleep = true; n.look = .25; W.part(n.A.body, W.uBox, SPINE[4], 0, .52, .2, .22, .04, .3).rotation.x = .3;   // 배 위에 엎어 둔 책
+    const cv = document.createElement('canvas'); cv.width = 128; cv.height = 64; const g = cv.getContext('2d'); g.fillStyle = '#526454'; g.font = '800 44px "Pretendard Variable",sans-serif'; g.fillText('z', 30, 56); g.font = '800 30px "Pretendard Variable",sans-serif'; g.fillText('z', 66, 30);
+    zzz = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false })); zzz.scale.set(.6, .3, 1); zzz.position.set(x + .1, 1.15, z); OUT.add(zzz); }
+  else { Object.assign(n, { reachL: .75, reachR: .75, look: -.05 }); bookIn(n.A, SPINE[0], true); n.read = 'bag'; } });
+/* 4) 책장에서 책 고르는 사람: 서가를 따라 천천히 걷다 멈춰 책을 꺼내 들여다보고 다시 걷는다(북쪽 '한국 이야기', 동쪽 '여행') */
+const BROWSE = [{ o: { top: 0x6b4d8a, hair: 0x2a2320 }, a: [-12, -15.7], b: [-1.5, -15.7], h: PI }, { o: { top: 0x3f6aa8, pants: 0x3a3f47, hair: 0x8c8782 }, a: [26.6, 1], b: [26.6, 11], h: PI / 2 }];
+const browsers = BROWSE.map((d, i) => { const n = guest(d.o, d.a[0], d.a[1], d.h); n.d = d; n.s = i * .4; n.dir = 1; n.stop = 1 + i * 2; n.hold = 0; n.bk = bookIn(n.A, SPINE[5 + i * 2], false); n.bk.visible = false;
+  const dx = d.b[0] - d.a[0], dz = d.b[1] - d.a[1]; n.L = Math.hypot(dx, dz); n.ux = dx / n.L; n.uz = dz / n.L; n.yaw = d.h; return n; });
+GUEST.forEach(n => { if (n.floor) n.A.root.position.y = -.42; W.poseAvatar(n.A, n); if (n.sleep) n.A.eyes.forEach(e => { e.scale.y = .006; }); });
+G.hooks.update.push(dt => {
+  if (G.indoor() || Math.abs(P.z - O.z) > 40 || Math.abs(P.x - O.x) > 45) return;   // 교보문고 안에 있을 때만 움직인다
+  GUEST.forEach(n => { n.time += dt;
+    if (n.d) {   // 책 고르는 사람
+      if (n.stop > 0) { n.stop -= dt; const t = n.hold; n.hold += dt;
+        n.reachR = t < 1 ? t : t < 5.5 ? .7 : Math.max(0, 6.5 - t); n.reachL = t > 1.2 && t < 5.5 ? .55 : 0; n.look = t < 1 ? -.35 * t : t < 5.5 ? .4 : 0; n.bk.visible = t > .9 && t < 5.8;   // 위 칸에서 꺼내 → 펼쳐 보고 → 꽂는다
+        n.speed = 0; if (n.stop <= 0) n.hold = 0; }
+      else { n.s += n.dir * .55 * dt; n.speed = .55; n.phase += .55 * dt * 3.6; n.reachL = n.reachR = 0; n.look = 0;
+        if (n.s >= n.L || n.s <= 0) { n.s = clamp(n.s, 0, n.L); n.dir = -n.dir; }
+        if (Math.random() < dt / 3.5) { n.stop = 6.8; n.hold = 0; } }
+      const wx = O.x + n.d.a[0] + n.ux * n.s, wz = O.z + n.d.a[1] + n.uz * n.s, walkH = Math.atan2(n.ux * n.dir, n.uz * n.dir);
+      n.A.root.position.set(wx, 0, wz); n.A.root.rotation.y += clamp(G.angDiff(n.stop > 0 ? n.yaw : walkH, n.A.root.rotation.y), -dt * 4, dt * 4);
+      n.h = n.A.root.rotation.y;
+    } else if (n.read) { n.headY = Math.sin(n.time * .3 + n.k) * .08; if (n.read !== 'table' && Math.sin(n.time * .5 + n.k) > .97) n.reachR = .55; else if (n.read !== 'table') n.reachR = n.read === 'bag' ? .75 : .62; }   // 가끔 쪽을 넘긴다
+    W.poseAvatar(n.A, n);
+    if (n.sleep) { n.A.eyes.forEach(e => { e.scale.y = .006; }); n.A.head.rotation.z = .32; n.A.body.position.y += Math.sin(n.time * 1.3) * .006; }   // 눈 감고 고개를 옆으로, 숨 쉬는 만큼만
+  });
+  if (zzz) { const t = (performance.now() / 1000) % 2.4; zzz.position.y = 1.1 + t * .12; zzz.material.opacity = Math.min(1, t * 2, (2.4 - t) * 1.5); }
+});
 const m = W.flushZone(Z); if (m) OUT.add(m);
 
 /* ---------- 읽기 판 ---------- */
