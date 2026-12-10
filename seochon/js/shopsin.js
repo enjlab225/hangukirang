@@ -99,7 +99,7 @@ function tableSet(zn, x, z, round, col, chairCol) {
 }
 /* 가게 대표 상품(shopgoods.js의 look: 손바닥만 한 자체 모형, 로고 · 사진 없음)을 가게 안 진열대 맨 위 칸에 */
 const GD = window.HG.goods;
-const WORD = { pack: '핫팩 · 마스크팩', sock: '수면 양말', roll: '넥워머', glove: '장갑', cup: '보온 머그', bottle: '보온병', box: '간식', dropper: '세럼', tube: '크림', jar: '수분크림', stick: '립 에센스', pump: '로션' };
+const WORD = { pack: '핫팩', sock: '수면 양말', roll: '넥워머', glove: '장갑', cup: '보온 머그', bottle: '보온병', box: '간식', dropper: '세럼', tube: '크림', jar: '수분크림', stick: '립 에센스', pump: '로션' };
 function product(zn, x, y, z, look) {
   const s = look.shape, c = look.c;
   if (s === 'pack') { box(zn, x, y, z, .05, .26, .2, c); box(zn, x - .03, y + .08, z, .01, .08, .12, 0xfff6e6); }
@@ -122,7 +122,7 @@ function featured(zn, g, I, sid) {
   [-.93, .93].forEach(x => box(zn, ox + x, 1.4, oz - 2.85, .74, .04, 2.04, 0xfffaf0));
   items.forEach((it, i) => { const x = ox + (i < half ? -.93 : .93), k = i % half, z = oz - 3.6 + k * (1.5 / Math.max(1, half - 1));
     [-.2, 0, .2].forEach(dx => product(zn, x + dx, 1.44, z, it.look)); });
-  const words = []; items.forEach(it => { const w = WORD[it.look.shape]; if (w && words.indexOf(w) < 0) words.push(w); });
+  const words = []; items.forEach(it => { const w = it.look.shape === 'pack' && sh.name.indexOf('올리브영') >= 0 ? '마스크팩' : WORD[it.look.shape]; if (w && words.indexOf(w) < 0) words.push(w); });
   W.sign(g, '겨울 인기 상품 · 게임 속 모형', ox, 1.95, oz - 1.82, 'S', { w: 1.9, h: .22, bg: 0xf8f2e7, fg: 0x353a38 });
   return words;
 }
