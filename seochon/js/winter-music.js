@@ -1,6 +1,7 @@
 /* 한국이랑 배경음악: 대표가 고른 Suno 곡(지금은 'Seochon Snow Walk' 한 곡)을 끝없이 반복한다.
    곡을 늘리려면 TRACKS에 이름만 더하면 적힌 순서대로 돌아간다.
-   - 첫 터치·클릭·키 입력 전에는 음원을 내려받지도 틀지도 않는다(모바일 자동재생 규칙).
+   - 페이지가 열리면 바로 틀어 본다. 브라우저가 소리 자동재생을 막으면(휴대폰 첫 방문 대부분)
+     화면 어디든 첫 터치·클릭·키 입력 때 바로 시작한다.
    - 하단 '소리 켜기/끄기' 버튼(#b-snd, 저장값 S.soundOff)을 그대로 따른다.
    - 곡이 끝나기 몇 초 전부터 다음 곡(한 곡이면 같은 곡 처음)을 겹쳐 틀어 자연스럽게 넘어간다(볼륨 조절이 막힌 iOS는 바로 이어 붙임).
    - 음원은 공개 저장소에 없다. Worker가 비공개 저장소(KV)에서 /audio/ 아래로 내려준다. */
@@ -23,7 +24,7 @@
     };
     const decks = [mk(), mk()];
     decks[0].id = 'bgm-a'; decks[1].id = 'bgm-b';
-    let cur = 0, index = 0, armed = false, wanted = false, failures = 0, mixing = false;
+    let cur = 0, index = 0, armed = false, wanted = false, failures = 0, mixing = false, blocked = false;
     let volumeWorks = true;               // iOS Safari는 audio.volume을 바꿀 수 없다
     const src = i => BASE + TRACKS[i % TRACKS.length];
     const A = () => decks[cur], B = () => decks[1 - cur];
@@ -49,7 +50,10 @@
       const a = A();
       if (!a.getAttribute('src')) load(a, index);
       if (!a.paused) { ramp(a, VOL, FADE_MS); return; }
-      tryPlay(a).then(ok => { if (ok) { if (wanted) ramp(a, VOL, FADE_MS); else a.pause(); } });
+      tryPlay(a).then(ok => {
+        blocked = !ok && !a.error;          // 자동재생 막힘: 다음 사용자 입력 때 다시 튼다
+        if (ok) { if (wanted) ramp(a, VOL, FADE_MS); else a.pause(); }
+      });
     }
     function stop() {
       decks.forEach(a => { if (!a.paused) ramp(a, 0, FADE_MS, () => { if (!wanted) a.pause(); }); });
@@ -101,15 +105,20 @@
       if (!event.isTrusted) return;
       armed = true;
       if (failures >= TRACKS.length) { failures = 0; load(A(), index); }
+      if (blocked && wanted && A().paused) { blocked = false; start(); return; }
       sync();
     }
     /* 소리 버튼은 game.js가 먼저 S.soundOff를 바꾸므로, 그 다음에 맞춘다 */
     soundButton.addEventListener('click', event => { if (event.isTrusted) armed = true; setTimeout(sync, 0); });
-    ['pointerup', 'touchend', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, userInput, { passive: true }));
+    /* capture 단계에서 받아서, 버튼·지도 등이 이벤트를 막아도 첫 터치를 놓치지 않는다 */
+    ['pointerdown', 'pointerup', 'touchend', 'mousedown', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, userInput, { passive: true, capture: true }));
     document.addEventListener('visibilitychange', sync);
     G.hooks.update.push(sync);
 
+    /* 페이지를 열자마자 재생 시도 */
+    armed = true; sync();
+
     /* 시험·확인용 창구 */
-    HG.bgm = { decks, state: () => ({ armed, wanted, index, cur, volumeWorks, playing: !A().paused, src: A().currentSrc, t: A().currentTime }), skip: () => next(true), tracks: TRACKS, base: BASE };
+    HG.bgm = { decks, state: () => ({ armed, wanted, blocked, index, cur, volumeWorks, playing: !A().paused, src: A().currentSrc, t: A().currentTime }), skip: () => next(true), tracks: TRACKS, base: BASE };
   };
 })(window.HG = window.HG || {});
