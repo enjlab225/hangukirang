@@ -274,7 +274,7 @@ const agents = D.crowd.filter(c => winter || (c.act !== 'skate' && c.act !== 'st
 });
 const _hv = new THREE.Vector3();
 function updateCrowd(dt) {
-  const on = !G.indoor() && !G.inPalace(P.x, P.z) && P.z > -3 && P.x > -30; crowdG.visible = on; if (!on) return;
+  const on = !G.indoor() && !G.inPalace(P.x, P.z) && P.z > -40 && P.x > -90; crowdG.visible = on;   // 멀리서 걸어오면 미리 보이게(갑자기 나타나지 않게) if (!on) return;
   const nightNow = X.isNight(), k8 = Math.min(1, dt * 8);
   for (let a = 0; a < agents.length; a++) {
     const n = agents[a], c = n.c; if (c.night) { n.A.root.visible = nightNow; if (!nightNow) continue; }

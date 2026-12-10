@@ -53,7 +53,7 @@ HG.data = {
       tile: 'ink', tileL: 'inkL', red: 'dancheong', redD: 'danD', redL: 'danL', green: 'pine', pine: 'pine', leaf: 'pineL', leafD: 'pine', grass: 'grass',
       wood: 'wood', woodD: 'woodD', woodL: 'woodL', ivory: 'hanji', glassD: 'glass' },
     /* 낮 빛: 재질 색이 그대로 읽히게 거의 흰빛(누렇지 않게). 안개는 멀리 있는 광화문 기와·기둥이 희게 바래지 않을 만큼만 */
-    day: { sky: '#F1F3F4', ground: '#8F877A', skyI: .6, sun: '#FFF7EA', sunI: .6, fog: '#E6E4DC', fogNear: 70, fogFar: 230 },
+    day: { sky: '#F1F3F4', ground: '#8F877A', skyI: .6, sun: '#FFF7EA', sunI: .6, fog: '#E6E4DC', fogNear: 130, fogFar: 380 },
     /* 밤: 재질 색은 그대로 두고 빛만 바꾼다. 하늘빛은 너무 푸르지 않게(돌·얼굴이 보라로 뜨지 않게), 호박빛은 좌판·창 둘레에만 */
     /* 주변 밝기(sky·ground·moon)는 호박빛과 따로 맞춘다: 길과 아바타가 읽히는 중간 밝기의 푸른 회색. 호박빛은 창·좌판 둘레(marketPool)와 시장 안 작은 등(marketLamp)에만 */
     night: { sky: '#A4ABC0', ground: '#55504A', skyI: .86, moon: '#C8CDE0', moonI: .24, marketPool: 'amber', marketPoolA: .2, marketPoolR: .9, marketPoolZ: 2.0, marketEmissive: '#0E0B08', marketLamp: .55, fog: '#39405F' },
@@ -378,7 +378,9 @@ HG.data = {
     riders: [
     { top: 0xe58a2a, pants: 0x3a3f47, hair: 0x2a2320, speed: 3.6, delay: 0,  gap: 16, way: 'sjd' },
     { top: 0x6b7a8f, pants: 0x2d3340, hair: 0x4a3a30, bun: true, speed: 3.4, delay: 9, gap: 20, way: 'sajik' },
-    { top: 0xb98a9a, pants: 0x4a4f57, hair: 0x3a2a22, speed: 3.0, delay: 22, gap: 30, park: true, way: 'park' } ] },
+    { top: 0xb98a9a, pants: 0x4a4f57, hair: 0x3a2a22, speed: 3.0, delay: 22, gap: 30, park: true, way: 'park' },
+    { top: 0x526454, pants: 0x2d3340, hair: 0x8c6a4a, speed: 3.3, delay: 14, gap: 18, way: 'sjdN' },              // 대한문 앞 보도(2026-12-10 대표: 이 길에도 따릉이)
+    { top: 0xf2d36b, pants: 0x3a3f47, hair: 0x2a2320, bun: true, speed: 3.0, delay: 5, gap: 24, way: 'ddg' } ] },   // 덕수궁 돌담길
   /* 궁 안 발자국 길안내: 볼거리 순서. 발자국은 내 앞에서 ahead 미터까지만, step 간격으로 보인다.
      서쪽 행각은 근정전 앞까지 곧게 간 뒤(via) 서쪽으로 꺾는다: 꺾이는 발자국이 세로 화면에 보이게 */
   palaceTrail: { start: { x: 0, z: -26 }, ahead: 10.5, step: .85, stops: [
