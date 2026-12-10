@@ -53,6 +53,9 @@ footer{font-size:12.5px;opacity:.75;padding:0 2px}
   <h2>게임 속 가게 · 대표 메뉴와 인기 상품</h2>
   <p class="note">게임에서 가게 앞 메뉴판이나 진열대를 누르면 같은 내용이 열려요.</p>
   <div id="shops"></div>
+  <h2>여행 준비물 · 쿠팡에서 찾아보기</h2>
+  <p class="note">게임 엽전(냥)과는 따로, 실제 쿠팡 상품이에요. 버튼을 누르면 쿠팡 구매 페이지가 새 창으로 열려요.</p>
+  <div id="coupang"></div>
   <h2>동네별 대표 가게</h2>
   <p class="note">다이닝코드 지역 순위 상위 가게의 메뉴판에서 고른 대표 메뉴예요. 게임에는 아직 없는 가게도 있어요.</p>
   <div id="areas"></div>
@@ -60,6 +63,7 @@ footer{font-size:12.5px;opacity:.75;padding:0 2px}
 </main>
 <script src="js/affiliate.js"></script>
 <script src="js/shopgoods.js"></script>
+<script src="../shared/coupang.js"></script>
 <script>
 (function () {
 'use strict';
@@ -89,6 +93,7 @@ const ar = document.getElementById('areas');
 G.areas.forEach(g => { ar.appendChild(mk('h3', '', g.area)); g.shops.forEach(s => { const d = mk('div', 'card'); d.appendChild(mk('h4', '', s.name)); d.appendChild(mk('p', 'sub', s.addr));
   const ul = mk('ul'); s.items.forEach(x => { const li = mk('li', 'it'); li.appendChild(mk('span', 'n', x[0])); li.appendChild(mk('span', 'p', x[1])); ul.appendChild(li); }); d.appendChild(ul);
   const r = mk('div', 'links'); r.appendChild(a('네이버 지도', 'https://map.naver.com/p/search/' + encodeURIComponent(s.name))); d.appendChild(r); src(d, [['다이닝코드 메뉴판', s.src]]); ar.appendChild(d); }); });
+if (window.HGCoupang) HGCoupang.mount(document.getElementById('coupang'), { keywords: A.programs.coupang.keywords || [] });
 document.getElementById('asof').textContent = '확인한 날: ' + G.asOf + ' · ' + G.note;
 })();
 </script>
