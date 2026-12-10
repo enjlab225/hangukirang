@@ -11,3 +11,6 @@ captures
 seochon/ads/shill-doctor.webp
 worker
 tools
+.dev.vars
+.dev.vars.*
+docs

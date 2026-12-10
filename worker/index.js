@@ -1,6 +1,8 @@
 /* 한국이랑 Worker: 정적 파일은 그대로 내보내고, /audio/* 만 비공개 KV(AUDIO)에서 내려준다.
    음원은 공개 GitHub 저장소에 넣지 않는다.
    올리기: PUT /audio/<이름> 에 x-upload-key 헤더. 키 원문은 저장소에 없고 SHA-256 해시만 둔다. */
+import { handleCoupang } from './coupang.js';
+
 const UPLOAD_KEY_SHA256 = 'd097a8ea9310846cf5a3e1557aab35bae227aa9a12dabb2a92ad6a9f3aa226f3';
 const NAME = /^\/audio\/([a-z0-9][a-z0-9._-]{0,60}\.(?:m4a|mp3|ogg|webm))$/;
 const TYPES = { m4a: 'audio/mp4', mp3: 'audio/mpeg', ogg: 'audio/ogg', webm: 'audio/webm' };
@@ -40,6 +42,7 @@ async function audio(request, env, name) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/coupang/')) return handleCoupang(request, env);   // 쿠팡 파트너스(키는 비밀 환경변수)
     const m = NAME.exec(url.pathname);
     if (m && env.AUDIO) return audio(request, env, m[1]);
     if (url.pathname.startsWith('/audio/')) return new Response('not found', { status: 404 });
