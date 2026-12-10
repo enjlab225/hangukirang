@@ -33,7 +33,7 @@ W.part(g, W.uSph, red, -.81, .97, .364, .06, .06, .02); W.part(g, W.uSph, red, -
 const pad = new THREE.Mesh(new THREE.CircleGeometry(.75, 20), new THREE.MeshBasicMaterial({ color: 0xd8cbb7, transparent: true, opacity: .55, depthWrite: false })); pad.rotation.x = -Math.PI / 2; pad.position.y = .035; g.add(pad);
 /* 종 치는 사람(자체 디자인 · 실제 단체 제복·로고 없음): 냄비 오른쪽에서 웃으며 손종을 흔든다. 호박색 겨울 외투, 빨간 목도리, 털모자 */
 const ringer = W.buildAvatar({ top: 0xdba85f, pants: 0x353a38, shoe: 0x2a2320, hair: 0x2f2a28 });
-ringer.root.position.set(KX + 1.55, 0, KZ + .25); ringer.root.rotation.y = -.25; G.outG.add(ringer.root);
+ringer.root.position.set(KX + 1.0, 0, KZ + .2); ringer.root.rotation.y = -.25; G.outG.add(ringer.root);
 W.part(ringer.head, W.uSphLo, 0x9d5144, 0, .2, -.01, .25, .17, .25);                    // 털모자
 W.part(ringer.head, W.uSphLo, 0xf8f2e7, 0, .36, -.01, .07, .07, .07);                   // 모자 방울
 W.part(ringer.body, W.uCyl, 0xc8453b, 0, .74, .01, .14, .06, .13);                       // 목도리
