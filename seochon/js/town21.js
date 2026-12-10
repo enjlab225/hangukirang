@@ -109,7 +109,7 @@ post(X0 - 1.2, ujg.z2 + .5, 2.3);
 W.sign(G.outG, '조계사 일주문 앞 · 이번 미리보기는 여기까지', X0 - 1.2, 2.12, ujg.z2 + .46, 'N', { w: 3.2, h: .34, bg: 0xf4ecd8, fg: 0x3b2a20 });
 W.sign(G.outG, '돌아가는 길: 뒤로 → 안국동사거리 → 광화문', X0 - 1.2, 1.74, ujg.z2 + .46, 'N', { w: 3.2, h: .32, bg: INK, fg: HANJI });
 /* 동십자각(경복궁 동남쪽 모퉁이 망루) 이름표: 율곡로를 동쪽으로 걸을 때 왼편 */
-W.sign(G.outG, '동십자각', 48.6, 5.4, -5.0, 'S', { w: 1.3, h: .36, bg: 0x1d1a18, fg: 0xe9c46a, border: true });
+{ const wl = D.realMap && D.realMap.links && D.realMap.links.wall; W.sign(G.outG, '동십자각', wl && wl.eastLine ? 35.6 : 48.6, 5.4, wl && wl.eastLine ? -2.0 : -5.0, 'S', { w: 1.3, h: .36, bg: 0x1d1a18, fg: 0xe9c46a, border: true }); }
 
 /* ---------- 따릉이 대여소(실제 이름·번호). 위치 안내용 글자만, 실제 로고·초록 디자인은 쓰지 않는다 ---------- */
 const GREEN = 0x353a38;

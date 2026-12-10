@@ -522,8 +522,9 @@ function build(scene) {
   box('gate', -2.95, 0, -5.0, .06, 1.25, .06, C.woodD);
   sign(scene, '관람 입구', -2.95, 1.5, -4.98, 'S', { w: 1.2, h: .44, bg: 0x2f4b6e, fg: 0xfff3d6, border: true });
   /* 궁궐 담 */
-  wallRun('gate', 13.5, 48, -7); wallRun('st1', -42, -13.5, -7);
-  for (let x = 17; x <= 47; x += 6) ball('gate', x, 3.9, -11, 2.4, 1.9, 2.2, x % 12 ? C.leaf : C.pine);
+  const WEL = D.realMap && D.realMap.on && D.realMap.links && D.realMap.links.wall && D.realMap.links.wall.eastLine;   // 실제 동쪽 담(east-real.js): 남쪽 담은 x 27에서 꺾인다
+  wallRun('gate', 13.5, WEL ? WEL[0][0] + .4 : 48, -7); wallRun('st1', -42, -13.5, -7);
+  for (let x = 17; x <= (WEL ? 23 : 47); x += 6) ball('gate', x, 3.9, -11, 2.4, 1.9, 2.2, x % 12 ? C.leaf : C.pine);
   for (let x = -39; x <= -16; x += 5.5) ball('st1', x, 3.9, -11, 2.4, 1.9, 2.2, (x | 0) % 2 ? C.leafD : C.pine);
   /* 길 안내판 */
   cyl('gate', -7.6, 0, -1.75, .05, 2.3, 0x4a4f57, 8);
@@ -615,8 +616,9 @@ function build(scene) {
   D.walk.filter(r => r.id === 'yul' || /^d[A-Z]{2}$/.test(r.id)).forEach(r => box(E, (r.x1 + r.x2) / 2, -.2, (r.z1 + r.z2) / 2, r.x2 - r.x1 + .4, r.id === 'yul' ? .2 : .205, r.z2 - r.z1 + .4, r.id === 'yul' ? 0xc9c4b8 : 0xd3ccbc));
   box(E, 104.5, -.25, -12, 111, .2, 74, 0xbfb8a8);   // 12-10 안국 · 북촌 실제 거리(east-real.js)로 동쪽 160까지
   { const yE = (D.realMap && D.realMap.on && D.realMap.east && D.realMap.east.yulBar) ? D.realMap.east.yulEnd - 2 : 148; for (let x = 14; x <= yE; x += 6) box(E, x, 0, 3.5, 2.2, .012, .12, C.cap); }
-  box(E, 49.3, 0, -20, .8, 2.9, 27, C.wall); box(E, 49.3, 2.9, -20, 1.3, .3, 27.2, C.tile);
-  box(E, 48.6, 0, -6.4, 2.6, 3.2, 2.6, C.wall); hip(E, 48.6, 3.2, -6.4, 4.2, 1.2, 4.2, .5, C.tile);
+  const WEL2 = D.realMap && D.realMap.on && D.realMap.links && D.realMap.links.wall && D.realMap.links.wall.eastLine, DX = WEL2 ? 35.6 : 48.6, DZ = WEL2 ? -3.4 : -6.4;
+  if (!WEL2) { box(E, 49.3, 0, -20, .8, 2.9, 27, C.wall); box(E, 49.3, 2.9, -20, 1.3, .3, 27.2, C.tile); }
+  box(E, DX, 0, DZ, 2.6, 3.2, 2.6, C.wall); hip(E, DX, 3.2, DZ, 4.2, 1.2, 4.2, .5, C.tile);   // 동십자각
   const EA = RM && D.realMap.east;   /* 실측 지도: 안국동사거리 둘레를 실제 배치로(열린송현녹지광장 자리는 비우고 건물은 길 바깥으로) */
   (EA ? EA.hanok : [[78, -19, 14, 13], [67, -15.5, 4, 8], [100, -29.5, 8, 4], [79, -37, 10, 6], [103.8, -13, 6, 12], [80, -3.4, 12, 3.4], [58, -9.5, 2.6, 12], [70, -38, 30, 6], [116, -28, 6, 20], [106, -6, 8, 8]]).forEach(a => hanokB(a[0], a[1], a[2], a[3]));
   (EA ? EA.bldgs : [[40, 14.5, 16, 10, 12, 0xd6d2c8], [58, 14.5, 10, 10, 9, 0xd9d0bf], [78.6, 12.6, 9, 6.2, 12, 0xc9cfd3], [97, 14.5, 9, 10, 14, 0xc9cfd3]]).forEach(a => bldg(E, a[0], a[1], a[2], a[3], a[4], a[5]));   // 사이로 우정국로가 남쪽 조계사로 내려간다

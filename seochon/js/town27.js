@@ -47,8 +47,18 @@ const GA = LK.gates, gz = id => GA.find(g => g.id === id);
 const yc = gz('yeongchu'), sm = gz('sinmu'), gc = gz('geonchun');
 wallZ(WL.sw.x, -40, WL.sw.z); wallX(WL.sw.z, WL.west, WL.sw.x);
 wallZ(WL.west, WL.sw.z, yc.z + 4.6); wallZ(WL.west, yc.z - 4.6, WL.north);
-wallX(WL.north, WL.west, sm.x - 4.6); wallX(WL.north, sm.x + 4.6, WL.east);
-wallZ(WL.east, -33.5, gc.z + 4.6); wallZ(WL.east, gc.z - 4.6, WL.north);
+/* 동쪽 담: 실제 꺾은선(east-real.js WL.eastLine)이 있으면 비스듬한 마디로, 건춘문 앞뒤 4.6은 비운다 */
+function wallSeg(ax, az, bx, bz) { const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz) + .5, cx = (ax + bx) / 2, cz = (az + bz) / 2, ry = Math.atan2(dx, dz);
+  W.box(Z, cx, 0, cz, 1.0, .8, L, C.wallBase, ry); W.box(Z, cx, .8, cz, .8, 2.1, L, C.wall, ry); W.ridge(Z, cx, 2.9, cz, L, .55, 1.5, .98, C.tile, ry + PI / 2); }
+const EL = WL.eastLine, eX = z => WL.eastX ? WL.eastX(z) : WL.east;
+wallX(WL.north, WL.west, sm.x - 4.6); wallX(WL.north, sm.x + 4.6, EL ? EL[EL.length - 1][0] : WL.east);
+if (EL) { const g1 = gc.z + 4.6, g2 = gc.z - 4.6;   // z가 줄어드는 순서
+  EL.slice(1).forEach((b, i) => { const a = EL[i], at = z => [a[0] + (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]), z];
+    const lo = Math.min(a[1], b[1]), hi = Math.max(a[1], b[1]);
+    if (hi <= g2 || lo >= g1) return wallSeg(a[0], a[1], b[0], b[1]);
+    if (a[1] > g1) { const p = at(g1); wallSeg(a[0], a[1], p[0], p[1]); }
+    if (b[1] < g2) { const p = at(g2); wallSeg(p[0], p[1], b[0], b[1]); } }); }
+else { wallZ(WL.east, -33.5, gc.z + 4.6); wallZ(WL.east, gc.z - 4.6, WL.north); }
 /* 궁문: 돌 축대에 홍예(아치) 하나, 위에 단층 문루. face는 바깥쪽 */
 function gate(g) {
   const ns = g.face === 'N' || g.face === 'S', L = 9.2, Dp = 4.2, sx = ns ? L : Dp, sz = ns ? Dp : L, out = g.face === 'W' ? -1 : g.face === 'E' ? 1 : g.face === 'N' ? -1 : 1;
@@ -67,11 +77,12 @@ GA.forEach(gate);
 /* 담 안쪽 빈 땅은 잔디로(서쪽 연못 남쪽 모퉁이, 북쪽 뒤뜰, 동쪽) */
 box((WL.west + WL.sw.x) / 2 + .3, -.2, -66.2, WL.sw.x - WL.west - .6, .215, 11.6, C.grass);
 box((WL.west - 23.6) / 2, -.2, -155.4, -23.6 - WL.west - .6, .215, 69.4, C.grass);
-box((17.2 + WL.east) / 2 - .3, -.2, (-34 + WL.north) / 2, WL.east - 17.2 - .6, .215, -34 - WL.north - .6, C.grass);
+if (EL) for (let z = -14; z > WL.north; z -= 4) { const z2 = Math.max(z - 4, WL.north + .3), xe = Math.min(eX(z), eX(z2), eX((z + z2) / 2)) - .7; box((17.2 + xe) / 2, -.2, (z + z2) / 2, xe - 17.2, .215, z - z2, C.grass); }
+else box((17.2 + WL.east) / 2 - .3, -.2, (-34 + WL.north) / 2, WL.east - 17.2 - .6, .215, -34 - WL.north - .6, C.grass);
 /* 담 안쪽 나무 윗부분이 담 너머로 보이게 */
 for (let z = -70; z > -186; z -= 13) W.pine(Z, WL.west + 3.2, z, 1.25);
 for (let x = -50; x < 44; x += 14) if (Math.abs(x - sm.x) > 7) W.pine(Z, x, WL.north + 3.4, 1.3);
-for (let z = -42; z > -186; z -= 14) if (Math.abs(z - gc.z) > 7) W.pine(Z, WL.east - 3.2, z, 1.2);
+for (let z = -42; z > -186; z -= 14) if (Math.abs(z - gc.z) > 7) W.pine(Z, eX(z) - 3.2, z, 1.2);
 
 /* ---------- 효자로 서쪽: 창성동 · 통의동 낮은 집과 가게 ----------
    2026-12-09: z -124 한옥을 북쪽으로 줄여 자하문로10길 골목(z -126.7~-124.3)과 살로몬 · 보안여관 자리를 비운다(town37.js) */
@@ -111,9 +122,10 @@ G.addThing({ id: 'site:bluehouse', label: '청와대 정문', aria: '청와대 �
 [[-56, -212], [-48, -220], [-58, -230], [-50, -240], [34, -212], [44, -220], [30, -230], [42, -240], [50, -210]].forEach(a => W.pine(Z, a[0], a[1], 1.4));
 
 /* ---------- 삼청로 동쪽: 미술관 길과 한옥 ---------- */
-[[62, -140, 12, 9, 'h'], [62.5, -156, 13, 10, 'b', 0xe9e6df], [62, -172, 12, 8, 'h'], [62.5, -186, 13, 9, 'b', 0xd8cfbf], [62, -94, 12, 6, 'h']]
+[[EL ? 55.5 : 62, EL ? -143 : -140, EL ? 9 : 12, EL ? 8 : 9, 'h'], [62.5, -156, 13, 10, 'b', 0xe9e6df], [62, -172, 12, 8, 'h'], [62.5, -186, 13, 9, 'b', 0xd8cfbf], [62, -94, 12, 6, 'h']]
   .forEach(a => a[4] === 'h' ? hanok(a[0], a[1], a[2], a[3], true) : lowBldg(a[0], a[1], a[2], a[3], 4.0, a[5]));
-for (let z = -12; z > -196; z -= 16) if (z < -20 || z > -6) W.tree(Z, 55.2, z, .8);
+{ const SR = D.realMap && D.realMap.east && D.realMap.east.scrLine, sx = z => { for (let i = 1; i < SR.length; i++) { const a = SR[i - 1], b = SR[i]; if ((z - a[1]) * (z - b[1]) <= 0) return a[0] + (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]); } return 55.2 - 3.8; };
+  for (let z = -12; z > -196; z -= 16) if (z < -20 || z > -6) { const tx = SR ? sx(z) + 3.8 : 55.2; if (!SR || !(z < -136 && z > -190)) W.tree(Z, tx, z, .8); } }
 /* 북촌 쪽 한옥(감고당길 · 북촌로 사이와 동쪽). 숫자는 예전 좁은 판 기준 → ea(true) 동안 실제 동서 거리로(east-real.js) */
 const PMe = HG.plazaMap, ea = on => { if (PMe && PMe.inEA) PMe.eaOn = on; };
 ea(true);
@@ -170,10 +182,10 @@ guide(-72.6, -57.4, 'S', [['→ 창성동 골목 · 효자로 · 청와대'], ['
 guide(-47.4, -54.8, 'S', [['← 효자로 · 청와대 · 영추문'], ['↓ 사직로 · 경복궁역', 0x2f5d50]]);
 guide(-58.9, -63.4, 'E', [['↑ 효자로 · 영추문 · 청와대']]);
 guide(-58.9, -193.6, 'S', [['→ 청와대로 · 신무문 · 삼청로'], ['← 분수대 광장 · 청와대 사랑채', 0x2f5d50]]);
-guide(48.9, -193.6, 'S', [['↓ 삼청로 · 국립현대미술관'], ['정독도서관 · 북촌 · 광화문', 0x2f5d50]]);
+guide(EL ? 77 : 48.9, -193.6, 'S', [['↓ 삼청로 · 국립현대미술관'], ['정독도서관 · 북촌 · 광화문', 0x2f5d50]]);
 ea(true);
 guide(56.6, -105.6, 'S', [['→ 북촌로5가길 · 정독도서관 · 북촌'], ['↑ 청와대로 · 청와대', 0x2f5d50]]);
-guide(49.9, -111.4, 'N', [['← 정독도서관 · 북촌'], ['↓ 율곡로 · 광화문', 0x2f5d50]]);
+guide(EL ? 50.6 : 49.9, EL ? -109.4 : -111.4, 'N', [['← 정독도서관 · 북촌'], ['↓ 율곡로 · 광화문', 0x2f5d50]]);
 guide(56.4, -1.2, 'S', [['↑ 삼청로 · 국립현대미술관 · 청와대']]);
 guide(103.6, -104.6, 'S', [['↑ 가회동 한옥길 · 사진 찍는 곳']]);
 ea(false);
