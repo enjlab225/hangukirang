@@ -12,7 +12,7 @@ if (!R || !R.on || !R.shops) return;
 const box = W.box, cyl = W.cyl, ball = W.ball, PI = Math.PI;
 
 /* 가게 종류: 아는 가게는 직접, 새로 더해진 가게는 이름으로 짐작한다 */
-const KIND = { tosok: 'soup', yeonghwa: 'chinese', hyoja: 'bakery', daeo: 'books', daiso: 'store', oliveyoung: 'beauty', adidas: 'shoes' };
+const KIND = { janchi: 'soup', gyedan: 'soup', memil: 'soup', nuha: 'soup', sonmandu: 'soup', starbucks: 'cafe', intelli: 'cafe', mk2: 'cafe', croquette: 'bakery', tosok: 'soup', yeonghwa: 'chinese', hyoja: 'bakery', daeo: 'books', daiso: 'store', oliveyoung: 'beauty', adidas: 'shoes' };
 function kindOf(o) {
   if (KIND[o.id]) return KIND[o.id];
   const n = o.name || '';

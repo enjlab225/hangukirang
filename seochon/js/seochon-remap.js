@@ -80,6 +80,16 @@ const SHOPS = [
   /* 효자베이커리(필운대로 54): OSM에 점이 없어 통인시장 서쪽 입구 건너편 필운대로 쪽에 둔다(확인 필요) */
   { id: 'hyoja', at: { x: -152.6, z: -112.2 }, name: '효자베이커리', since: '1980년대', w: 3.6, style: 'flat', wall: 0xf2e3c2, trim: 0x8a5a33, sign: [0x8a5a33, 0xfff3d6] },
   { id: 'gallery', osm: '대림미술관', name: '대림미술관', w: 6.0, style: 'flat', wall: 0xe9e6df, trim: 0x3a3f47, sign: [0xe9e6df, 0x2a2018] },
+  /* 12-10 대표 '실제 유명 가게 다 넣어줘': OSM에 이름 · 위치가 있는 서촌 대표 가게. 상호 글자와 색만(로고 · 메뉴판 · 사진 없음), 제휴 아님 */
+  { id: 'janchi', osm: '체부동잔치집', name: '체부동잔치집', w: 3.6, style: 'hanok', wall: 0xefe6d2, trim: 0x5f3f2b, sign: [0x7b2d22, 0xfff3d6] },
+  { id: 'gyedan', osm: '서촌계단집', name: '서촌계단집', w: 3.4, style: 'flat', wall: 0xe6ddcc, trim: 0x2f4b6e, sign: [0x2f4b6e, 0xffffff] },
+  { id: 'starbucks', osm: '스타벅스 경복궁역점', name: '스타벅스 경복궁역점', w: 4.4, style: 'flat', wall: 0xf1efea, trim: 0x1e3932, sign: [0x00704a, 0xffffff] },
+  { id: 'intelli', osm: '인텔리젠시아커피서촌', name: '인텔리젠시아 커피 서촌', w: 4.0, style: 'hanok', wall: 0xefe6d2, trim: 0x3a3f47, sign: [0x2a2a2a, 0xf4ecd8] },
+  { id: 'memil', osm: '메밀꽃필무렵', name: '메밀꽃필무렵', w: 3.6, style: 'hanok', wall: 0xefe6d2, trim: 0x5f3f2b, sign: [0x3b2a20, 0xf1e6cf] },
+  { id: 'nuha', osm: '누하의숲', name: '누하의숲', w: 3.4, style: 'hanok', wall: 0xe9dcc0, trim: 0x3f6b4f, sign: [0x3f6b4f, 0xf4ecd8] },
+  { id: 'croquette', mk: 2, osm: '서촌금상고로케', name: '서촌금상고로케', w: 3.0, style: 'flat', wall: 0xf2e3c2, trim: 0xc98a2e, sign: [0xc98a2e, 0xffffff] },
+  { id: 'sonmandu', osm: '북촌손만두 경복궁점', name: '북촌손만두 경복궁점', w: 3.4, style: 'flat', wall: 0xf1efea, trim: 0x9c2b22, sign: [0x9c2b22, 0xffffff] },
+  { id: 'mk2', osm: 'MK2', name: 'MK2', w: 3.4, style: 'flat', wall: 0xe9e6df, trim: 0x3a3f47, sign: [0xe9e6df, 0x2a2018] },
   { id: 'adidas', osm: '아디다스 퍼포먼스 서촌', name: '아디다스 퍼포먼스 서촌', w: 5.0, style: 'flat', wall: 0xf1efea, trim: 0x23262b, sign: [0x23262b, 0xffffff] }
 ];
 R.shops = SHOPS.map(o => {
