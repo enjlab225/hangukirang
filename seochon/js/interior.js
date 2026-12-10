@@ -407,6 +407,27 @@ furnish.bath = function (zn, gz, I, g, name) {
   W.sign(g, name, ox + I.board.x, 2.88, oz - 5.94, 'S', { w: 2.0, h: .4, bg: 0x2f6f86, fg: 0xffffff, border: true });
   return { board };
 };
+/* ---------- 서촌 천원숍: 노랑·청록 잡화점. 왼쪽 간식 진열대, 가운데 잡화 칸막이 선반(겉모습), 계산대 ---------- */
+furnish.thousand = function (zn, gz, I, g, name) {
+  const ox = I.origin.x, oz = I.origin.z, teal = 0x2f8f8a, yel = 0xf2c14e, white = 0xf6f4ee;
+  box(zn, ox - 1.25, 0, oz - 3.5, .9, .8, 3.6, teal); box(zn, ox - 1.25, .8, oz - 3.5, .98, .05, 3.68, white); box(zn, ox - 1.68, .85, oz - 3.5, .08, .6, 3.6, yel);
+  (I.shelf || []).forEach(sh => { const B = (D.thousandGoods || []).find(b => b.id === sh.id) || { look: { col: [0xd9a04e], s: [.05, .03, .05] } }, x = ox + sh.x, z = oz + sh.z;
+    box(zn, x, .85, z, .62, .05, .82, 0xf6efdc);
+    for (let i = 0; i < 6; i++) ball(zn, x - .12 + (i % 3) * .14, .95 + (i > 2 ? .09 : 0), z - .12 + (i % 2) * .22, B.look.s[0] * 1.8, B.look.s[1] * 1.8, B.look.s[2] * 1.8, B.look.col[0]); });
+  /* 가운데 칸막이 선반: 색색 상자(잡화) */
+  box(zn, ox + .9, 0, oz - 2.6, .3, 1.5, 1.6, 0xe8e3d6);
+  [.35, .75, 1.15].forEach((y, r) => { for (let i = 0; i < 4; i++) box(zn, ox + .9, y, oz - 3.15 + i * .36, .28, .2, .26, [0xd9483a, 0x3f6aa8, 0xf2c14e, 0x4f8f5b, 0xe0892f][(i + r) % 5]); });
+  /* 오른쪽 벽: 바구니 선반 */
+  box(zn, ox + 2.72, 0, oz - 2.4, .5, 1.6, 2.4, 0xe8e3d6);
+  [.4, .85, 1.3].forEach((y, r) => { for (let i = 0; i < 5; i++) cyl(zn, ox + 2.5, y, oz - 1.5 - i * .42, .13, .18, [0xf2c14e, 0x2f8f8a, 0xd9483a, 0x3f6aa8, 0xffffff][(i + r) % 5], 10); });
+  [-1.2, .8].forEach(x => { box(zn, ox + x, 2.75, oz - 2.6, .012, .5, .012, 0x3a3230); ball(gz, ox + x, 2.42, oz - 2.6, .13, .13, .13, 0xfff1c9); });
+  box(zn, ox + 2.5, 0, oz - 4.7, .8, .9, 1.5, teal); box(zn, ox + 2.5, .9, oz - 4.7, .86, .05, 1.56, white); box(zn, ox + 2.42, .95, oz - 4.7, .22, .05, .16, 0x2a2e33);
+  box(zn, ox + 1.75, 0, oz - 5.99, 1.1, 2.0, .08, 0xefe6c8);
+  box(zn, ox + I.board.x, 1.42, oz - 5.97, 2.12, 1.2, .05, 0x1f6b67);
+  const board = W.sign(g, '간식 코너', ox + I.board.x, 2.02, oz - 5.93, 'S', { w: 2.0, h: 1.08, bg: 0xfffaf0, fg: 0x2f2a20, titleFg: 0x2f8f8a, lines: ['간식 코너'].concat((D.thousandGoods || []).map(m => m.item + ' ' + m.price + '냥')).concat(['바구니에 담아 계산해요']), font: 'Gaegu' });
+  W.sign(g, name, ox + I.board.x, 2.88, oz - 5.94, 'S', { w: 2.0, h: .4, bg: 0x2f8f8a, fg: 0xfff3b0, border: true });
+  return { board };
+};
 const breadPlate = (cols, shape) => function () {
   const g = new THREE.Group(); part(g, W.uCyl, 0xf4f1ea, 0, .008, 0, .16, .016, .16); part(g, W.uCyl, 0xe6dfcf, 0, .017, 0, .13, .004, .13);
   const pcs = [[-.055, .03], [.05, .035], [0, -.05]].map((a, i) => { const m = part(g, W.uSphLo, cols[0], a[0], .045, a[1], shape[0], shape[1], shape[2]); m.rotation.y = i * 2.1; const top = part(g, W.uSphLo, cols[1], a[0], .045 + shape[1] * .72, a[1], shape[0] * .42, shape[1] * .3, shape[2] * .42); return [m, top]; });
@@ -500,6 +521,7 @@ const palette = {
   store: { floor: 0xd9d2c4, floorLine: 0xcbc3b4, wall: 0xf7f5f0, wallSide: 0xefece5, wainscot: 0xe3dfd6, frame: 0x3a3f47, mat: 0x3a3f47 },
   snack: { floor: 0xcfc7b5, floorLine: 0xbfb7a5, wall: 0xfff3d6, wallSide: 0xf6e8c8, wainscot: 0xd9482f, frame: 0x7b2f22, mat: 0xd9482f },
   hanji: { floor: 0x8a6a45, floorLine: 0x7a5a38, wall: 0xf1e9d6, wallSide: 0xe8dfc8, wainscot: 0x5f3f2b, frame: 0x3b2a20, mat: 0x5f3f2b },
+  thousand: { floor: 0xefe6c8, floorLine: 0xe0d6b3, wall: 0xfffaf0, wallSide: 0xf6efd8, wainscot: 0x2f8f8a, frame: 0x6b4a33, mat: 0xf2c14e },
   bath: { floor: 0xcfe0e3, floorLine: 0xbfd3d7, wall: 0xe9f2f3, wallSide: 0xdde9eb, wainscot: 0x2f6f86, frame: 0x4a6a74, mat: 0x2f6f86 },
   mart: { floor: 0xe9e4d8, floorLine: 0xd8d2c3, wall: 0xfaf7ef, wallSide: 0xf1ede2, wainscot: 0xe0892f, frame: 0x6b4a33, mat: 0xe0892f },
   bakery: { floor: 0xa9825a, floorLine: 0x98724c, wall: 0xfbf3e0, wallSide: 0xf2e6cc, wainscot: 0x8a5a33, frame: 0x6b4a33, mat: 0x8a5a33 },
