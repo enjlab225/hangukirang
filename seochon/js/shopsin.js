@@ -25,9 +25,9 @@ function kindOf(o) {
   if (/아디다스|나이키|러닝|운동화|신발/.test(n)) return 'shoes';
   return 'store';
 }
-const PAL = { soup: 'hanji', chinese: 'shop', bakery: 'bakery', books: 'hanji', store: 'store', beauty: 'store', cafe: 'cafe', shoes: 'trail' };
+const PAL = { museum: 'gallery', craft: 'gallery', library: 'hanji', hanokhouse: 'hanji', soup: 'hanji', chinese: 'shop', bakery: 'bakery', books: 'hanji', store: 'store', beauty: 'store', cafe: 'cafe', shoes: 'trail' };
 const LINE = {
-  soup: '뚝배기 식당 구경', chinese: '중국집 구경', bakery: '빵집 구경', books: '옛 책방 구경', store: '생활용품 가게 구경', beauty: '화장품 가게 구경', cafe: '카페 구경', shoes: '운동화 가게 구경'
+  soup: '뚝배기 식당 구경', chinese: '중국집 구경', bakery: '빵집 구경', books: '옛 책방 구경', museum: '전시실 관람', craft: '공예 전시 관람', library: '열람실 구경', hanokhouse: '한옥 구경', store: '생활용품 가게 구경', beauty: '화장품 가게 구경', cafe: '카페 구경', shoes: '운동화 가게 구경'
 };
 
 /* 가게 앞면 기준(town21.js facade와 같은 약속): u 가로, d 안쪽 + / 바깥 - */
@@ -47,21 +47,38 @@ const WALK = {
 WALK.beauty = WALK.store; WALK.shoes = WALK.store;
 const made = [];
 let n = 0;
-R.shops.forEach(o => {
-  if (!o || !o.id || D.interiors[o.id] || D.interiors['rs-' + o.id]) return;
-  const id = 'rs-' + o.id, k = kindOf(o), f = front(o);
-  D.partners[id] = { collab: false, real: true, signName: o.name };
-  D.interiors[id] = {
-    partner: id, kind: 'look', look: k, realShop: o.id, palette: PAL[k], noSide: true, selfServe: true,
-    origin: { x: -60 + n * 14, z: 1800 }, size: { w: ROOM.w, d: ROOM.d }, doorX: DOORX,
+function add(src, name, k, f, extra) {
+  const id = 'rs-' + src;
+  D.partners[id] = { collab: false, real: true, signName: name };
+  D.interiors[id] = Object.assign({
+    partner: id, kind: 'look', look: k, realShop: src, palette: PAL[k], noSide: true, selfServe: true,
+    origin: { x: -60 + n * 14, z: 1800 + Math.floor(n / 12) * 14 }, size: { w: ROOM.w, d: ROOM.d }, doorX: DOORX,
     street: { x: f.door.x, z: f.door.z, ax: f.stand.x, az: f.stand.z, ah: f.ah, exitH: f.exitH },
     walk: (WALK[k] || WALK.wide).map(r => Object.assign({}, r)), seats: []
-  };
+  }, extra || {});
+  if (D.interiors[id].origin.x > 110) D.interiors[id].origin.x -= 168;
   made.push(id); n++;
+}
+/* 실내가 이미 있는 실제 장소(대림미술관 등): 실측 지도로 옮긴 겉모습 문 자리에 실내 문을 맞춘다(예전 자리 문은 지도 다시 깔기로 지워졌다) */
+const moved = [];
+R.shops.forEach(o => { const I = o && D.interiors[o.id]; if (!I || I.realMoved) return; const f = front(o);
+  I.street = Object.assign({}, I.street, { x: f.door.x, z: f.door.z, ax: f.stand.x, az: f.stand.z, ah: f.ah, exitH: f.exitH, lean: 0 }); I.realMoved = true; moved.push(o.id); });
+R.shops.forEach(o => {
+  if (!o || !o.id || D.interiors[o.id] || D.interiors['rs-' + o.id]) return;
+  add(o.id, o.name, kindOf(o), front(o));
 });
+/* 실제 장소(관람 · 문화 공간, data.realMap.links.sites): 정면 가운데 문. 관공서 · 학교 · 사람이 사는 집은 열지 않는다 */
+const SITEKIND = { boan: 'museum', sarang: 'museum', parkns: 'museum', mmca: 'museum', leesang: 'hanokhouse', sangchon: 'hanokhouse', bcc: 'hanokhouse', jeongdok: 'library' };
+const siteFront = o => { const F = o.face, fx = F === 'E' ? 1 : F === 'W' ? -1 : 0, fz = F === 'S' ? 1 : F === 'N' ? -1 : 0, at = k => ({ x: o.x + fx * (o.d / 2 + k), z: o.z + fz * (o.d / 2 + k) });
+  const ah = F === 'E' ? -PI / 2 : F === 'W' ? PI / 2 : F === 'S' ? PI : 0; return { door: at(.1), stand: at(1.3), ah, exitH: ah + PI }; };
+((R.links && R.links.sites) || []).forEach(o => { const k = SITEKIND[o.id]; if (k && typeof o.x === 'number' && !D.interiors['rs-' + o.id]) add(o.id, o.name, k, siteFront(o), { site: true }); });
+/* 서울공예박물관: 감고당길 동쪽 건물(realMap.east.museum, town21.js), 정면은 서쪽 감고당길 */
+{ const M = R.east && R.east.museum, pl = D.places.find(p => p.id === 'craft');
+  if (M && pl && !D.interiors['rs-craft']) { const z = pl.at ? pl.at.z : (M.z1 + M.z2) / 2; add('craft', pl.name, 'craft', { door: { x: M.x1 - .05, z }, stand: { x: M.x1 - .9, z }, ah: PI / 2, exitH: -PI / 2 }, { site: true }); } }
 if (!made.length) return;
 /* 지도 검색 설명: '겉모습과 간판만'이던 말을 바꾼다 */
-D.places.forEach(p => { if (!D.interiors['rs-' + p.id] || typeof p.desc !== 'string') return; const i = p.desc.indexOf('게임에서는'); p.desc = (i >= 0 ? p.desc.slice(0, i) : p.desc + ' ') + '게임에서는 문을 열고 들어가 가게 안을 구경할 수 있어요(게임 속 그림이라 실제 매장과 달라요).'; });
+D.places.forEach(p => { const I = D.interiors['rs-' + p.id]; if (!I || typeof p.desc !== 'string') return; let i = p.desc.indexOf('게임에서는'); if (i < 0) i = p.desc.indexOf('실내 관람은 게임 속에서'); const tail = I.site ? '게임에서는 문으로 들어가 안을 둘러볼 수 있어요(게임 속 전시 · 실제 소장품과 달라요).' : '게임에서는 문을 열고 들어가 가게 안을 구경할 수 있어요(게임 속 그림이라 실제 매장과 달라요).';
+  const keep = p.desc.indexOf('실제 관람 시간'); p.desc = (i >= 0 ? p.desc.slice(0, i) : p.desc + ' ') + tail + (keep > i && i >= 0 ? ' ' + p.desc.slice(keep) : ''); });
 
 /* ================= 가구(모두 게임 디자인) ================= */
 const lamp = (zn, gz, x, z, col) => { box(zn, x, 2.75, z, .012, .45, .012, 0x3a3230); cyl(zn, x, 2.52, z, .2, .2, col || 0xe9dcc0, 12, .55); ball(gz, x, 2.5, z, .1, .1, .1, 0xffe7a8); };
@@ -200,6 +217,58 @@ const PLAN = {
     return [ { key: 'wall', label: '운동화 벽', x: 0, z: -5.6, ax: 0, az: -4.6, ah: PI, text: '색색의 러닝화가 벽 가득해요(게임 속 모형, 로고 없음). 사고파는 건 없고 구경만 해요.' },
              { key: 'bench', label: '신어 보는 의자', x: -.93, z: -2.85, ax: -1.85, az: -2.85, ah: PI / 2, text: '가운데 낮은 의자에 앉아 신어 보는 자리예요. 실제 재고 · 값과는 관계없어요.' } ];
   },
+  /* 전시실: 세 벽에 액자(자체 추상 그림), 가운데 받침대 조각은 벽 쪽에 */
+  museum(zn, gz, I, g) {
+    const ox = I.origin.x, oz = I.origin.z, ART = [[0xdba85f, 0x526454, 0x9d5144], [0x2f4b6e, 0xd8cbb7, 0xc9a24a], [0x9fc3a8, 0x353a38, 0xf4c9c9], [0x8a5a33, 0xf8f2e7, 0x5d6a6e]];
+    const frame = (x, z, face, cols, w, h) => { const ns = face === 'S'; const bx = (dx, y, sw, sh, c, dd) => ns ? box(zn, x + dx, y, z + dd, sw, sh, .04, c) : box(zn, x + dd * (face === 'E' ? 1 : -1), y, z + dx, .04, sh, sw, c);
+      bx(0, 1.0, w + .12, h + .12, 0x3a3230, 0); bx(0, 1.06, w, h, 0xf8f2e7, .025); bx(-w * .22, 1.12, w * .4, h * .55, cols[0], .04); bx(w * .18, 1.3, w * .34, h * .4, cols[1], .05); bx(w * .05, 1.1, w * .7, h * .12, cols[2], .06); };
+    frame(ox - 1.4, oz - 5.94, 'S', ART[0], 1.3, .9); frame(ox + 1.2, oz - 5.94, 'S', ART[1], 1.0, 1.1);
+    frame(ox - 2.94, oz - 3.0, 'E', ART[2], 1.2, .9); frame(ox + 2.94, oz - 3.0, 'W', ART[3], 1.2, .9);
+    box(zn, ox + 2.45, 0, oz - 5.2, .6, .9, .6, 0xf4f1ea); ball(zn, ox + 2.45, 1.1, oz - 5.2, .2, .3, .2, 0xb08a5e); ball(zn, ox + 2.45, 1.42, oz - 5.2, .12, .12, .12, 0x8a6a45);
+    box(zn, ox - 2.4, 0, oz - 1.4, .5, .42, 1.2, 0x8a6a45);
+    [-1.4, 0, 1.4].forEach(x => { box(gz, ox + x, 2.86, oz - 3.0, .86, .03, .1, 0xfff3d6); });
+    return [ { key: 'a1', label: '작품 하나', x: -1.4, z: -5.9, ax: -1.4, az: -4.8, ah: PI, text: '따뜻한 색 덩어리가 겹친 그림(게임 속 그림 · 실제 소장품이 아니에요).' },
+             { key: 'a2', label: '작품 둘', x: 1.2, z: -5.9, ax: 1.2, az: -4.8, ah: PI, text: '푸른 바탕에 금빛 띠. 오래 보면 하늘과 담장 같아요(게임 속 그림).' },
+             { key: 'a3', label: '작품 셋', x: -2.9, z: -3.0, ax: -1.6, az: -3.0, ah: -PI / 2, text: '연둣빛과 먹빛이 만나는 그림(게임 속 그림).' },
+             { key: 'a4', label: '작품 넷', x: 2.9, z: -3.0, ax: 1.8, az: -3.0, ah: PI / 2, text: '흙색과 한지색으로 그린 골목(게임 속 그림).' } ];
+  },
+  /* 공예 전시: 유리 진열장 셋(도자기 · 보자기 · 나전 함)과 매듭 */
+  craft(zn, gz, I, g) {
+    const ox = I.origin.x, oz = I.origin.z;
+    const vit = (x, z, w, d) => { box(zn, ox + x, 0, oz + z, w, .8, d, 0xe6e1d6); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(q => box(zn, ox + x + q[0] * (w / 2 - .02), .8, oz + z + q[1] * (d / 2 - .02), .03, .7, .03, 0x3a3f47)); box(zn, ox + x, 1.5, oz + z, w + .04, .04, d + .04, 0x3a3f47); box(gz, ox + x, 1.46, oz + z, w - .1, .02, d - .1, 0xfff3d6); };   // 유리는 비워 두고 모서리 틀만(안의 모형이 보이게)
+    vit(-1.4, -5.6, 1.6, .6); [[-1.9, .14, 0x9fc3a8], [-1.4, .2, 0xf4f1ea], [-.9, .16, 0x5f7d5a]].forEach(v => { cyl(zn, ox + v[0], .8, oz - 5.6, v[1] * .6, .06, v[2], 14); ball(zn, ox + v[0], .98, oz - 5.6, v[1], v[1] * 1.3, v[1], v[2]); cyl(zn, ox + v[0], 1.2, oz - 5.6, v[1] * .35, .1, v[2], 12); });
+    vit(1.3, -5.6, 1.6, .6); [[.8, 0xd9482f], [1.3, 0x2f6f86], [1.8, 0xe2b33c]].forEach((v, i) => { box(zn, ox + v[0], .8, oz - 5.6, .36, .2, .36, v[1]); box(zn, ox + v[0], 1.0, oz - 5.6, .12, .08, .12, [0x5f7d5a, 0xf29ab5, 0x7b2d22][i]); });
+    vit(2.45, -3.0, .6, 1.6); [-3.5, -2.5].forEach(z => { box(zn, ox + 2.45, .8, oz + z, .4, .22, .5, 0x1e1b1a); box(gz, ox + 2.45, 1.021, oz + z, .3, .004, .38, 0xcfe6d8); });
+    box(zn, ox - 2.95, .7, oz - 3.0, .04, 1.6, 1.0, 0xf1e9d6); [0, 1, 2].forEach(i => { ball(zn, ox - 2.9, 1.9 - i * .4, oz - 3.0, .06, .08, .06, [0xa3261d, 0x2f4b6e, 0xc9a24a][i]); box(zn, ox - 2.9, 1.5 - i * .4, oz - 3.0, .015, .3, .015, [0xa3261d, 0x2f4b6e, 0xc9a24a][i]); });
+    [-1.4, 0, 1.4].forEach(x => { box(gz, ox + x, 2.86, oz - 3.0, .86, .03, .1, 0xfff3d6); });
+    return [ { key: 'pot', label: '도자기 진열장', x: -1.4, z: -5.6, ax: -1.4, az: -4.7, ah: PI, text: '푸른빛 · 흰빛 항아리와 병. 흙을 빚어 구운 그릇이에요(게임 속 모형 · 실제 소장품과 달라요).' },
+             { key: 'bojagi', label: '보자기 · 상자', x: 1.3, z: -5.6, ax: 1.3, az: -4.7, ah: PI, text: '천 조각을 이어 만든 보자기로 상자를 감쌌어요. 물건을 아끼던 마음이 담긴 공예예요.' },
+             { key: 'najeon', label: '나전 함', x: 2.45, z: -3.0, ax: 1.75, az: -3.0, ah: PI / 2, text: '검은 옻칠 위에 조개껍데기 조각이 빛나요(나전칠기 · 게임 속 모형).' },
+             { key: 'maedeup', label: '매듭', x: -2.9, z: -3.0, ax: -1.6, az: -3.0, ah: -PI / 2, text: '색실을 엮은 매듭 장식. 노리개나 주머니에 달았어요.' } ];
+  },
+  /* 도서관 열람실: 세 벽 책장, 긴 책상과 스탠드 */
+  library(zn, gz, I, g) {
+    const ox = I.origin.x, oz = I.origin.z;
+    bookcase(zn, ox, oz - 5.8, 5.6, 'x'); bookcase(zn, ox - 2.8, oz - 3.2, 4.6, 'z'); bookcase(zn, ox + 2.8, oz - 3.2, 4.6, 'z');
+    box(zn, ox + 2.05, .72, oz - 3.0, .6, .05, 3.0, 0x8a6a45); [-1.3, 1.3].forEach(dz => box(zn, ox + 2.05, 0, oz - 3.0 + dz, .5, .72, .05, 0x6b4a33));
+    [-1.0, 0, 1.0].forEach(dz => { cyl(zn, ox + 2.2, .77, oz - 3.0 + dz, .05, .32, 0x3f6b4f, 8); ball(gz, ox + 2.12, 1.08, oz - 3.0 + dz, .08, .05, .08, 0xfff0c4); box(zn, ox + 1.95, .77, oz - 3.0 + dz, .22, .02, .3, 0xf6efdc); });
+    return [ { key: 'desk', label: '열람 책상', x: 2.05, z: -3.0, ax: 1.4, az: -3.0, ah: PI / 2, text: '스탠드 불빛 아래 펼친 책. 조용히 읽는 자리예요(게임 속 열람실).' },
+             { key: 'case', label: '책장', x: 0, z: -5.8, ax: 0, az: -4.8, ah: PI, text: '천장까지 닿는 책장(게임 속 그림 · 실제 장서 목록이 아니에요).' } ];
+  },
+  /* 한옥 방: 병풍, 다과상과 방석, 반닫이 */
+  hanokhouse(zn, gz, I, g) {
+    const ox = I.origin.x, oz = I.origin.z, PAN = [0xe9dcc0, 0xf1e6cf];
+    box(zn, ox, 0, oz - 3.0, 5.6, .05, 5.2, 0xd9b98a);
+    for (let i = 0; i < 6; i++) { box(zn, ox - 1.5 + i * .6, 0, oz - 5.75, .56, 1.5, .05, PAN[i % 2]); box(zn, ox - 1.5 + i * .6, .45, oz - 5.72, .3, .4, .01, [0x5f7d5a, 0x9d5144, 0x526454][i % 3]); }
+    box(zn, ox + .2, .3, oz - 4.6, 1.0, .05, .6, 0x6b4a33); [[-.42, -.24], [.42, -.24], [-.42, .24], [.42, .24]].forEach(q => box(zn, ox + .2 + q[0], .05, oz - 4.6 + q[1], .05, .25, .05, 0x5f3f2b));
+    cyl(zn, ox + .05, .35, oz - 4.6, .07, .1, 0xf4f1ea, 12); [.3, .45].forEach(x => cyl(zn, ox + x, .35, oz - 4.65, .04, .05, 0x9fc3a8, 10)); ball(zn, ox + .2, .38, oz - 4.45, .1, .03, .07, 0xc98a4a);
+    [-.45, .85].forEach(x => box(zn, ox + x, .05, oz - 4.0, .45, .06, .45, 0x9c5a3a));
+    box(zn, ox - 2.55, .05, oz - 3.2, .5, .7, 1.4, 0x5f3f2b); [-.35, .35].forEach(dz => box(zn, ox - 2.29, .45, oz - 3.2 + dz, .02, .08, .16, 0xc9a24a));
+    lamp(zn, gz, ox + .2, oz - 4.0, 0xf1e6cf);
+    return [ { key: 'screen', label: '병풍', x: 0, z: -5.75, ax: 0, az: -4.9, ah: PI, text: '산과 꽃을 수놓은 여섯 폭 병풍(게임 속 그림).' },
+             { key: 'tea', label: '다과상', x: .2, z: -4.6, ax: .2, az: -3.7, ah: PI, text: '찻잔과 약과가 놓인 낮은 상. 마루에 앉아 쉬어 가던 한옥의 시간이에요.' },
+             { key: 'chest', label: '반닫이', x: -2.55, z: -3.2, ax: -1.6, az: -3.2, ah: -PI / 2, text: '앞판을 반만 여닫는 나무 궤. 옷과 귀한 물건을 넣어 두었어요.' } ];
+  },
   /* 카페: 창가 바, 식탁 둘, 뒷벽 커피 기계 */
   cafe(zn, gz, I, g) {
     const ox = I.origin.x, oz = I.origin.z;
@@ -230,23 +299,29 @@ made.forEach(id => {
     const o = R.shops.find(s => 'rs-' + s.id === id) || {}, sg = o.sign || [0x353a38, 0xf8f2e7], ox = I.origin.x, oz = I.origin.z;
     looks[id] = (PLAN[I.look] || PLAN.store)(zn, gz, I, g) || [];
     sign(g, name, ox, 2.62, oz - I.size.d + .03, 'S', Math.min(3.6, .8 + name.length * .3), .5, sg[0], sg[1], true);
-    sign(g, '게임 속 ' + LINE[I.look] + ' · 실제 매장 모습과 달라요', ox, 2.18, oz - I.size.d + .03, 'S', 3.3, .28, 0xf8f2e7, 0x353a38);
+    sign(g, '게임 속 ' + LINE[I.look] + (I.site ? ' · 실제 모습과 달라요' : ' · 실제 매장 모습과 달라요'), ox, 2.18, oz - I.size.d + .03, 'S', 3.3, .28, 0xf8f2e7, 0x353a38);
     return {};
   };
 });
 
 /* ================= 문 · 구경 자리(game.js가 실내 문과 나가기 문을 만든 뒤) ================= */
+const seen = {};
 HG.town.parts.push(function (G) {
   const things = G.things || [];
+  moved.forEach(sid => { const I = G.IN[sid], old = things.find(t => t.id === 'real:' + sid), door = things.find(t => t.id === 'shopdoor:' + sid); if (!I || !door) return;
+    if (old) old.enabled = () => false;
+    const go = door.act; door.act = function () { I.street.ax = door.ax; I.street.az = door.az; if (G.emit) G.emit('realShop', sid); return go.apply(this, arguments); }; });
   made.forEach(id => {
     const I = G.IN[id]; if (!I) return;
     const sid = I.realShop, ox = I.origin.x, oz = I.origin.z;
     /* 겉모습 간판 누르기(town21.js)는 문과 같은 자리라 끄고, 문이 그 몫(오래된 가게 간판 찾기 미션)도 한다 */
-    const old = things.find(t => t.id === 'real:' + sid); if (old) old.enabled = () => false;
+    const old = things.find(t => t.id === 'real:' + sid || t.id === 'site:' + sid); if (old) old.enabled = () => false;
     const door = things.find(t => t.id === 'shopdoor:' + id);
-    if (door) { const go = door.act; door.label = '문 · ' + I.name + ' 들어가기'; door.act = function () { G.emit && G.emit('realShop', sid); return go.apply(this, arguments); }; if (door.chip) door.chip.textContent = door.label; }
+    if (door) { const go = door.act; door.label = '문 · ' + I.name + ' 들어가기'; door.act = function () { I.street.ax = door.ax; I.street.az = door.az; if (G.emit) G.emit(I.site ? 'realSite' : 'realShop', sid); seen[id] = seen[id] || {}; return go.apply(this, arguments); }; if (door.chip) door.chip.textContent = door.label; }
     (looks[id] || []).forEach(L => G.addThing({ id: 'look:' + id + ':' + L.key, room: id, label: L.label, aria: L.label + ' 구경하기', x: ox + L.x, z: oz + L.z, ringY: .03, ringR: .45, hitY: .9, hit: [1.1, 1.8, 1.1], labelY: 2.0,
-      ax: ox + L.ax, az: oz + L.az, ah: L.ah, enabled: () => true, act: () => G.hint(I.name + ' · ' + L.text, 5600) }));
+      ax: ox + L.ax, az: oz + L.az, ah: L.ah, enabled: () => true, act: () => {
+        const sn = seen[id] = seen[id] || {}, first = !sn[L.key]; sn[L.key] = 1; const k = Object.keys(sn).length, all = looks[id].length;
+        G.hint(I.name + ' · ' + L.text + (all > 1 ? (k >= all && first ? ' · 다 둘러봤어요!' : ' (' + k + '/' + all + ')') : ''), 6200); } }));
   });
 });
 HG.shopsIn = { ids: made };
