@@ -44,7 +44,7 @@ function pay() {
 }
 function give() { const pb = S.pendingMart; if (!pb) return; pb.items.forEach((it, i) => api.addBag(it, pb.id + '-' + i)); S.pendingMart = null; G.saveNow(); }
 if (S.pendingMart) give();
-hooks.carry = () => tray.length > 0 && G.indoor() === 'mart';
+{ const prevCarry = hooks.carry; hooks.carry = () => (prevCarry && prevCarry()) || (tray.length > 0 && G.indoor() === 'mart'); }
 hooks.ctx.push(ctx => {
   if (G.indoor() !== 'mart' || (!tray.length && !job)) return false;
   const w = el('span', 'what wide'); w.appendChild(el('b', '', job ? name + ' · ' : '바구니 · ')); w.appendChild(document.createTextNode(job ? '종이봉투에 담는 중이에요' : names())); ctx.appendChild(w);
