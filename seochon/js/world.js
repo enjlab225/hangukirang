@@ -14,14 +14,14 @@ const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Eule
 const AO = { on: !/[?&]flat=1/.test(location.search), foot: .34, reach: 1.5, tall: .1 };
 class Batch {
   constructor() { this.p = []; this.n = []; this.c = []; this.a = []; }
-  add(g, m, color) {
+  add(g, m, color, vc) {   // vc: 꼭짓점마다 색(r,g,b 배열). CC0 소품 모형에 쓴다
     const pa = g.attributes.position.array, na = g.attributes.normal.array, p0 = this.p.length;
     _n3.getNormalMatrix(m); _c.set(color);
     let y0 = Infinity, y1 = -Infinity;
     for (let i = 0; i < pa.length; i += 3) {
       _v.set(pa[i], pa[i + 1], pa[i + 2]).applyMatrix4(m); this.p.push(_v.x, _v.y, _v.z); if (_v.y < y0) y0 = _v.y; if (_v.y > y1) y1 = _v.y;
       _v.set(na[i], na[i + 1], na[i + 2]).applyMatrix3(_n3).normalize(); this.n.push(_v.x, _v.y, _v.z);
-      this.c.push(_c.r, _c.g, _c.b);
+      if (vc) this.c.push(vc[i], vc[i + 1], vc[i + 2]); else this.c.push(_c.r, _c.g, _c.b);
     }
     const h = y1 - y0, grounded = AO.on && h >= .3 && y0 < .2, R = Math.min(AO.reach, h * .6);
     for (let i = p0 + 1; i < this.p.length; i += 3) {
@@ -74,6 +74,46 @@ const cyl = (zn, x, y0, z, r, h, col, seg, top) => put(zn, gCyl(seg || 10, top =
 const ball = (zn, x, y, z, rx, ry, rz, col) => put(zn, gSph(10, 8), col, x, y, z, rx, ry, rz);
 const hip = (zn, x, y0, z, w, h, d, top, col) => put(zn, gHip(top), col, x, y0 + h / 2, z, w, h, d);
 const ridge = (zn, x, y0, z, w, h, d, r, col, ry) => put(zn, gRidge(r), col, x, y0, z, w, h, d, ry);
+
+/* ---------- CC0 소품 모형(js/props-cc0.js, 출처는 docs/RESOURCES.md) ----------
+   원본 glTF를 미리 꼭짓점 배열로 구워 둔 것이라 불러오기 기다림·로더가 없다. 구역 묶음에 그대로 합쳐져 드로콜이 늘지 않는다.
+   색은 원본 텍스처 대신 역할 글자(r)마다 게임 컬러표 색을 골라 밝기 배율(m)만 곱한다. 파일이 없거나 ?flat=1·?noprops=1 이면 예전 코드 소품을 그린다 */
+const PROPS = (!/[?&](flat|noprops)=1/.test(location.search) && window.HG && HG.props) || null;
+const PG = {};
+function propGeo(name) {
+  if (PG[name] !== undefined) return PG[name];
+  const d = PROPS && PROPS[name]; if (!d) return (PG[name] = null);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(d.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(d.n, 3));
+  return (PG[name] = { g, r: d.r, m: d.m });
+}
+const _pc = new THREE.Color();
+/* roles: { 역할 글자: 기본 색(C 값) }. 반환값 false면 모형이 없어 호출한 쪽이 예전 소품을 그린다 */
+const propPart = (P, only) => {   // 역할 글자 몇 개만 담은 부분 모형(가로등 등갓만 빛나는 묶음에 넣을 때)
+  const key = 'part:' + only; if (P[key]) return P[key];
+  const pa = P.g.attributes.position.array, na = P.g.attributes.normal.array, p = [], n = [], r = [], m = [];
+  for (let t = 0; t < P.r.length; t += 3) if (only.indexOf(P.r[t]) >= 0) for (let i = t; i < t + 3; i++) { p.push(pa[i * 3], pa[i * 3 + 1], pa[i * 3 + 2]); n.push(na[i * 3], na[i * 3 + 1], na[i * 3 + 2]); r.push(P.r[i]); m.push(P.m[i]); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3));
+  return (P[key] = { g, r: r.join(''), m });
+};
+function prop(zn, name, roles, x, y, z, sx, sy, sz, ry, only) {
+  let P = propGeo(name); if (!P) return false;
+  if (only) P = propPart(P, only);
+  const rc = {}; for (const k in roles) rc[k] = recolor(zn, roles[k]);
+  const vc = new Float32Array(P.r.length * 3);
+  for (let i = 0; i < P.r.length; i++) { _pc.set(rc[P.r[i]] !== undefined ? rc[P.r[i]] : 0x888888).multiplyScalar(P.m[i]); vc[i * 3] = _pc.r; vc[i * 3 + 1] = _pc.g; vc[i * 3 + 2] = _pc.b; }
+  _e.set(0, ry || 0, 0, 'YXZ'); _q.setFromEuler(_e);
+  _m.compose(_p.set(x + OFF.x, y, z + OFF.z), _q, _s.set(sx, sy, sz)); Zb(zn).add(P.g, _m, 0, vc);
+  return true;
+}
+const hash01 = (x, z) => { const r = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return r - Math.floor(r); };
+/* 가로등(KayKit streetlight): 팔이 (ax, az) 쪽을 향한다. 밤 불빛은 등갓 밑에 둔다 */
+const LAMP = { h: 3.9, arm: .2 };
+function streetLamp(zn, x, z, ax, az, h, glowR) {
+  h = h || LAMP.h; const k = h / .96, ry = Math.atan2(az, -ax);   // 모형의 팔은 -x 쪽
+  if (!prop(zn, 'lamp', { S: 0x4a4f57 }, x, 0, z, k, k, k, ry, 'S')) { cyl(zn, x, 0, z, .05, h - .3, 0x4a4f57, 8); ball('glow', x, h - .2, z, .17, .17, .17, 0xfff0c4); return; }
+  prop('glow', 'lamp', { G: 0xfff0c4 }, x, 0, z, k, k, k, ry, 'G');   // 등갓 밑면은 늘 밝게(밤에 불 켜진 것처럼)
+  const L = Math.hypot(ax, az) || 1, d = LAMP.arm * k; ball('glow', x + ax / L * d, .872 * k, z + az / L * d, glowR || .2, .08, glowR || .2, 0xfff0c4);
+}
 
 const C = {
   stone: 0xd9d3c4, stoneD: 0xc4bdac, stoneL: 0xe3ddce, sand: 0xd8d2c3, base: 0xb9b3a2,
@@ -269,9 +309,15 @@ function statues() {
   box(Z, x, y + 3.5, z - .2, .64, .2, .6, GDD); box(Z, x, y + 3.66, z - .38, .52, .3, .3, GDD); [-.17, .17].forEach(d => box(Z, x + d, y + 3.92, z - .5, .16, .17, .06, GDD));   // 익선관(뒤가 솟고 작은 뿔 둘)
 }
 function pine(zn, x, z, s) {
-  s = s || 1; cyl(zn, x, 0, z, .12 * s, 1.3 * s, C.trunk, 8); if (!indoorZone(zn)) shade(x + .15 * s, z + .15 * s, 2.3 * s, 2.3 * s);
+  s = s || 1; if (!indoorZone(zn)) shade(x + .15 * s, z + .15 * s, 2.3 * s, 2.3 * s);
+  /* Kenney 침엽수(CC0): 키 3.6, 폭은 예전 원뿔만큼 넓힌다. 자리마다 돌리고 키를 조금 바꾼다 */
+  const j = hash01(x, z), h = 3.6 * s * (.92 + j * .16);
+  if (prop(zn, 'conifer', { T: C.trunk, L: C.pine }, x, 0, z, h * 1.35, h, h * 1.35, j * Math.PI * 2)) return;
+  cyl(zn, x, 0, z, .12 * s, 1.3 * s, C.trunk, 8);
   cyl(zn, x, 1.1 * s, z, 1.05 * s, 1.7 * s, C.pine, 8, .05); cyl(zn, x, 2.2 * s, z, .78 * s, 1.4 * s, C.pine, 8, .05);
 }
+/* 화분(KayKit bush, CC0): 높이 h */
+function potProp(zn, x, z, h, ry) { const k = (h || 1.35) / .38; return prop(zn, 'pot', { P: 0x9c6b4a, L: C.leafD }, x, 0, z, k, k, k, ry === undefined ? hash01(x, z) * 6.28 : ry); }
 function bldg(zn, x, z, w, d, h, col) {
   box(zn, x, 0, z, w, h, d, col);
   for (let y = 2.4; y < h - 1.4; y += 2.6) box(zn, x, y, z, w + .05, 1.2, d + .05, C.glassD);
@@ -338,7 +384,7 @@ function build(scene) {
   [-1, 1].forEach(s => {
     box('plaza', s * 11.4, -.2, 36.65, 4.4, .26, 56.7, C.grass);
     for (let z = 11; z <= 63; z += 6.6) if (!(s < 0 && z < 22) && !D.seats.some(b => b.kind === 'bench' && !b.inner && b.x * s > 0 && Math.abs(b.z - z) < 7)) tree('plaza', s * 11.7, z);
-    [14, 36].forEach(z => { cyl('plaza', s * 9.45, 0, z, .06, 3.6, 0x4a4f57, 8); ball('glow', s * 9.45, 3.7, z, .2, .2, .2, 0xfff0c4); });
+    [14, 36].forEach(z => streetLamp('plaza', s * 9.45, z, -s, 0, 3.9, .16));
   });
   statues();
   /* 광장 가장자리 산책길: 잔디 띠에 낮은 조명, 꽃 화단, 쉼터 벤치를 줄지어 둔다. 광장 가운데는 비워 둔다 */
@@ -441,7 +487,7 @@ function build(scene) {
   box('st3', -87.7, -.2, -4.2, 34.2, .22, 5.8, 0xbfb8a8); box('st3', -87.7, -.2, 10.9, 34.2, .22, 5.2, 0xbfb8a8);
   for (let x = -102; x <= -74; x += 4) box('st3', x, 0, 3.5, .06, .012, 9.6, 0xbfae95);
   /* ===== 음식문화거리 서쪽 끝 → 필운대로(북) → 옥인길(서) → 서촌 안쪽 골목 끝의 한옥 ===== */
-  const Wz = 'west', planter = (x, z) => { cyl(Wz, x, 0, z, .42, .55, 0x9c6b4a, 10, 1.15); ball(Wz, x, .95, z, .55, .5, .55, C.leafD); };
+  const Wz = 'west', planter = (x, z) => { shade(x, z, 1.1, 1.1); if (potProp(Wz, x, z, 1.4)) return; cyl(Wz, x, 0, z, .42, .55, 0x9c6b4a, 10, 1.15); ball(Wz, x, .95, z, .55, .5, .55, C.leafD); };
   box(Wz, -109, -.2, 3.5, 8.6, .2, 9.6, 0xcdbfa9); box(Wz, -109, -.2, -4.2, 8.6, .22, 5.8, 0xbfb8a8); box(Wz, -109, -.2, 10.9, 8.6, .22, 5.2, 0xbfb8a8);
   bldg(Wz, -109, 12.4, 8.4, 6.6, 4.6, 0xdcd2c0);
   box(Wz, -115.9, -.2, -26.5, 6.6, .2, 70, 0xc9c4b8); for (let z = 2; z >= -56; z -= 4) box(Wz, -115.9, 0, z, .1, .012, 1.5, C.cap);
@@ -449,7 +495,7 @@ function build(scene) {
   if (LK) bldg(Wz, -109.05, -22.6, 6.9, 31, 4.6, 0xe2d8c4); else bldg(Wz, -108.2, -22.6, 8.6, 31, 4.6, 0xe2d8c4);   // 실측 판: 동쪽 옆으로 체부동 골목 [-49.3, -40.7].forEach(z => box(Wz, -112.3, 0, z, .5, 3.2, 3.6, C.wall));   // 가운데는 통인시장 서쪽 입구(필운대로 쪽) bldg(Wz, -107, -56.6, 11, 9, 4.2, 0xd3cbbb);
   bldg(Wz, -123.8, -10, 9, 36, 5.6, 0xd8cfbf); bldg(Wz, -123.8, -41.6, 9, 26.8, 4.4, 0xe6dcc6);
   [-6, -18, -34, -46].forEach((z, i) => { put(Wz, gBox(), [C.o3, C.o1, C.o4, C.o2][i], -119.05, 2.35, z, .8, .05, 2.6, 0, 0, -.3); box(Wz, -119.38, .7, z, .05, 1.3, 2.2, C.glass); });
-  [-10, -30, -50].forEach(z => [-112.75, -119.05].forEach(x => { cyl(Wz, x, 0, z, .05, 3.4, 0x4a4f57, 8); ball('glow', x, 3.5, z, .17, .17, .17, 0xfff0c4); }));
+  [-10, -30, -50].forEach(z => [-112.75, -119.05].forEach(x => streetLamp(Wz, x, z, x > -115.9 ? -1 : 1, 0, 3.7)));
   box(Wz, -115.9, 3.95, -14.4, 5.4, .08, .08, 0x4a4f57); sign(scene, RM ? '↑ 옥인길 · 수성동계곡' : '↑ 옥인길 · 서촌 마루 · 수성동계곡', -115.9, 3.6, -14.36, 'S', { w: 4.6, h: .5, bg: 0x2f4b6e, fg: 0xfff3d6 });
   box(Wz, -116.2, 3.95, -53.4, 5.4, .08, .08, 0x4a4f57); sign(scene, RM ? '← 옥인길 · 수성동계곡' : '← 옥인길 · 서촌 마루 · 수성동계곡', -116.2, 3.6, -53.36, 'S', { w: 4.6, h: .5, bg: 0x2f5d50, fg: 0xfff3d6 });
   bldg(Wz, -121, -66.2, 16.4, 9.2, 5.2, 0xdcd2c0);
@@ -526,7 +572,7 @@ function build(scene) {
   arch('archF', -70.9, -1.5, 8.5, 5.9, '세종마을 음식문화거리', 0x7b2d22, 0xfff3d6, .95);
   arch('archJ', -58.8, -1.5, 8.5, 5.0, '오른쪽 자하문로 → 통인시장 · 대림미술관', 0x2f4b6e, 0xfff3d6, .8);
   /* 큰길에 서 있는 가로등(카메라가 지나는 범위 밖) */
-  for (let x = -20; x >= -94; x -= 12) [-1.55, 8.55].forEach(z => { if (z < 0 && x < -60 && x > -72) return; cyl(x > -40 ? 'st1' : x > -70.6 ? 'st2' : 'st3', x, 0, z, .05, 3.4, 0x4a4f57, 8); ball('glow', x, 3.5, z, .17, .17, .17, 0xfff0c4); });
+  for (let x = -20; x >= -94; x -= 12) [-1.55, 8.55].forEach(z => { if (z < 0 && x < -60 && x > -72) return; streetLamp(x > -40 ? 'st1' : x > -70.6 ? 'st2' : 'st3', x, z, 0, z < 3.5 ? 1 : -1, 3.7); });
 
   /* ===== 경복궁역 모퉁이: 갈림길 안내, 2번 출구 안내소와 해치 길잡이 ===== */
   const K = D.kiosk;
@@ -543,7 +589,7 @@ function build(scene) {
   box('jaha', -65.7, -.2, -26.7, 9.8, .2, 50.8, 0xc9c4b8);
   for (let z = -8; z >= -50; z -= 4) box('jaha', -65.7, 0, z, .12, .012, 1.6, C.cap);
   for (let i = 0; i < 6; i++) box('jaha', -69.3 + i * 1.45, 0, -2.6, .8, .012, 1.9, C.cap);
-  [-12, -30, -48].forEach(z => [-60.75, -70.65].forEach(x => { cyl('jaha', x, 0, z, .05, 3.4, 0x4a4f57, 8); ball('glow', x, 3.5, z, .17, .17, .17, 0xfff0c4); }));
+  [-12, -30, -48].forEach(z => [-60.75, -70.65].forEach(x => streetLamp('jaha', x, z, x > -65.7 ? -1 : 1, 0, 3.7)));
   /* 서쪽 집들(시장 앞까지) */
   bldg('jaha', -75.6, -19.7, 9.6, 6.0, 5.2, 0xe2d8c4); bldg('jaha', -75.6, -9.6, 9.6, 4.6, 5.2, 0xe2d8c4);   // 사이가 자하문로5길(토속촌 삼계탕 골목)
   box('jaha', -75.3, -.2, -14.1, 10.2, .21, 3.4, 0xd3ccbc); bldg('jaha', -75.6, -31, 9.6, 15.4, 6.4, 0xd3cbbb); bldg('jaha', -75.6, -55, 9.6, 7, 5.5, 0xdcd2c0);
@@ -1008,5 +1054,5 @@ function flushZone(zn, basic) {
   const b = zones[zn]; if (!b) return null; delete zones[zn];
   return b.mesh(basic ? new THREE.MeshBasicMaterial({ vertexColors: true }) : new THREE.MeshLambertMaterial({ vertexColors: true }));
 }
-HG.world = { PAL, ridge, hip, tree, pine, corridor, infoPost, wallRun, bldg, roadBand, zebra, build, stall, stool, buildAvatar, poseAvatar, dressAvatar, cupTilt, banchanGroup, buildTray, part, lam, C, uBox, uCyl, uSph, uSphLo, box, cyl, ball, put, gBox, gCyl, sign, signs, drawSign, flushZone, Zb };
+HG.world = { PAL, ridge, hip, tree, pine, prop, streetLamp, potProp, corridor, infoPost, wallRun, bldg, roadBand, zebra, build, stall, stool, buildAvatar, poseAvatar, dressAvatar, cupTilt, banchanGroup, buildTray, part, lam, C, uBox, uCyl, uSph, uSphLo, box, cyl, ball, put, gBox, gCyl, sign, signs, drawSign, flushZone, Zb };
 })();
