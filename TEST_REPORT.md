@@ -3,6 +3,18 @@
 실제로 돌려 본 결과만 적는다. 갤럭시 실기기로 보지 않은 것은 "실기기 미검증"으로 둔다.
 예상 진척률이 아니라 확인한 사실만 적는다. 시각은 한국 시간.
 
+## 회귀 시험 기준선: 2026-12-11 · 로컬 정적 서버 · 앱 코드 `preview/integrated` `1685c1d` (Issue #51)
+
+| 항목 | 방법 | 결과 |
+| --- | --- | --- |
+| 빠른 회귀 시험 PC 22 + 모바일 22 | `tests/e2e` (Playwright, 1366×768 · 384×832 터치, 소프트웨어 WebGL) | 44/44 통과, 페이지·콘솔 오류 0 |
+| 전수 점검(FULL=1, 모바일) | 같은 도구: 대표 미션 20개 끝까지, 문 32쌍 드나들기 | 22/22 통과 |
+| 고의 고장 5건(엽전 두 번 빼기·초기화 예외·저장 끄기·띠 넘침·소리 저장 안 함) | 넣고 시험 → 되돌림 | 5건 모두 실패로 잡음 |
+| 외부 글꼴 CDN | 이 작업 환경에서 막힘 | 기록만(ALLOW_EXTERNAL_FAIL=1). CI는 엄격 |
+| 갤럭시 실기기 | - | 실기기 미검증 |
+
+자세한 기준선·알려진 장애: `tests/BASELINE.md`. 실행 방법: `tests/README.md`. 검수 기준: `docs/release-gate.md`.
+
 ## 최신 점검: 2026-12-11 09:38 · 고정 테스트 주소 · `preview/integrated` `776438a`
 
 | 항목 | 방법 | 결과 |
@@ -45,6 +57,7 @@
 
 ## 시험 방법
 
+- 회귀 시험(수정할 때마다): `cd tests/e2e && npm ci && npx playwright install chromium && npm test` (전수 점검은 `npm run test:full`). GitHub Actions `회귀 시험`이 PR마다 자동으로 돈다
 - 로컬: 저장소 루트에서 `python3 -m http.server 8000` → http://localhost:8000/seochon/
 - 고정 테스트 주소 점검: `node tools/qa/load-check.js` (주소를 바꾸려면 `U=...`)
 - 전수 점검: `tools/qa/things-sweep.js`, `doors-sweep.js`, `missions-sweep.js`
