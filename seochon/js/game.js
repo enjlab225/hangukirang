@@ -335,7 +335,7 @@ function addThing(t) {
   t.ring.rotation.x = -Math.PI / 2; t.ring.renderOrder = 3; t.ring.visible = false; scene.add(t.ring);
   t.proxy = new THREE.Mesh(W.uBox, proxyMat); t.proxy.userData.thing = t; scene.add(t.proxy); proxies.push(t.proxy);
   t.chip = el('button', 'chip', t.label); t.chip.type = 'button'; t.chip.hidden = true; t.chip.setAttribute('aria-label', t.aria || t.label);
-  t.chip.addEventListener('click', e => { e.preventDefault(); activate(t); });
+  t.chip.addEventListener('click', e => { e.preventDefault(); activate(t); }); t.chip._thing = t;
   chipsEl.appendChild(t.chip); t.near = false; syncThing(t); things.push(t); return t;
 }
 function syncThing(t) { t.gy = groundY(t.x, t.z); t.ring.position.set(t.x, t.ringY + t.gy, t.z); t.ring.scale.setScalar(t.ringR); t.proxy.position.set(t.x, t.hitY + t.gy, t.z); t.proxy.scale.set(t.hit[0], t.hit[1], t.hit[2]); t.proxy.updateMatrixWorld(); }
@@ -1203,7 +1203,12 @@ const touch = { id: null, sx: 0, sy: 0, lx: 0, ly: 0, lt: 0, mode: '', v: 0, id2
 const TILTK = 2.2;
 function tiltBy(dy) { if (dy) { cam.ut = clamp(cam.ut + dy, 0, 1); cam.lookT = P.time; } }
 function zoomBy(f) { cam.uz = clamp(cam.uz * f, .55, 1.8); cam.lookT = P.time; }
-function dragLook(e, now) { const da = (e.clientX - touch.lx) / window.innerWidth * ROTK, dy = (e.clientY - touch.ly) / window.innerHeight * TILTK, dt = Math.max(4, now - touch.lt) / 1000; touch.lx = e.clientX; touch.ly = e.clientY; touch.lt = now; lookBy(da); tiltBy(dy); touch.v = touch.v * .45 + (da / dt) * .55; }
+/* 끌기 방향 잠금(#54): 뚜렷하게 옆으로 미는 손가락은 옆으로 돌리기만, 뚜렷하게 위아래로 미는 손가락은 내려다보기만 바꾼다.
+   예전에는 옆으로 둘러보다 손가락이 조금만 아래로 흘러도 화면이 위에서 내려다보는 쪽(드론 시점)으로 기울었다. 비스듬히 밀거나, 잠긴 뒤에도 다른 방향으로 48px 넘게 밀면 둘 다 바뀐다 */
+function lookAxis(dx, dy) { const ax = Math.abs(dx), ay = Math.abs(dy); touch.axis = ax > ay * 2 ? 'h' : ay > ax * 2 ? 'v' : 'b'; touch.ox = 0; }
+function dragLook(e, now) { const mx = e.clientX - touch.lx, my = e.clientY - touch.ly; let da = mx / window.innerWidth * ROTK, dy = my / window.innerHeight * TILTK; const dt = Math.max(4, now - touch.lt) / 1000; touch.lx = e.clientX; touch.ly = e.clientY; touch.lt = now;
+  if (touch.axis === 'h' || touch.axis === 'v') { touch.ox += Math.abs(touch.axis === 'h' ? my : mx); if (touch.ox > 48) touch.axis = 'b'; else if (touch.axis === 'h') dy = 0; else da = 0; }
+  lookBy(da); tiltBy(dy); touch.v = touch.v * .45 + (da / dt) * .55; }
 const canLook = () => !indoor && !mix.on;
 function lookBy(da) {
   /* 예전에는 길 방향에서 52도 넘게 돌리지 못했다. 산·건물 뒤를 둘러볼 수 없다는 요청으로 한계를 없앴다(장소를 옮기면 기본 방향으로 돌아간다) */
@@ -1223,7 +1228,7 @@ canvas.addEventListener('pointerdown', e => {
   if (performance.now() < guardUntil) return;
   if (sheetOpen) { closeSheet(); return; }
   if (mix.on) { mixDown(e); return; }
-  touch.id = e.pointerId; touch.sx = touch.lx = e.clientX; touch.sy = touch.ly = e.clientY; touch.lt = performance.now(); touch.mode = 'tap'; touch.v = 0; touch.id2 = null; cam.spin = 0; touch.t0 = touch.lt; touch.f0 = cam.free; touch.u0 = cam.ut;
+  touch.id = e.pointerId; touch.sx = touch.lx = e.clientX; touch.sy = touch.ly = e.clientY; touch.lt = performance.now(); touch.mode = 'tap'; touch.chipT = null; touch.v = 0; touch.id2 = null; cam.spin = 0; touch.t0 = touch.lt; touch.f0 = cam.free; touch.u0 = cam.ut;
   try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
 });
 canvas.addEventListener('pointermove', e => {
@@ -1232,11 +1237,11 @@ canvas.addEventListener('pointermove', e => {
     if (e.pointerId === touch.id) { touch.lx = e.clientX; touch.ly = e.clientY; } else if (e.pointerId === touch.id2) { touch.x2 = e.clientX; touch.y2 = e.clientY; } else return;
     const d = Math.hypot(touch.x2 - touch.lx, touch.y2 - touch.ly) || 1; cam.uz = clamp(touch.pz * touch.pd / d, .55, 1.8); cam.lookT = P.time; return;   // 벌리면 다가가고 오므리면 멀어진다
   }
-  if (touch.id !== e.pointerId || touch.mode === 'cancel') return;
+  if (touch.id !== e.pointerId || touch.mode === 'cancel' || touch.mode === 'chip') return;   // 이름표에서 시작한 손가락은 이름표 쪽에서만 처리한다
   const now = performance.now();
   if (touch.mode === 'tap') {
     const dx = e.clientX - touch.sx, dy = e.clientY - touch.sy; if (Math.hypot(dx, dy) < TAPPX) return;
-    touch.mode = canLook() ? 'look' : 'cancel';
+    touch.mode = canLook() ? 'look' : 'cancel'; lookAxis(dx, dy);
     touch.lx = e.clientX; touch.ly = e.clientY; touch.lt = now; if (touch.mode === 'look') { hideHint(); cam.holdD = 0; stats.looks++; }
     return;
   }
@@ -1248,7 +1253,7 @@ const endTouch = (e, cancelled) => {
   if (mix.pid === e.pointerId) mix.pid = null;
   if (touch.mode === 'pinch' && (e.pointerId === touch.id || e.pointerId === touch.id2)) { touch.id = null; touch.id2 = null; touch.mode = ''; return; }   // 확대를 마치면 남은 손가락은 누르기로 치지 않는다
   if (touch.id !== e.pointerId) return;
-  const mode = touch.mode; touch.id = null; touch.mode = '';
+  const mode = touch.mode; touch.id = null; touch.mode = ''; touch.chipT = null;
   if (cancelled) return;
   /* 짧고 작게 미끄러진 누르기(0.35초 안, 40px 안)는 끌기가 아니라 누르기로 친다. 조금 돌아간 화면 · 내려다보기는 누르기 전으로 되돌린다.
      예전에는 화면 위쪽(문 너머)을 누르다 손가락이 살짝 밀리면 걷지 않고 화면만 위에서 내려다보는 쪽으로 기울었다(12-11 대표) */
@@ -1259,13 +1264,17 @@ const endTouch = (e, cancelled) => {
 canvas.addEventListener('pointerup', e => endTouch(e, false)); canvas.addEventListener('pointercancel', e => endTouch(e, true));
 /* 이름표(물건 위의 작은 글자) 위에서 시작한 옆으로 밀기도 둘러보기로 친다. 밀었으면 그 이름표는 눌린 것으로 치지 않는다 */
 let chipSwipeT = 0;
-chipsEl.addEventListener('pointerdown', e => { if (touch.id !== null || (e.button !== undefined && e.button > 0) || mix.on || sheetOpen) return; touch.id = e.pointerId; touch.sx = touch.lx = e.clientX; touch.sy = touch.ly = e.clientY; touch.lt = performance.now(); touch.mode = 'chip'; touch.v = 0; cam.spin = 0; });
+chipsEl.addEventListener('pointerdown', e => { if (touch.id !== null || (e.button !== undefined && e.button > 0) || mix.on || sheetOpen) return; touch.id = e.pointerId; touch.sx = touch.lx = e.clientX; touch.sy = touch.ly = e.clientY; touch.lt = performance.now(); touch.mode = 'chip'; touch.v = 0; cam.spin = 0; touch.t0 = touch.lt; touch.f0 = cam.free; touch.u0 = cam.ut; const cb = e.target.closest && e.target.closest('.chip'); touch.chipT = cb && cb._thing || null; });
 chipsEl.addEventListener('pointermove', e => {
   if (touch.id !== e.pointerId) return; const now = performance.now();
-  if (touch.mode === 'chip') { const dx = e.clientX - touch.sx, dy = e.clientY - touch.sy; if (Math.hypot(dx, dy) < TAPPX) return; if (!canLook()) { touch.mode = 'cancel'; return; } touch.mode = 'look'; touch.lx = e.clientX; touch.ly = e.clientY; touch.lt = now; hideHint(); cam.holdD = 0; stats.looks++; chipSwipeT = now; return; }
+  if (touch.mode === 'chip') { const dx = e.clientX - touch.sx, dy = e.clientY - touch.sy; if (Math.hypot(dx, dy) < TAPPX) return; if (!canLook()) { touch.mode = 'cancel'; return; } touch.mode = 'look'; lookAxis(dx, dy); touch.lx = e.clientX; touch.ly = e.clientY; touch.lt = now; hideHint(); cam.holdD = 0; stats.looks++; chipSwipeT = now; return; }
   if (touch.mode !== 'look') return; dragLook(e, now); chipSwipeT = now;
 });
-const endChip = e => { if (touch.id !== e.pointerId) return; const mode = touch.mode; touch.id = null; touch.mode = ''; if (mode === 'look') chipSwipeT = performance.now(); };
+/* 이름표를 누르다 손가락이 살짝 밀린 것(0.35초 안, 40px 안)은 바닥과 같이 누르기로 친다: 돌아간 화면을 되돌리고 그 물건을 쓴다(#54).
+   예전에는 이 경우 화면만 돌고 누르기는 버려져, 차양에 가린 온수기 이름표를 몇 번씩 다시 누르는 동안 화면이 자꾸 돌았다 */
+const endChip = e => { if (touch.id !== e.pointerId) return; const mode = touch.mode, t = touch.chipT; touch.id = null; touch.mode = ''; touch.chipT = null;
+  if (mode === 'look' && e.type === 'pointerup' && t && performance.now() - touch.t0 < 350 && Math.hypot(e.clientX - touch.sx, e.clientY - touch.sy) < 40 && canLook()) { cam.free = cam.yaw = touch.f0; cam.ut = touch.u0; chipSwipeT = performance.now(); activate(t); return; }
+  if (mode === 'look') chipSwipeT = performance.now(); };
 chipsEl.addEventListener('pointerup', endChip); chipsEl.addEventListener('pointercancel', endChip);
 chipsEl.addEventListener('click', e => { if (performance.now() - chipSwipeT < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
 canvas.addEventListener('contextmenu', e => e.preventDefault());
