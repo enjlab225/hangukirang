@@ -134,7 +134,7 @@ function stepTourist(t, dt) {
       t.h += clamp(G.angDiff(Math.atan2(dx, dz), t.h), -dt * 4, dt * 4); n.speed += (t.v - n.speed) * Math.min(1, dt * 6); }
   }
   n.phase += n.speed * dt * 3.6; n.h = t.h;
-  const sk = t.snap > 0 ? Math.min(1, t.snap * 2) : 0; n.reachR = sk; n.reachL = sk * .8; n.look = -.1 * sk; n.wave = t.wave; n.headY = t.wait > 0 && !sk ? Math.sin(n.time * .7) * .5 : 0;
+  const sk = t.snap > 0 ? Math.min(1, t.snap * 2) : 0; n.reachR = sk; n.reachL = sk * .8; n.look = -.1 * sk; n.vsign = t.wave;   /* 2026-12-11 대표: 찍히는 사람은 손 흔들기 대신 V */ n.headY = t.wait > 0 && !sk ? Math.sin(n.time * .7) * .5 : 0;
   t.A.root.position.set(t.x, G.groundY(t.x, t.z), t.z); t.A.root.rotation.y = t.h; W.poseAvatar(t.A, n);
 }
 

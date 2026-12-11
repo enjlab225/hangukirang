@@ -1126,6 +1126,7 @@ function poseAvatar(A, s) {
   if (s.reachL > 0) { aLx = lerp(aLx, -1.3, s.reachL); aLz = lerp(aLz, -.12, s.reachL); }
   if (s.reachR > 0) { aRx = lerp(aRx, -1.3, s.reachR); aRz = lerp(aRz, .12 + (s.sweep || 0), s.reachR); }
   if (s.stir > 0) { aRx = lerp(aRx, -1.2 + Math.sin(s.stirA || 0) * .13, s.stir); aRz = lerp(aRz, .3 + Math.cos(s.stirA || 0) * .13, s.stir); hx += .16 * s.stir; }
+  if (s.vsign > 0) { aRx = lerp(aRx, -2.85, s.vsign); aRz = lerp(aRz, -.6, s.vsign); }   /* 사진 찍힐 때 V: 오른손을 얼굴 옆으로 */
   if (s.wave > 0) { const k = Math.min(1, s.wave * 5, 1); aRx = lerp(aRx, 0, k); aRz = lerp(aRz, -(2.5 + Math.sin(t * 13) * .35), k); }
   lean += s.bow || 0; hx += s.look || 0;
   /* 표정: 가끔 눈을 깜빡이고, 몸을 돌릴 때 고개가 먼저 간다. 걸을 때는 고개가 아주 조금 따라 흔들리고, 씹을 때 입이 움직인다 */
