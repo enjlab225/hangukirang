@@ -155,7 +155,7 @@ const FOG_FAR = (D.palette && D.palette.day && D.palette.day.fogFar) || 180;
 hooks.update.push(() => { if (!G.indoor()) { const gy = G.groundY(P.x, P.z); G.scene.fog.far = FOG_FAR + gy * 10; G.camera.far = 460 + gy * 6; if (gy !== api._gy) { api._gy = gy; G.camera.updateProjectionMatrix(); } } else if (G.scene.fog.far !== 180) G.scene.fog.far = 180; });
 let shopOpen = false;
 const combo = id => PS.combos.find(c => c.id === id), priceOf = c => c.items.reduce((s, k) => s + D.prices[k], 0);
-G.addThing({ id: 'peakshop', label: '쉼터 편의점', aria: PS.name + ' 진열대 보기. ' + PS.note, x: PS.x, z: PS.z - .15, ringY: .03, ringR: .9, hitY: .9, hit: [3.0, 1.8, 1.4], labelY: 1.9, ax: PS.x, az: PS.z + 1.0, ah: Math.PI, enabled: () => true, act: () => { shopOpen = true; G.hideHint(); G.renderCtx(); } });
+const shopT = G.addThing({ id: 'peakshop', label: '쉼터 편의점', aria: PS.name + ' 진열대 보기. ' + PS.note, x: PS.x, z: PS.z - .15, ringY: .03, ringR: .9, hitY: .9, hit: [3.0, 1.8, 1.4], labelY: 1.9, ax: PS.x, az: PS.z + 1.0, ah: Math.PI, enabled: () => true, act: () => { shopOpen = true; G.hideHint(); G.renderCtx(); } });
 function buyFood(c) {
   if (hk.food) { G.hint('먼저 산 컵라면부터 드세요'); return; }
   const id = 'peak-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 1e6).toString(36), pr = priceOf(c), r = G.charge(id, pr);
@@ -169,10 +169,16 @@ hooks.ctx.push(ctx => {
   PS.combos.forEach(c => ctx.appendChild(btn('go', c.name.replace('육개장 ', '') + ' ' + priceOf(c) + '냥', () => buyFood(c)))); ctx.appendChild(btn('sub', '닫기', () => { shopOpen = false; G.renderCtx(); }));
   return true;
 });
-G.addThing({ id: 'peakwater', label: '온수기', aria: '온수기에서 컵라면에 뜨거운 물 받기', x: PS.water.x, z: PS.water.z - .3, ringY: .03, ringR: .5, hitY: .8, hit: [.9, 1.5, .9], labelY: 1.6, ax: PS.water.x, az: PS.water.z + .7, ah: Math.PI, enabled: () => true, act: () => {
+const waterT = G.addThing({ id: 'peakwater', label: '온수기', aria: '온수기에서 컵라면에 뜨거운 물 받기', x: PS.water.x, z: PS.water.z - .3, ringY: .03, ringR: .5, hitY: .8, hit: [.9, 1.5, .9], labelY: 1.6, ax: PS.water.x, az: PS.water.z + .7, ah: Math.PI, enabled: () => true, act: () => {
   const f = hk.food; if (!f) { G.hint('쉼터 편의점에서 컵라면을 먼저 사요'); return; } if (f.water) { G.hint(f.wait > 0 ? '면이 익는 중이에요' : '다 익었어요. 전망 의자에 앉아서 먹어요'); return; }
   f.water = true; f.wait = PS.waitSec; G.sfx.sizzle(); P.pick = 1; G.hint('뜨거운 물을 받았어요. ' + PS.waitSec + '초만 기다렸다가 전망 의자에 앉아 먹어요', 5200); G.saveNow(); syncFood();
 } });
+/* 쉼터 편의점 · 온수기 앞 시선(#54, 12-11 대표 제보): 정상 기본 시점(동쪽 전망)으로 보면 편의점 녹색 차양이 카메라와 온수기 앞 캐릭터 사이에 끼어 캐릭터를 덮었다.
+   가게 문 가까이 시선을 돌리는 것(doorLean)과 같은 방식으로, 편의점 · 온수기 4m 안에서는 기본 방향을 가게 앞쪽으로 약 40도 돌린다.
+   걸어서 다가올 때만 천천히 돌고(서 있을 때는 돌지 않는다), 손으로 돌려 둔 방향과 손을 떼면 정면으로 돌아오는 규칙은 그대로다. 차양 · 가게 모양은 바꾸지 않는다 */
+const PEAK_LEAN = .7, leanPrev = hooks.lean;
+api.peakLean = () => { const cx = (shopT.ax + waterT.ax) / 2, cz = (shopT.az + waterT.az) / 2, d = Math.hypot(P.x - cx, P.z - cz); return d > 5.5 || G.indoor() ? 0 : PEAK_LEAN * (d < 2.5 ? 1 : (5.5 - d) / 3); };
+hooks.lean = () => (leanPrev ? leanPrev() : 0) + api.peakLean();
 /* 손에 든 컵라면, 의자 옆에 놓인 컵라면과 김밥 */
 const handCup = new THREE.Group(); handCup.position.set(0, -.3, .08); handCup.visible = false; G.avatar.armL.add(handCup); W.part(handCup, W.uCyl, 0xf4f1ea, 0, 0, 0, .06, .1, .06); W.part(handCup, W.uCyl, 0xc8322a, 0, .0, 0, .062, .04, .062);
 api.leftCup = () => handCup.visible; G.hooks.leftHold.push(() => handCup.visible);

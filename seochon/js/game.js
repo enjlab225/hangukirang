@@ -335,7 +335,7 @@ function addThing(t) {
   t.ring.rotation.x = -Math.PI / 2; t.ring.renderOrder = 3; t.ring.visible = false; scene.add(t.ring);
   t.proxy = new THREE.Mesh(W.uBox, proxyMat); t.proxy.userData.thing = t; scene.add(t.proxy); proxies.push(t.proxy);
   t.chip = el('button', 'chip', t.label); t.chip.type = 'button'; t.chip.hidden = true; t.chip.setAttribute('aria-label', t.aria || t.label);
-  t.chip.addEventListener('click', e => { e.preventDefault(); activate(t); });
+  t.chip.addEventListener('click', e => { e.preventDefault(); activate(t); }); t.chip._thing = t;
   chipsEl.appendChild(t.chip); t.near = false; syncThing(t); things.push(t); return t;
 }
 function syncThing(t) { t.gy = groundY(t.x, t.z); t.ring.position.set(t.x, t.ringY + t.gy, t.z); t.ring.scale.setScalar(t.ringR); t.proxy.position.set(t.x, t.hitY + t.gy, t.z); t.proxy.scale.set(t.hit[0], t.hit[1], t.hit[2]); t.proxy.updateMatrixWorld(); }
@@ -1203,7 +1203,12 @@ const touch = { id: null, sx: 0, sy: 0, lx: 0, ly: 0, lt: 0, mode: '', v: 0, id2
 const TILTK = 2.2;
 function tiltBy(dy) { if (dy) { cam.ut = clamp(cam.ut + dy, 0, 1); cam.lookT = P.time; } }
 function zoomBy(f) { cam.uz = clamp(cam.uz * f, .55, 1.8); cam.lookT = P.time; }
-function dragLook(e, now) { const da = (e.clientX - touch.lx) / window.innerWidth * ROTK, dy = (e.clientY - touch.ly) / window.innerHeight * TILTK, dt = Math.max(4, now - touch.lt) / 1000; touch.lx = e.clientX; touch.ly = e.clientY; touch.lt = now; lookBy(da); tiltBy(dy); touch.v = touch.v * .45 + (da / dt) * .55; }
+/* 끌기 방향 잠금(#54): 뚜렷하게 옆으로 미는 손가락은 옆으로 돌리기만, 뚜렷하게 위아래로 미는 손가락은 내려다보기만 바꾼다.
+   예전에는 옆으로 둘러보다 손가락이 조금만 아래로 흘러도 화면이 위에서 내려다보는 쪽(드론 시점)으로 기울었다. 비스듬히 밀거나, 잠긴 뒤에도 다른 방향으로 48px 넘게 밀면 둘 다 바뀐다 */
+function lookAxis(dx, dy) { const ax = Math.abs(dx), ay = Math.abs(dy); touch.axis = ax > ay * 2 ? 'h' : ay > ax * 2 ? 'v' : 'b'; touch.ox = 0; }
+function dragLook(e, now) { const mx = e.clientX - touch.lx, my = e.clientY - touch.ly; let da = mx / window.innerWidth * ROTK, dy = my / window.innerHeight * TILTK; const dt = Math.max(4, now - touch.lt) / 1000; touch.lx = e.clientX; touch.ly = e.clientY; touch.lt = now;
+  if (touch.axis === 'h' || touch.axis === 'v') { touch.ox += Math.abs(touch.axis === 'h' ? my : mx); if (touch.ox > 48) touch.axis = 'b'; else if (touch.axis === 'h') dy = 0; else da = 0; }
+  lookBy(da); tiltBy(dy); touch.v = touch.v * .45 + (da / dt) * .55; }
 const canLook = () => !indoor && !mix.on;
 function lookBy(da) {
   /* 예전에는 길 방향에서 52도 넘게 돌리지 못했다. 산·건물 뒤를 둘러볼 수 없다는 요청으로 한계를 없앴다(장소를 옮기면 기본 방향으로 돌아간다) */
@@ -1223,7 +1228,7 @@ canvas.addEventListener('pointerdown', e => {
   if (performance.now() < guardUntil) return;
   if (sheetOpen) { closeSheet(); return; }
   if (mix.on) { mixDown(e); return; }
-  touch.id = e.pointerId; touch.sx = touch.lx = e.clientX; touch.sy = touch.ly = e.clientY; touch.lt = performance.now(); touch.mode = 'tap'; touch.v = 0; touch.id2 = null; cam.spin = 0; touch.t0 = touch.lt; touch.f0 = cam.free; touch.u0 = cam.ut;
+  touch.id = e.pointerId; touch.sx = touch.lx = e.clientX; touch.sy = touch.ly = e.clientY; touch.lt = performance.now(); touch.mode = 'tap'; touch.chipT = null; touch.v = 0; touch.id2 = null; cam.spin = 0; touch.t0 = touch.lt; touch.f0 = cam.free; touch.u0 = cam.ut;
   try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
 });
 canvas.addEventListener('pointermove', e => {
@@ -1232,11 +1237,11 @@ canvas.addEventListener('pointermove', e => {
     if (e.pointerId === touch.id) { touch.lx = e.clientX; touch.ly = e.clientY; } else if (e.pointerId === touch.id2) { touch.x2 = e.clientX; touch.y2 = e.clientY; } else return;
     const d = Math.hypot(touch.x2 - touch.lx, touch.y2 - touch.ly) || 1; cam.uz = clamp(touch.pz * touch.pd / d, .55, 1.8); cam.lookT = P.time; return;   // 벌리면 다가가고 오므리면 멀어진다
   }
-  if (touch.id !== e.pointerId || touch.mode === 'cancel') return;
+  if (touch.id !== e.pointerId || touch.mode === 'cancel' || touch.mode === 'chip') return;   // 이름표에서 시작한 손가락은 이름표 쪽에서만 처리한다
   const now = performance.now();
   if (touch.mode === 'tap') {
     const dx = e.clientX - touch.sx, dy = e.clientY - touch.sy; if (Math.hypot(dx, dy) < TAPPX) return;
-    touch.mode = canLook() ? 'look' : 'cancel';
+    touch.mode = canLook() ? 'look' : 'cancel'; lookAxis(dx, dy);
     touch.lx = e.clientX; touch.ly = e.clientY; touch.lt = now; if (touch.mode === 'look') { hideHint(); cam.holdD = 0; stats.looks++; }
     return;
   }
@@ -1248,7 +1253,7 @@ const endTouch = (e, cancelled) => {
   if (mix.pid === e.pointerId) mix.pid = null;
   if (touch.mode === 'pinch' && (e.pointerId === touch.id || e.pointerId === touch.id2)) { touch.id = null; touch.id2 = null; touch.mode = ''; return; }   // 확대를 마치면 남은 손가락은 누르기로 치지 않는다
   if (touch.id !== e.pointerId) return;
-  const mode = touch.mode; touch.id = null; touch.mode = '';
+  const mode = touch.mode; touch.id = null; touch.mode = ''; touch.chipT = null;
   if (cancelled) return;
   /* 짧고 작게 미끄러진 누르기(0.35초 안, 40px 안)는 끌기가 아니라 누르기로 친다. 조금 돌아간 화면 · 내려다보기는 누르기 전으로 되돌린다.
      예전에는 화면 위쪽(문 너머)을 누르다 손가락이 살짝 밀리면 걷지 않고 화면만 위에서 내려다보는 쪽으로 기울었다(12-11 대표) */
@@ -1259,13 +1264,17 @@ const endTouch = (e, cancelled) => {
 canvas.addEventListener('pointerup', e => endTouch(e, false)); canvas.addEventListener('pointercancel', e => endTouch(e, true));
 /* 이름표(물건 위의 작은 글자) 위에서 시작한 옆으로 밀기도 둘러보기로 친다. 밀었으면 그 이름표는 눌린 것으로 치지 않는다 */
 let chipSwipeT = 0;
-chipsEl.addEventListener('pointerdown', e => { if (touch.id !== null || (e.button !== undefined && e.button > 0) || mix.on || sheetOpen) return; touch.id = e.pointerId; touch.sx = touch.lx = e.clientX; touch.sy = touch.ly = e.clientY; touch.lt = performance.now(); touch.mode = 'chip'; touch.v = 0; cam.spin = 0; });
+chipsEl.addEventListener('pointerdown', e => { if (touch.id !== null || (e.button !== undefined && e.button > 0) || mix.on || sheetOpen) return; touch.id = e.pointerId; touch.sx = touch.lx = e.clientX; touch.sy = touch.ly = e.clientY; touch.lt = performance.now(); touch.mode = 'chip'; touch.v = 0; cam.spin = 0; touch.t0 = touch.lt; touch.f0 = cam.free; touch.u0 = cam.ut; const cb = e.target.closest && e.target.closest('.chip'); touch.chipT = cb && cb._thing || null; });
 chipsEl.addEventListener('pointermove', e => {
   if (touch.id !== e.pointerId) return; const now = performance.now();
-  if (touch.mode === 'chip') { const dx = e.clientX - touch.sx, dy = e.clientY - touch.sy; if (Math.hypot(dx, dy) < TAPPX) return; if (!canLook()) { touch.mode = 'cancel'; return; } touch.mode = 'look'; touch.lx = e.clientX; touch.ly = e.clientY; touch.lt = now; hideHint(); cam.holdD = 0; stats.looks++; chipSwipeT = now; return; }
+  if (touch.mode === 'chip') { const dx = e.clientX - touch.sx, dy = e.clientY - touch.sy; if (Math.hypot(dx, dy) < TAPPX) return; if (!canLook()) { touch.mode = 'cancel'; return; } touch.mode = 'look'; lookAxis(dx, dy); touch.lx = e.clientX; touch.ly = e.clientY; touch.lt = now; hideHint(); cam.holdD = 0; stats.looks++; chipSwipeT = now; return; }
   if (touch.mode !== 'look') return; dragLook(e, now); chipSwipeT = now;
 });
-const endChip = e => { if (touch.id !== e.pointerId) return; const mode = touch.mode; touch.id = null; touch.mode = ''; if (mode === 'look') chipSwipeT = performance.now(); };
+/* 이름표를 누르다 손가락이 살짝 밀린 것(0.35초 안, 40px 안)은 바닥과 같이 누르기로 친다: 돌아간 화면을 되돌리고 그 물건을 쓴다(#54).
+   예전에는 이 경우 화면만 돌고 누르기는 버려져, 차양에 가린 온수기 이름표를 몇 번씩 다시 누르는 동안 화면이 자꾸 돌았다 */
+const endChip = e => { if (touch.id !== e.pointerId) return; const mode = touch.mode, t = touch.chipT; touch.id = null; touch.mode = ''; touch.chipT = null;
+  if (mode === 'look' && e.type === 'pointerup' && t && performance.now() - touch.t0 < 350 && Math.hypot(e.clientX - touch.sx, e.clientY - touch.sy) < 40 && canLook()) { cam.free = cam.yaw = touch.f0; cam.ut = touch.u0; chipSwipeT = performance.now(); activate(t); return; }
+  if (mode === 'look') chipSwipeT = performance.now(); };
 chipsEl.addEventListener('pointerup', endChip); chipsEl.addEventListener('pointercancel', endChip);
 chipsEl.addEventListener('click', e => { if (performance.now() - chipSwipeT < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
 canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -1273,15 +1282,18 @@ canvas.addEventListener('contextmenu', e => e.preventDefault());
 /* ================= 가려진 내 캐릭터 실루엣(12-11 대표: 어느 구간에서는 건물에 가려 캐릭터가 안 보였다) =================
    카메라와 캐릭터 사이를 건물 · 담 · 지붕이 가리면, 가려진 부분만 반투명 남색 실루엣으로 건물 위에 그린다(게임에서 흔한 방식).
    가림은 6프레임마다 카메라 → 머리 · 가슴 · 발 세 점으로 살핀다. 실내에서는 쓰지 않는다 */
-const xray = { hidden: false, n: 0, mat: new THREE.MeshBasicMaterial({ color: 0x2f4b6e, transparent: true, opacity: .55, depthWrite: false, depthFunc: THREE.GreaterDepth, fog: false }), ray: new THREE.Raycaster(), v: new THREE.Vector3() };
+const xray = { hidden: false, n: 0, mat: new THREE.MeshBasicMaterial({ color: 0xf8f2e7, transparent: true, opacity: .5, depthWrite: false, depthFunc: THREE.GreaterDepth, fog: false }), depth: new THREE.MeshBasicMaterial({ colorWrite: false }), ray: new THREE.Raycaster(), v: new THREE.Vector3() };
 function avatarHidden() {
   const r = xray.ray, c = camera.position, gy = groundY(P.x, P.z), roots = scene.children.filter(o => o !== avatar.root && o.visible && !o.isLight && !o.isCamera);
-  let hid = 0;
+  let hid = 0; const occ = new Set();
   for (const h of [1.45, .9, .25]) {
     xray.v.set(P.x, gy + h, P.z).sub(c); const L = xray.v.length(); if (L < .3) continue; r.set(c, xray.v.normalize()); r.camera = camera; r.far = L - .35; r.near = .05;
     const hits = r.intersectObjects(roots, true);
-    if (hits.some(x => { let o = x.object; while (o) { if (o === avatar.root) return false; if (!o.visible) return false; o = o.parent; } const m = x.object.material; return !(m && (m.transparent && m.opacity < .5)) && !x.object.isSprite && !x.object.isPoints && !x.object.isLine; })) hid++;
+    /* 누르기용 보이지 않는 상자(userData.thing, material.visible false) · 투명한 것 · 글자판은 가림으로 치지 않는다(12-11: 이것 때문에 트인 곳에서도 캐릭터가 덮였다) */
+    const block = hits.filter(x => { const ob = x.object; if (ob.userData && (ob.userData.thing || ob.userData.noXray)) return false; let o = ob; while (o) { if (o === avatar.root) return false; if (!o.visible) return false; o = o.parent; } const m = ob.material; if (!m || Array.isArray(m)) return false; return m.visible !== false && m.colorWrite !== false && !(m.transparent && m.opacity < .9) && ob.isMesh && !ob.isInstancedMesh; });
+    if (block.length) { hid++; block.forEach(x => occ.add(x.object)); }
   }
+  xray.occ = hid >= 2 ? [...occ] : [];
   return hid >= 2;
 }
 function drawScene() {
@@ -1291,7 +1303,11 @@ function drawScene() {
   if (!xray.hidden) return;
   avatar.root.traverse(o => { if (o.isMesh && o !== avatar.shadow && !(o.material && o.material.transparent)) o.layers.enable(1); else o.layers.disable(1); });
   const ac = renderer.autoClear, bg = scene.background, ov = scene.overrideMaterial;
-  renderer.autoClear = false; scene.background = null; scene.overrideMaterial = xray.mat; camera.layers.set(1);
+  renderer.autoClear = false; scene.background = null;
+  /* 깊이만 다시: 내 캐릭터를 뺀 장면의 깊이로 채운다. 그래야 내 몸끼리 가린 곳(팔 · 머리 뒤)에는 실루엣이 생기지 않고, 건물에 가린 곳에만 생긴다 */
+  /* 가린 물체(xray.occ)만 깊이로 다시 그린다 */
+  renderer.clearDepth(); (xray.occ || []).forEach(o => o.layers.enable(2)); camera.layers.set(2); scene.overrideMaterial = xray.depth; renderer.render(scene, camera); (xray.occ || []).forEach(o => o.layers.disable(2));
+  scene.overrideMaterial = xray.mat; camera.layers.set(1);
   renderer.render(scene, camera);
   camera.layers.set(0); scene.overrideMaterial = ov; scene.background = bg; renderer.autoClear = ac;
 }

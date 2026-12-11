@@ -92,7 +92,7 @@ G.hooks.camBlock = (x, z, y) => { const L = BG[Math.floor(x / 4) + ',' + Math.fl
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCutW; uniform vec3 hgCutP; uniform vec3 hgCutC;')
       .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n{ vec3 d = hgCutP - hgCutC; float t = clamp(dot(vCutW - hgCutC, d) / max(dot(d, d), 1e-4), 0., 1.); if (t < .97 && length(vCutW - (hgCutC + d * t)) < mix(.6, 1.7, t)) discard; }');
   };
-  const m = new THREE.Mesh(g, bm); m.matrixAutoUpdate = false; m.userData.keep = true; OUT.add(m); }
+  const m = new THREE.Mesh(g, bm); m.matrixAutoUpdate = false; m.userData.keep = true; m.userData.noXray = true;   /* 이 건물들은 가리는 면을 잘라 보이므로(위 hgCut) 실루엣 판정에서 뺀다 */ OUT.add(m); }
 G.hooks.update.push(() => { if (G.indoor() || !Number.isFinite(G.P.x) || !Number.isFinite(G.P.z)) { CUT.p.value.set(0, -999, 0); CUT.c.value.set(0, -999, 0); return; } const c = G.camera.position; CUT.c.value.copy(c); CUT.p.value.set(G.P.x, G.groundY(G.P.x, G.P.z) + .9, G.P.z); });
 
 /* ---------- 경복궁 서쪽 돌담(효자로 동쪽) ---------- */
