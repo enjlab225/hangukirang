@@ -9,7 +9,7 @@ test('포장마차에서 붕어빵을 사면 20냥이 한 번만 빠진다', asy
   await game.step("Q.click('붕어빵')");
   const s = await game.eval(() => ({ coins: __hg.S.coins, spent: __hg.S.ledger.filter(l => l.amt < 0).map(l => l.amt) }));
   expect(s).toEqual({ coins: 280, spent: [-20] });
-  await game.eval(() => __hg.resume());   // 화면 숫자는 실제 시간으로 올라가고 내려간다
+  await game.eval(() => __hg.sim(180));   // 화면 숫자는 프레임마다 내려간다: 게임 시간 3초 진행
   await expect(page.locator('#coin-n')).toHaveText('280');
 });
 

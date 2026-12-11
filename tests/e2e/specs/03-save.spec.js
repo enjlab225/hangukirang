@@ -5,7 +5,7 @@ test('첫 방문 환영 엽전 300냥, 새로고침해도 한 번만 받는다',
   await game.open();
   const first = await game.eval(() => ({ coins: __hg.S.coins, welcome: __hg.S.ledger.filter(l => l.id === 'welcome').length }));
   expect(first).toEqual({ coins: 300, welcome: 1 });
-  await game.eval(() => __hg.resume());   // 화면 숫자는 실제 시간으로 세어 올라간다
+  await game.eval(() => __hg.sim(180));   // 화면 숫자는 프레임마다 세어 올라간다: 실제 시간 대신 게임 시간 3초를 진행(느린 CI에서도 같은 결과)
   await expect(page.locator('#coin-n')).toHaveText('300');
   await page.reload(); await game.open();
   const again = await game.eval(() => ({ coins: __hg.S.coins, welcome: __hg.S.ledger.filter(l => l.id === 'welcome').length }));
@@ -19,7 +19,7 @@ test('산 기록(엽전)이 새로고침 뒤에도 남는다', async ({ page, ga
   await game.eval(() => __hg.saveNow());
   await page.reload(); await game.open();
   expect(await game.eval(() => __hg.S.coins)).toBe(280);
-  await game.eval(() => __hg.resume());
+  await game.eval(() => __hg.sim(180));
   await expect(page.locator('#coin-n')).toHaveText('280');
 });
 
