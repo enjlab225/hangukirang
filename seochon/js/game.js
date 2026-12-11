@@ -1030,6 +1030,8 @@ function camHome(now) {
   const au = yawFor(P.x, P.z);
   if (!cam.keepFree && Math.abs(angDiff(au, cam.free)) > .9) { cam.home = .36; fadeEl.classList.add('on'); } else cam.home = -.8;   // 음수: 0.8초 동안 부드럽게 길 방향으로
 }
+/* 큰 방향 바꿈은 돌려 넘기지 않고 0.36초 어두워졌다 밝아지며 길 방향으로 맞춘다(camHome과 같은 방식) */
+function camCut() { if (cam.home > 0 || cam.cut || fadeEl.classList.contains('on') || P.mode === 'warp') return; cam.userYaw = false; if (reduceMotion) { camSnap = true; return; } cam.home = .36; fadeEl.classList.add('on'); }
 function updateCamera(dt) {
   { const foot = P.mode === 'free' && !P.driven && !(P.rideLift > .01), room = indoor || null;
     if (room !== cam.room) { cam.room = room; cam.foot = foot; camHome(true); }   // 실내 출입·장소 이동: 페이드 안에서 바로 맞춘다
@@ -1045,9 +1047,10 @@ function updateCamera(dt) {
   /* 궁문 아래 지나기(gateNear): 문 가까이 오면 0.5초에 걸쳐 카메라가 아바타 뒤 낮은 눈높이로 내려와 문 아래로 함께 지나가고, 문을 벗어나면 다시 천천히 올라간다.
      손으로 바꾼 내려다보기 · 확대는 문 앞에서 천천히 기본으로 돌린다(드론처럼 위에서 내려다보거나 지붕 속으로 들어가지 않게) */
   const gn = (!indoor && !seatedTable && hooks.camGates.length) ? gateNear(P.x, P.z) : { k: 0, gate: null };
-  cam.gk += (gn.k - cam.gk) * (1 - Math.exp(-dt / (reduceMotion ? .08 : .5))); if (cam.gk < .002 && !gn.k) cam.gk = 0;
+  const gt = gn.k;
+  cam.gk += (gt - cam.gk) * (1 - Math.exp(-dt / (reduceMotion ? .08 : .5))); if (cam.gk < .002 && !gt) cam.gk = 0;
   if (cam.gk) { const g = cam.gk; td += (3.4 - td) * g; th += (2.05 - th) * g; ta += (2.8 - ta) * g; tl += (1.15 - tl) * g; }
-  if (gn.k > .05) { const kr = 1 - Math.exp(-dt / .45); cam.ut += (0 - cam.ut) * kr; cam.uz += (1 - cam.uz) * kr; if (cam.ut < .003) cam.ut = 0; if (Math.abs(cam.uz - 1) < .003) cam.uz = 1; }
+  if (gt > .05) { const kr = 1 - Math.exp(-dt / .45); cam.ut += (0 - cam.ut) * kr; cam.uz += (1 - cam.uz) * kr; if (cam.ut < .003) cam.ut = 0; if (Math.abs(cam.uz - 1) < .003) cam.uz = 1; }
   /* 크루 동행 중의 안정 카메라(hooks.steady): 조금 멀리·높이에서 한 방향(북쪽)만 본다. 모퉁이를 돌아도 돌지 않는다.
      들어갈 때와 나올 때는 아주 천천히(초당 20도 이하) 돌고, 거리도 천천히 바뀐다. 멀미를 줄이기 위한 것 */
   /* 수평 고정 카메라(멀미 줄이기): 아바타가 걷다·뛰다 방향을 바꿔도 화면은 돌지 않는다.
@@ -1071,15 +1074,16 @@ function updateCamera(dt) {
        거의 맞으면(1도) 멈춘다. 손가락으로 민 뒤 4초 동안, 서 있을 때, 실내·식탁에서는 돌지 않는다(손을 떼면 시점 회전이 멈춘다) */
     if (cam.home < 0) { cam.home = Math.min(0, cam.home + dt); if (!seatedTable && !cam.keepFree) cam.free += angDiff(auto, cam.free) * (1 - Math.exp(-dt / .25)); }
     else if (cam.userYaw && !camHeld() && P.time - cam.lookT > 1.2 && !seatedTable && !indoor && !cam.keepFree) {   // 손으로 옆으로 돌려 둔 방향도 손을 떼고 1.2초 뒤 천천히(초당 40도 이하) 길 방향 정면으로 돌아온다
-      const dy = angDiff(auto, cam.free); cam.free += clamp(dy * (1 - Math.exp(-dt / .6)), -.7 * dt, .7 * dt); if (Math.abs(dy) < .03) cam.userYaw = false; cam.turning = false;
+      const dy = angDiff(auto, cam.free); if (Math.abs(dy) > 1.6) camCut(); else cam.free += clamp(dy * (1 - Math.exp(-dt / .6)), -.7 * dt, .7 * dt); if (Math.abs(dy) < .03) cam.userYaw = false; cam.turning = false;
     }
     else if (gn.k > .2 && gn.gate && (P.speed > .3 || P.path.length)) {   // 문을 지나는 동안에는 문을 곧게 지나는 방향(걷는 쪽)으로 천천히 맞춘다. 옆으로 돌려 둔 채 낮게 내려오면 문 기둥 · 벽 속으로 들어간다
       const g = gn.gate, a = g.ax === 'x' ? [Math.PI / 2, -Math.PI / 2] : [0, Math.PI], go = Math.abs(angDiff(a[0], P.h)) < Math.abs(angDiff(a[1], P.h)) ? a[0] : a[1];
       const dy = angDiff(go, cam.free); cam.free += clamp(dy * (1 - Math.exp(-dt / .6)), -.7 * dt, .7 * dt); cam.turning = false;
     }
-    else if (!seatedTable && !indoor && (P.speed > .3 || P.rideLift > .5) && P.time - cam.lookT > 4) {   // 따릉이를 타는 동안에도 길 방향을 따라 돈다(안 돌면 내린 뒤 벽 쪽을 보고 확대된 채 남았다)
+    else if (!seatedTable && !indoor && (P.speed > .3 || P.rideLift > .5) && P.time - cam.lookT > 4 && !(P.pending && Math.hypot(P.x - P.pending.ax, P.z - P.pending.az) < 8)) {   // 따릉이를 타는 동안에도 길 방향을 따라 돈다(안 돌면 내린 뒤 벽 쪽을 보고 확대된 채 남았다). 가까운 물건(정수기 등)으로 몇 걸음 가는 동안에는 돌지 않는다(12-11 대표: 물 받을 때 화면이 돌았다)
       const dy = angDiff(auto, cam.free);
-      if (Math.abs(dy) > .35) cam.turning = true; else if (Math.abs(dy) < .02) cam.turning = false;
+      if (Math.abs(dy) > 1.6 && !cam.turning) { camCut(); cam.turning = false; }   // 90도 넘게 돌아야 하면 돌리지 않고 짧게 어두워졌다 밝아지며 맞춘다(반 바퀴 회전은 어지럽다)
+      else if (Math.abs(dy) > .35) cam.turning = true; else if (Math.abs(dy) < .02) cam.turning = false;
       if (cam.turning) cam.free += clamp(dy * (1 - Math.exp(-dt / .7)), -.63 * dt, .63 * dt);
     } else cam.turning = false;
     cam.yaw = ty = cam.free;
@@ -1270,10 +1274,10 @@ chipsEl.addEventListener('pointerup', endChip); chipsEl.addEventListener('pointe
 chipsEl.addEventListener('click', e => { if (performance.now() - chipSwipeT < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 
-/* ================= 가려진 내 캐릭터 실루엣(12-11 대표: 어느 구간에서는 건물에 가려 캐릭터가 안 보였다) =================
-   카메라와 캐릭터 사이를 건물 · 담 · 지붕이 가리면, 가려진 부분만 반투명 남색 실루엣으로 건물 위에 그린다(게임에서 흔한 방식).
+/* ================= 가려진 내 캐릭터 보이게(12-11 대표: 어느 구간에서는 건물에 가려 캐릭터가 안 보였다) =================
+   카메라와 캐릭터 사이를 건물 · 담 · 지붕 · 차양이 가리면 그 물체의 가리는 부분만 잘라 보인다(아래 cutPatch). 실루엣은 쓰지 않는다(흰 덩어리처럼 보였다).
    가림은 6프레임마다 카메라 → 머리 · 가슴 · 발 세 점으로 살핀다. 실내에서는 쓰지 않는다 */
-const xray = { hidden: false, n: 0, mat: new THREE.MeshBasicMaterial({ color: 0xf8f2e7, transparent: true, opacity: .5, depthWrite: false, depthFunc: THREE.GreaterDepth, fog: false }), depth: new THREE.MeshBasicMaterial({ colorWrite: false }), ray: new THREE.Raycaster(), v: new THREE.Vector3() };
+const xray = { hidden: false, n: 0, ray: new THREE.Raycaster(), v: new THREE.Vector3() };
 function avatarHidden() {
   const r = xray.ray, c = camera.position, gy = groundY(P.x, P.z), roots = scene.children.filter(o => o !== avatar.root && o.visible && !o.isLight && !o.isCamera);
   let hid = 0; const occ = new Set();
@@ -1281,26 +1285,34 @@ function avatarHidden() {
     xray.v.set(P.x, gy + h, P.z).sub(c); const L = xray.v.length(); if (L < .3) continue; r.set(c, xray.v.normalize()); r.camera = camera; r.far = L - .35; r.near = .05;
     const hits = r.intersectObjects(roots, true);
     /* 누르기용 보이지 않는 상자(userData.thing, material.visible false) · 투명한 것 · 글자판은 가림으로 치지 않는다(12-11: 이것 때문에 트인 곳에서도 캐릭터가 덮였다) */
-    const block = hits.filter(x => { const ob = x.object; if (ob.userData && (ob.userData.thing || ob.userData.noXray)) return false; let o = ob; while (o) { if (o === avatar.root) return false; if (!o.visible) return false; o = o.parent; } const m = ob.material; if (!m || Array.isArray(m)) return false; return m.visible !== false && m.colorWrite !== false && !(m.transparent && m.opacity < .9) && ob.isMesh && !ob.isInstancedMesh; });
+    const block = hits.filter(x => { const ob = x.object; if (ob.userData && (ob.userData.thing || ob.userData.noXray)) return false; let o = ob; while (o) { if (o === avatar.root) return false; if (!o.visible) return false; o = o.parent; } const m = ob.material; if (!m || Array.isArray(m)) return false; return m.visible !== false && m.colorWrite !== false && !(m.transparent && m.opacity < .9) && ob.isMesh; });
     if (block.length) { hid++; block.forEach(x => occ.add(x.object)); }
   }
   xray.occ = hid >= 2 ? [...occ] : [];
   return hid >= 2;
 }
+/* 가린 물체는 카메라와 캐릭터 사이 부분만 잘라 보인다(서촌 건물 town40과 같은 방식, 12-11 대표: 차양 밑에서 흰 덩어리로 보였다).
+   가림이 있을 때만 켜고, 캐릭터 발 높이 0.3m 위만 자르므로 바닥과 내 몸은 그대로다. 잘라 낸 물체의 재질에 한 번만 붙인다 */
+const CUT2 = { p: { value: new THREE.Vector3(0, -999, 0) }, c: { value: new THREE.Vector3(0, -999, 0) }, on: { value: 0 }, fy: { value: 0 } };
+function cutPatch(m) {
+  if (!m || Array.isArray(m) || m.userData.hgCut2 || m.isShaderMaterial || m.isRawShaderMaterial) return; m.userData.hgCut2 = true;
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = function (sh, r) {
+    if (prev) prev.call(this, sh, r);
+    sh.uniforms.hgC2P = CUT2.p; sh.uniforms.hgC2C = CUT2.c; sh.uniforms.hgC2On = CUT2.on; sh.uniforms.hgC2Fy = CUT2.fy;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vC2W;').replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 cw2 = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\ncw2 = instanceMatrix * cw2;\n#endif\nvC2W = (modelMatrix * cw2).xyz; }');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vC2W; uniform vec3 hgC2P; uniform vec3 hgC2C; uniform float hgC2On; uniform float hgC2Fy;')
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (hgC2On > .5) { vec3 d2 = hgC2P - hgC2C; float t2 = clamp(dot(vC2W - hgC2C, d2) / max(dot(d2, d2), 1e-4), 0., 1.); if (t2 < .86 && vC2W.y > hgC2Fy && length(vC2W - (hgC2C + d2 * t2)) < mix(.5, 1.5, t2)) discard; }');
+  };
+  /* world.js 디테일 재질처럼 캐시 키를 고정해 둔 재질도 새로 컴파일되게 키를 잇는다 */
+  const pk = m.customProgramCacheKey; m.customProgramCacheKey = function () { return pk.call(this) + '|hgC2'; };
+  m.needsUpdate = true;
+}
 function drawScene() {
+  if (indoor || P.mode === 'warp') { xray.hidden = false; CUT2.on.value = 0; renderer.render(scene, camera); return; }
+  if (++xray.n % 6 === 0) { try { xray.hidden = avatarHidden(); } catch (e) { xray.hidden = false; xray.err = String(e); } if (xray.hidden) (xray.occ || []).forEach(o => cutPatch(o.material)); }
+  const gy = groundY(P.x, P.z); CUT2.on.value = xray.hidden ? 1 : 0; CUT2.c.value.copy(camera.position); CUT2.p.value.set(P.x, gy + .9, P.z); CUT2.fy.value = gy + .3;
   renderer.render(scene, camera);
-  if (indoor || P.mode === 'warp') { xray.hidden = false; return; }
-  if (++xray.n % 6 === 0) { try { xray.hidden = avatarHidden(); } catch (e) { xray.hidden = false; } }
-  if (!xray.hidden) return;
-  avatar.root.traverse(o => { if (o.isMesh && o !== avatar.shadow && !(o.material && o.material.transparent)) o.layers.enable(1); else o.layers.disable(1); });
-  const ac = renderer.autoClear, bg = scene.background, ov = scene.overrideMaterial;
-  renderer.autoClear = false; scene.background = null;
-  /* 깊이만 다시: 내 캐릭터를 뺀 장면의 깊이로 채운다. 그래야 내 몸끼리 가린 곳(팔 · 머리 뒤)에는 실루엣이 생기지 않고, 건물에 가린 곳에만 생긴다 */
-  /* 가린 물체(xray.occ)만 깊이로 다시 그린다 */
-  renderer.clearDepth(); (xray.occ || []).forEach(o => o.layers.enable(2)); camera.layers.set(2); scene.overrideMaterial = xray.depth; renderer.render(scene, camera); (xray.occ || []).forEach(o => o.layers.disable(2));
-  scene.overrideMaterial = xray.mat; camera.layers.set(1);
-  renderer.render(scene, camera);
-  camera.layers.set(0); scene.overrideMaterial = ov; scene.background = bg; renderer.autoClear = ac;
 }
 /* ================= 매 프레임 ================= */
 const _pv = new THREE.Vector3();
@@ -1423,7 +1435,7 @@ update(0); requestAnimationFrame(frame);
 
 /* 검수용 창구: 공개판에서는 주소에 ?qa=1 을 붙인 검수 때만 열린다(일반 방문자에게는 없다) */
 if (/[?&]qa=1(&|$)/.test(location.search)) window.__hg = {
-  P, cam, things, stats, camera, world, get S() { return S; }, get order() { return S.order; }, get infoSpot() { return infoSpot; }, get trayOnTable() { return trayOnTable; },
+  P, cam, things, scene, stats, camera, world, get S() { return S; }, get order() { return S.order; }, get infoSpot() { return infoSpot; }, get trayOnTable() { return trayOnTable; },
   get gjmOp() { return occl[0].op; }, occl, get pixelRatio() { return pixelRatio; },
   step(n, dt) { for (let i = 0; i < n; i++) update(dt || 1 / 60); drawScene(); },
   sim(n, dt) { for (let i = 0; i < n; i++) update(dt || 1 / 60); }, render() { drawScene(); }, get glLost() { return glLost; }, get hidden() { return xray.hidden; }, xray, get _gl() { return glLost; }, gl: () => renderer.getContext(),
