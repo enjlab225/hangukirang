@@ -65,8 +65,8 @@ const seen = new Set((d.walk || []).concat(d.camOpen || []));
 { const B = d.billboard; if (B && typeof B.bz === 'number') { B.bx = -16.6; B.bz = 91.2; B.x = +(B.bx + B.bw / 2 + .15).toFixed(3); B.z = +(B.bz + B.bd / 2 + .45).toFixed(3); } }
 /* 12-11 대표 '이거 처음 건물에 설치'(첫 화면 캡처에 화살표): 판만 뒤쪽 높은 건물(world.js bldg(-22.5, 17) · 폭 13 · 높이 26)의 남쪽 벽,
    광장 쪽 남동 모서리에 원래처럼 45도(남동쪽을 봄)로 옮긴다. 남쪽 벽 한가운데는 첫 화면에서 앞 건물에 가려 모서리에 단다(앞 건물에 덜 가리게 모서리에서 0.7 띄움).
-   판을 달던 작은 건물은 광장 모습 그대로 둔다. 멀리(약 110칸) 있으니 판을 키우고, 멀리서도 누를 수 있게 reach를 넓힌다. 12-11 밤 대표 '아래로 2cm' → 높이 17.6 → 15.7 */
-{ const B = d.billboard; if (B && typeof B.bz === 'number') { const south = mapZ(17) + 6; B.w = 10; B.h = 5.625; B.x = -16 + .7; B.y = 15.7; B.z = +(south + .7).toFixed(3); B.yaw = Math.PI / 4; B.reach = 130; } }
+   판을 달던 작은 건물은 광장 모습 그대로 둔다. 멀리(약 110칸) 있으니 판을 키우고, 멀리서도 누를 수 있게 reach를 넓힌다. 12-11 밤 대표 '아래로 2cm' → 15.7, 이어서 '더 내려줘 시선에 닿게' → 8.5(첫 화면 나무 바로 위, 가리지 않음) */
+{ const B = d.billboard; if (B && typeof B.bz === 'number') { const south = mapZ(17) + 6; B.w = 10; B.h = 5.625; B.x = -16 + .7; B.y = 8.5; B.z = +(south + .7).toFixed(3); B.yaw = Math.PI / 4; B.reach = 130; } }
 const skip = new Set(['walk', 'camOpen', 'interiors', 'palaceTrail', 'nightWalk', 'outfits', 'tune', 'text', 'prices', 'partners']);
 function mv(o) {
   if (!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o);
