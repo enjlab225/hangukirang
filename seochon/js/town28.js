@@ -104,11 +104,12 @@ G.addThing({ id: 'fc:ticket', label: '매표소 · 관람권', aria: '매표소�
 G.addThing({ id: 'fc:heungrye', label: '흥례문 · 들어가기', aria: '흥례문 지나 궁 안으로 들어가기', x: X0, z: Z0 - 11.0, ringY: .08, ringR: 1.2, hitY: 1.8, hit: [3.2, 3.4, .8], labelY: 3.6, reach: 12, solid: true,
   ax: X0, az: Z0 - 9.6, ah: PI, enabled: () => true,
   act: () => {
-    if (!hasTicket()) { G.hint('흥례문부터는 관람권이 있어야 해요. 오른쪽(동쪽) 매표소에서 먼저 받아요 · 게임에서는 무료', 5200); return; }
+    if (!hasTicket()) { S.palaceTicket = kst(); G.saveNow(); G.emit('palaceTicket'); G.hint('관람권을 받고 들어가요(게임에서는 무료, 오늘 하루). 실제 관람료 · 관람 시간은 경복궁 공식 안내를 확인하세요', 5600); }   // 묻거나 되돌려 보내지 않는다(12-11 대표). 매표소는 그대로 둔다
     G.warp(FC.inside);
-  } });
+  }, walkIn: (x, z) => inFC(P.x, P.z) && Math.abs(x - X0) < 12 && z < Z0 - 11.6 && z > Z0 - 60 });
 G.addThing({ id: 'fc:out', label: '광화문 · 나가기', aria: '광화문 지나 광화문 앞 큰길로 나가기', x: X0, z: Z0 + 17.9, ringY: .08, ringR: 1.2, hitY: 1.8, hit: [3.4, 3.6, .8], labelY: 4.4, reach: 12, solid: true,
-  ax: X0, az: Z0 + 9.2, ah: 0, enabled: () => true, act: () => G.warp({ x: 0, z: -4.4, h: 0 }) });
+  ax: X0, az: Z0 + 9.2, ah: 0, enabled: () => true, act: () => G.warp({ x: 0, z: -4.4, h: 0 }),
+  walkIn: (x, z) => inFC(P.x, P.z) && Math.abs(x - X0) < 14 && z > Z0 + 10.2 && z < Z0 + 40 });
 G.addThing({ id: 'fc:museum', label: '국립고궁박물관', aria: '국립고궁박물관 설명 보기', x: X0 + MU.x, z: Z0 + MU.z + 2.5, ringY: .04, ringR: .001, hitY: 1.6, hit: [6, 3.2, .6], labelY: 3.2, reach: 12, solid: true,
   ax: X0 + MU.x, az: Z0 + MU.z + 6.6, ah: PI, enabled: () => true,
   act: () => { G.hint('국립고궁박물관 · 조선 왕실 유물을 모은 박물관이에요. 실제로는 흥례문 앞마당 서쪽 계단으로 내려가요. 게임에서는 겉모습만 있어요', 6400); G.emit('realSite', 'gogung'); } });

@@ -1,4 +1,4 @@
-/* 한국이랑 · 서촌이랑 동네 기능 7: 경복궁 야간 산책(게임 속 연출) — 관람 입구에서 고르기, 불빛, 조용한 관람객, 안내원, 난간 야경과 사진 */
+/* 한국이랑 · 서촌이랑 동네 기능 7: 경복궁 야간 산책(게임 속 연출) — 관람 입구에서 낮·밤 자동, 불빛, 조용한 관람객, 안내원, 난간 야경과 사진 */
 (function () {
 'use strict';
 HG.town.parts.push(function (G, api, X) {
@@ -6,14 +6,10 @@ const THREE = G.THREE, D = G.D, W = G.W, P = G.P, S = G.S(), hooks = G.hooks, el
 const NW = D.nightWalk, DIN = D.doors.find(d => d.id === 'palace-in'), DOUT = D.doors.find(d => d.id === 'palace-out');
 if (!Array.isArray(S.photos)) S.photos = [];
 
-/* ----- 관람 입구: 눌렀을 때만 낮 관람 / 야간 산책을 고른다 ----- */
-let choice = false, active = false, pending = null, pendT = 0;
-hooks.door = d => { if (d.id !== 'palace-in') return false; choice = true; G.hideHint(); G.renderCtx(); return true; };
-function enter(mode) { choice = false; pending = mode; pendT = 0; S.palaceWalk = { mode: mode, sx: NW.safe[0].x, sz: NW.safe[0].z }; G.saveNow(); G.renderCtx(); G.warp(DIN.to); }   // 낮·밤은 화면이 가려진 사이, 궁 안에 들어선 순간에 바꾼다
-hooks.ctx.push(ctx => {
-  if (!choice) return false; const w = el('span', 'what wide'); w.appendChild(el('b', '', '경복궁 관람 입구 · ')); w.appendChild(document.createTextNode('야간 산책은 게임 속 연출이에요'));
-  ctx.appendChild(w); ctx.appendChild(btn('go', '낮 관람', () => enter('day'))); ctx.appendChild(btn('go', '야간 산책', () => enter('night'))); ctx.appendChild(btn('sub', '닫기', () => { choice = false; G.renderCtx(); })); return true;
-});
+/* ----- 관람 입구: 묻지 않는다(12-11 대표). 게임 속 시간이 밤이면 야간 산책, 낮이면 낮 관람으로 바로 들어간다 ----- */
+let active = false, pending = null, pendT = 0;
+hooks.door = d => { if (d.id !== 'palace-in') return false; G.hideHint(); enter(X.isNight() ? 'night' : 'day'); return true; };
+function enter(mode) { pending = mode; pendT = 0; S.palaceWalk = { mode: mode, sx: NW.safe[0].x, sz: NW.safe[0].z }; G.saveNow(); G.renderCtx(); G.warp(DIN.to); }   // 낮·밤은 화면이 가려진 사이, 궁 안에 들어선 순간에 바꾼다
 function leave() { active = false; pending = null; if (S.palaceWalk) { S.palaceWalk = null; G.saveNow(); } if (api.walkMode()) api.setWalkMode(null); viewing = false; }
 /* 중간에 끊겼다 돌아오면 마지막으로 지난 안전한 자리(없으면 관람 입구)에서 잇는다 */
 if (S.palaceWalk && (S.palaceWalk.mode === 'night' || S.palaceWalk.mode === 'day')) {
@@ -96,7 +92,6 @@ hooks.update.push(dt => {
   if (pending && inP) { const m = pending; api.setWalkMode(m); pending = null; active = true; if (m === 'night') G.hint('한국이랑 야간 산책 · 게임 속 연출이에요(실제 행사 일정이 아니에요)', 5600); }
   else if (pending && (pendT += dt) > 2 && P.mode !== 'warp') leave();   // 들어가지 못했으면 없던 일로
   if (active && !inP && P.mode !== 'warp') leave();
-  if (choice && Math.hypot(P.x - DIN.ax, P.z - DIN.az) > 3) { choice = false; G.renderCtx(); }
   const night = nightHere(); nwG.visible = night; folkG.visible = night;
   if (viewing && (Math.hypot(P.x - NW.rail.x, P.z - NW.rail.z - .78) > 1.4 || !inP)) { viewing = false; G.renderCtx(); }
   viewCam += ((viewing ? -2.6 : 0) - viewCam) * Math.min(1, dt * 3);

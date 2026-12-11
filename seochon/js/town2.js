@@ -247,7 +247,7 @@ G.hooks.sheets.adcard = sheet => {
 function pressAd(a) { if (!a) return; if (a.card) { cardAd = a; api.lastAd = a.id; G.openSheet('adcard'); } else goAd(a); }
 api.cardAd = () => cardAd && cardAd.id;
 G.addThing({ id: 'billboard', label: '전광판 광고', aria: '전광판 광고 · 누르면 광고 안내가 열려요', x: BB.x, z: BB.z, ringY: .03, ringR: .001, hitY: BB.y, hit: [Math.max(4.4, BB.w * .8), BB.h + .4, Math.max(4.4, BB.w * .8)], labelY: BB.y + BB.h / 2 + .45,
-  ax: BB.x, az: BB.z, ah: 0, local: true, solid: true, reach: 60, enabled: () => !G.indoor() && !G.inPalace(P.x, P.z),
+  ax: BB.x, az: BB.z, ah: 0, local: true, solid: true, reach: BB.reach || 60, enabled: () => !G.indoor() && !G.inPalace(P.x, P.z),
   act: () => pressAd(press.a && performance.now() - press.t < 2500 ? press.a : shownAd()) });
 api.goAd = goAd;
 

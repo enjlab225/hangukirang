@@ -460,7 +460,7 @@ HG.data = {
     market:   { open: true,  in: '자하문로 쪽 입구', need: '없음', pay: '도시락은 반찬 셋을 담고 계산을 누를 때, 닭강정은 포장을 누를 때 한 번', get: '도시락판 / 포장 봉투', quit: '계산 전에는 돌려놓기·비우기·닫기로 차감 없이 취소', out: '어디로든. 봉투는 들고 나감', resume: '계산이 끝났으면 받은 것으로 복구, 남은 수량 그대로' },
     caramel:  { open: true,  in: '음식문화거리 남쪽 문', need: '주문은 자리에 앉은 뒤', pay: '차림표에서 고르는 순간 한 번', get: '휘핑라떼. 이달 첫 주문에 에코백', quit: '주문 전 퇴장은 차감 없음', out: '들어온 문 앞. 에코백은 가지고 나감', resume: '마시던 중이면 가게 안' },
     gallery:  { open: true,  in: '자하문로4길 골목의 문', need: '없음(도장은 티켓을 받은 뒤 관람해야)', pay: '없음', get: '티켓, 작품 설명', quit: '언제든', out: '들어온 문 앞', resume: '광화문 앞(도장·티켓 기록은 유지)' },
-    palace:   { open: true,  in: '광화문 관람 입구에서 낮 관람·야간 산책 고르기', need: '없음', pay: '없음', get: '안내판 다섯 곳, 난간 야경(사진은 원할 때만, 0냥)', quit: '언제든', out: '연못가 출구 또는 입구 옆 나가는 곳 → 광화문 앞', resume: '마지막으로 지난 안전 지점(없으면 관람 입구 안쪽)' },
+    palace:   { open: true,  in: '광화문 관람 입구로 걸어 들어가기(밤이면 야간 산책, 낮이면 낮 관람으로 자동)', need: '없음', pay: '없음', get: '안내판 다섯 곳, 난간 야경(사진은 원할 때만, 0냥)', quit: '언제든', out: '연못가 출구 또는 입구 옆 나가는 곳 → 광화문 앞', resume: '마지막으로 지난 안전 지점(없으면 관람 입구 안쪽)' },
     joyongsa: { open: true,  in: '경복궁역 출입구 옆 골목 끝 일주문', need: '따라 쓰기는 마루에 앉은 뒤', pay: '없음', get: '오늘의 한 문장 따라 쓰기, 목탁 한 번(엽전 보상·시간 제한·순위 없음)', quit: '언제든. 쓰던 글은 그날 동안 남는다', out: '일주문 앞 골목', resume: '광화문 앞(쓰던 글과 다 쓴 기록은 유지)' },
     maru:     { open: true,  in: '서촌 안쪽 골목 끝 대문', need: '없음', pay: '없음', get: '차 한 잔, 사 온 포장 먹기', quit: '언제든', out: '대문 앞. 남은 포장은 들고 나감', resume: '포장을 들고 있으면 그 자리' },
     shoes:    { open: true,  in: '경복궁역 앞 매장 문(살로만·아디다슈·나인기)', need: '없음', pay: '없음(신어 보기 무료, 첫 한 켤레 무료 지급은 계정에 한 번)', get: '운동화 한 켤레', quit: '언제든. 신어 보던 신발은 나갈 때 벗겨짐', out: '들어온 문 앞', resume: '광화문 앞(받은 신발은 유지)' },
@@ -911,7 +911,7 @@ HG.data = {
       real: { name: '통인시장', text: '실제 통인시장은 서울 종로구 자하문로15길 18. 경복궁역 2번 출구에서 자하문로를 따라 북쪽으로 약 550m(걸어서 8분쯤), 길 왼편이에요.' } },
     { id: 'table', name: '공동 식탁', keys: ['식탁', '공동 식탁', '앉'], desc: '사 온 음식을 펼쳐 놓고 먹는 자리', at: { x: -99, z: -45, h: -Math.PI / 2 } },
     { id: 'chinese', partner: 'chinese', keys: ['중국집', '짜장면', '짬뽕', '탕수육', '반점'], desc: '짜장면 10냥. 면은 직접 비벼요', at: { x: -100.68, z: -0.85, h: Math.PI } },
-    { id: 'palace', major: true, name: '경복궁 관람 입구', keys: ['경복궁', '궁', '고궁', '관람', '야간', '근정전', '경회루', '산책', 'Gyeongbokgung Palace', 'palace'], desc: '관람 입구에서 낮 관람과 야간 산책을 골라요. 야간 산책은 게임 속 연출이에요(실제 행사 일정이 아니에요)', at: { x: 0, z: -3.2, h: Math.PI },
+    { id: 'palace', major: true, name: '경복궁 관람 입구', keys: ['경복궁', '궁', '고궁', '관람', '야간', '근정전', '경회루', '산책', 'Gyeongbokgung Palace', 'palace'], desc: '관람 입구로 걸어 들어가면 밤에는 야간 산책, 낮에는 낮 관람으로 이어져요. 야간 산책은 게임 속 연출이에요(실제 행사 일정이 아니에요)', at: { x: 0, z: -3.2, h: Math.PI },
       real: { name: '경복궁', text: '실제 경복궁은 서울 종로구 사직로 161. 표 확인은 흥례문에서 해요. 실제 야간 관람은 기간이 정해져 있으니 공식 안내를 확인하세요.' } },
     { id: 'caramel', partner: 'caramel', keys: ['카라멜커피', '카페', '커피', '라떼', '휘핑라떼', '에코백'], desc: '', at: { x: -93.18, z: 7.6, h: 0 } },
     { id: 'maru', partner: 'maru', keys: ['서촌 마루', '마루', '한옥', '한옥체험', '차', '소반'], desc: '대문을 열고 들어가 마루에 앉아 차 한 잔. 시장 포장을 가져와 먹어도 돼요', at: { x: -131.5, z: -71.2, h: Math.PI } },
@@ -975,7 +975,7 @@ HG.data = {
 
   /* 광장 사람들(연출용. 실제 접속자 수에 넣지 않는다). route: [x, z, 멈추는 초] */
   crowd: [
-    { id: 'office',  label: '퇴근길 직장인',   top: 0x4a5568, pants: 0x2d3340, hair: 0x2a2320, speed: 1.5, delay: 0,   route: [[-8.2, 48, 0], [-8.2, 12, 0], [-7.8, 9, 1.5], [-7.6, 48, 3]] },
+    { id: 'office',  label: '퇴근길 직장인',   top: 0x4a5568, pants: 0x2d3340, hair: 0x2a2320, speed: 1.5, delay: 0,   route: [[-8.2, 48, 0], [-3.0, 46.8, 0], [-3.0, 38.6, 0], [-8.2, 37.4, 0], [-8.2, 12, 0], [-7.8, 9, 1.5], [-7.6, 37.4, 0], [-3.0, 38.6, 0], [-3.0, 46.8, 0], [-7.6, 48, 3]] },   // 12-11: 노천탕(x -8~-4, z 39.6~45.6)을 뚫지 않게 동쪽으로 비켜 감
     { id: 'mom',     label: '사진 찍는 엄마',   bun: true, top: 0xd98fa8, pants: 0x3f5a8c, hair: 0x3a2a22, act: 'photo', at: [-4.6, 15.5, Math.PI], delay: .8 },
     { id: 'kid',     label: '한복 입은 아이',   bun: true, hanbok: true, top: 0xf1d35a, pants: 0xc8553d, hair: 0x2a2320, act: 'pose',  at: [-5.0, 12.4, 0], scale: .78, delay: 2.1 },
     { id: 'dad',     label: '한복 입은 아빠',   hanbok: true, top: 0x3f6a5a, pants: 0xe9dcc0, hair: 0x2a2320, act: 'pose',  at: [-4.1, 12.2, 0], delay: 3.3 },
@@ -986,7 +986,7 @@ HG.data = {
     { id: 'staff',   label: '스케이트 대여 직원', hat: 0x2f7d6b, top: 0x2f7d6b, pants: 0x2d3340, hair: 0x5a4a42, act: 'staff', at: [7.1, 42.05, Math.PI], delay: 1.2 },
     { id: 'skater',  label: '초보 손님',       top: 0xe58a2a, pants: 0x4a5568, hair: 0x3a2a22, act: 'skate', speed: 1.1, delay: .4, route: [[4, 28, 0], [7.6, 30, .6], [7.2, 36.5, 0], [4.2, 37.5, 1.2], [3.8, 33, 0]] },
     { id: 'errand',  label: '시장 심부름꾼',   top: 0x8a5d3b, pants: 0x3a3f47, hair: 0x2a2320, speed: 1.9, delay: 2.6, bag: true, route: [[-8.2, 7.2, 0], [-2.2, 7.2, 2], [-2.2, 20, 0], [-8.2, 20, 4]] },
-    { id: 'dogwalk', label: '강아지 산책객',   top: 0x9aa7c7, pants: 0x5a5f66, hair: 0x6b4d36, speed: 1.2, delay: 1.5, dog: true, route: [[-2.6, 46, 0], [-3.2, 30, 2.5], [-7.5, 22, 0], [-7.5, 44, 1]] },
+    { id: 'dogwalk', label: '강아지 산책객',   top: 0x9aa7c7, pants: 0x5a5f66, hair: 0x6b4d36, speed: 1.2, delay: 1.5, dog: true, route: [[-2.6, 46, 0], [-3.2, 30, 2.5], [-7.5, 22, 0], [-7.5, 37.6, 0], [-2.8, 38.4, 1]] },   // 12-11: 노천탕을 뚫지 않게 탕 북쪽에서 동쪽으로 돌아감
     { id: 'sitter',  label: '벤치에 앉은 사람', top: 0xc9b458, pants: 0x4a4f57, hair: 0x8c8782, act: 'sit', at: [-9.75, 37.5, Math.PI / 2], delay: 0 },
     { id: 'nguide',  label: '야간 관람 안내원', top: 0x2f4b6e, pants: 0x2d3340, hair: 0x2a2320, act: 'guide', at: [2.6, 4.2, Math.PI * .85], night: true, delay: .5 }
   ],
