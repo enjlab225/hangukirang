@@ -50,7 +50,7 @@ if (!Array.isArray(S.walked)) S.walked = [];
 if (!Array.isArray(S.bags)) S.bags = [];
 if (!S.outfit) S.outfit = D.startOutfit;   // 저장된 옷이 없으면 첫 옷(색동 한복). 나중에 고른 옷이 저장돼 있으면 그것이 먼저다
 /* 다른 파일(town.js)이 끼어드는 자리 */
-const hooks = { update: [], ctx: [], sat: [], stand: [], place: [], sheet: null, cam: null, tap: [], on: [], manual: [], leftHold: [], camGates: [] };   // camGates: 걸어서 지나는 궁문(카메라가 문 아래로 낮게 지나간다, updateCamera)   // leftHold: 왼손에 봉투 · 컵을 들고 있으면 true(그때는 오른손으로 먹는다)   // manual: 내가 직접 바닥을 누르거나 멈췄을 때(동행·길 따라가기를 푼다)
+const hooks = { update: [], ctx: [], sat: [], stand: [], place: [], sheet: null, cam: null, tap: [], on: [], manual: [], leftHold: [], camGates: [], camSolids: [] };   // camGates: 걸어서 지나는 궁문(카메라가 문 아래로 낮게 지나간다, updateCamera)   // leftHold: 왼손에 봉투 · 컵을 들고 있으면 true(그때는 오른손으로 먹는다)   // manual: 내가 직접 바닥을 누르거나 멈췄을 때(동행·길 따라가기를 푼다)
 const emit = (name, a, b) => { for (let i = 0; i < hooks.on.length; i++) hooks.on[i](name, a, b); };
 const posFresh = S.pos && (Date.now() - S.pos.t < 30 * 60e3);
 if (S.order && (S.order.done || (!S.order.paid && !posFresh))) S.order = null;
@@ -1012,6 +1012,9 @@ let td2 = 0, th2 = 0, ta2 = 0;
 /* 걸어서 지나는 궁문(대한문 · 중화문 등, hooks.camGates): 문 가까이에서는 카메라를 아바타 뒤로 낮고 가깝게 내려 문 아래로 지나가게 한다.
    예전에는 높이 5m 카메라가 문루 지붕 속을 지나가며 화면이 어두운 지붕면으로 가득 차거나, 위에서 내려다보는 것처럼 보였다(12-11 대표).
    g: {x, z, ax: 'x'|'z'(지나는 방향), hd: 문 두께의 반, hw: 문 너비의 반}. 1이면 문 아래 시점, 0이면 기본 */
+/* 궁문 같은 큰 덩어리(hooks.camSolids: {x1, x2, z1, z2, top}) 안이면 카메라가 들어가지 않게 당긴다 */
+const camHeld = () => touch.id !== null && (touch.mode === 'look' || touch.mode === 'pinch');   // 손가락으로 둘러보거나 확대하는 중
+function camSolid(x, z, y) { const L = hooks.camSolids; for (let i = 0; i < L.length; i++) { const b = L[i]; if (y < b.top && x > b.x1 && x < b.x2 && z > b.z1 && z < b.z2) return true; } return false; }
 function gateNear(x, z) {
   const L = hooks.camGates; let k = 0, gate = null;
   for (let i = 0; i < L.length; i++) { const g = L[i], s = Math.abs(g.ax === 'x' ? x - g.x : z - g.z), t = Math.abs(g.ax === 'x' ? z - g.z : x - g.x);
@@ -1021,7 +1024,7 @@ function gateNear(x, z) {
 /* 기본 카메라로 돌아가기: 장소 이동·실내 출입·앉기와 체험 끝·따릉이 반납 뒤에는 손으로 바꾼 확대·내려다보기·당김을 지우고 길 방향 기본 시점으로 맞춘다.
    방향이 많이 어긋나 있으면 짧게 어두워졌다 밝아지며 한 번에 맞추고(돌려 넘기지 않는다), 조금이면 부드럽게 돌아간다 */
 function camHome(now) {
-  cam.uz = 1; cam.ut = 0;
+  cam.uz = 1; cam.ut = 0; cam.userYaw = false;
   if (camSnap && !now) { cam.z = 1; cam.t = 0; cam.pull = 0; return; }   // 이미 순간이동으로 맞출 참이면 겹쳐 어두워지지 않게
   if (now || reduceMotion) { cam.z = 1; cam.t = 0; cam.pull = 0; camSnap = true; return; }
   const au = yawFor(P.x, P.z);
@@ -1067,6 +1070,9 @@ function updateCamera(dt) {
     /* 코너 따라 돌기: 직진 중에는 돌지 않는다. 길 방향(auto)과 20도 넘게 어긋난 채 걷고 있을 때만 새 골목 쪽으로 초당 36도 이하로 천천히 돌고,
        거의 맞으면(1도) 멈춘다. 손가락으로 민 뒤 4초 동안, 서 있을 때, 실내·식탁에서는 돌지 않는다(손을 떼면 시점 회전이 멈춘다) */
     if (cam.home < 0) { cam.home = Math.min(0, cam.home + dt); if (!seatedTable && !cam.keepFree) cam.free += angDiff(auto, cam.free) * (1 - Math.exp(-dt / .25)); }
+    else if (cam.userYaw && !camHeld() && P.time - cam.lookT > 1.2 && !seatedTable && !indoor && !cam.keepFree) {   // 손으로 옆으로 돌려 둔 방향도 손을 떼고 1.2초 뒤 천천히(초당 40도 이하) 길 방향 정면으로 돌아온다
+      const dy = angDiff(auto, cam.free); cam.free += clamp(dy * (1 - Math.exp(-dt / .6)), -.7 * dt, .7 * dt); if (Math.abs(dy) < .03) cam.userYaw = false; cam.turning = false;
+    }
     else if (gn.k > .2 && gn.gate && (P.speed > .3 || P.path.length)) {   // 문을 지나는 동안에는 문을 곧게 지나는 방향(걷는 쪽)으로 천천히 맞춘다. 옆으로 돌려 둔 채 낮게 내려오면 문 기둥 · 벽 속으로 들어간다
       const g = gn.gate, a = g.ax === 'x' ? [Math.PI / 2, -Math.PI / 2] : [0, Math.PI], go = Math.abs(angDiff(a[0], P.h)) < Math.abs(angDiff(a[1], P.h)) ? a[0] : a[1];
       const dy = angDiff(go, cam.free); cam.free += clamp(dy * (1 - Math.exp(-dt / .6)), -.7 * dt, .7 * dt); cam.turning = false;
@@ -1083,9 +1089,12 @@ function updateCamera(dt) {
   }
   const fx = Math.sin(cam.yaw), fz = Math.cos(cam.yaw), rx = -fz, rz = fx;
   /* 손으로 정한 확대·내려다보기: 기본 거리·높이에서 같은 각도로 멀어지거나 다가가고, 내려다보기는 아바타를 중심으로 위로 돈다 */
+  /* 전역 규칙(12-11 대표, 여러 번 요청): 손으로 위에서 내려다보게 하거나 확대 · 축소해 두어도, 손을 떼고 0.8초 뒤 어디서든 천천히(약 1.5초) 아바타 뒤 정면 기본 시점으로 돌아온다.
+     내려다보기 최대 각도도 57도로 낮췄다(예전 79도: 드론처럼 바로 위에서 보였다). 다른 작업에서 되돌리지 말 것(DECISIONS.md) */
+  if (!camHeld() && P.time - cam.lookT > .8 && (cam.ut || cam.uz !== 1)) { const kb = 1 - Math.exp(-dt / .5); cam.ut += (0 - cam.ut) * kb; cam.uz += (1 - cam.uz) * kb; if (cam.ut < .004) cam.ut = 0; if (Math.abs(cam.uz - 1) < .004) cam.uz = 1; }
   const kz = 1 - Math.exp(-dt / (reduceMotion ? .05 : .16)); cam.z += (cam.uz - cam.z) * kz; cam.t += (cam.ut - cam.t) * kz;
   const user = !seatedTable && !indoor, uz = user ? cam.z : 1, ut = user ? cam.t : 0;
-  const e0 = Math.atan2(cam.h - cam.lookY, cam.d), ev = e0 + (1.38 - e0) * ut, rad = Math.hypot(cam.d, cam.h - cam.lookY) * uz;
+  const e0 = Math.atan2(cam.h - cam.lookY, cam.d), ev = e0 + (1.0 - e0) * ut, rad = Math.hypot(cam.d, cam.h - cam.lookY) * uz;
   const bd = rad * Math.cos(ev), bh = cam.lookY + rad * Math.sin(ev);
   /* 카메라 뒤쪽이 건물·산이면 카메라를 아바타 쪽으로 당기고 조금 낮춘다(아바타가 가려지지 않게). 길 방향과 어긋나게 보거나 멀리 뺐을 때만 살피고, 위에서 내려다볼수록 덜 당긴다 */
   let pull = 0; const off = seatedTable ? 0 : Math.max(Math.min(1, Math.abs(angDiff(cam.yaw, auto)) / .35), clamp((uz - 1) * 4, 0, 1)) * (1 - ut);
@@ -1093,12 +1102,13 @@ function updateCamera(dt) {
     /* 건물(실측 서촌 · hooks.camBlock)이 카메라와 아바타 사이에 있으면 늘 당긴다. 그 밖의 길 밖(산 등)은 예전처럼 멀리 뺐거나 옆으로 볼 때만 */
     let ok = bd, hard = false; const n = Math.ceil(bd / .5), cb = hooks.camBlock;
     for (let i = 1; i <= n; i++) { const t = Math.min(bd, i * .5), x = cam.fx - fx * t + rx * cam.side * t / bd, z = cam.fz - fz * t + rz * cam.side * t / bd, y = cam.lookY + (bh - cam.lookY) * t / bd;
-      if (cb && cb(x, z, y + cam.gy)) { ok = Math.max(1.2, t - .6); hard = true; break; }
+      if ((cb && cb(x, z, y + cam.gy)) || camSolid(x, z, y + cam.gy)) { ok = Math.max(1.2, t - .6); hard = true; break; }
       if (off > 0 && !camFree(x, z)) { ok = Math.max(1.6, t - .5); break; } }   /* 벽에 바짝 붙어도 아바타 바로 위로 올라가지 않는다 */
     pull = (bd - ok) * (hard ? 1 : off);
   }
   cam.pull += (pull - cam.pull) * (1 - Math.exp(-dt / .28)); if (cam.pull < .01 && !pull) cam.pull = 0;
-  const cd = Math.max(.8, bd - cam.pull), ch = seatedTable ? cam.h : (ut > .02 ? bh : Math.min(bh, Math.max(2.4, bh * cd / bd))), ca = (cam.ahead - cam.pull * .6) * (1 - ut);   // 벽에 가까우면 아바타 쪽으로 당긴다(높이도 같이 낮춰 내려다보는 각도를 지킨다). 내려다볼수록 시선은 아바타로
+  /* 캐릭터가 기본 크기의 3배 넘게 커 보이지 않게: 벽 때문에 당겨도 카메라는 기본 거리의 약 1/3보다 가까이 오지 않는다(12-11 대표). 더 가려지면 아래 실루엣이 보인다 */
+  const cd = Math.max(seatedTable ? .8 : Math.max(2.4, (portrait ? 7.2 : 11) * .36), bd - cam.pull), ch = seatedTable ? cam.h : (ut > .02 ? bh : Math.min(bh, Math.max(2.4, bh * cd / bd))), ca = (cam.ahead - cam.pull * .6) * (1 - ut);   // 벽에 가까우면 아바타 쪽으로 당긴다(높이도 같이 낮춰 내려다보는 각도를 지킨다). 내려다볼수록 시선은 아바타로
   camera.position.set(cam.fx - fx * cd + rx * cam.side, ch + cam.gy, cam.fz - fz * cd + rz * cam.side);
   const mz = cam.mk > .001 ? (MKZ - cam.fz) * .65 * cam.mk : 0;   // 시선 방향은 그대로 두고 통로 가운데 쪽으로 나란히 옮긴다
   camera.position.z += mz;
@@ -1197,7 +1207,7 @@ function dragLook(e, now) { const da = (e.clientX - touch.lx) / window.innerWidt
 const canLook = () => !indoor && !mix.on;
 function lookBy(da) {
   /* 예전에는 길 방향에서 52도 넘게 돌리지 못했다. 산·건물 뒤를 둘러볼 수 없다는 요청으로 한계를 없앴다(장소를 옮기면 기본 방향으로 돌아간다) */
-  cam.free += da; cam.yaw = cam.free; cam.lookT = P.time; cam.turning = false; }   /* 옆으로 민 만큼만 돈다. 손을 떼면 그 방향 그대로(관성 없음) */
+  cam.free += da; cam.yaw = cam.free; cam.lookT = P.time; cam.turning = false; cam.userYaw = true; }   /* 옆으로 민 만큼만 돈다. 손을 떼면 그 방향 그대로(관성 없음) */
 function tapAt(x, y) {
   const hit = pickAt(x, y); hideHint();
   if (menuOpen && !(hit.thing && hit.thing.id.indexOf('menu:') === 0)) { menuOpen = null; renderCtx(); if (!hit.thing) return; }
@@ -1260,6 +1270,31 @@ chipsEl.addEventListener('pointerup', endChip); chipsEl.addEventListener('pointe
 chipsEl.addEventListener('click', e => { if (performance.now() - chipSwipeT < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 
+/* ================= 가려진 내 캐릭터 실루엣(12-11 대표: 어느 구간에서는 건물에 가려 캐릭터가 안 보였다) =================
+   카메라와 캐릭터 사이를 건물 · 담 · 지붕이 가리면, 가려진 부분만 반투명 남색 실루엣으로 건물 위에 그린다(게임에서 흔한 방식).
+   가림은 6프레임마다 카메라 → 머리 · 가슴 · 발 세 점으로 살핀다. 실내에서는 쓰지 않는다 */
+const xray = { hidden: false, n: 0, mat: new THREE.MeshBasicMaterial({ color: 0x2f4b6e, transparent: true, opacity: .55, depthWrite: false, depthFunc: THREE.GreaterDepth, fog: false }), ray: new THREE.Raycaster(), v: new THREE.Vector3() };
+function avatarHidden() {
+  const r = xray.ray, c = camera.position, gy = groundY(P.x, P.z), roots = scene.children.filter(o => o !== avatar.root && o.visible && !o.isLight && !o.isCamera);
+  let hid = 0;
+  for (const h of [1.45, .9, .25]) {
+    xray.v.set(P.x, gy + h, P.z).sub(c); const L = xray.v.length(); if (L < .3) continue; r.set(c, xray.v.normalize()); r.camera = camera; r.far = L - .35; r.near = .05;
+    const hits = r.intersectObjects(roots, true);
+    if (hits.some(x => { let o = x.object; while (o) { if (o === avatar.root) return false; if (!o.visible) return false; o = o.parent; } const m = x.object.material; return !(m && (m.transparent && m.opacity < .5)) && !x.object.isSprite && !x.object.isPoints && !x.object.isLine; })) hid++;
+  }
+  return hid >= 2;
+}
+function drawScene() {
+  renderer.render(scene, camera);
+  if (indoor || P.mode === 'warp') { xray.hidden = false; return; }
+  if (++xray.n % 6 === 0) { try { xray.hidden = avatarHidden(); } catch (e) { xray.hidden = false; } }
+  if (!xray.hidden) return;
+  avatar.root.traverse(o => { if (o.isMesh && o !== avatar.shadow && !(o.material && o.material.transparent)) o.layers.enable(1); else o.layers.disable(1); });
+  const ac = renderer.autoClear, bg = scene.background, ov = scene.overrideMaterial;
+  renderer.autoClear = false; scene.background = null; scene.overrideMaterial = xray.mat; camera.layers.set(1);
+  renderer.render(scene, camera);
+  camera.layers.set(0); scene.overrideMaterial = ov; scene.background = bg; renderer.autoClear = ac;
+}
 /* ================= 매 프레임 ================= */
 const _pv = new THREE.Vector3();
 function project(x, y, z) { _pv.set(x, y, z).project(camera); return { x: (_pv.x * .5 + .5) * window.innerWidth, y: (-_pv.y * .5 + .5) * window.innerHeight, ok: _pv.z < 1 && _pv.z > -1 }; }
@@ -1328,7 +1363,7 @@ function checkShaders() {
 function frame(now) {
   if (!running) return;
   const raw = Math.max(0, (now - last) / 1000); last = now; const dt = Math.min(raw, .05);
-  update(dt); if (!glLost) { renderer.render(scene, camera); if (!shaderChecked) checkShaders(); }
+  update(dt); if (!glLost) { drawScene(); if (!shaderChecked) checkShaders(); }
   stats.frames++; if (raw > .034) stats.slow++;
   slowT += raw; slowN++;
   if (slowN >= 90) { if (slowT / slowN > .03 && pixelRatio > 1) { pixelRatio = Math.max(1, pixelRatio - .25); resize(); } slowT = 0; slowN = 0; }   // 느린 기기에서는 해상도를 낮춘다
@@ -1383,8 +1418,8 @@ update(0); requestAnimationFrame(frame);
 if (/[?&]qa=1(&|$)/.test(location.search)) window.__hg = {
   P, cam, things, stats, camera, world, get S() { return S; }, get order() { return S.order; }, get infoSpot() { return infoSpot; }, get trayOnTable() { return trayOnTable; },
   get gjmOp() { return occl[0].op; }, occl, get pixelRatio() { return pixelRatio; },
-  step(n, dt) { for (let i = 0; i < n; i++) update(dt || 1 / 60); renderer.render(scene, camera); },
-  sim(n, dt) { for (let i = 0; i < n; i++) update(dt || 1 / 60); }, render() { renderer.render(scene, camera); }, get glLost() { return glLost; }, gl: () => renderer.getContext(),
+  step(n, dt) { for (let i = 0; i < n; i++) update(dt || 1 / 60); drawScene(); },
+  sim(n, dt) { for (let i = 0; i < n; i++) update(dt || 1 / 60); }, render() { drawScene(); }, get glLost() { return glLost; }, get hidden() { return xray.hidden; }, xray, get _gl() { return glLost; }, gl: () => renderer.getContext(),
   aerial(px, py, pz, lx, lz, fov) { const f = scene.fog; scene.fog = null; const o = camera.fov; camera.fov = fov || 50; camera.updateProjectionMatrix(); camera.position.set(px, py, pz); camera.lookAt(lx, 0, lz); renderer.render(scene, camera); scene.fog = f; camera.fov = o; camera.updateProjectionMatrix(); },
   pause() { running = false; }, resume() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } },
   tapGround: groundTap, tp(x, z, h) { P.x = x; P.z = z; P.h = h; P.path = []; P.pending = null; P.speed = 0; P.seat = null; P.mode = 'free'; P.sit = 0; P.lastSafe = { x: x, z: z }; camSnap = true; syncPlace(); update(0); renderer.render(scene, camera); },
