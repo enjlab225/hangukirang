@@ -285,12 +285,17 @@ api.bikeRide = { state: ride, rent, quit: quitRide, loop: LOOP, home: HOME };
     [B.x - .95, z0 + .32, .55, 'sit', ['talk', 'listen', 'talk', 'laugh', 'listen']],              // 북쪽 벽 둘이 마주 보고 이야기
     [B.x + .55, z0 + .32, -.55, 'sit', ['listen', 'talk', 'laugh', 'listen', 'talk']],
     [x0 + .32, B.z + .9, Math.PI / 2 - .25, 'sit', ['rest', 'stretch', 'rest', 'splash', 'yawn']],
-    [B.x - .5, z1 - .32, Math.PI + .2, 'rim', ['doze', 'doze', 'yawn', 'doze', 'rest']],
+    [B.x - 1.35, z1 - .32, Math.PI + .2, 'rim', ['doze', 'doze', 'yawn', 'doze', 'rest']],
     [x1 - .34, z0 + .9, -Math.PI / 2, 'rim', ['rest', 'stretch', 'rest', 'yawn', 'rest']] ];       // 내 자리 옆(들어오면 손 흔들어 반김)
   const towel = [0xf7f3ea, 0xf4c7d1, 0xf7f3ea, 0xcfe3f0, 0xf7f3ea, 0xf4c7d1], dress = [0, 1, 0, 2, 1, 0];
   const hairs = [0x2a2320, 0x3a2a22, 0x5a4a42, 0x2a2320, 0x8a8078, 0x3a2a22], skins = [null, null, 0xe8b996, null, 0xf1cdb0, 0xd9a882];
-  const folk = SPOT.map((sp, i) => { const c = JJ[dress[i]], A = W.buildAvatar({ top: c.top, pants: c.top, shoe: 0xe9dcc0, hair: hairs[i], skin: skins[i] || undefined, lite: true });
-    const T = towel[i]; W.part(A.head, W.uSphLo, T, 0, .16, -.02, .29, .12, .27); [-1, 1].forEach(s => W.part(A.head, W.uSphLo, T, s * .2, .2, -.03, .11, .11, .11)); W.part(A.head, W.uCyl, T, 0, .13, -.02, .285, .05, .27);   // 양머리
+  const folk = SPOT.map((sp, i) => { const c = JJ[dress[i]], A = W.buildAvatar({ top: c.top, pants: c.top, shoe: 0xe9dcc0, hair: hairs[i], skin: skins[i] || undefined, lite: true, bun: false });
+    /* 양머리: 수건을 머리에 두르고(이마 띠) 양옆을 돌돌 말아 양 귀처럼 둥근 말이 둘. 머리 묶음(bun)은 수건 안에 감춘다(12-11 대표: 모자·번처럼 보였음) */
+    const T = towel[i], TD = new THREE.Color(T).multiplyScalar(.9).getHex();
+    W.part(A.head, W.uSph, T, 0, .075, -.03, .318, .225, .318);                                      // 정수리를 덮는 수건
+    W.part(A.head, W.uCyl, TD, 0, .06, -.02, .322, .075, .322).rotation.x = -.12;                     // 이마·뒤통수를 감는 띠(접힌 단)
+    [-1, 1].forEach(s => { const r = W.part(A.head, W.uCyl, T, s * .2, .2, .0, .105, .19, .105); r.rotation.x = Math.PI / 2; r.rotation.z = s * .35;   // 옆으로 말린 수건(앞뒤로 누운 원통)
+      W.part(A.head, W.uSphLo, TD, s * .2 + s * .0, .2, .095, .085, .085, .03); });                  // 말린 단면(소용돌이 끝)
     jjimFit(A, true, c); A.hole = W.part(A.head, W.uSphLo, 0x6b2a24, 0, -.105, .25, .05, .04, .03); A.hole.visible = false;   // 벌린 입(하품·이야기·웃음)
     g.add(A.root); return { A, i, sp, time: i * 1.7, speed: 0, gait: 0, wave: 0, look: 0, headY: 0, sweep: 0, reachL: 0, reachR: 0, bow: 0, phase: 0, sit: 1, act: sp[4][0], actT: i * 1.3 }; });
   const ACT_SEC = 4.2;   // 동작 하나 길이(초). 차례대로 돌아간다
@@ -321,32 +326,32 @@ api.bikeRide = { state: ride, rent, quit: quitRide, loop: LOOP, home: HOME };
     A.armL.rotation.set(aL[0], aL[1], aL[2]); A.armR.rotation.set(aR[0], aR[1], aR[2]);
     A.head.rotation.set(hx, hy, hz); const op = Math.max(0, Math.min(1, (mo - 1.15) / 1.6)); A.hole.visible = op > 0; A.mouth.visible = op < .35; if (op > 0) A.hole.scale.set(.04 + .02 * op, .02 + .055 * op, .03); if (eye < 1) A.eyes[0].scale.y = A.eyes[1].scale.y = .038 * Math.max(.12, eye);
   }
-  const ME = [x1 - .34, B.z - .3, -Math.PI / 2];   // 내가 들어가 앉는 자리(동쪽 벽에 기대 서쪽을 본다)
-  const MAX = B.sec || 20, OUT = { x: x1 + .9, z: B.z };
+  const ME = [B.x + .3, z1 - .34, Math.PI];   // 내가 들어가 앉는 자리(12-11 대표: 광장 쪽 남쪽 난간 가운데 입구 바로 안, 북쪽을 본다)
+  const MAX = B.sec || 20, OUT = { x: B.x, z: z1 + .95 };
   const MY = JJ[0], MYO = { top: MY.top, pants: MY.top, collar: MY.trim };   // 들어가면 내 아바타도 찜질방 옷(호박빛), 나오면 원래 옷으로
   const bath = { on: false, t: 0, ph: null, k: 0, y: 0, folk }; api.plazaBath = bath;
   (D.blocks = D.blocks || []).push({ id: 'plazabath', x1: x0 - .45, x2: x1 + .45, z1: z0 - .45, z2: z1 + .45 });
   /* 12-11 대표: 스케이트장처럼 누구나 걸어 들어갔다 나온다. 동쪽 입구 디딤돌로 올라가 탕에 들어가 앉고(in),
      최대 MAX초 쉬며 머리 위 남은 시간 막대(soak), 입구 옆 '나가기'나 바닥을 누르면(또는 시간이 다 되면) 다시 걸어 나온다(out) */
-  const STEP = { x: x1 + .17, z: B.z, y: top + .05 }, IN_SEC = 1.9, OUT_SEC = 1.7;
-  W.part(g, W.uBox, stone, x1 + .62, .12, B.z, .5, .24, 1.0); W.part(g, W.uBox, woodD, x1 + .17, top + .03, B.z, .36, .03, .9);   // 입구 디딤돌 · 난간 위 발판
-  W.part(g, W.uCyl, woodD, x1 + 1.05, .55, B.z + .62, .035, 1.1, .035);   // 입구 안내판 기둥
-  W.sign(g, '노천탕 입구', x1 + 1.05, 1.15, B.z + .62, 'E', { w: 1.1, h: .24, bg: 0xf8f2e7, fg: 0x353a38 });
+  const STEP = { x: B.x, z: z1 + .17, y: top + .05 }, IN_SEC = 1.9, OUT_SEC = 1.7;
+  W.part(g, W.uBox, stone, B.x, .12, z1 + .62, 1.0, .24, .5); W.part(g, W.uBox, woodD, B.x, top + .03, z1 + .17, .9, .03, .36);   // 입구 디딤돌 · 난간 위 발판(남쪽 가운데, 광장에서 걸어오는 쪽)
+  W.part(g, W.uCyl, woodD, B.x + .95, .55, z1 + .75, .035, 1.1, .035);   // 입구 안내판 기둥
+  W.sign(g, '노천탕 입구', B.x + .95, 1.15, z1 + .75, 'S', { w: 1.1, h: .24, bg: 0xf8f2e7, fg: 0x353a38 });
   const lerp3 = (a, b, k) => a + (b - a) * k;
   /* 입구 → 디딤돌 위 → 자리. k: 0(밖)~1(자리) */
   function walkAt(k) { const a = Math.min(1, k / .45), b = Math.max(0, (k - .45) / .55), e = b * b * (3 - 2 * b);
     if (k < .45) return { x: lerp3(OUT.x, STEP.x, a), z: lerp3(OUT.z, STEP.z, a), y: Math.sin(a * Math.PI / 2) * STEP.y, sit: 0 };
     return { x: lerp3(STEP.x, ME[0], e), z: lerp3(STEP.z, ME[1], e), y: lerp3(STEP.y, wy - .5, e) + Math.sin(b * Math.PI) * .08, sit: e }; }
-  function enter() { if (bath.on) return; bath.on = true; bath.ph = 'in'; bath.k = 0; bath.t = 0; P.path = []; P.pending = null; P.speed = 0; P.x = OUT.x; P.z = OUT.z; P.h = -Math.PI / 2;
+  function enter() { if (bath.on) return; bath.on = true; bath.ph = 'in'; bath.k = 0; bath.t = 0; P.path = []; P.pending = null; P.speed = 0; P.x = OUT.x; P.z = OUT.z; P.h = Math.PI;
     jjimFit(G.avatar, true, MY); W.dressAvatar(G.avatar, MYO); G.sfx.pop(); G.hint('찜질방 옷으로 갈아입고 노천탕에 들어가요. ' + MAX + '초 동안 몸을 녹여요. 입구 옆 나가기를 누르면 나와요', 4600); folk[5].wave = 1.4; G.renderCtx(); }
   function leave(auto) { if (!bath.on || bath.ph === 'out') return; bath.ph = 'out'; bath.auto = !!auto; bath.k = 1; api.timeBar && api.timeBar.clear('bath'); G.hideHint(); G.renderCtx(); }
-  function finish() { bath.on = false; bath.ph = null; P.x = OUT.x; P.z = OUT.z; P.h = Math.PI / 2; P.lastSafe = { x: P.x, z: P.z }; P.sit = 0; P.speed = 0; jjimFit(G.avatar, false); W.dressAvatar(G.avatar, D.outfits[S.rentWear || S.outfit] || D.outfits[D.startOutfit]); G.hint(bath.auto ? MAX + '초 다 쉬었어요. 몸이 따끈해요' : '노천탕에서 나왔어요', 3200); G.renderCtx(); }
-  const bathT = G.addThing({ id: 'plazabath', label: '겨울 노천탕', aria: '광화문광장 겨울 노천탕에 들어가기(' + MAX + '초)', x: B.x, z: B.z, ringY: .03, ringR: .001, hitY: .5, hit: [B.w + .6, 1.2, B.d + .6], labelY: 1.8, reach: 12, ax: OUT.x, az: OUT.z, ah: -Math.PI / 2, enabled: () => !bath.on, act: enter });
+  function finish() { bath.on = false; bath.ph = null; P.x = OUT.x; P.z = OUT.z; P.h = 0; P.lastSafe = { x: P.x, z: P.z }; P.sit = 0; P.speed = 0; jjimFit(G.avatar, false); W.dressAvatar(G.avatar, D.outfits[S.rentWear || S.outfit] || D.outfits[D.startOutfit]); G.hint(bath.auto ? MAX + '초 다 쉬었어요. 몸이 따끈해요' : '노천탕에서 나왔어요', 3200); G.renderCtx(); }
+  const bathT = G.addThing({ id: 'plazabath', label: '겨울 노천탕', aria: '광화문광장 겨울 노천탕에 들어가기(' + MAX + '초)', x: B.x, z: B.z, ringY: .03, ringR: .001, hitY: .5, hit: [B.w + .6, 1.2, B.d + .6], labelY: 1.8, reach: 12, ax: OUT.x, az: OUT.z, ah: Math.PI, enabled: () => !bath.on, act: enter });
   /* 나가기: 스케이트장처럼 입구 바로 옆에만 뜬다(나를 따라다니지 않음) */
-  G.addThing({ id: 'bathexit', reach: 18, pin: true, local: true, label: '나가기', aria: '노천탕에서 나가기', x: x1 + .62, z: B.z, ringY: .03, ringR: .001, hitY: .7, hit: [1.0, 1.4, 1.0], labelY: 1.1, enabled: () => bath.on && bath.ph === 'soak' && Math.hypot(P.x - (x1 + .62), P.z - B.z) < 3.4, act: () => leave(false) });
+  G.addThing({ id: 'bathexit', reach: 18, pin: true, local: true, label: '나가기', aria: '노천탕에서 나가기', x: B.x, z: z1 + .62, ringY: .03, ringR: .001, hitY: .7, hit: [1.0, 1.4, 1.0], labelY: 1.1, enabled: () => bath.on && bath.ph === 'soak' && Math.hypot(P.x - B.x, P.z - (z1 + .62)) < 3.4, act: () => leave(false) });
   const prevBathDrive = hooks.drive; hooks.drive = dt => { if (bath.on) { P.path = []; P.pending = null;
       if (bath.ph === 'in' || bath.ph === 'out') { bath.k = Math.max(0, Math.min(1, bath.k + (bath.ph === 'in' ? dt / IN_SEC : -dt / OUT_SEC))); const w = walkAt(bath.k); P.x = w.x; P.z = w.z; P.sit = w.sit; P.speed = w.sit > .5 ? 0 : .9; P.phase += P.speed * dt * 2.4; bath.y = w.y;
-        const hT = bath.ph === 'in' ? -Math.PI / 2 : Math.PI / 2; P.h += Math.max(-dt * 7, Math.min(dt * 7, Math.atan2(Math.sin(hT - P.h), Math.cos(hT - P.h))));
+        const hT = bath.ph === 'in' ? Math.PI : 0; P.h += Math.max(-dt * 7, Math.min(dt * 7, Math.atan2(Math.sin(hT - P.h), Math.cos(hT - P.h))));
         if (bath.ph === 'in' && bath.k >= 1) { bath.ph = 'soak'; bath.t = 0; P.h = ME[2]; G.renderCtx(); } else if (bath.ph === 'out' && bath.k <= 0) finish(); }
       else { P.speed = 0; P.sit = 1; P.x = ME[0]; P.z = ME[1]; P.h = ME[2]; bath.y = wy - .5; }
       return true; } return prevBathDrive ? prevBathDrive(dt) : false; };
