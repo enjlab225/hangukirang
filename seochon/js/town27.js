@@ -77,7 +77,13 @@ function gate(g) {
   const ax = ns ? g.x + 2.4 : g.x + out * 3.2, az = ns ? g.z + out * 3.4 : g.z + 2.4;
   G.addThing({ id: 'gate:' + g.id, label: g.name, aria: g.name + ' 설명 보기', x: ns ? g.x : g.x + out * 2.2, z: ns ? g.z + out * 2.2 : g.z, ringY: .04, ringR: .001, hitY: 1.6, hit: ns ? [3, 3.2, .6] : [.6, 3.2, 3], labelY: 3.2, reach: 10, solid: true,
     ax, az, ah: g.face === 'W' ? PI / 2 : g.face === 'E' ? -PI / 2 : g.face === 'N' ? 0 : PI, enabled: () => true,
-    act: () => G.hint(g.name + ' · 경복궁 ' + (g.id === 'yeongchu' ? '서쪽' : g.id === 'sinmu' ? '북쪽' : '동쪽') + ' 문이에요. 게임에서 궁 안으로는 광화문 쪽 관람 입구로 들어가요', 5600) });
+    /* 영추문(서) · 신무문(북)은 실제로 관람객이 드나드는 문: 누르거나 문 너머를 누르면 걸어가 궁 안으로 들어간다(낮 · 밤은 자동). 건춘문(동)은 실제로 닫혀 있어 설명만 */
+    act: () => { const IN = g.id === 'yeongchu' ? { x: -46, z: -65.5, h: Math.PI } : g.id === 'sinmu' ? { x: 12.2, z: -183.5, h: Math.PI } : null;
+      if (IN && api.enterPalace) { G.hint(g.name + '으로 경복궁에 들어가요 · 관람료 · 관람 시간은 경복궁 공식 안내를 확인하세요', 4200); api.enterPalace(IN); return; }
+      G.hint(g.name + ' · 경복궁 동쪽 문이에요. 실제로는 닫혀 있어서 광화문 · 영추문 · 신무문으로 들어가요', 5600); },
+    walkIn: g.id === 'geonchun' ? null : (x, z) => { const P = G.P; return ns ? (P.z < g.z - 2 && Math.abs(x - g.x) < 3.2 && z > g.z - 2.6 && z < g.z + 16) : (P.x < g.x - 2 && Math.abs(z - g.z) < 3.2 && x > g.x - 2.6 && x < g.x + 16); } });
+  /* 카메라가 문루 · 축대 속으로 들어가지 않게(game.js hooks.camSolids): 지붕 처마까지의 바닥 넓이와 용마루 높이 */
+  G.hooks.camSolids.push({ x1: g.x - (ns ? 5.4 : 3), x2: g.x + (ns ? 5.4 : 3), z1: g.z - (ns ? 3 : 5.4), z2: g.z + (ns ? 3 : 5.4), top: 7.8 });
 }
 GA.forEach(gate);
 /* 담 안쪽 빈 땅은 잔디로(서쪽 연못 남쪽 모퉁이, 북쪽 뒤뜰, 동쪽) */

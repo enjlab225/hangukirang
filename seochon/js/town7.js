@@ -9,7 +9,8 @@ if (!Array.isArray(S.photos)) S.photos = [];
 /* ----- 관람 입구: 묻지 않는다(12-11 대표). 게임 속 시간이 밤이면 야간 산책, 낮이면 낮 관람으로 바로 들어간다 ----- */
 let active = false, pending = null, pendT = 0;
 hooks.door = d => { if (d.id !== 'palace-in') return false; G.hideHint(); enter(X.isNight() ? 'night' : 'day'); return true; };
-function enter(mode) { pending = mode; pendT = 0; S.palaceWalk = { mode: mode, sx: NW.safe[0].x, sz: NW.safe[0].z }; G.saveNow(); G.renderCtx(); G.warp(DIN.to); }   // 낮·밤은 화면이 가려진 사이, 궁 안에 들어선 순간에 바꾼다
+function enter(mode, to) { pending = mode; pendT = 0; const at = to || NW.safe[0]; S.palaceWalk = { mode: mode, sx: at.x, sz: at.z }; G.saveNow(); G.renderCtx(); G.warp(to || DIN.to); }
+api.enterPalace = to => enter(X.isNight() ? 'night' : 'day', to);   // 영추문 · 신무문(town27)으로 들어갈 때도 낮 · 밤을 묻지 않는다   // 낮·밤은 화면이 가려진 사이, 궁 안에 들어선 순간에 바꾼다
 function leave() { active = false; pending = null; if (S.palaceWalk) { S.palaceWalk = null; G.saveNow(); } if (api.walkMode()) api.setWalkMode(null); viewing = false; }
 /* 중간에 끊겼다 돌아오면 마지막으로 지난 안전한 자리(없으면 관람 입구)에서 잇는다 */
 if (S.palaceWalk && (S.palaceWalk.mode === 'night' || S.palaceWalk.mode === 'day')) {
