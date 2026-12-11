@@ -1273,15 +1273,18 @@ canvas.addEventListener('contextmenu', e => e.preventDefault());
 /* ================= 가려진 내 캐릭터 실루엣(12-11 대표: 어느 구간에서는 건물에 가려 캐릭터가 안 보였다) =================
    카메라와 캐릭터 사이를 건물 · 담 · 지붕이 가리면, 가려진 부분만 반투명 남색 실루엣으로 건물 위에 그린다(게임에서 흔한 방식).
    가림은 6프레임마다 카메라 → 머리 · 가슴 · 발 세 점으로 살핀다. 실내에서는 쓰지 않는다 */
-const xray = { hidden: false, n: 0, mat: new THREE.MeshBasicMaterial({ color: 0x2f4b6e, transparent: true, opacity: .55, depthWrite: false, depthFunc: THREE.GreaterDepth, fog: false }), ray: new THREE.Raycaster(), v: new THREE.Vector3() };
+const xray = { hidden: false, n: 0, mat: new THREE.MeshBasicMaterial({ color: 0xf8f2e7, transparent: true, opacity: .5, depthWrite: false, depthFunc: THREE.GreaterDepth, fog: false }), depth: new THREE.MeshBasicMaterial({ colorWrite: false }), ray: new THREE.Raycaster(), v: new THREE.Vector3() };
 function avatarHidden() {
   const r = xray.ray, c = camera.position, gy = groundY(P.x, P.z), roots = scene.children.filter(o => o !== avatar.root && o.visible && !o.isLight && !o.isCamera);
-  let hid = 0;
+  let hid = 0; const occ = new Set();
   for (const h of [1.45, .9, .25]) {
     xray.v.set(P.x, gy + h, P.z).sub(c); const L = xray.v.length(); if (L < .3) continue; r.set(c, xray.v.normalize()); r.camera = camera; r.far = L - .35; r.near = .05;
     const hits = r.intersectObjects(roots, true);
-    if (hits.some(x => { let o = x.object; while (o) { if (o === avatar.root) return false; if (!o.visible) return false; o = o.parent; } const m = x.object.material; return !(m && (m.transparent && m.opacity < .5)) && !x.object.isSprite && !x.object.isPoints && !x.object.isLine; })) hid++;
+    /* 누르기용 보이지 않는 상자(userData.thing, material.visible false) · 투명한 것 · 글자판은 가림으로 치지 않는다(12-11: 이것 때문에 트인 곳에서도 캐릭터가 덮였다) */
+    const block = hits.filter(x => { const ob = x.object; if (ob.userData && (ob.userData.thing || ob.userData.noXray)) return false; let o = ob; while (o) { if (o === avatar.root) return false; if (!o.visible) return false; o = o.parent; } const m = ob.material; if (!m || Array.isArray(m)) return false; return m.visible !== false && m.colorWrite !== false && !(m.transparent && m.opacity < .9) && ob.isMesh && !ob.isInstancedMesh; });
+    if (block.length) { hid++; block.forEach(x => occ.add(x.object)); }
   }
+  xray.occ = hid >= 2 ? [...occ] : [];
   return hid >= 2;
 }
 function drawScene() {
@@ -1291,7 +1294,11 @@ function drawScene() {
   if (!xray.hidden) return;
   avatar.root.traverse(o => { if (o.isMesh && o !== avatar.shadow && !(o.material && o.material.transparent)) o.layers.enable(1); else o.layers.disable(1); });
   const ac = renderer.autoClear, bg = scene.background, ov = scene.overrideMaterial;
-  renderer.autoClear = false; scene.background = null; scene.overrideMaterial = xray.mat; camera.layers.set(1);
+  renderer.autoClear = false; scene.background = null;
+  /* 깊이만 다시: 내 캐릭터를 뺀 장면의 깊이로 채운다. 그래야 내 몸끼리 가린 곳(팔 · 머리 뒤)에는 실루엣이 생기지 않고, 건물에 가린 곳에만 생긴다 */
+  /* 가린 물체(xray.occ)만 깊이로 다시 그린다 */
+  renderer.clearDepth(); (xray.occ || []).forEach(o => o.layers.enable(2)); camera.layers.set(2); scene.overrideMaterial = xray.depth; renderer.render(scene, camera); (xray.occ || []).forEach(o => o.layers.disable(2));
+  scene.overrideMaterial = xray.mat; camera.layers.set(1);
   renderer.render(scene, camera);
   camera.layers.set(0); scene.overrideMaterial = ov; scene.background = bg; renderer.autoClear = ac;
 }
