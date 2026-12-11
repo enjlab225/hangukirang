@@ -63,7 +63,13 @@ else { wallZ(WL.east, -33.5, gc.z + 4.6); wallZ(WL.east, gc.z - 4.6, WL.north); 
 function gate(g) {
   const ns = g.face === 'N' || g.face === 'S', L = 9.2, Dp = 4.2, sx = ns ? L : Dp, sz = ns ? Dp : L, out = g.face === 'W' ? -1 : g.face === 'E' ? 1 : g.face === 'N' ? -1 : 1;
   box(g.x, 0, g.z, sx, 3.4, sz, C.stoneD); box(g.x, 3.4, g.z, sx + .2, .2, sz + .2, C.stone || 0xd9d3c4);
-  [-1, 1].forEach(k => { const fx = ns ? g.x : g.x + k * (Dp / 2 + .01), fz = ns ? g.z + k * (Dp / 2 + .01) : g.z; box(fx, 0, fz, ns ? 2.4 : .05, 2.5, ns ? .05 : 2.4, 0x2a2420); });
+  /* 12-11: 네모 구멍 → 반원 머리 홍예(문 안 그늘) + 테두리 돌 + 앞면 돌 줄눈 */
+  [-1, 1].forEach(k => { const fx = ns ? g.x : g.x + k * (Dp / 2 + .01), fz = ns ? g.z + k * (Dp / 2 + .01) : g.z, R = 1.2, Y0 = 1.6, D = 0x2a2420,
+    face = (u, y, w, h, col, t) => box(ns ? fx + u : fx, y, ns ? fz : fz + u, ns ? w : (t || .05), h, ns ? (t || .05) : w, col);
+    face(0, 0, 2 * R, Y0, D);
+    for (let i = 0; i < 8; i++) { const y1 = Y0 + (i + 1) * R / 8, hw = Math.sqrt(Math.max(0, R * R - (Y0 + i * R / 8 - Y0) ** 2)); face(0, Y0 + i * R / 8, 2 * hw, y1 - (Y0 + i * R / 8) + .005, D); }
+    for (let a = 0; a <= 10; a++) { const t = Math.PI * a / 10; face(Math.cos(t) * (R + .1), Y0 + Math.sin(t) * (R + .1) - .09, .2, .2, 0xcdc5b3, .07); }
+    for (let y = .68; y < 3.35; y += .68) { const L = ns ? sx : sz; [-1, 1].forEach(s2 => { const w = (L / 2 - R - .25); if (y > Y0 + R + .15) { if (s2 > 0) face(0, y, L, .035, 0x6f6a60, .06); } else face(s2 * (R + .25 + w / 2), y, w, .035, 0x6f6a60, .06); }); } });
   box(g.x, 3.6, g.z, ns ? 7.2 : 2.8, 1.9, ns ? 2.8 : 7.2, C.red); box(g.x, 5.5, g.z, ns ? 7.8 : 3.3, .3, ns ? 3.3 : 7.8, C.green);
   W.hip(Z, g.x, 5.8, g.z, ns ? 10.4 : 5.6, 1.7, ns ? 5.6 : 10.4, .5, C.tile);
   const px = ns ? g.x : g.x + out * 1.43, pz = ns ? g.z + out * 1.43 : g.z;
