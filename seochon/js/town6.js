@@ -14,7 +14,8 @@ const TB = (() => { const d = document.createElement('div'); d.className = 'hgti
   d.style.cssText = 'position:fixed;left:0;top:0;width:64px;height:9px;border-radius:5px;background:rgba(53,58,56,.72);border:1.5px solid #f8f2e7;box-shadow:0 1px 3px rgba(0,0,0,.25);pointer-events:none;z-index:5;display:none;transform:translate(-50%,-50%)';
   const f = document.createElement('div'); f.style.cssText = 'height:100%;width:100%;border-radius:4px;background:#dba85f;transform-origin:left center'; d.appendChild(f); document.body.appendChild(d);
   const v = new THREE.Vector3(); let owner = null, frac = 0;
-  hooks.update.push(() => { if (!owner || G.sheetOpen() || document.querySelector('.modal.open, [role=dialog][aria-modal=true]:not([hidden])')) { d.style.display = 'none'; return; }   // 창이 열려 있으면 숨김(12-10 대표: 쿠폰 창 위에 겹쳐 보였음) G.avatar.head.getWorldPosition(v); v.y += .62; v.project(G.camera);
+  hooks.update.push(() => { if (!owner || G.sheetOpen() || document.querySelector('.modal.open, [role=dialog][aria-modal=true]:not([hidden])')) { d.style.display = 'none'; return; }   /* 창이 열려 있으면 숨김(12-10 대표: 쿠폰 창 위에 겹쳐 보였음) */
+    G.avatar.head.getWorldPosition(v); v.y += .45; v.project(G.camera);   /* 12-11 대표: 머리 바로 위에. (이전에는 이 줄이 주석 안에 들어가 막대가 화면 한가운데 떠 있었음) */
     if (v.z > 1) { d.style.display = 'none'; return; } d.style.display = 'block'; d.style.left = ((v.x + 1) / 2 * innerWidth).toFixed(1) + 'px'; d.style.top = ((1 - v.y) / 2 * innerHeight).toFixed(1) + 'px';
     f.style.transform = 'scaleX(' + Math.max(0, Math.min(1, frac)).toFixed(3) + ')'; f.style.background = frac < .25 ? '#9d5144' : '#dba85f'; });
   return { set(o, k) { owner = o; frac = k; }, clear(o) { if (owner === o) owner = null; }, get owner() { return owner; } }; })();
