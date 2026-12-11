@@ -1,0 +1,13 @@
+{
+  "name": "hangukirang-regression",
+  "private": true,
+  "description": "한국이랑 회귀 시험(Playwright). 앱 구동과 무관한 시험 전용 폴더",
+  "scripts": {
+    "test": "playwright test --trace off",
+    "test:full": "FULL=1 playwright test --trace off",
+    "baseline": "UPDATE_BASELINE=1 playwright test --trace off -g 기준선"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

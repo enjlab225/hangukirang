@@ -1,0 +1,61 @@
+# 회귀 시험: 기존 정상 기능(로딩·이동/터치·상점·미션·저장·소리·화면 배치)이 수정 때문에 깨지지 않았는지 PC·모바일 화면에서 확인한다.
+# - PR과 작업 브랜치 푸시: 빠른 시험(약 3분, 44개)
+# - 매일 밤(한국 시간 03:00)과 수동 실행: 전수 점검까지(FULL=1, 미션 20개·모든 문 드나들기 포함)
+# 실패하면 병합하지 않는다. 실제로 병합 버튼을 막으려면 저장소 설정의 브랜치 보호 규칙에서
+# '회귀 시험 (PC·모바일)' 검사를 필수로 지정해야 한다(대표 승인 필요, docs/release-gate.md).
+name: 회귀 시험
+
+on:
+  pull_request:
+  push:
+    branches: ['claude/**', 'preview/**', 'work/**']
+  schedule:
+    - cron: '0 18 * * *'
+  workflow_dispatch:
+    inputs:
+      full:
+        description: '전수 점검까지(미션 20개·모든 문)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regression-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: 회귀 시험 (PC·모바일)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: tests/e2e
+    env:
+      CI: '1'
+      FULL: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full)) && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 시험 도구 설치(무료 Playwright · Chromium)
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: 회귀 시험 실행
+        run: npx playwright test --trace off
+      - name: 결과 요약
+        if: always()
+        run: node summary.js >> "$GITHUB_STEP_SUMMARY" || true
+      - name: 결과 보고서 올리기(화면 캡처 포함, 14일 보관)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-report-${{ github.run_number }}
+          path: |
+            tests/e2e/playwright-report
+            tests/e2e/test-results
+          retention-days: 14
