@@ -975,7 +975,7 @@ HG.data = {
 
   /* 광장 사람들(연출용. 실제 접속자 수에 넣지 않는다). route: [x, z, 멈추는 초] */
   crowd: [
-    { id: 'office',  label: '퇴근길 직장인',   top: 0x4a5568, pants: 0x2d3340, hair: 0x2a2320, speed: 1.5, delay: 0,   route: [[-8.2, 48, 0], [-8.2, 12, 0], [-7.8, 9, 1.5], [-7.6, 48, 3]] },
+    { id: 'office',  label: '퇴근길 직장인',   top: 0x4a5568, pants: 0x2d3340, hair: 0x2a2320, speed: 1.5, delay: 0,   route: [[-8.2, 48, 0], [-3.0, 46.8, 0], [-3.0, 38.6, 0], [-8.2, 37.4, 0], [-8.2, 12, 0], [-7.8, 9, 1.5], [-7.6, 37.4, 0], [-3.0, 38.6, 0], [-3.0, 46.8, 0], [-7.6, 48, 3]] },   // 12-11: 노천탕(x -8~-4, z 39.6~45.6)을 뚫지 않게 동쪽으로 비켜 감
     { id: 'mom',     label: '사진 찍는 엄마',   bun: true, top: 0xd98fa8, pants: 0x3f5a8c, hair: 0x3a2a22, act: 'photo', at: [-4.6, 15.5, Math.PI], delay: .8 },
     { id: 'kid',     label: '한복 입은 아이',   bun: true, hanbok: true, top: 0xf1d35a, pants: 0xc8553d, hair: 0x2a2320, act: 'pose',  at: [-5.0, 12.4, 0], scale: .78, delay: 2.1 },
     { id: 'dad',     label: '한복 입은 아빠',   hanbok: true, top: 0x3f6a5a, pants: 0xe9dcc0, hair: 0x2a2320, act: 'pose',  at: [-4.1, 12.2, 0], delay: 3.3 },
@@ -986,7 +986,7 @@ HG.data = {
     { id: 'staff',   label: '스케이트 대여 직원', hat: 0x2f7d6b, top: 0x2f7d6b, pants: 0x2d3340, hair: 0x5a4a42, act: 'staff', at: [7.1, 42.05, Math.PI], delay: 1.2 },
     { id: 'skater',  label: '초보 손님',       top: 0xe58a2a, pants: 0x4a5568, hair: 0x3a2a22, act: 'skate', speed: 1.1, delay: .4, route: [[4, 28, 0], [7.6, 30, .6], [7.2, 36.5, 0], [4.2, 37.5, 1.2], [3.8, 33, 0]] },
     { id: 'errand',  label: '시장 심부름꾼',   top: 0x8a5d3b, pants: 0x3a3f47, hair: 0x2a2320, speed: 1.9, delay: 2.6, bag: true, route: [[-8.2, 7.2, 0], [-2.2, 7.2, 2], [-2.2, 20, 0], [-8.2, 20, 4]] },
-    { id: 'dogwalk', label: '강아지 산책객',   top: 0x9aa7c7, pants: 0x5a5f66, hair: 0x6b4d36, speed: 1.2, delay: 1.5, dog: true, route: [[-2.6, 46, 0], [-3.2, 30, 2.5], [-7.5, 22, 0], [-7.5, 44, 1]] },
+    { id: 'dogwalk', label: '강아지 산책객',   top: 0x9aa7c7, pants: 0x5a5f66, hair: 0x6b4d36, speed: 1.2, delay: 1.5, dog: true, route: [[-2.6, 46, 0], [-3.2, 30, 2.5], [-7.5, 22, 0], [-7.5, 37.6, 0], [-2.8, 38.4, 1]] },   // 12-11: 노천탕을 뚫지 않게 탕 북쪽에서 동쪽으로 돌아감
     { id: 'sitter',  label: '벤치에 앉은 사람', top: 0xc9b458, pants: 0x4a4f57, hair: 0x8c8782, act: 'sit', at: [-9.75, 37.5, Math.PI / 2], delay: 0 },
     { id: 'nguide',  label: '야간 관람 안내원', top: 0x2f4b6e, pants: 0x2d3340, hair: 0x2a2320, act: 'guide', at: [2.6, 4.2, Math.PI * .85], night: true, delay: .5 }
   ],
