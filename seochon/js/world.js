@@ -489,9 +489,19 @@ function build(scene) {
 
   /* ===== 광화문 ===== */
   const gz = -9, gf = gz + 3.5;
-  box('gate', 0, 0, gz, 27, 6.2, 7, 0xcfc7b5);
-  [1.55, 3.1, 4.65].forEach(y => box('gate', 0, y, gf + .01, 27, .05, .04, 0xb9b19f));
+  /* 12-11 대표 '이거 왜 이래 화면이': 가운데 홍예를 밝은 원판으로 막아 그려 가까이서 둥근 회색 덩어리로 보였다.
+     축대를 가운데 굴(폭 3.6, 높이 4.7, 반원 머리)만 비워 쌓아 궁 안쪽이 들여다보이게 하고, 앞면에 돌 쌓은 줄눈을 넣는다 */
+  const AW = 3.6, AH = 4.7, AR = AW / 2, AY = AH - AR, SX = 0xcfc7b5, JN = 0xb3ab99;
+  box('gate', -(13.5 + AR) / 2, 0, gz, 13.5 - AR, 6.2, 7, SX); box('gate', (13.5 + AR) / 2, 0, gz, 13.5 - AR, 6.2, 7, SX);
+  box('gate', 0, AH, gz, AW + .02, 6.2 - AH, 7, SX);
+  for (let i = 0, n = 12; i < n; i++) { const y0 = AY + i * AR / n, y1 = AY + (i + 1) * AR / n, hw = Math.sqrt(Math.max(0, AR * AR - (y1 - AY) * (y1 - AY))), fw = AR - hw;
+    if (fw > .005) [-1, 1].forEach(k => box('gate', k * (AR - fw / 2), y0, gz, fw + .01, y1 - y0 + .005, 7, SX)); }
+  box('gate', 0, -.19, gz, AW, .2, 7.2, C.stoneL);   // 굴 바닥
+  for (let r = 0, y = .62; y < 6.1; y += .62, r++) {   // 돌 줄눈(앞면)
+    [-1, 1].forEach(k => box('gate', k * (13.5 + AR + .3) / 2, y, gf + .01, 13.5 - AR - .3, .04, .03, JN));
+    for (let x = -13.2 + (r % 2) * .7; x < 13.3; x += 1.4) { const yb = y - .62; if (Math.abs(x) < AR + .15 && yb < AH) continue; box('gate', x, yb + .02, gf + .01, .04, .58, .03, JN); } }
   function archDoor(x, w, h, open) {
+    if (open) { const ry = h - w / 2; for (let a = 0; a <= 12; a++) { const t = Math.PI * a / 12; box('gate', x + Math.cos(t) * (w / 2 + .12), ry + Math.sin(t) * (w / 2 + .12) - .1, gf + .02, .22, .22, .06, 0xe2dbc8); } return; }   // 홍예 테두리 돌
     const col = open ? 0xe9e2cf : 0x3a2f2a;
     box('gate', x, 0, gf + .02, w, h - w / 2, .1, col);
     put('gate', gCyl(20, 1), col, x, h - w / 2, gf + .02, w / 2, .1, w / 2, 0, Math.PI / 2);
