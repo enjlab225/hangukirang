@@ -1,4 +1,4 @@
-// 통인시장 입구 → 반찬 판매대 → 공동 식탁 실제 걷기 회귀(낮/밤). 입구(-68,-45)에서 시작해 경로 탐색으로 걷는다(P.x/P.z를 직접 쓰는 순간이동은 시작 위치 한 번뿐).
+// 통인시장 입구 → 반찬 판매대 → 공동 식탁 실제 걷기 회귀(낮/밤). 지도 '통인시장 입구로' 버튼으로 시작해 경로 탐색으로 걷는다(P.x/P.z를 직접 쓰는 순간이동은 시작 위치 한 번뿐).
 // 사용: NODE_PATH=<playwright-core 상위> CHROME=/usr/bin/chromium node tools/qa/market-walk.js  (서버: python3 -m http.server 8799)
 const { chromium } = require(process.env.PW || 'playwright-core');
 const base = process.env.U || 'http://127.0.0.1:8799/seochon/?qa=1';
@@ -10,10 +10,14 @@ const base = process.env.U || 'http://127.0.0.1:8799/seochon/?qa=1';
     p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/jsdelivr|ERR_|Failed to load resource/.test(m.text())) errs.push(m.text()); });
     await p.goto(base + (night ? '&night=1' : ''), { waitUntil: 'load', timeout: 120000 });
     await p.waitForFunction(() => window.__hg && __hg.things.length, null, { timeout: 120000 });
+    // 시작은 순간이동이 아니라 실제 지도 버튼: 지도 → 전국 지도 → '통인시장 입구로'
+    await p.locator('#b-map').click(); await p.waitForTimeout(400); await p.getByRole('button', { name: '전국 지도' }).click(); await p.waitForTimeout(400);
+    await p.getByRole('button', { name: '통인시장 입구로' }).first().click(); await p.waitForTimeout(1200);
+    await p.screenshot({ path: `/tmp/walk-${night}-start.png` });
     const r = await p.evaluate(() => {
-      const H = __hg; H.pause(); const out = []; const log = (k, v) => out.push([k, v]);
+      const H = __hg; H.pause(); if (!H.inWalk(H.P.x, H.P.z)) return [['start', 'OFFROAD ' + H.P.x + ',' + H.P.z]]; const out = []; const log = (k, v) => out.push([k, v]);
       const D = HG.data || null;
-      H.tp(-80.6, -45, -Math.PI / 2);   // data.returns 의 시장 입구(-68,-45)는 12-10 실측 이동 뒤 길 밖이라, 길 위 가장 가까운 점(-80.6,-45)에서 시작(차이는 보고서에 기록)
+      log('start', { x: +H.P.x.toFixed(1), z: +H.P.z.toFixed(1), inWalk: true });
       // 실제 걷기: 목표까지 dt=1/30로 sim 하며 위치 궤적·끼임(1초 동안 0.05 미만 이동) 측정
       const walk = (id, max = 60 * 120) => {
         const t = H.things.find(x => x.id === id); if (!t) return { id, r: 'NOTHING' }; if (t.enabled && !t.enabled()) return { id, r: 'OFF' };
@@ -33,7 +37,7 @@ const base = process.env.U || 'http://127.0.0.1:8799/seochon/?qa=1';
       return out;
     });
     console.log('=== ' + (night ? '밤' : '낮') + ' ==='); r.forEach(x => console.log(x[0], JSON.stringify(x[1]))); console.log('errs', JSON.stringify(errs));
-    if (errs.length || r.some(x => x[1] && (x[1].r === 'NOREACH' || x[1].r === 'NOTHING' || x[1].teleportJump || (typeof x[1] === 'string' && /^NOBTN/.test(x[1]))))) bad++;
+    if (errs.length || r.some(x => x[1] && (x[1].r === 'NOREACH' || x[1].r === 'NOTHING' || x[1].teleportJump || (typeof x[1] === 'string' && /^(NOBTN|OFFROAD)/.test(x[1]))))) bad++;
     await ctx.close();
   }
   await b.close(); console.log(bad ? 'FAIL' : 'PASS'); process.exit(bad ? 1 : 0);
