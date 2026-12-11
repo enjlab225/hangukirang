@@ -781,7 +781,7 @@ function setDestination(x, z, pending) {
   if (!path.length) { const n = nearestIn(rectsOf(P.x, P.z).map(i => R[i]), x, z); path = n ? [{ x: n.x, z: n.z }] : []; }
   if (hooks.route) { const r = hooks.route(path); if (r) path = detour(P.x, P.z, r); }   // 구역 문을 거쳐 가야 하는 길(대여 구역). 문 쪽으로 꺾는 점을 넣은 뒤에도 포장마차는 돌아간다
   const L = pathLen(P.x, P.z, path);
-  P.path = path; P.pending = pending || null; P.pathRun = S.move === 'run' ? true : S.move === 'walk' ? false : L > T.runDistance; P.runLeft = S.move === 'run' ? T.runSteps / 2 * T.runCycle : Infinity;   /* 뛰기를 고르면 한 번 누를 때 15걸음(runSteps)만 뛰고 나머지는 걷는다(2026-12-10 대표) */   /* 하단 '이동'에서 고른 걷기·뛰기(고르기 전에는 먼 길만 달린다) */ P.pace = 0; P.auto = L > 14;   // 긴 이동 중에만 작은 '멈추기'를 보인다
+  P.path = path; P.pending = pending || null; P.ghost = 0; P.pplT = 0; P.replan = false; P.pathRun = S.move === 'run' ? true : S.move === 'walk' ? false : L > T.runDistance; P.runLeft = S.move === 'run' ? T.runSteps / 2 * T.runCycle : Infinity;   /* 뛰기를 고르면 한 번 누를 때 15걸음(runSteps)만 뛰고 나머지는 걷는다(2026-12-10 대표) */   /* 하단 '이동'에서 고른 걷기·뛰기(고르기 전에는 먼 길만 달린다) */ P.pace = 0; P.auto = L > 14;   // 긴 이동 중에만 작은 '멈추기'를 보인다
   if (infoSpot) { infoSpot = null; renderCtx(); }
   return path;
 }
@@ -944,11 +944,25 @@ function updatePlayer(dt) {
     let mx = P.mx, mz = P.mz, step = P.speed * dt;
     if (finalD >= 0 && finalD < .6) step = Math.min(step, finalD);
     let nx = P.x + mx * step, nz = P.z + mz * step;
-    if (!(P.pending && finalD >= 0 && finalD < 1.2)) ({ x: nx, z: nz } = pushPeople(nx, nz, mx, mz));   // 물건 앞 마지막 한 걸음은 비켜 가지 않는다(서가 앞에 서 있는 손님 때문에 제자리를 맴돌다 멈추던 문제 · 2026-12-11)
+    let byPpl = false;
+    if (P.ghost > 0) P.ghost -= dt;
+    else if (!(P.pending && finalD >= 0 && finalD < 1.2)) {   // 물건 앞 마지막 한 걸음은 비켜 가지 않는다(서가 앞에 서 있는 손님 때문에 제자리를 맴돌다 멈추던 문제 · 2026-12-11)
+      const q = pushPeople(nx, nz, mx, mz), px = q.x - nx, pz = q.z - nz, pl = Math.hypot(px, pz), cap = Math.max(.04, step * 1.5);
+      if (pl > cap) { q.x = nx + px / pl * cap; q.z = nz + pz / pl * cap; }   // 한 프레임에 밀리는 거리 한도: 사람 무리 속에서 0.9m씩 튀며 떨리던 문제(#57, 덕수궁 석조전 앞)
+      /* 사람에게 막혀 길을 따라 나아가지 못한다(#57): 0.5초 넘게 이어지면 목적지가 1.5m 안이면 그 자리에 멈추고, 아니면 1.2초 동안 사람 사이를 지나간다(1m 좁은 골목에 서 있는 사람) */
+      if (P.path.length && !(kx || ky)) {
+        const w = P.path[0], prog = Math.hypot(w.x - P.x, w.z - P.z) - Math.hypot(w.x - q.x, w.z - q.z);
+        if (pl > 1e-4 && prog < step * .3) { P.pplT = (P.pplT || 0) + dt; byPpl = true; } else P.pplT = 0;
+        if (P.pplT > .5) { P.pplT = 0; if (!P.pending && pathLen(P.x, P.z, P.path) < 1.5) { P.path = []; P.speed = 0; q.x = P.x; q.z = P.z; } else P.ghost = 1.2; }
+      }
+      nx = q.x; nz = q.z;
+    }
     if (!inWalk(nx, nz)) { if (inWalk(nx, P.z)) nz = P.z; else if (inWalk(P.x, nz)) nx = P.x; else { nx = P.x; nz = P.z; P.speed = 0; } }
     const moved = Math.hypot(nx - P.x, nz - P.z); P.x = nx; P.z = nz;
     /* 막힘: 가려던 만큼의 30%도 못 나아가면 걷는 동작을 실제 움직임에 맞춰 줄이고, 0.35초 넘게 이어지면 자동 이동을 멈춘다(제자리 걸음 방지) */
-    if (step > 1e-4 && moved < step * .3) { P.blk = (P.blk || 0) + dt; P.speed = Math.min(P.speed, moved / Math.max(dt, 1e-3)); if (P.blk > .35) { P.blk = 0; P.speed = 0; if (P.path.length && !(kx || ky)) { P.stk = null; stopAuto('stuck'); stats.stucks++; hint('이쪽은 막혀 있어요. 화면을 옆으로 밀어 둘러보고 다른 곳을 눌러 주세요', 4600); } } } else P.blk = 0;
+    if (step > 1e-4 && moved < step * .3 && !byPpl) { P.blk = (P.blk || 0) + dt; P.speed = Math.min(P.speed, moved / Math.max(dt, 1e-3)); if (P.blk > .35) { P.blk = 0; P.speed = 0; const e = P.path[P.path.length - 1], np = P.path.length && !(kx || ky) && !P.replan ? findPath(P.x, P.z, e.x, e.z) : [];
+      if (np.length) { P.path = np; P.replan = true; P.ghost = 1.2; P.stk = null; }   // 한 번은 지금 자리에서 길을 다시 찾고 사람 사이를 지나간다(#57: 좁은 골목 사람을 비켜 가다 길 가장자리 막힌 곳에 걸림)
+      else if (P.path.length && !(kx || ky)) { P.stk = null; stopAuto('stuck'); stats.stucks++; hint('이쪽은 막혀 있어요. 화면을 옆으로 밀어 둘러보고 다른 곳을 눌러 주세요', 4600); } } } else P.blk = 0;
     if (P.pathRun && P.path.length && !(kx || ky) && P.runLeft !== undefined) { P.runLeft -= moved; if (P.runLeft <= 0) P.pathRun = false; }
     const before = Math.sin(P.phase); P.phase += moved / lerp(T.walkCycle, T.runCycle, P.gait) * Math.PI * 2;
     if (before * Math.sin(P.phase) < 0 && P.speed > .5) { sfx.step(); stats.steps++; }
