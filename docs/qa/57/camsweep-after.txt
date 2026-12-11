@@ -1,0 +1,12 @@
+things 162 flagged 11 pageErrors 0
+{"id":"seat:t2","standRot":0,"maxElev":28,"maxDy":0.14,"maxYawRate":212,"hiddenEnd":false,"minDist":2.5,"indoor":false,"acted":1,"backZoom":1,"backTilt":0,"backMode":"free"}
+{"id":"real:hyoja","standRot":0,"maxElev":28,"maxDy":0.22,"maxYawRate":36,"hiddenEnd":true,"minDist":1.8,"indoor":false,"acted":0,"backZoom":1,"backTilt":0,"backMode":"free"}
+{"id":"real:memil","standRot":0,"maxElev":28,"maxDy":0,"maxYawRate":0,"hiddenEnd":true,"minDist":6.4,"indoor":false,"acted":0,"backZoom":1,"backTilt":0,"backMode":"free"}
+{"id":"hunt:buchae","standRot":0,"maxElev":28,"maxDy":0,"maxYawRate":0,"hiddenEnd":true,"minDist":6.9,"indoor":false,"acted":1,"backZoom":1,"backTilt":0,"backMode":"free"}
+{"id":"gate:yeongchu","standRot":0,"maxElev":28,"maxDy":0.19,"maxYawRate":69,"hiddenEnd":false,"minDist":2.7,"indoor":false,"acted":1,"backZoom":1,"backTilt":0,"backMode":"free"}
+{"id":"gate:sinmu","standRot":0,"maxElev":28,"maxDy":0,"maxYawRate":5400,"hiddenEnd":false,"minDist":6.4,"indoor":false,"acted":1,"backZoom":1,"backTilt":0,"backMode":"free"}
+{"id":"site:boan","standRot":0,"maxElev":28,"maxDy":0.18,"maxYawRate":36,"hiddenEnd":true,"minDist":1.8,"indoor":false,"acted":0,"backZoom":1,"backTilt":0,"backMode":"free"}
+{"id":"site:jeongdok","standRot":0,"maxElev":28,"maxDy":0,"maxYawRate":0,"hiddenEnd":true,"minDist":6.4,"indoor":false,"acted":0,"backZoom":1,"backTilt":0,"backMode":"free"}
+{"id":"site:yunbo","standRot":0,"maxElev":28,"maxDy":0,"maxYawRate":0,"hiddenEnd":true,"minDist":6.4,"indoor":false,"acted":1,"backZoom":1,"backTilt":0,"backMode":"free"}
+{"id":"ds:chungdong","standRot":0,"maxElev":28,"maxDy":0.03,"maxYawRate":0,"hiddenEnd":true,"minDist":4.8,"indoor":false,"acted":1,"backZoom":1,"backTilt":0,"backMode":"free"}
+{"id":"site:baeksong","standRot":0,"maxElev":28,"maxDy":0,"maxYawRate":0,"hiddenEnd":true,"minDist":6.9,"indoor":false,"acted":1,"backZoom":1,"backTilt":0,"backMode":"free"}

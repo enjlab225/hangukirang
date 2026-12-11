@@ -1,0 +1,4722 @@
+{
+ "U": "http://127.0.0.1:8799/seochon/?qa=1",
+ "vp": "pc",
+ "res": {
+  "outZones": 998,
+  "groups": [
+   {
+    "name": "광화문광장",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "사직로 · 경복궁 앞",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "조계사 일주문 앞",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "통인시장",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "공동 식탁 마당",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "수성동계곡 입구",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "인왕산 · 계곡길",
+    "zones": 2,
+    "unreach": 0
+   },
+   {
+    "name": "인왕산 · 숲길",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "인왕산 · 성곽길",
+    "zones": 2,
+    "unreach": 0
+   },
+   {
+    "name": "인왕산 · 정상",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "율곡로",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "광화문 월대",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "경복궁 · 금천 앞마당",
+    "zones": 1,
+    "unreach": 1
+   },
+   {
+    "name": "경복궁 · 영제교",
+    "zones": 1,
+    "unreach": 1
+   },
+   {
+    "name": "경복궁 · 근정문 앞",
+    "zones": 1,
+    "unreach": 1
+   },
+   {
+    "name": "경복궁 · 근정문",
+    "zones": 1,
+    "unreach": 1
+   },
+   {
+    "name": "경복궁 · 근정전 마당",
+    "zones": 1,
+    "unreach": 1
+   },
+   {
+    "name": "경복궁 · 서쪽 행각 문",
+    "zones": 1,
+    "unreach": 1
+   },
+   {
+    "name": "경복궁 · 경회루 동쪽 물가길",
+    "zones": 1,
+    "unreach": 1
+   },
+   {
+    "name": "경복궁 · 향원정 연못가",
+    "zones": 1,
+    "unreach": 1
+   },
+   {
+    "name": "경복궁 · 향원정 동쪽 물가",
+    "zones": 1,
+    "unreach": 1
+   },
+   {
+    "name": "경복궁 · 경회루 연못가",
+    "zones": 1,
+    "unreach": 1
+   },
+   {
+    "name": "감고당길 · 정독도서관 가는 길",
+    "zones": 11,
+    "unreach": 0
+   },
+   {
+    "name": "우정국로 · 조계사 쪽",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "창성동 골목 · 효자로 길목",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "효자로 · 경복궁 서쪽 담",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "청와대로",
+    "zones": 2,
+    "unreach": 0
+   },
+   {
+    "name": "청와대 앞 분수대 광장",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "청와대 정문 앞",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "북촌로",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "계동길 · 북촌문화센터",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "북촌 한옥길(가회동)",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "윤보선길 · 헌법재판소 옆",
+    "zones": 12,
+    "unreach": 0
+   },
+   {
+    "name": "경복궁 · 흥례문 앞마당",
+    "zones": 1,
+    "unreach": 1
+   },
+   {
+    "name": "경복궁 · 국립고궁박물관 가는 길",
+    "zones": 1,
+    "unreach": 1
+   },
+   {
+    "name": "국립고궁박물관 앞",
+    "zones": 1,
+    "unreach": 1
+   },
+   {
+    "name": "세종대로 · 광화문 사거리",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "세종대로 · 대한문 앞",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "세종대로 · 덕수궁 가는 길",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "새문안로",
+    "zones": 7,
+    "unreach": 0
+   },
+   {
+    "name": "덕수궁 돌담길",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "덕수궁 · 대한문",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "덕수궁 · 대한문 안 마당",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "덕수궁 · 금천교 지나 서쪽 길",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "덕수궁 · 중화문",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "덕수궁 · 중화전 앞마당",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "덕수궁 · 석조전 앞 정원",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "덕수궁 · 함녕전 앞",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "세종대로 횡단보도 · 교보문고 쪽",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "교보생명빌딩 앞",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "교보문고 광화문",
+    "zones": 1,
+    "unreach": 1
+   },
+   {
+    "name": "인왕산로",
+    "zones": 5,
+    "unreach": 0
+   },
+   {
+    "name": "사직로",
+    "zones": 37,
+    "unreach": 0
+   },
+   {
+    "name": "필운대로",
+    "zones": 51,
+    "unreach": 0
+   },
+   {
+    "name": "자하문로9길",
+    "zones": 6,
+    "unreach": 0
+   },
+   {
+    "name": "필운대로7길",
+    "zones": 11,
+    "unreach": 0
+   },
+   {
+    "name": "자하문로7길",
+    "zones": 31,
+    "unreach": 0
+   },
+   {
+    "name": "필운대로1길",
+    "zones": 12,
+    "unreach": 0
+   },
+   {
+    "name": "자하문로1길",
+    "zones": 18,
+    "unreach": 4
+   },
+   {
+    "name": "자하문로5길",
+    "zones": 11,
+    "unreach": 7
+   },
+   {
+    "name": "필운대로5길",
+    "zones": 4,
+    "unreach": 0
+   },
+   {
+    "name": "자하문로24길",
+    "zones": 11,
+    "unreach": 0
+   },
+   {
+    "name": "필운대로2길",
+    "zones": 6,
+    "unreach": 0
+   },
+   {
+    "name": "필운대로5나길",
+    "zones": 10,
+    "unreach": 0
+   },
+   {
+    "name": "옥인길",
+    "zones": 11,
+    "unreach": 0
+   },
+   {
+    "name": "자하문로21길",
+    "zones": 10,
+    "unreach": 0
+   },
+   {
+    "name": "사직로10길",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "필운대로6길",
+    "zones": 25,
+    "unreach": 0
+   },
+   {
+    "name": "자하문로11길",
+    "zones": 13,
+    "unreach": 0
+   },
+   {
+    "name": "자하문로13길",
+    "zones": 8,
+    "unreach": 0
+   },
+   {
+    "name": "자하문로5가길",
+    "zones": 28,
+    "unreach": 0
+   },
+   {
+    "name": "옥인3길",
+    "zones": 13,
+    "unreach": 0
+   },
+   {
+    "name": "옥인6길",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "사직로9가길",
+    "zones": 11,
+    "unreach": 0
+   },
+   {
+    "name": "자하문로15길",
+    "zones": 7,
+    "unreach": 0
+   },
+   {
+    "name": "옥인2길",
+    "zones": 7,
+    "unreach": 0
+   },
+   {
+    "name": "옥인1길",
+    "zones": 8,
+    "unreach": 0
+   },
+   {
+    "name": "필운대로11길",
+    "zones": 5,
+    "unreach": 0
+   },
+   {
+    "name": "필운대로9길",
+    "zones": 7,
+    "unreach": 0
+   },
+   {
+    "name": "자하문로19길",
+    "zones": 6,
+    "unreach": 0
+   },
+   {
+    "name": "자하문로",
+    "zones": 29,
+    "unreach": 2
+   },
+   {
+    "name": "필운대로9가길",
+    "zones": 18,
+    "unreach": 0
+   },
+   {
+    "name": "옥인6가길",
+    "zones": 9,
+    "unreach": 0
+   },
+   {
+    "name": "필운대로10길",
+    "zones": 8,
+    "unreach": 0
+   },
+   {
+    "name": "자하문로23길",
+    "zones": 11,
+    "unreach": 0
+   },
+   {
+    "name": "사직로9길",
+    "zones": 12,
+    "unreach": 0
+   },
+   {
+    "name": "서촌 골목",
+    "zones": 212,
+    "unreach": 13
+   },
+   {
+    "name": "사직로7길",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "옥인4길",
+    "zones": 8,
+    "unreach": 0
+   },
+   {
+    "name": "옥인5길",
+    "zones": 4,
+    "unreach": 4
+   },
+   {
+    "name": "자하문로17길",
+    "zones": 3,
+    "unreach": 0
+   },
+   {
+    "name": "필운대로5가길",
+    "zones": 6,
+    "unreach": 0
+   },
+   {
+    "name": "새문안로5길",
+    "zones": 2,
+    "unreach": 0
+   },
+   {
+    "name": "자하문로2길",
+    "zones": 5,
+    "unreach": 0
+   },
+   {
+    "name": "자하문로10길",
+    "zones": 5,
+    "unreach": 0
+   },
+   {
+    "name": "자하문로6길",
+    "zones": 9,
+    "unreach": 0
+   },
+   {
+    "name": "자하문로16길",
+    "zones": 5,
+    "unreach": 1
+   },
+   {
+    "name": "효자로13길",
+    "zones": 5,
+    "unreach": 0
+   },
+   {
+    "name": "효자로9길",
+    "zones": 13,
+    "unreach": 0
+   },
+   {
+    "name": "자하문로4길",
+    "zones": 12,
+    "unreach": 0
+   },
+   {
+    "name": "자하문로1가길",
+    "zones": 3,
+    "unreach": 0
+   },
+   {
+    "name": "자하문로12길",
+    "zones": 24,
+    "unreach": 0
+   },
+   {
+    "name": "효자로7길",
+    "zones": 14,
+    "unreach": 0
+   },
+   {
+    "name": "자하문로14길",
+    "zones": 10,
+    "unreach": 0
+   },
+   {
+    "name": "자하문로1나길",
+    "zones": 9,
+    "unreach": 0
+   },
+   {
+    "name": "자하문로1다길",
+    "zones": 6,
+    "unreach": 6
+   },
+   {
+    "name": "사직로12길",
+    "zones": 4,
+    "unreach": 0
+   },
+   {
+    "name": "새문안로3길",
+    "zones": 2,
+    "unreach": 0
+   },
+   {
+    "name": "자하문로8길",
+    "zones": 3,
+    "unreach": 0
+   },
+   {
+    "name": "자하문로1라길",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "효자로",
+    "zones": 4,
+    "unreach": 0
+   },
+   {
+    "name": "경복궁 돌담길",
+    "zones": 4,
+    "unreach": 0
+   },
+   {
+    "name": "통인시장 입구",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "수성동계곡 가는 길",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "정동길",
+    "zones": 8,
+    "unreach": 0
+   },
+   {
+    "name": "덕수궁길",
+    "zones": 8,
+    "unreach": 0
+   },
+   {
+    "name": "북촌로11길 · 가회동 한옥길 가는 길",
+    "zones": 6,
+    "unreach": 0
+   },
+   {
+    "name": "율곡로 · 안국역 사거리",
+    "zones": 5,
+    "unreach": 0
+   },
+   {
+    "name": "북촌로 · 안국역 쪽",
+    "zones": 5,
+    "unreach": 0
+   },
+   {
+    "name": "북촌로4길 · 계동길 가는 길",
+    "zones": 3,
+    "unreach": 0
+   },
+   {
+    "name": "북촌로5길 · 정독도서관 앞",
+    "zones": 11,
+    "unreach": 0
+   },
+   {
+    "name": "북촌로5가길 · 정독도서관 가는 길",
+    "zones": 5,
+    "unreach": 0
+   },
+   {
+    "name": "윤보선길 · 덕성여고",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "윤보선길 · 헌법재판소",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "윤보선길 · 윤보선가",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "윤보선길 · 백송",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "삼청로 · 경복궁 동쪽 담",
+    "zones": 23,
+    "unreach": 0
+   },
+   {
+    "name": "국립현대미술관 마당",
+    "zones": 1,
+    "unreach": 0
+   },
+   {
+    "name": "건춘문 앞",
+    "zones": 1,
+    "unreach": 0
+   }
+  ],
+  "unreach": [
+   {
+    "id": "p2a",
+    "name": "경복궁 · 금천 앞마당",
+    "x": 0,
+    "z": -29,
+    "palace": true
+   },
+   {
+    "id": "bridge",
+    "name": "경복궁 · 영제교",
+    "x": 0,
+    "z": -35.6,
+    "palace": true
+   },
+   {
+    "id": "p2b",
+    "name": "경복궁 · 근정문 앞",
+    "x": 0,
+    "z": -40.9,
+    "palace": true
+   },
+   {
+    "id": "gjm",
+    "name": "경복궁 · 근정문",
+    "x": 0,
+    "z": -48.5,
+    "palace": true
+   },
+   {
+    "id": "p3",
+    "name": "경복궁 · 근정전 마당",
+    "x": 0,
+    "z": -63.3,
+    "palace": true
+   },
+   {
+    "id": "p3w",
+    "name": "경복궁 · 서쪽 행각 문",
+    "x": -23.5,
+    "z": -66.3,
+    "palace": true
+   },
+   {
+    "id": "p5",
+    "name": "경복궁 · 경회루 동쪽 물가길",
+    "x": -21.3,
+    "z": -113.1,
+    "palace": true
+   },
+   {
+    "id": "p6",
+    "name": "경복궁 · 향원정 연못가",
+    "x": -4.5,
+    "z": -158.1,
+    "palace": true
+   },
+   {
+    "id": "p6e",
+    "name": "경복궁 · 향원정 동쪽 물가",
+    "x": 12.2,
+    "z": -170.8,
+    "palace": true
+   },
+   {
+    "id": "p4",
+    "name": "경복궁 · 경회루 연못가",
+    "x": -40.5,
+    "z": -65.5,
+    "palace": true
+   },
+   {
+    "id": "fc",
+    "name": "경복궁 · 흥례문 앞마당",
+    "x": 0,
+    "z": 1199.5,
+    "palace": true
+   },
+   {
+    "id": "fcw",
+    "name": "경복궁 · 국립고궁박물관 가는 길",
+    "x": -32,
+    "z": 1200,
+    "palace": true
+   },
+   {
+    "id": "mus",
+    "name": "국립고궁박물관 앞",
+    "x": -47,
+    "z": 1200,
+    "palace": true
+   },
+   {
+    "id": "kbo",
+    "name": "교보문고 광화문",
+    "x": 0,
+    "z": 1501.8,
+    "palace": false
+   },
+   {
+    "id": "osm178",
+    "name": "자하문로1길",
+    "x": -136.2,
+    "z": -20.7,
+    "palace": false
+   },
+   {
+    "id": "osm179",
+    "name": "자하문로1길",
+    "x": -137.4,
+    "z": -15.2,
+    "palace": false
+   },
+   {
+    "id": "osm180",
+    "name": "자하문로1길",
+    "x": -138.8,
+    "z": -10.8,
+    "palace": false
+   },
+   {
+    "id": "osm197",
+    "name": "자하문로5길",
+    "x": -119.7,
+    "z": -48.5,
+    "palace": false
+   },
+   {
+    "id": "osm198",
+    "name": "자하문로5길",
+    "x": -116.6,
+    "z": -47.3,
+    "palace": false
+   },
+   {
+    "id": "osm199",
+    "name": "자하문로5길",
+    "x": -115.3,
+    "z": -45.3,
+    "palace": false
+   },
+   {
+    "id": "osm200",
+    "name": "자하문로5길",
+    "x": -114,
+    "z": -43.8,
+    "palace": false
+   },
+   {
+    "id": "osm305",
+    "name": "자하문로1길",
+    "x": -138.4,
+    "z": -15.2,
+    "palace": false
+   },
+   {
+    "id": "osm345",
+    "name": "서촌 골목",
+    "x": -177.8,
+    "z": 12.3,
+    "palace": false
+   },
+   {
+    "id": "osm366",
+    "name": "옥인5길",
+    "x": -212.2,
+    "z": -169.5,
+    "palace": false
+   },
+   {
+    "id": "osm367",
+    "name": "옥인5길",
+    "x": -209.6,
+    "z": -169.9,
+    "palace": false
+   },
+   {
+    "id": "osm368",
+    "name": "옥인5길",
+    "x": -209.4,
+    "z": -170.9,
+    "palace": false
+   },
+   {
+    "id": "osm369",
+    "name": "옥인5길",
+    "x": -211.7,
+    "z": -173.1,
+    "palace": false
+   },
+   {
+    "id": "osm542",
+    "name": "서촌 골목",
+    "x": -186.9,
+    "z": -141.7,
+    "palace": false
+   },
+   {
+    "id": "osm543",
+    "name": "서촌 골목",
+    "x": -186.4,
+    "z": -142.2,
+    "palace": false
+   },
+   {
+    "id": "osm544",
+    "name": "서촌 골목",
+    "x": -187.3,
+    "z": -142.6,
+    "palace": false
+   },
+   {
+    "id": "osm545",
+    "name": "서촌 골목",
+    "x": -187.4,
+    "z": -142.9,
+    "palace": false
+   },
+   {
+    "id": "osm546",
+    "name": "서촌 골목",
+    "x": -186.1,
+    "z": -142.6,
+    "palace": false
+   },
+   {
+    "id": "osm547",
+    "name": "서촌 골목",
+    "x": -149.5,
+    "z": -51.1,
+    "palace": false
+   },
+   {
+    "id": "osm552",
+    "name": "서촌 골목",
+    "x": -215.8,
+    "z": -47.7,
+    "palace": false
+   },
+   {
+    "id": "osm553",
+    "name": "서촌 골목",
+    "x": -215.4,
+    "z": -46.1,
+    "palace": false
+   },
+   {
+    "id": "osm554",
+    "name": "서촌 골목",
+    "x": -216.1,
+    "z": -46.5,
+    "palace": false
+   },
+   {
+    "id": "osm636",
+    "name": "서촌 골목",
+    "x": -92.3,
+    "z": -114.6,
+    "palace": false
+   },
+   {
+    "id": "osm661",
+    "name": "자하문로1다길",
+    "x": -113.1,
+    "z": -35.6,
+    "palace": false
+   },
+   {
+    "id": "osm665",
+    "name": "자하문로5길",
+    "x": -113.9,
+    "z": -45.8,
+    "palace": false
+   },
+   {
+    "id": "osm666",
+    "name": "자하문로1다길",
+    "x": -109.5,
+    "z": -35.2,
+    "palace": false
+   },
+   {
+    "id": "osm667",
+    "name": "자하문로5길",
+    "x": -115.9,
+    "z": -50,
+    "palace": false
+   },
+   {
+    "id": "osm668",
+    "name": "자하문로5길",
+    "x": -116.4,
+    "z": -48.9,
+    "palace": false
+   },
+   {
+    "id": "osm670",
+    "name": "자하문로1다길",
+    "x": -109.1,
+    "z": -36.1,
+    "palace": false
+   },
+   {
+    "id": "osm671",
+    "name": "자하문로1다길",
+    "x": -108.5,
+    "z": -33.2,
+    "palace": false
+   },
+   {
+    "id": "osm677",
+    "name": "자하문로1다길",
+    "x": -118.3,
+    "z": -37.5,
+    "palace": false
+   },
+   {
+    "id": "osm678",
+    "name": "자하문로1다길",
+    "x": -117,
+    "z": -35.6,
+    "palace": false
+   },
+   {
+    "id": "osm717",
+    "name": "자하문로16길",
+    "x": -106,
+    "z": -140.7,
+    "palace": false
+   },
+   {
+    "id": "osm718",
+    "name": "자하문로",
+    "x": -116.3,
+    "z": -132.8,
+    "palace": false
+   },
+   {
+    "id": "osm719",
+    "name": "자하문로",
+    "x": -119.6,
+    "z": -130.5,
+    "palace": false
+   },
+   {
+    "id": "osm796",
+    "name": "서촌 골목",
+    "x": -90.5,
+    "z": 12.2,
+    "palace": false
+   },
+   {
+    "id": "osm797",
+    "name": "서촌 골목",
+    "x": -93.6,
+    "z": 12.3,
+    "palace": false
+   }
+  ],
+  "legs": [
+   {
+    "name": "세종대로 · 광화문 사거리",
+    "from": [
+     -2.6,
+     140.7
+    ],
+    "to": [
+     -9.5,
+     146.3
+    ],
+    "reached": true,
+    "sec": 2.9,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 0,
+    "maxDy": 0,
+    "maxCamD": 12.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 175
+    }
+   },
+   {
+    "name": "세종대로 횡단보도 · 교보문고 쪽",
+    "from": [
+     -9.5,
+     146.3
+    ],
+    "to": [
+     15.8,
+     138.5
+    ],
+    "reached": true,
+    "sec": 7.7,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 0,
+    "maxDy": 0,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 461
+    }
+   },
+   {
+    "name": "교보생명빌딩 앞",
+    "from": [
+     15.8,
+     138.5
+    ],
+    "to": [
+     23.7,
+     125.6
+    ],
+    "reached": true,
+    "sec": 5,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.22,
+    "maxCamD": 12.3,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 299
+    }
+   },
+   {
+    "name": "광화문광장",
+    "from": [
+     8.8,
+     137.1
+    ],
+    "to": [
+     0,
+     73.6
+    ],
+    "reached": true,
+    "sec": 16.5,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 0,
+    "maxDy": 0,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 989
+    }
+   },
+   {
+    "name": "사직로 · 경복궁 앞",
+    "from": [
+     0,
+     73.6
+    ],
+    "to": [
+     -24.3,
+     3.5
+    ],
+    "reached": true,
+    "sec": 21.1,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 32,
+    "maxDy": 0.25,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 1267
+    }
+   },
+   {
+    "name": "광화문 월대",
+    "from": [
+     -24.3,
+     3.5
+    ],
+    "to": [
+     0,
+     -2.8
+    ],
+    "reached": true,
+    "sec": 6.7,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 29,
+    "maxDy": 0,
+    "maxCamD": 12.5,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 400
+    }
+   },
+   {
+    "name": "경복궁 · 금천 앞마당",
+    "island": true,
+    "at": [
+     0,
+     -29
+    ]
+   },
+   {
+    "name": "경복궁 · 영제교",
+    "from": [
+     0,
+     -29
+    ],
+    "to": [
+     0,
+     -35.6
+    ],
+    "reached": true,
+    "sec": 4.2,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 0,
+    "maxDy": 0,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 253
+    }
+   },
+   {
+    "name": "경복궁 · 근정문 앞",
+    "from": [
+     0,
+     -35.6
+    ],
+    "to": [
+     0,
+     -40.9
+    ],
+    "reached": true,
+    "sec": 3.4,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 0,
+    "maxDy": 0,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 205
+    }
+   },
+   {
+    "name": "경복궁 · 근정문",
+    "from": [
+     0,
+     -40.9
+    ],
+    "to": [
+     0,
+     -48.5
+    ],
+    "reached": true,
+    "sec": 2.4,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 0,
+    "maxDy": 0,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 143
+    }
+   },
+   {
+    "name": "경복궁 · 근정전 마당",
+    "from": [
+     0,
+     -48.5
+    ],
+    "to": [
+     0,
+     -63.3
+    ],
+    "reached": true,
+    "sec": 4.2,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 0,
+    "maxDy": 0,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 251
+    }
+   },
+   {
+    "name": "경복궁 · 서쪽 행각 문",
+    "from": [
+     0,
+     -63.3
+    ],
+    "to": [
+     -23.5,
+     -66.3
+    ],
+    "reached": true,
+    "sec": 6.2,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 0,
+    "maxDy": 0,
+    "maxCamD": 12.2,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 373
+    }
+   },
+   {
+    "name": "경복궁 · 경회루 연못가",
+    "from": [
+     -23.5,
+     -66.3
+    ],
+    "to": [
+     -40.5,
+     -65.5
+    ],
+    "reached": true,
+    "sec": 4.5,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 0,
+    "maxDy": 0,
+    "maxCamD": 12.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 272
+    }
+   },
+   {
+    "name": "창성동 골목 · 효자로 길목",
+    "island": true,
+    "at": [
+     -59.2,
+     -58
+    ]
+   },
+   {
+    "name": "효자로7길",
+    "from": [
+     -59.2,
+     -58
+    ],
+    "to": [
+     -68.2,
+     -75.1
+    ],
+    "reached": true,
+    "sec": 6.7,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.25,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": true,
+    "warp": false,
+    "modes": {
+     "free": 400
+    }
+   },
+   {
+    "name": "자하문로10길",
+    "from": [
+     -68.2,
+     -75.1
+    ],
+    "to": [
+     -83.7,
+     -87.8
+    ],
+    "reached": true,
+    "sec": 9.3,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.25,
+    "maxCamD": 12.7,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 556
+    }
+   },
+   {
+    "name": "자하문로8길",
+    "from": [
+     -83.7,
+     -87.8
+    ],
+    "to": [
+     -98.7,
+     -66.9
+    ],
+    "reached": true,
+    "sec": 11.7,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.13,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 704
+    }
+   },
+   {
+    "name": "자하문로5가길",
+    "from": [
+     -98.7,
+     -66.9
+    ],
+    "to": [
+     -121.9,
+     -55.9
+    ],
+    "reached": true,
+    "sec": 11.2,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.25,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 674
+    }
+   },
+   {
+    "name": "자하문로5길",
+    "from": [
+     -121.9,
+     -55.9
+    ],
+    "to": [
+     -123.3,
+     -43.6
+    ],
+    "reached": true,
+    "sec": 12.7,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.25,
+    "maxCamD": 12.6,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": true,
+    "warp": false,
+    "modes": {
+     "free": 762
+    }
+   },
+   {
+    "name": "자하문로1다길",
+    "island": true,
+    "at": [
+     -108.5,
+     -33.2
+    ]
+   },
+   {
+    "name": "자하문로1나길",
+    "island": true,
+    "at": [
+     -104.9,
+     -36.5
+    ]
+   },
+   {
+    "name": "자하문로1가길",
+    "from": [
+     -104.9,
+     -36.5
+    ],
+    "to": [
+     -95.8,
+     -32.7
+    ],
+    "reached": true,
+    "sec": 7.5,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.24,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 448
+    }
+   },
+   {
+    "name": "자하문로",
+    "from": [
+     -95.8,
+     -32.7
+    ],
+    "to": [
+     -88.6,
+     -26.9
+    ],
+    "reached": true,
+    "sec": 6.5,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.26,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 391
+    }
+   },
+   {
+    "name": "자하문로6길",
+    "from": [
+     -88.6,
+     -26.9
+    ],
+    "to": [
+     -80.8,
+     -43.5
+    ],
+    "reached": true,
+    "sec": 6.8,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.25,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 409
+    }
+   },
+   {
+    "name": "자하문로4길",
+    "from": [
+     -80.8,
+     -43.5
+    ],
+    "to": [
+     -62.7,
+     -37.6
+    ],
+    "reached": true,
+    "sec": 7.7,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.25,
+    "maxCamD": 11.4,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 463
+    }
+   },
+   {
+    "name": "자하문로2길",
+    "from": [
+     -62.7,
+     -37.6
+    ],
+    "to": [
+     -73.3,
+     -12.3
+    ],
+    "reached": true,
+    "sec": 12.9,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.22,
+    "maxCamD": 12.5,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 777
+    }
+   },
+   {
+    "name": "사직로",
+    "from": [
+     -73.3,
+     -12.3
+    ],
+    "to": [
+     -73.4,
+     7
+    ],
+    "reached": true,
+    "sec": 7.3,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.26,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": true,
+    "warp": false,
+    "modes": {
+     "free": 438
+    }
+   },
+   {
+    "name": "새문안로3길",
+    "from": [
+     -73.4,
+     7
+    ],
+    "to": [
+     -82.6,
+     9.5
+    ],
+    "reached": true,
+    "sec": 2.6,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.01,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 159
+    }
+   },
+   {
+    "name": "사직로12길",
+    "from": [
+     -82.6,
+     9.5
+    ],
+    "to": [
+     -109.5,
+     5.6
+    ],
+    "reached": true,
+    "sec": 8.7,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.15,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 522
+    }
+   },
+   {
+    "name": "사직로10길",
+    "from": [
+     -109.5,
+     5.6
+    ],
+    "to": [
+     -122.6,
+     5.2
+    ],
+    "reached": true,
+    "sec": 5.6,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.23,
+    "maxCamD": 12.6,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 336
+    }
+   },
+   {
+    "name": "자하문로1라길",
+    "from": [
+     -122.6,
+     5.2
+    ],
+    "to": [
+     -116.9,
+     -14.8
+    ],
+    "reached": true,
+    "sec": 6.4,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.25,
+    "maxCamD": 12.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 387
+    }
+   },
+   {
+    "name": "자하문로1길",
+    "from": [
+     -116.9,
+     -14.8
+    ],
+    "to": [
+     -136,
+     -22.3
+    ],
+    "reached": true,
+    "sec": 6.6,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 17,
+    "maxYawRate": 36,
+    "maxDy": 0.19,
+    "maxCamD": 9.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 395
+    }
+   },
+   {
+    "name": "사직로9가길",
+    "from": [
+     -136,
+     -22.3
+    ],
+    "to": [
+     -161.5,
+     -28.2
+    ],
+    "reached": true,
+    "sec": 9.3,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.26,
+    "maxCamD": 12.5,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 560
+    }
+   },
+   {
+    "name": "필운대로1길",
+    "from": [
+     -161.5,
+     -28.2
+    ],
+    "to": [
+     -177.9,
+     -48
+    ],
+    "reached": true,
+    "sec": 8.3,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.24,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 501
+    }
+   },
+   {
+    "name": "사직로9길",
+    "from": [
+     -177.9,
+     -48
+    ],
+    "to": [
+     -204.8,
+     -14
+    ],
+    "reached": true,
+    "sec": 19.6,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.22,
+    "maxCamD": 12.2,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 1176
+    }
+   },
+   {
+    "name": "인왕산로",
+    "from": [
+     -204.8,
+     -14
+    ],
+    "to": [
+     -212.7,
+     -10.1
+    ],
+    "reached": true,
+    "sec": 6.9,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.25,
+    "maxCamD": 12.6,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 416
+    }
+   },
+   {
+    "name": "사직로7길",
+    "from": [
+     -212.7,
+     -10.1
+    ],
+    "to": [
+     -206.5,
+     12.4
+    ],
+    "reached": true,
+    "sec": 6,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 0,
+    "maxDy": 0.23,
+    "maxCamD": 12.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 363
+    }
+   },
+   {
+    "name": "필운대로2길",
+    "from": [
+     -144.9,
+     -6.2
+    ],
+    "to": [
+     -135,
+     -71.8
+    ],
+    "reached": true,
+    "sec": 17.1,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.24,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 1029
+    }
+   },
+   {
+    "name": "자하문로9길",
+    "from": [
+     -135,
+     -71.8
+    ],
+    "to": [
+     -128.4,
+     -88.9
+    ],
+    "reached": true,
+    "sec": 14.1,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.26,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 846
+    }
+   },
+   {
+    "name": "자하문로7길",
+    "from": [
+     -128.4,
+     -88.9
+    ],
+    "to": [
+     -141.2,
+     -99.3
+    ],
+    "reached": true,
+    "sec": 6.2,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.22,
+    "maxCamD": 12.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 370
+    }
+   },
+   {
+    "name": "필운대로",
+    "from": [
+     -141.2,
+     -99.3
+    ],
+    "to": [
+     -152.5,
+     -96.6
+    ],
+    "reached": true,
+    "sec": 11,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.26,
+    "maxCamD": 12.7,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 661
+    }
+   },
+   {
+    "name": "필운대로5길",
+    "from": [
+     -152.5,
+     -96.6
+    ],
+    "to": [
+     -157.9,
+     -88.1
+    ],
+    "reached": true,
+    "sec": 4,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.04,
+    "maxCamD": 12.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 243
+    }
+   },
+   {
+    "name": "필운대로5가길",
+    "from": [
+     -157.9,
+     -88.1
+    ],
+    "to": [
+     -177.9,
+     -115.7
+    ],
+    "reached": true,
+    "sec": 10.8,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.25,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 650
+    }
+   },
+   {
+    "name": "옥인길",
+    "from": [
+     -177.9,
+     -115.7
+    ],
+    "to": [
+     -175.9,
+     -123.4
+    ],
+    "reached": true,
+    "sec": 3.5,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.22,
+    "maxCamD": 12.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 210
+    }
+   },
+   {
+    "name": "옥인2길",
+    "from": [
+     -175.9,
+     -123.4
+    ],
+    "to": [
+     -183.8,
+     -124.6
+    ],
+    "reached": true,
+    "sec": 3.5,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.25,
+    "maxCamD": 12.6,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 214
+    }
+   },
+   {
+    "name": "옥인1길",
+    "from": [
+     -183.8,
+     -124.6
+    ],
+    "to": [
+     -181.4,
+     -136.8
+    ],
+    "reached": true,
+    "sec": 6.3,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.22,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 376
+    }
+   },
+   {
+    "name": "수성동계곡 가는 길",
+    "from": [
+     -181.4,
+     -136.8
+    ],
+    "to": [
+     -199.6,
+     -136.6
+    ],
+    "reached": true,
+    "sec": 5.8,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.22,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 347
+    }
+   },
+   {
+    "name": "수성동계곡 입구",
+    "from": [
+     -199.6,
+     -136.6
+    ],
+    "to": [
+     -205,
+     -136
+    ],
+    "reached": true,
+    "sec": 3.3,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.24,
+    "maxCamD": 12.3,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 199
+    }
+   },
+   {
+    "name": "옥인6가길",
+    "from": [
+     -205,
+     -136
+    ],
+    "to": [
+     -210.7,
+     -133.7
+    ],
+    "reached": true,
+    "sec": 3.7,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.03,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 222
+    }
+   },
+   {
+    "name": "옥인6길",
+    "from": [
+     -210.7,
+     -133.7
+    ],
+    "to": [
+     -211.8,
+     -128.4
+    ],
+    "reached": true,
+    "sec": 4,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.22,
+    "maxCamD": 12.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 239
+    }
+   },
+   {
+    "name": "인왕산 · 계곡길",
+    "from": [
+     -211.8,
+     -128.4
+    ],
+    "to": [
+     -222,
+     -135.8
+    ],
+    "reached": true,
+    "sec": 5,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.16,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 304
+    }
+   },
+   {
+    "name": "인왕산 · 숲길",
+    "from": [
+     -222,
+     -135.8
+    ],
+    "to": [
+     -236.1,
+     -149.7
+    ],
+    "reached": true,
+    "sec": 6.4,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.22,
+    "maxCamD": 12.7,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 386
+    }
+   },
+   {
+    "name": "인왕산 · 성곽길",
+    "from": [
+     -236.1,
+     -149.7
+    ],
+    "to": [
+     -250,
+     -163.8
+    ],
+    "reached": true,
+    "sec": 6.6,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.22,
+    "maxCamD": 12.7,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 395
+    }
+   },
+   {
+    "name": "인왕산 · 정상",
+    "from": [
+     -250,
+     -163.8
+    ],
+    "to": [
+     -269,
+     -163.8
+    ],
+    "reached": true,
+    "sec": 5,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.08,
+    "maxCamD": 12.7,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 302
+    }
+   },
+   {
+    "name": "옥인5길",
+    "island": true,
+    "at": [
+     -212.2,
+     -169.5
+    ]
+   },
+   {
+    "name": "필운대로9길",
+    "island": true,
+    "at": [
+     -193.3,
+     -155.5
+    ]
+   },
+   {
+    "name": "옥인4길",
+    "from": [
+     -193.3,
+     -155.5
+    ],
+    "to": [
+     -202.2,
+     -144.7
+    ],
+    "reached": true,
+    "sec": 25.5,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.23,
+    "maxCamD": 12.7,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 1532
+    }
+   },
+   {
+    "name": "옥인3길",
+    "from": [
+     -202.2,
+     -144.7
+    ],
+    "to": [
+     -197.7,
+     -121.7
+    ],
+    "reached": true,
+    "sec": 8.6,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.24,
+    "maxCamD": 12.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 515
+    }
+   },
+   {
+    "name": "필운대로5나길",
+    "from": [
+     -197.7,
+     -121.7
+    ],
+    "to": [
+     -189,
+     -105.7
+    ],
+    "reached": true,
+    "sec": 8.2,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.25,
+    "maxCamD": 12.7,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 491
+    }
+   },
+   {
+    "name": "필운대로6길",
+    "from": [
+     -189,
+     -105.7
+    ],
+    "to": [
+     -148.6,
+     -122
+    ],
+    "reached": true,
+    "sec": 15.7,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.22,
+    "maxCamD": 12.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 941
+    }
+   },
+   {
+    "name": "공동 식탁 마당",
+    "from": [
+     -148.6,
+     -122
+    ],
+    "to": [
+     -143.9,
+     -122.3
+    ],
+    "reached": true,
+    "sec": 2.9,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.06,
+    "maxCamD": 12.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 175
+    }
+   },
+   {
+    "name": "자하문로15길",
+    "from": [
+     -143.9,
+     -122.3
+    ],
+    "to": [
+     -140.2,
+     -129.4
+    ],
+    "reached": true,
+    "sec": 4,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.15,
+    "maxCamD": 12.6,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": true,
+    "warp": false,
+    "modes": {
+     "free": 243
+    }
+   },
+   {
+    "name": "통인시장",
+    "from": [
+     -140.2,
+     -129.4
+    ],
+    "to": [
+     -125.8,
+     -122.3
+    ],
+    "reached": true,
+    "sec": 5,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 0,
+    "maxDy": 0,
+    "maxCamD": 12.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": true,
+    "warp": false,
+    "modes": {
+     "free": 303
+    }
+   },
+   {
+    "name": "자하문로11길",
+    "from": [
+     -125.8,
+     -122.3
+    ],
+    "to": [
+     -128.1,
+     -110.5
+    ],
+    "reached": true,
+    "sec": 3.6,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.24,
+    "maxCamD": 12.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 218
+    }
+   },
+   {
+    "name": "자하문로13길",
+    "from": [
+     -128.1,
+     -110.5
+    ],
+    "to": [
+     -116.3,
+     -104.8
+    ],
+    "reached": true,
+    "sec": 14,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.25,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 841
+    }
+   },
+   {
+    "name": "자하문로14길",
+    "from": [
+     -116.3,
+     -104.8
+    ],
+    "to": [
+     -104,
+     -113.8
+    ],
+    "reached": true,
+    "sec": 20.9,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.26,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 1252
+    }
+   },
+   {
+    "name": "통인시장 입구",
+    "from": [
+     -104,
+     -113.8
+    ],
+    "to": [
+     -110.9,
+     -122.3
+    ],
+    "reached": true,
+    "sec": 19.8,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.26,
+    "maxCamD": 12.4,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 1191
+    }
+   },
+   {
+    "name": "효자로9길",
+    "from": [
+     -110.9,
+     -122.3
+    ],
+    "to": [
+     -94.8,
+     -134.6
+    ],
+    "reached": true,
+    "sec": 12,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.25,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 723
+    }
+   },
+   {
+    "name": "자하문로16길",
+    "from": [
+     -94.8,
+     -134.6
+    ],
+    "to": [
+     -97.6,
+     -144.9
+    ],
+    "reached": true,
+    "sec": 3.4,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.2,
+    "maxCamD": 12.4,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 206
+    }
+   },
+   {
+    "name": "자하문로24길",
+    "from": [
+     -97.6,
+     -144.9
+    ],
+    "to": [
+     -89.5,
+     -168.1
+    ],
+    "reached": true,
+    "sec": 7.3,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.23,
+    "maxCamD": 12.3,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 436
+    }
+   },
+   {
+    "name": "효자로13길",
+    "from": [
+     -89.5,
+     -168.1
+    ],
+    "to": [
+     -79.8,
+     -163.1
+    ],
+    "reached": true,
+    "sec": 4.4,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.22,
+    "maxCamD": 12.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 265
+    }
+   },
+   {
+    "name": "효자로",
+    "from": [
+     -79.8,
+     -163.1
+    ],
+    "to": [
+     -62.6,
+     -128.3
+    ],
+    "reached": true,
+    "sec": 12.1,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.25,
+    "maxCamD": 12.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 726
+    }
+   },
+   {
+    "name": "효자로 · 경복궁 서쪽 담",
+    "from": [
+     -62.6,
+     -128.3
+    ],
+    "to": [
+     -59.6,
+     -125.9
+    ],
+    "reached": true,
+    "sec": 2.3,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 0,
+    "maxDy": 0.06,
+    "maxCamD": 12.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 139
+    }
+   },
+   {
+    "name": "경복궁 돌담길",
+    "from": [
+     -59.6,
+     -125.9
+    ],
+    "to": [
+     -60.8,
+     -129.6
+    ],
+    "reached": true,
+    "sec": 2.5,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 0,
+    "maxDy": 0.04,
+    "maxCamD": 12.6,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 154
+    }
+   },
+   {
+    "name": "서촌 골목",
+    "from": [
+     -60.8,
+     -129.6
+    ],
+    "to": [
+     -54.9,
+     -102.3
+    ],
+    "reached": true,
+    "sec": 23.2,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.24,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 1394
+    }
+   },
+   {
+    "name": "경복궁 · 경회루 동쪽 물가길",
+    "island": true,
+    "at": [
+     -21.3,
+     -113.1
+    ]
+   },
+   {
+    "name": "경복궁 · 향원정 연못가",
+    "from": [
+     -21.3,
+     -113.1
+    ],
+    "to": [
+     -4.5,
+     -158.1
+    ],
+    "reached": true,
+    "sec": 15.1,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 7,
+    "maxElev": 19,
+    "maxYawRate": 0,
+    "maxDy": 0,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 906
+    }
+   },
+   {
+    "name": "경복궁 · 향원정 동쪽 물가",
+    "from": [
+     -4.5,
+     -158.1
+    ],
+    "to": [
+     12.2,
+     -170.8
+    ],
+    "reached": true,
+    "sec": 6.8,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 0,
+    "maxDy": 0,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 412
+    }
+   },
+   {
+    "name": "청와대로",
+    "island": true,
+    "at": [
+     9.6,
+     -197.8
+    ]
+   },
+   {
+    "name": "청와대 정문 앞",
+    "from": [
+     9.6,
+     -197.8
+    ],
+    "to": [
+     -10,
+     -203.4
+    ],
+    "reached": true,
+    "sec": 5.4,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.04,
+    "maxCamD": 12.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 325
+    }
+   },
+   {
+    "name": "청와대 앞 분수대 광장",
+    "from": [
+     -19.7,
+     -199.9
+    ],
+    "to": [
+     -68.5,
+     -201.4
+    ],
+    "reached": true,
+    "sec": 12.5,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.04,
+    "maxCamD": 12.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 751
+    }
+   },
+   {
+    "name": "자하문로21길",
+    "from": [
+     -120.3,
+     -163.6
+    ],
+    "to": [
+     -139.8,
+     -186.2
+    ],
+    "reached": true,
+    "sec": 9.3,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.24,
+    "maxCamD": 12.5,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 560
+    }
+   },
+   {
+    "name": "자하문로23길",
+    "from": [
+     -139.8,
+     -186.2
+    ],
+    "to": [
+     -156.4,
+     -198.3
+    ],
+    "reached": true,
+    "sec": 6.1,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.25,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 367
+    }
+   },
+   {
+    "name": "필운대로10길",
+    "from": [
+     -156.4,
+     -198.3
+    ],
+    "to": [
+     -168.3,
+     -183
+    ],
+    "reached": true,
+    "sec": 37.2,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.24,
+    "maxCamD": 12.6,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 2233
+    }
+   },
+   {
+    "name": "필운대로11길",
+    "from": [
+     -168.3,
+     -183
+    ],
+    "to": [
+     -178,
+     -192.9
+    ],
+    "reached": true,
+    "sec": 9.8,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.21,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 591
+    }
+   },
+   {
+    "name": "필운대로9가길",
+    "from": [
+     -178,
+     -192.9
+    ],
+    "to": [
+     -207.9,
+     -194.2
+    ],
+    "reached": true,
+    "sec": 23.9,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.25,
+    "maxCamD": 12.7,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 1434
+    }
+   },
+   {
+    "name": "필운대로7길",
+    "from": [
+     -203.2,
+     -181.4
+    ],
+    "to": [
+     -175.8,
+     -158
+    ],
+    "reached": true,
+    "sec": 10.7,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.25,
+    "maxCamD": 12.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 644
+    }
+   },
+   {
+    "name": "자하문로19길",
+    "from": [
+     -175.8,
+     -158
+    ],
+    "to": [
+     -139.4,
+     -153.7
+    ],
+    "reached": true,
+    "sec": 16.3,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.25,
+    "maxCamD": 12.7,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": true,
+    "warp": false,
+    "modes": {
+     "free": 977
+    }
+   },
+   {
+    "name": "자하문로17길",
+    "from": [
+     -139.4,
+     -153.7
+    ],
+    "to": [
+     -123.8,
+     -140.6
+    ],
+    "reached": true,
+    "sec": 7.5,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.23,
+    "maxCamD": 12.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 452
+    }
+   },
+   {
+    "name": "자하문로12길",
+    "from": [
+     -123.8,
+     -140.6
+    ],
+    "to": [
+     -90.7,
+     -116.3
+    ],
+    "reached": true,
+    "sec": 14.1,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.21,
+    "maxCamD": 12.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 844
+    }
+   },
+   {
+    "name": "새문안로5길",
+    "from": [
+     -83.3,
+     0.8
+    ],
+    "to": [
+     -53.5,
+     11.4
+    ],
+    "reached": true,
+    "sec": 8.2,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.07,
+    "maxCamD": 12.5,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 492
+    }
+   },
+   {
+    "name": "삼청로 · 경복궁 동쪽 담",
+    "from": [
+     40.2,
+     -0.6
+    ],
+    "to": [
+     39,
+     -41
+    ],
+    "reached": true,
+    "sec": 10.6,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.24,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 635
+    }
+   },
+   {
+    "name": "국립현대미술관 마당",
+    "from": [
+     39,
+     -41
+    ],
+    "to": [
+     47.1,
+     -66
+    ],
+    "reached": true,
+    "sec": 8.4,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.16,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 504
+    }
+   },
+   {
+    "name": "건춘문 앞",
+    "from": [
+     47.1,
+     -66
+    ],
+    "to": [
+     41.8,
+     -93.5
+    ],
+    "reached": true,
+    "sec": 9.1,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.12,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 547
+    }
+   },
+   {
+    "name": "북촌로5길 · 정독도서관 앞",
+    "from": [
+     41.8,
+     -93.5
+    ],
+    "to": [
+     53.3,
+     -103.8
+    ],
+    "reached": true,
+    "sec": 5.2,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.15,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 314
+    }
+   },
+   {
+    "name": "북촌로5가길 · 정독도서관 가는 길",
+    "from": [
+     53.3,
+     -103.8
+    ],
+    "to": [
+     93,
+     -116
+    ],
+    "reached": true,
+    "sec": 15.1,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.21,
+    "maxCamD": 12.4,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": true,
+    "warp": false,
+    "modes": {
+     "free": 905
+    }
+   },
+   {
+    "name": "윤보선길 · 윤보선가",
+    "from": [
+     93,
+     -116
+    ],
+    "to": [
+     108.7,
+     -79
+    ],
+    "reached": true,
+    "sec": 17,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.23,
+    "maxCamD": 12.3,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 1021
+    }
+   },
+   {
+    "name": "윤보선길 · 헌법재판소 옆",
+    "from": [
+     108.7,
+     -79
+    ],
+    "to": [
+     106.5,
+     -66
+    ],
+    "reached": true,
+    "sec": 4.7,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.14,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 280
+    }
+   },
+   {
+    "name": "윤보선길 · 백송",
+    "from": [
+     106.5,
+     -66
+    ],
+    "to": [
+     111.3,
+     -65
+    ],
+    "reached": true,
+    "sec": 3,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.22,
+    "maxCamD": 12.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 179
+    }
+   },
+   {
+    "name": "윤보선길 · 덕성여고",
+    "from": [
+     111.3,
+     -65
+    ],
+    "to": [
+     107.4,
+     -56
+    ],
+    "reached": true,
+    "sec": 4.4,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.1,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 267
+    }
+   },
+   {
+    "name": "윤보선길 · 헌법재판소",
+    "from": [
+     107.4,
+     -56
+    ],
+    "to": [
+     114.7,
+     -45
+    ],
+    "reached": true,
+    "sec": 4.4,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.18,
+    "maxCamD": 12.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 266
+    }
+   },
+   {
+    "name": "북촌로 · 안국역 쪽",
+    "from": [
+     114.7,
+     -45
+    ],
+    "to": [
+     152,
+     -32.5
+    ],
+    "reached": true,
+    "sec": 24.5,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.2,
+    "maxCamD": 12.7,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 1470
+    }
+   },
+   {
+    "name": "율곡로 · 안국역 사거리",
+    "from": [
+     152,
+     -32.5
+    ],
+    "to": [
+     138,
+     -7.8
+    ],
+    "reached": true,
+    "sec": 9.2,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.11,
+    "maxCamD": 12.2,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 550
+    }
+   },
+   {
+    "name": "감고당길 · 정독도서관 가는 길",
+    "from": [
+     138,
+     -7.8
+    ],
+    "to": [
+     97.6,
+     -8.9
+    ],
+    "reached": true,
+    "sec": 12.4,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.18,
+    "maxCamD": 12.7,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 746
+    }
+   },
+   {
+    "name": "율곡로",
+    "from": [
+     97.6,
+     -8.9
+    ],
+    "to": [
+     67.4,
+     3.5
+    ],
+    "reached": true,
+    "sec": 9.5,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.04,
+    "maxCamD": 12.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 571
+    }
+   },
+   {
+    "name": "조계사 일주문 앞",
+    "from": [
+     67.4,
+     3.5
+    ],
+    "to": [
+     95.8,
+     30
+    ],
+    "reached": true,
+    "sec": 13.1,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.25,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 787
+    }
+   },
+   {
+    "name": "우정국로 · 조계사 쪽",
+    "from": [
+     95.8,
+     30
+    ],
+    "to": [
+     99.1,
+     27.9
+    ],
+    "reached": true,
+    "sec": 2.5,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.18,
+    "maxCamD": 12.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 151
+    }
+   },
+   {
+    "name": "계동길 · 북촌문화센터",
+    "from": [
+     142,
+     -80
+    ],
+    "to": [
+     166.9,
+     -77
+    ],
+    "reached": true,
+    "sec": 8.7,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.2,
+    "maxCamD": 12.3,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 520
+    }
+   },
+   {
+    "name": "북촌로4길 · 계동길 가는 길",
+    "from": [
+     166.9,
+     -77
+    ],
+    "to": [
+     154.5,
+     -84.5
+    ],
+    "reached": true,
+    "sec": 5.5,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.12,
+    "maxCamD": 12.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 329
+    }
+   },
+   {
+    "name": "북촌로",
+    "from": [
+     154.5,
+     -84.5
+    ],
+    "to": [
+     142,
+     -100.6
+    ],
+    "reached": true,
+    "sec": 8.8,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.22,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 528
+    }
+   },
+   {
+    "name": "북촌로11길 · 가회동 한옥길 가는 길",
+    "from": [
+     142,
+     -100.6
+    ],
+    "to": [
+     135.5,
+     -143
+    ],
+    "reached": true,
+    "sec": 12.7,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.25,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 763
+    }
+   },
+   {
+    "name": "북촌 한옥길(가회동)",
+    "from": [
+     135.5,
+     -143
+    ],
+    "to": [
+     108.5,
+     -176.7
+    ],
+    "reached": true,
+    "sec": 12.5,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.15,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 751
+    }
+   },
+   {
+    "name": "새문안로",
+    "from": [
+     -11.7,
+     149.5
+    ],
+    "to": [
+     -58,
+     151.7
+    ],
+    "reached": true,
+    "sec": 11.8,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.16,
+    "maxCamD": 12.2,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 712
+    }
+   },
+   {
+    "name": "세종대로 · 덕수궁 가는 길",
+    "from": [
+     -11.7,
+     153.9
+    ],
+    "to": [
+     -9.5,
+     220.2
+    ],
+    "reached": true,
+    "sec": 16.8,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 0,
+    "maxDy": 0,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 1011
+    }
+   },
+   {
+    "name": "덕수궁 · 함녕전 앞",
+    "from": [
+     -9.5,
+     220.2
+    ],
+    "to": [
+     -23.8,
+     248.4
+    ],
+    "reached": true,
+    "sec": 20.1,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 138,
+    "maxElev": 19,
+    "maxYawRate": 40,
+    "maxDy": 0.19,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 1205
+    }
+   },
+   {
+    "name": "덕수궁 · 대한문 안 마당",
+    "from": [
+     -23.8,
+     248.3
+    ],
+    "to": [
+     -24.5,
+     264.7
+    ],
+    "reached": true,
+    "sec": 4.9,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 2,
+    "maxElev": 19,
+    "maxYawRate": 40,
+    "maxDy": 0.12,
+    "maxCamD": 12.2,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 293
+    }
+   },
+   {
+    "name": "덕수궁 · 대한문",
+    "from": [
+     -24.5,
+     264.7
+    ],
+    "to": [
+     -17,
+     266
+    ],
+    "reached": true,
+    "sec": 2.2,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 13,
+    "maxYawRate": 40,
+    "maxDy": 0,
+    "maxCamD": 4.5,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 131
+    }
+   },
+   {
+    "name": "세종대로 · 대한문 앞",
+    "from": [
+     -17,
+     266
+    ],
+    "to": [
+     -9.5,
+     266
+    ],
+    "reached": true,
+    "sec": 2.1,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 13,
+    "maxYawRate": 40,
+    "maxDy": 0,
+    "maxCamD": 4.5,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 130
+    }
+   },
+   {
+    "name": "덕수궁 · 금천교 지나 서쪽 길",
+    "from": [
+     -9.5,
+     266
+    ],
+    "to": [
+     -45.2,
+     264.1
+    ],
+    "reached": true,
+    "sec": 9.2,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 40,
+    "maxDy": 0.07,
+    "maxCamD": 12,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 553
+    }
+   },
+   {
+    "name": "덕수궁 · 중화문",
+    "from": [
+     -45.2,
+     264.1
+    ],
+    "to": [
+     -44.2,
+     256.6
+    ],
+    "reached": true,
+    "sec": 2.3,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 13,
+    "maxYawRate": 40,
+    "maxDy": 0,
+    "maxCamD": 5.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 140
+    }
+   },
+   {
+    "name": "덕수궁 · 중화전 앞마당",
+    "from": [
+     -44.2,
+     256.6
+    ],
+    "to": [
+     -44.2,
+     245.1
+    ],
+    "reached": true,
+    "sec": 3.4,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 13,
+    "maxYawRate": 40,
+    "maxDy": 0,
+    "maxCamD": 5.2,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 204
+    }
+   },
+   {
+    "name": "덕수궁 · 석조전 앞 정원",
+    "from": [
+     -44.2,
+     245.1
+    ],
+    "to": [
+     -65.3,
+     262.1
+    ],
+    "reached": true,
+    "sec": 9.7,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 36,
+    "maxElev": 19,
+    "maxYawRate": 40,
+    "maxDy": 0.07,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 580
+    }
+   },
+   {
+    "name": "덕수궁길",
+    "from": [
+     -65.3,
+     262.1
+    ],
+    "to": [
+     -75.8,
+     257.3
+    ],
+    "reached": true,
+    "sec": 43,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 12,
+    "maxElev": 19,
+    "maxYawRate": 40,
+    "maxDy": 0.25,
+    "maxCamD": 12.8,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 2581
+    }
+   },
+   {
+    "name": "정동길",
+    "from": [
+     -75.8,
+     257.3
+    ],
+    "to": [
+     -84,
+     272.3
+    ],
+    "reached": true,
+    "sec": 12.8,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.11,
+    "maxCamD": 12.2,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 767
+    }
+   },
+   {
+    "name": "덕수궁 돌담길",
+    "from": [
+     -84,
+     272.3
+    ],
+    "to": [
+     -43.8,
+     288.5
+    ],
+    "reached": true,
+    "sec": 12.8,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 36,
+    "maxDy": 0.12,
+    "maxCamD": 12.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 771
+    }
+   },
+   {
+    "name": "국립고궁박물관 앞",
+    "island": true,
+    "at": [
+     -47,
+     1200
+    ]
+   },
+   {
+    "name": "경복궁 · 국립고궁박물관 가는 길",
+    "from": [
+     -47,
+     1200
+    ],
+    "to": [
+     -32,
+     1200
+    ],
+    "reached": true,
+    "sec": 4,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 0,
+    "maxDy": 0,
+    "maxCamD": 12.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 242
+    }
+   },
+   {
+    "name": "경복궁 · 흥례문 앞마당",
+    "from": [
+     -32,
+     1200
+    ],
+    "to": [
+     0,
+     1199.5
+    ],
+    "reached": true,
+    "sec": 8.3,
+    "stuck": false,
+    "offWalk": 0,
+    "jumps": 0,
+    "npcHit": 0,
+    "maxElev": 19,
+    "maxYawRate": 0,
+    "maxDy": 0,
+    "maxCamD": 12.1,
+    "maxZoom": 1,
+    "maxFloat": 0,
+    "scaleOff": 0,
+    "hiddenEnd": false,
+    "warp": false,
+    "modes": {
+     "free": 497
+    }
+   },
+   {
+    "name": "교보문고 광화문",
+    "island": true,
+    "at": [
+     0,
+     1501.8
+    ]
+   }
+  ],
+  "doors": [
+   {
+    "id": "salo",
+    "name": "살로만"
+   },
+   {
+    "id": "adis",
+    "name": "아디다슈"
+   },
+   {
+    "id": "nine",
+    "name": "나인기"
+   },
+   {
+    "id": "chinese",
+    "name": "한국이랑 반점"
+   },
+   {
+    "id": "gallery",
+    "name": "대림미술관"
+   },
+   {
+    "id": "caramel",
+    "name": "카라멜커피"
+   },
+   {
+    "id": "camelcoffee",
+    "name": "카멜커피 서촌점"
+   },
+   {
+    "id": "salomontr",
+    "name": "살로몬 트레일런 서울"
+   },
+   {
+    "id": "hanbok",
+    "name": "오늘도 한복"
+   },
+   {
+    "id": "bogeul",
+    "name": "보글이네"
+   },
+   {
+    "id": "samgye",
+    "name": "삼계촌"
+   },
+   {
+    "id": "bakery",
+    "name": "효녀빵집"
+   },
+   {
+    "id": "mart",
+    "name": "서촌 편의점"
+   },
+   {
+    "id": "bath",
+    "name": "서촌탕"
+   },
+   {
+    "id": "thousand",
+    "name": "서촌 천원숍"
+   },
+   {
+    "id": "maru",
+    "name": "서촌 마루"
+   },
+   {
+    "id": "joyongsa",
+    "name": "조계사"
+   },
+   {
+    "id": "rs-daiso",
+    "name": "다이소 경복궁역점"
+   },
+   {
+    "id": "rs-oliveyoung",
+    "name": "올리브영 경복궁역점"
+   },
+   {
+    "id": "rs-tosok",
+    "name": "토속촌 삼계탕"
+   },
+   {
+    "id": "rs-daeo",
+    "name": "대오서점"
+   },
+   {
+    "id": "rs-yeonghwa",
+    "name": "영화루"
+   },
+   {
+    "id": "rs-hyoja",
+    "name": "효자베이커리"
+   },
+   {
+    "id": "rs-janchi",
+    "name": "체부동잔치집"
+   },
+   {
+    "id": "rs-gyedan",
+    "name": "서촌계단집"
+   },
+   {
+    "id": "rs-starbucks",
+    "name": "스타벅스 경복궁역점"
+   },
+   {
+    "id": "rs-intelli",
+    "name": "인텔리젠시아 커피 서촌"
+   },
+   {
+    "id": "rs-memil",
+    "name": "메밀꽃필무렵"
+   },
+   {
+    "id": "rs-nuha",
+    "name": "누하의숲"
+   },
+   {
+    "id": "rs-croquette",
+    "name": "서촌금상고로케"
+   },
+   {
+    "id": "rs-sonmandu",
+    "name": "북촌손만두 경복궁점"
+   },
+   {
+    "id": "rs-mk2",
+    "name": "MK2"
+   },
+   {
+    "id": "rs-adidas",
+    "name": "아디다스 퍼포먼스 서촌"
+   },
+   {
+    "id": "rs-boan",
+    "name": "보안여관"
+   },
+   {
+    "id": "rs-sarang",
+    "name": "청와대 사랑채"
+   },
+   {
+    "id": "rs-leesang",
+    "name": "이상의 집"
+   },
+   {
+    "id": "rs-parkns",
+    "name": "박노수미술관"
+   },
+   {
+    "id": "rs-sangchon",
+    "name": "상촌재"
+   },
+   {
+    "id": "rs-mmca",
+    "name": "국립현대미술관 서울관"
+   },
+   {
+    "id": "rs-jeongdok",
+    "name": "정독도서관"
+   },
+   {
+    "id": "rs-bcc",
+    "name": "북촌문화센터"
+   },
+   {
+    "id": "rs-gogung",
+    "name": "국립고궁박물관"
+   },
+   {
+    "id": "rs-craft",
+    "name": "서울공예박물관"
+   }
+  ],
+  "blocks": 33
+ },
+ "errs": []
+}

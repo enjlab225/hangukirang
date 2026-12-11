@@ -195,7 +195,7 @@ furnish.gallery = function (zn, gz, I, g, name) {
   box(zn, ox, .34, oz - 2.25, 1.9, .09, .52, 0x8a6a45); [-.8, .8].forEach(k => box(zn, ox + k, 0, oz - 2.25, .08, .34, .44, 0x3a3f47));
   cyl(zn, ox + 3.05, 0, oz - .9, .2, .36, 0x9c6b4a, 10, 1.15); ball(zn, ox + 3.05, .7, oz - .9, .3, .42, .3, C.leafD);
   box(zn, ox + 1.9, 0, oz - .5, .7, .9, .4, 0xf7f3ea); box(zn, ox + 1.9, .9, oz - .5, .5, .02, .3, 0xe9e2cf);
-  W.sign(g, D.partners.gallery.show, ox, 2.82, oz - d + .03, 'S', { w: 3.0, h: .34, bg: 0xf4f1ea, fg: 0x2a2018 });
+  W.sign(g, D.partners.gallery.show + ' · 게임 속 가상 전시', ox, 2.82, oz - d + .03, 'S', { w: 3.0, h: .34, bg: 0xf4f1ea, fg: 0x2a2018 });
   W.sign(g, name, ox - I.size.w / 2 + .02, 2.2, oz - 2.4, 'E', { w: 2.2, h: .36, bg: 0xebe7de, fg: 0x6b5a4a });
   return { board: null };
 };

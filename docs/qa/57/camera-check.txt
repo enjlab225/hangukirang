@@ -1,0 +1,33 @@
+PASS mobile · 온수기 물 받기
+PASS mobile · 온수기 앞 캐릭터 안 가림 · yaw 130
+PASS mobile · 물 받는 동안 회전·높이 급변 없음 · rot 0.0° dy 0.000
+PASS mobile · 연속 상호작용 peakshop · {"id":"peakshop","a":1,"mode":"free","hidden":false,"elev":27.61933463416105}
+PASS mobile · 연속 상호작용 peakwater · {"id":"peakwater","a":1,"mode":"free","hidden":false,"elev":28.272492096400608}
+PASS mobile · 연속 상호작용 seat:peak1 · {"id":"seat:peak1","a":1,"mode":"sit","hidden":false,"elev":28.44292862436344}
+PASS mobile · 연속 상호작용 walk-back · {"id":"walk-back","mode":"free","hidden":false,"z":1,"t":0}
+PASS mobile · 옆으로 밀기 → 돌기만(내려다보기 그대로) · dyaw 30° ut 0.00
+PASS mobile · 손 뗀 뒤 4초 안에 정면 기본 방향 · off 1.7°
+PASS mobile · 위아래로 밀기 → 내려다보기 바뀜(수동 조작 유지) · ut 0.39
+PASS mobile · 내려다보기도 손 떼면 기본으로 · ut+t 0.000
+PASS mobile · 비스듬히 밀기 → 둘 다 바뀜 · ut 0.29
+PASS mobile · 이름표 미끄러진 누르기 → 화면 그대로 · dyaw 0.0°
+PASS mobile · 이름표 미끄러진 누르기 → 온수기 사용됨
+PASS mobile · 콘솔 · 페이지 오류 0건
+PASS pc · 온수기 물 받기
+PASS pc · 온수기 앞 캐릭터 안 가림 · yaw 130
+PASS pc · 물 받는 동안 회전·높이 급변 없음 · rot 0.0° dy 0.000
+PASS pc · 연속 상호작용 peakshop · {"id":"peakshop","a":1,"mode":"free","hidden":false,"elev":17.716270218052717}
+PASS pc · 연속 상호작용 peakwater · {"id":"peakwater","a":1,"mode":"free","hidden":false,"elev":18.232401500467503}
+PASS pc · 연속 상호작용 seat:peak1 · {"id":"seat:peak1","a":1,"mode":"sit","hidden":false,"elev":19.057704510128303}
+PASS pc · 연속 상호작용 walk-back · {"id":"walk-back","mode":"free","hidden":false,"z":1,"t":0}
+PASS pc · 옆으로 밀기 → 돌기만(내려다보기 그대로) · dyaw 30° ut 0.00
+PASS pc · 손 뗀 뒤 4초 안에 정면 기본 방향 · off 1.7°
+PASS pc · 위아래로 밀기 → 내려다보기 바뀜(수동 조작 유지) · ut 0.39
+PASS pc · 내려다보기도 손 떼면 기본으로 · ut+t 0.000
+PASS pc · 비스듬히 밀기 → 둘 다 바뀜 · ut 0.17
+PASS pc · 이름표 미끄러진 누르기 → 화면 그대로 · dyaw 0.0°
+PASS pc · 이름표 미끄러진 누르기 → 온수기 사용됨
+PASS pc · 콘솔 · 페이지 오류 0건
+
+30 통과 · 0 실패
+exit 0

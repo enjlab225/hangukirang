@@ -1,0 +1,9 @@
+01-first           diff 0%      
+02-walk-plaza      diff 0%      
+03-walk-seochon    diff 0%      
+04-walk-bukchon    diff 0%      
+05-skate           diff 0%      
+06-bath            diff 0%      
+07-palace          diff 0%      
+08-indoor          diff 0.1%    
+09-night-plaza     diff 0%      
