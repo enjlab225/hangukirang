@@ -50,7 +50,7 @@ if (!Array.isArray(S.walked)) S.walked = [];
 if (!Array.isArray(S.bags)) S.bags = [];
 if (!S.outfit) S.outfit = D.startOutfit;   // 저장된 옷이 없으면 첫 옷(색동 한복). 나중에 고른 옷이 저장돼 있으면 그것이 먼저다
 /* 다른 파일(town.js)이 끼어드는 자리 */
-const hooks = { update: [], ctx: [], sat: [], stand: [], place: [], sheet: null, cam: null, tap: [], on: [], manual: [], leftHold: [] };   // leftHold: 왼손에 봉투 · 컵을 들고 있으면 true(그때는 오른손으로 먹는다)   // manual: 내가 직접 바닥을 누르거나 멈췄을 때(동행·길 따라가기를 푼다)
+const hooks = { update: [], ctx: [], sat: [], stand: [], place: [], sheet: null, cam: null, tap: [], on: [], manual: [], leftHold: [], camGates: [] };   // camGates: 걸어서 지나는 궁문(카메라가 문 아래로 낮게 지나간다, updateCamera)   // leftHold: 왼손에 봉투 · 컵을 들고 있으면 true(그때는 오른손으로 먹는다)   // manual: 내가 직접 바닥을 누르거나 멈췄을 때(동행·길 따라가기를 푼다)
 const emit = (name, a, b) => { for (let i = 0; i < hooks.on.length; i++) hooks.on[i](name, a, b); };
 const posFresh = S.pos && (Date.now() - S.pos.t < 30 * 60e3);
 if (S.order && (S.order.done || (!S.order.paid && !posFresh))) S.order = null;
@@ -361,7 +361,8 @@ D.seats.forEach(s => {
 const myTray = addThing({ id: 'mytray', label: '내 도시락', aria: '내 도시락 먹기', x: 0, z: 0, ringY: .645, ringR: .34, hitY: .75, hit: [.7, .5, .8], labelY: .95, local: true, enabled: () => trayOnTable && P.mode === 'sit' && S.order && !S.order.done, act: useTray });
 D.doors.forEach(d => {
   const big = d.id === 'palace-in';
-  addThing({ id: 'door:' + d.id, label: d.label, aria: d.label + (big ? ' · 경복궁 낮 산책 들어가기' : ' · 광화문 앞으로 나가기'), x: d.x, z: d.z, ringY: big ? .1 : .03, ringR: big ? 1.3 : .5, hitY: big ? 2.3 : 1.1, hit: big ? [3.6, 4.6, 1.0] : [1.5, 2.3, .7], labelY: big ? 2.4 : 2.35, ax: d.ax, az: d.az, ah: d.ah, enabled: () => true, act: () => { if (hooks.door && hooks.door(d)) return; warp(d.to); } });
+  addThing({ id: 'door:' + d.id, label: d.label, aria: d.label + (big ? ' · 경복궁 낮 산책 들어가기' : ' · 광화문 앞으로 나가기'), x: d.x, z: d.z, ringY: big ? .1 : .03, ringR: big ? 1.3 : .5, hitY: big ? 2.3 : 1.1, hit: big ? [3.6, 4.6, 1.0] : [1.5, 2.3, .7], labelY: big ? 2.4 : 2.35, ax: d.ax, az: d.az, ah: d.ah, enabled: () => true, act: () => { if (hooks.door && hooks.door(d)) return; warp(d.to); },
+    walkIn: big ? (x, z) => !inPalace(P.x, P.z) && Math.hypot(P.x - d.x, P.z - d.z) < 40 && (inPalace(x, z) || (Math.abs(x - d.x) < 3.2 && z < d.z && z > d.z - 22)) : null });
 });
 D.walkSpots.forEach(s => addThing({ id: 'spot:' + s.id, label: '안내판 · ' + s.name, aria: s.name + ' 안내판 읽기', x: s.x, z: s.z, ringY: .03, ringR: .6, hitY: .6, hit: [1.0, 1.2, .9], labelY: 1.25, ax: s.ax, az: s.az, ah: s.ah, enabled: () => true, act: () => readSpot(s) }));
 
@@ -831,6 +832,8 @@ function reachOut(x, z) {
 function groundTap(x, z) {
   if (P.mode === 'warp') return;
   if (hooks.tap.some(f => f(x, z))) return;
+  /* 문 너머(궁 안 · 홍예 속)를 누르면 문 앞에서 멈추지 않고 그 문으로 걸어 들어간다(thing.walkIn). 예전에는 문 앞에서 막혀 '들어가기' 단추를 한 번 더 눌러야 했다 */
+  if (P.mode === 'free' && !indoor) { const t = things.find(t => t.walkIn && t.enabled() && t.walkIn(x, z)); if (t) { activate(t); return; } }
   hooks.manual.forEach(f => f('tap'));
   if (P.mode === 'sit') { standUp(() => setDestination(x, z)); return; }
   if (P.mode !== 'free') { P.after = () => setDestination(x, z); return; }
@@ -975,7 +978,7 @@ const stats = { steps: 0, dist: 0, frames: 0, slow: 0, looks: 0, stucks: 0, resc
 
 /* ================= 카메라: 고정 높이, 살짝 비스듬한 3인칭 ================= */
 const cam = { free: Math.PI, keepFree: false, gy: 0, yaw: Math.PI, fx: P.x, fz: P.z, d: 8.2, h: 5, side: 0, ahead: 4.5, lookY: 1.1, mk: 0, user: 0, hold: false, holdYaw: Math.PI, holdD: 0, spin: 0, pull: 0, px: P.x, pz: P.z, seatView: false, cut: 0, lookT: -99, turning: false,
-  uz: 1, ut: 0, z: 1, t: 0, foot: true, room: null, home: 0 };   /* uz·ut: 손으로 정한 확대(0.55~1.8배)·내려다보기(0~1). z·t는 화면에 쓰는 값(부드럽게 따라감). foot·room: 전환을 알아채는 데 쓴다 */
+  uz: 1, ut: 0, z: 1, t: 0, foot: true, room: null, home: 0, gk: 0 };   /* uz·ut: 손으로 정한 확대(0.55~1.8배)·내려다보기(0~1). z·t는 화면에 쓰는 값(부드럽게 따라감). foot·room: 전환을 알아채는 데 쓴다 */
 /* 걷는 구역에서 m미터 안쪽인가: 둘러볼 때 카메라가 건물 속으로 들어가지 않게 하는 데 쓴다 */
 const camOpen = D.camOpen || [];
 function camFree(x, z) { if (nearWalk(x, z, .3)) return true; for (let i = 0; i < camOpen.length; i++) { const r = camOpen[i]; if (x >= r.x1 && x <= r.x2 && z >= r.z1 && z <= r.z2) return true; } return false; }
@@ -1006,6 +1009,15 @@ function yawFor(x, z) {
   return Math.PI + f * Math.PI / 2 + doorLean(x, z);
 }
 let td2 = 0, th2 = 0, ta2 = 0;
+/* 걸어서 지나는 궁문(대한문 · 중화문 등, hooks.camGates): 문 가까이에서는 카메라를 아바타 뒤로 낮고 가깝게 내려 문 아래로 지나가게 한다.
+   예전에는 높이 5m 카메라가 문루 지붕 속을 지나가며 화면이 어두운 지붕면으로 가득 차거나, 위에서 내려다보는 것처럼 보였다(12-11 대표).
+   g: {x, z, ax: 'x'|'z'(지나는 방향), hd: 문 두께의 반, hw: 문 너비의 반}. 1이면 문 아래 시점, 0이면 기본 */
+function gateNear(x, z) {
+  const L = hooks.camGates; let k = 0, gate = null;
+  for (let i = 0; i < L.length; i++) { const g = L[i], s = Math.abs(g.ax === 'x' ? x - g.x : z - g.z), t = Math.abs(g.ax === 'x' ? z - g.z : x - g.x);
+    if (t > g.hw + 3) continue; const v = sstep(g.hd + 14, g.hd + 8, s) * sstep(g.hw + 3, g.hw + 1.5, t); if (v > k) { k = v; gate = g; } }
+  return { k, gate };
+}
 /* 기본 카메라로 돌아가기: 장소 이동·실내 출입·앉기와 체험 끝·따릉이 반납 뒤에는 손으로 바꾼 확대·내려다보기·당김을 지우고 길 방향 기본 시점으로 맞춘다.
    방향이 많이 어긋나 있으면 짧게 어두워졌다 밝아지며 한 번에 맞추고(돌려 넘기지 않는다), 조금이면 부드럽게 돌아간다 */
 function camHome(now) {
@@ -1026,7 +1038,13 @@ function updateCamera(dt) {
   if (wantSeat !== cam.seatView && !cam.cut) { cam.cut = reduceMotion ? .02 : .42; if (!reduceMotion) fadeEl.classList.add('on'); }
   if (cam.cut) { cam.cut -= dt; if (cam.cut <= .2 && cam.seatView !== wantSeat) { cam.seatView = wantSeat; camSnap = true; cam.keepFree = !wantSeat; fadeEl.classList.remove('on'); } if (cam.cut <= 0) cam.cut = 0; }
   const seatedTable = cam.seatView && !!P.seat;
-  const mkP = portrait && !indoor && inMarket(P.x, P.z), td = seatedTable ? 2.55 : mkP ? 8.6 : (portrait ? 7.2 : 11), th = seatedTable ? 1.62 : mkP ? 5.6 : 5, ts = 0, ta = seatedTable ? .1 : (portrait ? 4.5 : 5), tl = seatedTable ? .88 : (portrait ? 1.1 : 1.2);   // 식탁에 앉으면 비스듬히 옆에서: 내 도시락이 몸에 가리지 않게
+  let mkP = portrait && !indoor && inMarket(P.x, P.z), td = seatedTable ? 2.55 : mkP ? 8.6 : (portrait ? 7.2 : 11), th = seatedTable ? 1.62 : mkP ? 5.6 : 5, ts = 0, ta = seatedTable ? .1 : (portrait ? 4.5 : 5), tl = seatedTable ? .88 : (portrait ? 1.1 : 1.2);   // 식탁에 앉으면 비스듬히 옆에서: 내 도시락이 몸에 가리지 않게
+  /* 궁문 아래 지나기(gateNear): 문 가까이 오면 0.5초에 걸쳐 카메라가 아바타 뒤 낮은 눈높이로 내려와 문 아래로 함께 지나가고, 문을 벗어나면 다시 천천히 올라간다.
+     손으로 바꾼 내려다보기 · 확대는 문 앞에서 천천히 기본으로 돌린다(드론처럼 위에서 내려다보거나 지붕 속으로 들어가지 않게) */
+  const gn = (!indoor && !seatedTable && hooks.camGates.length) ? gateNear(P.x, P.z) : { k: 0, gate: null };
+  cam.gk += (gn.k - cam.gk) * (1 - Math.exp(-dt / (reduceMotion ? .08 : .5))); if (cam.gk < .002 && !gn.k) cam.gk = 0;
+  if (cam.gk) { const g = cam.gk; td += (3.4 - td) * g; th += (2.05 - th) * g; ta += (2.8 - ta) * g; tl += (1.15 - tl) * g; }
+  if (gn.k > .05) { const kr = 1 - Math.exp(-dt / .45); cam.ut += (0 - cam.ut) * kr; cam.uz += (1 - cam.uz) * kr; if (cam.ut < .003) cam.ut = 0; if (Math.abs(cam.uz - 1) < .003) cam.uz = 1; }
   /* 크루 동행 중의 안정 카메라(hooks.steady): 조금 멀리·높이에서 한 방향(북쪽)만 본다. 모퉁이를 돌아도 돌지 않는다.
      들어갈 때와 나올 때는 아주 천천히(초당 20도 이하) 돌고, 거리도 천천히 바뀐다. 멀미를 줄이기 위한 것 */
   /* 수평 고정 카메라(멀미 줄이기): 아바타가 걷다·뛰다 방향을 바꿔도 화면은 돌지 않는다.
@@ -1049,6 +1067,10 @@ function updateCamera(dt) {
     /* 코너 따라 돌기: 직진 중에는 돌지 않는다. 길 방향(auto)과 20도 넘게 어긋난 채 걷고 있을 때만 새 골목 쪽으로 초당 36도 이하로 천천히 돌고,
        거의 맞으면(1도) 멈춘다. 손가락으로 민 뒤 4초 동안, 서 있을 때, 실내·식탁에서는 돌지 않는다(손을 떼면 시점 회전이 멈춘다) */
     if (cam.home < 0) { cam.home = Math.min(0, cam.home + dt); if (!seatedTable && !cam.keepFree) cam.free += angDiff(auto, cam.free) * (1 - Math.exp(-dt / .25)); }
+    else if (gn.k > .2 && gn.gate && (P.speed > .3 || P.path.length)) {   // 문을 지나는 동안에는 문을 곧게 지나는 방향(걷는 쪽)으로 천천히 맞춘다. 옆으로 돌려 둔 채 낮게 내려오면 문 기둥 · 벽 속으로 들어간다
+      const g = gn.gate, a = g.ax === 'x' ? [Math.PI / 2, -Math.PI / 2] : [0, Math.PI], go = Math.abs(angDiff(a[0], P.h)) < Math.abs(angDiff(a[1], P.h)) ? a[0] : a[1];
+      const dy = angDiff(go, cam.free); cam.free += clamp(dy * (1 - Math.exp(-dt / .6)), -.7 * dt, .7 * dt); cam.turning = false;
+    }
     else if (!seatedTable && !indoor && (P.speed > .3 || P.rideLift > .5) && P.time - cam.lookT > 4) {   // 따릉이를 타는 동안에도 길 방향을 따라 돈다(안 돌면 내린 뒤 벽 쪽을 보고 확대된 채 남았다)
       const dy = angDiff(auto, cam.free);
       if (Math.abs(dy) > .35) cam.turning = true; else if (Math.abs(dy) < .02) cam.turning = false;
@@ -1191,7 +1213,7 @@ canvas.addEventListener('pointerdown', e => {
   if (performance.now() < guardUntil) return;
   if (sheetOpen) { closeSheet(); return; }
   if (mix.on) { mixDown(e); return; }
-  touch.id = e.pointerId; touch.sx = touch.lx = e.clientX; touch.sy = touch.ly = e.clientY; touch.lt = performance.now(); touch.mode = 'tap'; touch.v = 0; touch.id2 = null; cam.spin = 0;
+  touch.id = e.pointerId; touch.sx = touch.lx = e.clientX; touch.sy = touch.ly = e.clientY; touch.lt = performance.now(); touch.mode = 'tap'; touch.v = 0; touch.id2 = null; cam.spin = 0; touch.t0 = touch.lt; touch.f0 = cam.free; touch.u0 = cam.ut;
   try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
 });
 canvas.addEventListener('pointermove', e => {
@@ -1218,6 +1240,9 @@ const endTouch = (e, cancelled) => {
   if (touch.id !== e.pointerId) return;
   const mode = touch.mode; touch.id = null; touch.mode = '';
   if (cancelled) return;
+  /* 짧고 작게 미끄러진 누르기(0.35초 안, 40px 안)는 끌기가 아니라 누르기로 친다. 조금 돌아간 화면 · 내려다보기는 누르기 전으로 되돌린다.
+     예전에는 화면 위쪽(문 너머)을 누르다 손가락이 살짝 밀리면 걷지 않고 화면만 위에서 내려다보는 쪽으로 기울었다(12-11 대표) */
+  if (mode === 'look' && performance.now() - touch.t0 < 350 && Math.hypot(e.clientX - touch.sx, e.clientY - touch.sy) < 40 && canLook()) { cam.free = cam.yaw = touch.f0; cam.ut = touch.u0; tapAt(touch.sx, touch.sy); return; }
   if (mode === 'look') return;   /* 손을 떼면 그 자리에서 멈춘다(관성 회전 없음) */
   if (mode === 'tap') tapAt(touch.sx, touch.sy);
 };

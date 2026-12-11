@@ -279,6 +279,10 @@ G.hooks.update.push(dt => {
     if (g.still > .6 && !g.said) { g.said = true; g.bowT = 1.2; } if (d > 6) g.said = false;
     g.headY += ((d < 5 ? G.clamp(G.angDiff(Math.atan2(P.x - g.x, P.z - g.z), PI / 2), -.8, .8) : 0) - g.headY) * k; W.poseAvatar(g.A, g); });
 });
+/* 걸어서 지나는 문: 카메라가 문루 지붕 속으로 들어가지 않고 아바타 뒤 낮은 눈높이로 문 아래를 지나간다(game.js gateNear) */
+{ const at = (x, z) => { z = ZM(z); if (PM && PM.inDS(x, z)) { x = PM.dsx(x); z = PM.dsz(z); } return { x, z }; }, j = at(-57, 227.4), j2 = wk('dsg2a');
+  G.hooks.camGates.push({ id: 'daehan', x: GT.x, z: GT.z, ax: 'x', hd: 3.2, hw: 1.6 });
+  G.hooks.camGates.push({ id: 'junghwa', x: j2 ? (j2.x1 + j2.x2) / 2 : j.x, z: j.z, ax: 'z', hd: 2.6, hw: j2 ? (j2.x2 - j2.x1) / 2 : 2.4 }); }
 api.deoksu = { on: true, guards, gate: GT, walk: ['sjdN', 'sjd', 'smr', 'ddg', 'dsg0', 'dsg0b', 'dsg1', 'dsg2a', 'dsg2', 'dsg3', 'dsg4'] };
 });
 })();
