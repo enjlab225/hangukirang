@@ -11,3 +11,6 @@ seochon/ads/private/
 tests/e2e/node_modules/
 tests/e2e/test-results/
 tests/e2e/playwright-report/
+
+# 회귀 점검 캡처(tools/qa/regress.js 결과). 공개 저장소라 올리지 않는다
+/regress-out/
