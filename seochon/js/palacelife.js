@@ -104,7 +104,7 @@ function Crowd(N, name) {
       if (!o.col || !o.col.collar) c.collar = (o.opts || []).indexOf('hanbok') >= 0 ? 0xf7f3ea : c.top;
       const has = {}; (o.opts || []).forEach(k => { has[k] = true; });
       const n = { x: o.x || 0, z: o.z || 0, h: o.h || 0, s: o.s || 1, y: 0, speed: 0, phase: rnd() * 6, time: rnd() * 9, i, c, has, vis: true, prox: new THREE.Object3D() };
-      proxies.add(n.prox); if (o.solid !== false && W.people) W.people.push(n.prox);
+      Object.defineProperty(n.prox.userData, "cnode", { value: n, writable: true, configurable: true }); /* 비열거: JSON·clone에 안 걸리게 */ proxies.add(n.prox); if (o.solid !== false && W.people) W.people.push(n.prox);
       rig.parts.forEach(p => { if (!p.c) return; meshes[p.g].setColorAt(i * per[p.g] + p.slot, tint(c[p.c] != null ? c[p.c] : 0xff00ff)); });
       Object.values(meshes).forEach(m => { m.count = (i + 1) * per[m.name.split(':')[1]]; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
       people.push(n); return n;
@@ -113,10 +113,12 @@ function Crowd(N, name) {
     write() {
       people.forEach(n => {
         if (!n.vis || (n.x - P.x) ** 2 + (n.z - P.z) ** 2 > 6400) { rig.parts.forEach(p => meshes[p.g].setMatrixAt(n.i * per[p.g] + p.slot, ZERO)); n.prox.position.set(0, -50, 0); return; }
+        /* 사람끼리 비켜 서기(collide.js crowdAvoid가 정한 ox, oz): 그릴 때만 더하고 상태(n.x, n.z)는 그대로 둔다 */
+        const bx = n.x, bz = n.z; n.x += n.ox || 0; n.z += n.oz || 0;
         pose(n); rig.root.updateMatrixWorld(true);
         rig.parts.forEach(p => { const ok = !p.opt || (n.has[p.opt] && (!DYN[p.opt] || DYN[p.opt](n)));
           meshes[p.g].setMatrixAt(n.i * per[p.g] + p.slot, ok ? p.o.matrixWorld : ZERO); });
-        n.prox.position.set(n.x, n.gy || 0, n.z);
+        n.prox.position.set(n.x, n.gy || 0, n.z); n.x = bx; n.z = bz;
       });
       Object.values(meshes).forEach(m => { m.instanceMatrix.needsUpdate = true; });
     }

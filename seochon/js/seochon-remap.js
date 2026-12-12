@@ -51,7 +51,7 @@ const MK = { dx: -12.6, dz: -125.8 };
 /* 수성동계곡 묶음(옥인길 끝 → 계곡 → 인왕산): data.js links.shift(dx, dz)가 이미 옮겼다. 계곡 입구 칸 가운데 ≈ (-205, -136) */
 
 /* ---------- 4. 걷는 칸 정리 ---------- */
-const moved = new Set(['market', 'court']);
+const moved = new Set(['market', 'court', 'courtDoor', 'courtW', 'courtS']);
 const keepWalk = new Set(['hyN', 'cwr', 'fnt', 'cwf', 'sajik']);
 d.walk = d.walk.filter(r => {
   if (r.palace || r.indoor || moved.has(r.id) || keepWalk.has(r.id)) return true;

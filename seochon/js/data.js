@@ -84,6 +84,10 @@ HG.data = {
     { id: 'jalley', name: '조용사 가는 골목', x1: -51.3, x2: -48.3, z1: 7.6, z2: 16.9, f: 2 },   // 사직로 남쪽, 역 출입구 옆의 짧은 골목(게임에서 만든 자리). 화면은 남쪽(일주문 쪽)을 본다
     { id: 'market', name: '통인시장',     x1: -128.5, x2: -98,  z1: 1.3,  z2: 5.7 },
     { id: 'court',  name: '공동 식탁 마당', x1: -134.6, x2: -128, z1: -1.6, z2: 8.6 },
+    /* 서쪽 문(필운대로6길 쪽): 문 → 앉은 손님 뒤 통로 → 식탁 남쪽 끝을 돌아 마당으로(북쪽 모퉁이는 나무 · 의자로 막힘) */
+    { id: 'courtDoor', name: '공동 식탁 마당 서쪽 입구', x1: -140.6, x2: -139.0, z1: 2.8, z2: 4.2 },
+    { id: 'courtW', name: '공동 식탁 마당', x1: -139.1, x2: -137.35, z1: -1.15, z2: 4.2 },
+    { id: 'courtS', name: '공동 식탁 마당', x1: -138.0, x2: -134.5, z1: -2.0, z2: -1.0 },
     { id: 'pirun',  name: '필운대로',        x1: -119,   x2: -112.8, z1: -61,   z2: 8 },
     { id: 'ogin',   name: '옥인길',          x1: -152,   x2: -112.8, z1: -61,   z2: -55.5 },
     { id: 'malley', name: '서촌 안쪽 골목',  x1: -133.2, x2: -129.8, z1: -71.6, z2: -60.6 },
@@ -1067,7 +1071,7 @@ HG.data = {
 /* 통인시장 좌표를 실제 방향 자리로 한 번에 옮긴다 */
 (function () {
   const d = HG.data, m = d.market, mv = o => { o.x += m.dx; if (o.z !== undefined) o.z += m.dz; if (o.ax !== undefined) { o.ax += m.dx; o.az += m.dz; } };
-  d.walk.filter(r => r.id === 'market' || r.id === 'court').forEach(r => { r.x1 += m.dx; r.x2 += m.dx; r.z1 += m.dz; r.z2 += m.dz; });
+  d.walk.filter(r => r.id === 'market' || r.id.indexOf('court') === 0).forEach(r => { r.x1 += m.dx; r.x2 += m.dx; r.z1 += m.dz; r.z2 += m.dz; });
   d.banchan.forEach(mv); d.trayStand.x += m.dx; d.seats.filter(s => s.kind === 'table').forEach(mv); mv(d.npcSeat);
   d.marketShops.forEach(o => { if (o.x !== undefined) o.x += m.dx; });
   { const pm = d.pouches.find(p => p.id === 'market'); if (pm) { pm.x = d.trayStand.x + .62; pm.z = .42 + m.dz; pm.ax = d.trayStand.x + .5; pm.az = 1.6 + m.dz; } }

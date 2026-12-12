@@ -154,50 +154,67 @@ HG.crowdAvoid = function (o) {
   const st = new Map();   // root → { bx, bz(owner 위치), ox, oz, fx, fz(지난번 최종), vx, vz }
   const vis = r => { let v = r; while (v) { if (!v.visible) return false; v = v.parent; } return true; };
   function pre() {
-    st.forEach((s, r) => { if (s.on && r.position.x === s.fx && r.position.z === s.fz) { r.position.x = s.bx; r.position.z = s.bz; } s.on = false; });
+    st.forEach((s, r) => { if (s.on && r.position.x === s.fx && r.position.z === s.fz) { r.position.x = s.lx; r.position.z = s.lz; } s.on = false; });
   }
-  const act = [];
+  const fx = [], fixed = new Map(), _w = { x: 0, z: 0 };
+  const act = [], par = new Map();   // 부모 묶음 → 지난 프레임 위치 · 방향(움직이는 묶음인지 보려고)
   function post(dt) {
     if (!(dt > 0)) return;
-    const pl = player(); act.length = 0;
+    const pl = player(); act.length = 0; fx.length = 0;
+    par.forEach(q => { q.seen = false; });
     for (let i = 0; i < people.length; i++) {
       const r = people[i]; if (!r || r.isMesh || !r.parent || r === pl.root) continue;
-      const dx = r.position.x - pl.x, dz = r.position.z - pl.z; if (dx * dx + dz * dz > NEAR2 || !vis(r)) continue;
-      { const e = r.parent.matrixWorld.elements; if (Math.abs(e[12]) > .01 || Math.abs(e[14]) > .01 || Math.abs(e[0] - 1) > .001 || Math.abs(e[10] - 1) > .001) continue; }   // 다른 물건(따릉이 · 썰매 · 움직이는 묶음)에 붙어 같이 움직이는 사람은 뺀다
-      let s = st.get(r); if (!s) { s = { bx: r.position.x, bz: r.position.z, ox: 0, oz: 0, vx: 0, vz: 0, fx: NaN, fz: NaN }; st.set(r, s); }
-      const vx = (r.position.x - s.bx) / dt, vz = (r.position.z - s.bz) / dt;
+      /* 부모 묶음(덕수궁 · 궁 안처럼 자리 옮겨 지은 묶음)의 좌표계를 거쳐 실제 위치로 잰다. 부모가 프레임마다 움직이면(따릉이 · 썰매에 탄 사람) 뺀다 */
+      const e = r.parent.matrixWorld.elements; let q = par.get(r.parent);
+      if (!q) { q = { t: [e[0], e[2], e[8], e[10], e[12], e[14]], still: 0 }; par.set(r.parent, q); }
+      if (!q.seen) { q.seen = true; const t = q.t; const moved = Math.abs(t[4] - e[12]) > 1e-4 || Math.abs(t[5] - e[14]) > 1e-4 || Math.abs(t[0] - e[0]) > 1e-5 || Math.abs(t[1] - e[2]) > 1e-5;
+        q.still = moved ? 0 : q.still + 1; q.t = [e[0], e[2], e[8], e[10], e[12], e[14]]; q.det = e[0] * e[10] - e[8] * e[2]; }
+      if (q.still < 2 || Math.abs(q.det) < 1e-6) { const s0 = st.get(r); if (s0) { s0.ox = 0; s0.oz = 0; }
+        /* 움직이는 묶음에 탄 사람(행렬 · 따릉이)은 옮기지 않고, 다른 사람이 비키는 장애물로만 쓴다 */
+        if (vis(r)) { const me = r.matrixWorld.elements; _w.x = me[12]; _w.z = me[14]; const dx = _w.x - pl.x, dz = _w.z - pl.z; if (dx * dx + dz * dz < NEAR2) { const f = fixed.get(r) || { me: true, mv: true, ox: 0, oz: 0, vx: 0, vz: 0 }; if (f.bx !== undefined) { f.vx = (_w.x - f.bx) / dt; f.vz = (_w.z - f.bz) / dt; if (Math.hypot(f.vx, f.vz) > 6) { f.vx = 0; f.vz = 0; } } f.bx = _w.x; f.bz = _w.z; f.t = 1; fixed.set(r, f); fx.push(f); } }
+        continue; }
+      /* cnode: 인스턴스 군중(palacelife)의 사람 상태. 그 기준 위치에 비킴(ox, oz)을 더해 그린다 */
+      const cn = r.userData.cnode, lx = cn ? cn.x : r.position.x, lz = cn ? cn.z : r.position.z, ly = r.position.y, wx = e[0] * lx + e[4] * ly + e[8] * lz + e[12], wz = e[2] * lx + e[6] * ly + e[10] * lz + e[14];
+      const dx = wx - pl.x, dz = wz - pl.z; if (dx * dx + dz * dz > NEAR2 || !vis(r)) continue;
+      let s = st.get(r); if (!s) { s = { bx: wx, bz: wz, lx, lz, ox: 0, oz: 0, vx: 0, vz: 0, fx: NaN, fz: NaN }; st.set(r, s); }
+      const vx = (wx - s.bx) / dt, vz = (wz - s.bz) / dt;
       if (Math.hypot(vx, vz) > 6) { s.vx = 0; s.vz = 0; s.ox = 0; s.oz = 0; } else { s.vx += (vx - s.vx) * Math.min(1, dt * 6); s.vz += (vz - s.vz) * Math.min(1, dt * 6); }   // 순간이동한 사람은 새로 시작
-      s.bx = r.position.x; s.bz = r.position.z; s.r = r; s.mv = Math.hypot(s.vx, s.vz) > .25; s.px = 0; s.pz = 0; act.push(s);
+      s.bx = wx; s.bz = wz; s.lx = lx; s.lz = lz; s.q = q; s.r = r; s.cn = cn; s.mv = Math.hypot(s.vx, s.vz) > .25; s.px = 0; s.pz = 0; s.urg = false; act.push(s);
     }
     const P = { bx: pl.x, bz: pl.z, ox: 0, oz: 0, vx: pl.vx, vz: pl.vz, mv: Math.hypot(pl.vx, pl.vz) > .25, me: true };
-    const all = act.concat([P]);
+    const all = act.concat([P], fx);
     for (let a = 0; a < act.length; a++) {
       const A = act[a];
       for (let b = 0; b < all.length; b++) {
         const B = all[b]; if (B === A || (b < act.length && b < a)) continue;
-        if (!A.mv && !B.mv) { if (!B.me) continue; }
+        const both = !A.mv && !B.mv && !B.me;   // 둘 다 서 있으면 아주 깊이 겹친 것(0.4m 안)만 떼어 놓는다(벤치에 나란히 앉은 사람은 그대로)
         const ax = A.bx + A.ox, az = A.bz + A.oz, bx = B.bx + B.ox, bz = B.bz + B.oz;
         let dx = ax - bx, dz = az - bz; const d0 = Math.hypot(dx, dz); if (d0 > 3.2) continue;
         /* 지금 겹침 + 0.7초 뒤 겹침(마주 오는 사람) */
         const fx = dx + (A.vx - B.vx) * LOOK, fz = dz + (A.vz - B.vz) * LOOK, d1 = Math.hypot(fx, fz);
-        const need = 2 * R, pen0 = need - d0, pen1 = (need + .15) - d1;
+        const need = both ? .4 : 2 * R, pen0 = need - d0, pen1 = both ? 0 : (need + .15) - d1;
         if (pen0 <= 0 && pen1 <= 0) continue;
         let ux, uz;
         if (pen0 > 0 && d0 > 1e-3) { ux = dx / d0; uz = dz / d0; }
         else { const rvx = A.vx - B.vx, rvz = A.vz - B.vz, rl = Math.hypot(rvx, rvz) || 1; ux = rvz / rl; uz = -rvx / rl; if (ux * dx + uz * dz < 0) { ux = -ux; uz = -uz; } }   // 상대 속도에 직각, 이미 치우친 쪽으로
         const k = Math.max(pen0, pen1 * .6);
-        const wa = B.me ? 1 : (A.mv && B.mv ? .5 : A.mv ? 1 : 0), wb = B.me ? 0 : 1 - wa;
+        const wa = B.me ? 1 : (A.mv === B.mv ? .5 : pen0 > 0 ? .5 : A.mv ? 1 : 0), wb = B.me ? 0 : 1 - wa;   // 걷는 사람이 길가에 막혀 못 비키고 이미 닿았으면 서 있는 사람도 반 걸음 비킨다
+        if (B.me && pen0 > 0) A.urg = true;   // 내 캐릭터(또는 행렬)와 이미 겹쳤으면 다음 프레임을 기다리지 않고 바로 비킨다
         A.px += ux * k * wa; A.pz += uz * k * wa; if (!B.me) { B.px -= ux * k * wb; B.pz -= uz * k * wb; }
       }
     }
-    const kk = Math.min(1, dt * 5), back = Math.exp(-dt / .9);
+    const kk = Math.min(1, dt * 5), back = Math.exp(-dt / .9);   // 원래 길 밖에 서 있던 사람(궁 마당 군중 등)은 길 검사 없이 그 자리 둘레로 비킨다
     for (let a = 0; a < act.length; a++) {
       const s = act[a]; let nx, nz;
-      if (s.px || s.pz) { nx = s.ox + s.px * kk; nz = s.oz + s.pz * kk; } else { nx = s.ox * back; nz = s.oz * back; }
+      if (s.px || s.pz) { const k2 = s.urg ? 1 : kk; nx = s.ox + s.px * k2; nz = s.oz + s.pz * k2; } else { nx = s.ox * back; nz = s.oz * back; } s.urg = false;
       const l = Math.hypot(nx, nz); if (l > MAXO) { nx *= MAXO / l; nz *= MAXO / l; }
-      if ((nx || nz) && !ok(s.bx + nx, s.bz + nz)) { nx = s.ox * back; nz = s.oz * back; if (!ok(s.bx + nx, s.bz + nz)) { nx = 0; nz = 0; } }
+      if ((nx || nz) && !ok(s.bx + nx, s.bz + nz) && ok(s.bx, s.bz)) { nx = s.ox * back; nz = s.oz * back; if (!ok(s.bx + nx, s.bz + nz)) { nx = 0; nz = 0; } }
       if (Math.abs(nx) < 1e-4 && Math.abs(nz) < 1e-4) { nx = 0; nz = 0; }
-      s.ox = nx; s.oz = nz; s.r.position.x = s.bx + nx; s.r.position.z = s.bz + nz; s.fx = s.r.position.x; s.fz = s.r.position.z; s.on = true;
+      s.ox = nx; s.oz = nz;
+      /* 실제 좌표의 비킴(nx, nz)을 부모 좌표로 바꿔 더한다 */
+      const t = s.q.t, inv = 1 / s.q.det, lnx = (t[3] * nx - t[2] * nz) * inv, lnz = (-t[1] * nx + t[0] * nz) * inv;
+      if (s.cn) { s.cn.ox = lnx; s.cn.oz = lnz; }
+      s.r.position.x = s.lx + lnx; s.r.position.z = s.lz + lnz; s.fx = s.r.position.x; s.fz = s.r.position.z; s.on = true;
     }
     if (st.size > 400) st.forEach((s, r) => { if (!r.parent) st.delete(r); });
   }

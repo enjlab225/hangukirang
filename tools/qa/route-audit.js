@@ -21,7 +21,7 @@ const U = process.env.U || 'http://127.0.0.1:8799/seochon/?qa=1', PC = process.e
     const G = HG.game, PS = new Set(PPL); PS.add(H.avatar.root);
     const COL = H.col || HG.collide({ THREE: G.THREE, root: G.outG, groundY: G.groundY, isPerson: m => { for (let o = m; o; o = o.parent) if (PS.has(o)) return true; return false; } });
     const nearStand = (x, z) => H.things.some(t => !t.room && Math.hypot(t.ax - x, t.az - z) < .45) || D.seats.some(s => !s.indoor && Math.hypot(s.ax - x, s.az - z) < .45);
-    const wp = [];
+    const wp = [], wi = [];
     const ctr = w => w.seg ? { x: (w.ax + w.bx) / 2, z: (w.az + w.bz) / 2 } : { x: (w.x1 + w.x2) / 2, z: (w.z1 + w.z2) / 2 };
     const area = w => w.seg ? Math.hypot(w.bx - w.ax, w.bz - w.az) * w.hw * 2 : (w.x2 - w.x1) * (w.z2 - w.z1);
     // 1) 목록과 연결: 시작점에서 모든 구역 가운데로 길이 있는가
@@ -48,8 +48,8 @@ const U = process.env.U || 'http://127.0.0.1:8799/seochon/?qa=1', PC = process.e
         if (!H.inWalk(P.x, P.z)) m.offWalk++;
         if (!H.indoor && P.mode === 'free' && (H.bodyBlocked ? H.bodyBlocked(P.x, P.z) : COL.bodyHit(P.x, P.z, .1) && !nearStand(P.x, P.z))) { if (inStart) m.startIn = (m.startIn || 0) + 1; else { m.wallHit = (m.wallHit || 0) + 1; if (!m.wallAt) m.wallAt = [+P.x.toFixed(1), +P.z.toFixed(1)]; } }
         else inStart = false;   // 대표 지점(출발점)이 벽 그림 안에 찍혀 있으면 빠져나오는 동안은 따로 센다(startIn)
-        if (f % 10 === 0) { wp.length = 0; for (let i = 0; i < PPL.length; i++) { const r = PPL[i]; if (r === H.avatar.root || !r.parent || r.isMesh || !visible(r)) continue; r.getWorldPosition(v3); if ((v3.x - P.x) ** 2 + (v3.z - P.z) ** 2 < 400) wp.push(v3.x, v3.z, v3.y); }
-          for (let i = 0; i < wp.length; i += 3) for (let j = i + 3; j < wp.length; j += 3) if ((wp[i] - wp[j]) ** 2 + (wp[i + 1] - wp[j + 1]) ** 2 < .09 && Math.abs(wp[i + 2] - wp[j + 2]) < 1) m.npcPair = (m.npcPair || 0) + 1; }
+        if (f % 10 === 0) { wp.length = 0; wi.length = 0; for (let i = 0; i < PPL.length; i++) { const r = PPL[i]; if (r === H.avatar.root || !r.parent || r.isMesh || !visible(r)) continue; r.getWorldPosition(v3); if ((v3.x - P.x) ** 2 + (v3.z - P.z) ** 2 < 400) { wp.push(v3.x, v3.z, v3.y); wi.push(i); } }
+          for (let i = 0; i < wp.length; i += 3) for (let j = i + 3; j < wp.length; j += 3) if ((wp[i] - wp[j]) ** 2 + (wp[i + 1] - wp[j + 1]) ** 2 < .09 && Math.abs(wp[i + 2] - wp[j + 2]) < 1) { m.npcPair = (m.npcPair || 0) + 1; (m.pairAt = m.pairAt || []).length < 6 && m.pairAt.push([wi[i / 3], wi[j / 3], +wp[i].toFixed(1), +wp[i + 1].toFixed(1)]); } }
         const step = Math.hypot(P.x - px, P.z - pz); if (step > .6) m.jumps++;
         else if (step > .05) { const n = Math.ceil(step / .1); for (let k = 1; k < n; k++) if (!H.inWalk(px + (P.x - px) * k / n, pz + (P.z - pz) * k / n)) { m.offWalk++; break; } }
         px = P.x; pz = P.z;
