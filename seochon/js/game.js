@@ -604,12 +604,14 @@ function orderMeal(shop, it) {
   menuOpen = null; hint(TX.ordered, 4200); emit('ordered', S.meal, it); renderCtx(); saveNow();
 }
 /* 젓가락에 집히는 모습: 짜장면은 비빈 뒤라 갈색 면, 짬뽕은 노란 면, 탕수육은 한 점 */
-const FOODLOOK = { jjajang: m => ({ col: m.mix >= 1 ? 0x5a3a22 : 0xf0dca0 }), jjamppong: () => ({ col: 0xf2d68c }), tangsuyuk: () => ({ col: 0xd9963a, lump: true }), samgyetang: () => ({ col: 0xf3e2c0, lump: true }), tteokbokki: () => ({ col: 0xe07a4a, lump: true }), redbean: () => ({ col: 0xb5762f, hand: true }), saltbread: () => ({ col: 0xd9a04e, hand: true }) };
+const FOODLOOK = { jjajang: m => ({ col: m.mix >= 1 ? 0x5a3a22 : 0xf0dca0 }), jjamppong: () => ({ col: 0xf2d68c }), tangsuyuk: () => ({ col: 0xd9963a, lump: true }), samgyetang: () => ({ col: 0xf3e2c0, lump: true }), tteokbokki: () => ({ col: 0xe07a4a, lump: true }), redbean: () => ({ col: 0xb5762f, hand: true }), saltbread: () => ({ col: 0xd9a04e, hand: true }),
+  /* 2026-12-12 실제 식당 · 카페(eatery.js) */ guksu: () => ({ col: 0xf6f0e0 }), perilla: () => ({ col: 0xf1e6c8 }), memil: () => ({ col: 0x8a7a66 }), manduguk: () => ({ col: 0xf4f1ea, lump: true }), mandu: () => ({ col: 0xf4f1ea, lump: true }), jeon: () => ({ col: 0xd9a85a, lump: true, flat: true }), katsu: () => ({ col: 0xd9963a, lump: true }),
+  cornbread: () => ({ col: 0xe8b54a, hand: true }), croquette: () => ({ col: 0xc98a2e, hand: true }), financier: () => ({ col: 0xc98a4a, hand: true }), carrotcake: () => ({ col: 0xc97a3a, hand: true }) };
 function useBowl() {
   const m = S.meal; if (!m || m.state !== 'served' || !dishOn) return; const it = menuItem(m);
   if (it.mixTurns && m.mix < 1) { mix.on = true; mix.pid = null; hideHint(); renderCtx(); return; }   // 비비기 전: 그릇 가까이
   if (P.eat > 0 || m.bites <= 0) return;
-  P.eat = 1; P.eatHit = false; P.eatKind = it.drink ? 'cup' : it.hand ? 'hand' : 'sticks'; P.eatLeft = eatSide(); P.eatCup = it.drink ? it.dish : ''; P.eatFood = it.drink ? null : (FOODLOOK[it.dish] ? FOODLOOK[it.dish](m) : null); if (it.drink) sfx.cup(); else if (it.hand) sfx.eat(); else sfx.slurp(); hideHint();
+  P.eat = 1; P.eatHit = false; P.eatKind = it.drink ? 'cup' : it.hand ? 'hand' : 'sticks'; P.eatLeft = eatSide(); P.eatCup = it.drink ? (it.cup || it.dish) : ''; P.eatFood = it.drink ? null : (FOODLOOK[it.dish] ? FOODLOOK[it.dish](m) : null); if (it.drink) sfx.cup(); else if (it.hand) sfx.eat(); else sfx.slurp(); hideHint();
   P.eatFn = () => { m.bites--; dishOn.set(m.mix, m.bites, it.bites); emit('bite', m, it); if (m.bites <= 0) { m.state = 'done'; hint(TX.mealDone, 5200); } else hint(it.name + (it.drink ? ' 한 모금. ' + m.bites + '모금' : ' 한입. ' + m.bites + '입') + ' 남았어요', 2400); saveNow(); };
 }
 function useSide(id) {
@@ -1315,7 +1317,8 @@ function avatarHidden() {
   return hid >= 2;
 }
 /* 가린 물체는 카메라와 캐릭터 사이 부분만 잘라 보인다(서촌 건물 town40과 같은 방식, 12-11 대표: 차양 밑에서 흰 덩어리로 보였다).
-   가림이 있을 때만 켜고, 캐릭터 발 높이 0.3m 위만 자르므로 바닥과 내 몸은 그대로다. 잘라 낸 물체의 재질에 한 번만 붙인다 */
+   가림이 있을 때만 켜고, 캐릭터 발 높이 0.3m 위 ~ 머리 위 2.4m 사이만 자르므로 바닥 · 지붕 · 내 몸은 그대로다. 잘라 낸 물체의 재질에 한 번만 붙인다.
+   2026-12-12 #72(통인시장 도시락 카운터에서 벽 · 지붕이 거대한 원으로 뚫려 안이 보임): 반지름을 1.5m → 0.95m로 줄이고, 지붕까지 자르지 않게 높이를 막고, 가장자리 0.3m는 점점 비치게(디더) 바꿨다 */
 const CUT2 = { p: { value: new THREE.Vector3(0, -999, 0) }, c: { value: new THREE.Vector3(0, -999, 0) }, on: { value: 0 }, fy: { value: 0 } };
 function cutPatch(m) {
   if (!m || Array.isArray(m) || m.userData.hgCut2 || m.isShaderMaterial || m.isRawShaderMaterial) return; m.userData.hgCut2 = true;
@@ -1325,7 +1328,7 @@ function cutPatch(m) {
     sh.uniforms.hgC2P = CUT2.p; sh.uniforms.hgC2C = CUT2.c; sh.uniforms.hgC2On = CUT2.on; sh.uniforms.hgC2Fy = CUT2.fy;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vC2W;').replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 cw2 = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\ncw2 = instanceMatrix * cw2;\n#endif\nvC2W = (modelMatrix * cw2).xyz; }');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vC2W; uniform vec3 hgC2P; uniform vec3 hgC2C; uniform float hgC2On; uniform float hgC2Fy;')
-      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (hgC2On > .5) { vec3 d2 = hgC2P - hgC2C; float t2 = clamp(dot(vC2W - hgC2C, d2) / max(dot(d2, d2), 1e-4), 0., 1.); if (t2 < .86 && vC2W.y > hgC2Fy && length(vC2W - (hgC2C + d2 * t2)) < mix(.5, 1.5, t2)) discard; }');
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (hgC2On > .5) { vec3 d2 = hgC2P - hgC2C; float t2 = clamp(dot(vC2W - hgC2C, d2) / max(dot(d2, d2), 1e-4), 0., 1.); if (t2 < .86 && vC2W.y > hgC2Fy && vC2W.y < hgC2Fy + 2.1) { float r2 = length(vC2W - (hgC2C + d2 * t2)), R2 = mix(.35, .95, t2), e2 = (R2 - r2) / .3; if (e2 > 1.) discard; if (e2 > 0.) { vec2 q2 = floor(gl_FragCoord.xy); if (fract(sin(dot(q2, vec2(12.9898, 78.233))) * 43758.5453) < e2) discard; } } }');
   };
   /* world.js 디테일 재질처럼 캐시 키를 고정해 둔 재질도 새로 컴파일되게 키를 잇는다 */
   const pk = m.customProgramCacheKey; m.customProgramCacheKey = function () { return pk.call(this) + '|hgC2'; };

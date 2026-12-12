@@ -226,5 +226,6 @@ hooks.update.push(dt => {
 });
 syncFood();
 api.hike = hk; api.buyFood = id => buyFood(combo(id));
+api.dropFood = () => { if (!hk.food || foodSeat) return false; hk.food = null; syncFood(); G.saveNow(); return true; };   // 2026-12-12 대표: 손에 든 컵라면 버리기(drop.js)
 });
 })();

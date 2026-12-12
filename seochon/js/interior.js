@@ -488,5 +488,5 @@ function build(id) {
 }
 
 D.shoeStores.forEach(s => { furnish[s.id] = furnishStore; });
-HG.interior = { build, dish, shell, furnish };
+HG.interior = { build, dish, shell, furnish, kit: { part, bowl, sticks, steamPuffs, taper, ringG, breadPlate } };   // kit: eatery.js가 음식 모양을 더할 때 쓴다
 })();
