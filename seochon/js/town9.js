@@ -276,7 +276,9 @@ api.bikeRide = { state: ride, rent, quit: quitRide, loop: LOOP, home: HOME };
       A.jj.hemB = W.part(A.body, W.uCyl, 0xffffff, 0, .462, 0, .218, .022, .196); ex.push(A.jj.hemB);
       A.jj.shoes = [A.legL.children[1], A.legR.children[1]]; }
     A.jj.keep.forEach(([m, sy, py], i) => { const arm = i < 2; m.scale.y = on ? sy * (arm ? .42 : .45) : sy; m.position.y = on ? (arm ? -.058 : -.058) : py; });
-    A.jj.ex.forEach(m => { m.visible = on; }); A.jj.shoes.forEach(m => { m.visible = !on; });   // 탕 안에서는 맨발
+    A.jj.ex.forEach(m => { m.visible = on; }); A.jj.shoes.forEach(m => { m.visible = true;   // 탕 안에서는 맨발: 신발을 숨기지 않고 살색 발로 바꾼다(12-12 대표: 발이 없어 보였음)
+      if (on && !m.userData.jjMat) { m.userData.jjMat = m.material; m.userData.jjS = m.scale.clone(); m.material = W.lam(W.C.skin); m.scale.set(m.scale.x * .82, m.scale.y * .8, m.scale.z * .9); }
+      else if (!on && m.userData.jjMat) { m.material = m.userData.jjMat; m.scale.copy(m.userData.jjS); m.userData.jjMat = null; } });
     if (on && c) { A.jj.pocket.material = W.lam(c.trim); A.jj.hemB.material = W.lam(c.trim); }
   }
   /* 양머리: 수건을 머리에 두르고(이마 띠) 양옆을 돌돌 말아 양 귀처럼 둥근 말이 둘. 머리 묶음(bun)은 수건 안에 감춘다(12-11 대표: 모자·번처럼 보였음) */
