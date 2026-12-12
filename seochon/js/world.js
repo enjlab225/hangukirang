@@ -383,7 +383,7 @@ function pine(zn, x, z, s) {
 }
 /* 화분(KayKit bush, CC0): 높이 h */
 function potProp(zn, x, z, h, ry) { const k = (h || 1.35) / .38; return prop(zn, 'pot', { P: 0x9c6b4a, L: C.leafD }, x, 0, z, k, k, k, ry === undefined ? hash01(x, z) * 6.28 : ry); }
-function bldg(zn, x, z, ...r) { const PM = HG.plazaMap, own = PM && PM.lit && PM.anchor == null && PM.inX(x + OFF.x), ea = PM && PM.eaOn && PM.eaAnc == null && PM.inEA(x + OFF.x, z + OFF.z); if (own) PM.at(z + OFF.z); if (ea) PM.eaAnc = PM.eaF(x + OFF.x) - x - OFF.x; try { return bldg_0(zn, x, z, ...r); } finally { if (own) PM.at(null); if (ea) PM.eaAnc = null; } }
+function bldg(zn, x, z, ...r) { if (!OFF.x && !OFF.z && !indoorZone(zn) && HG.cullOldBox && HG.cullOldBox(x - r[0] / 2, z - r[1] / 2, x + r[0] / 2, z + r[1] / 2)) { if (!culled(x, z)) HG.cullOldBoxHits.push([zn, x, z].concat(r.slice(0, 3))); return; } const PM = HG.plazaMap, own = PM && PM.lit && PM.anchor == null && PM.inX(x + OFF.x), ea = PM && PM.eaOn && PM.eaAnc == null && PM.inEA(x + OFF.x, z + OFF.z); if (own) PM.at(z + OFF.z); if (ea) PM.eaAnc = PM.eaF(x + OFF.x) - x - OFF.x; try { return bldg_0(zn, x, z, ...r); } finally { if (own) PM.at(null); if (ea) PM.eaAnc = null; } }
 function bldg_0(zn, x, z, w, d, h, col) {
   box(zn, x, 0, z, w, h, d, col);
   const win = DETAIL.on ? WINC : C.glassD;

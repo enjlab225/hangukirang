@@ -20,6 +20,10 @@ const OLD = (x, z) => (x < -60.6 && x > -262 && z > -196 && z < 13) || (x >= -60
 const KEEP = [];
 HG.cullOld = (x, z) => OLD(x, z) && !KEEP.some(k => x >= k.x1 && x <= k.x2 && z >= k.z1 && z <= k.z2);
 HG.seochonKeep = KEEP;
+/* 큰 덩어리(건물)는 가운데 한 점이 아니라 바닥 네 모서리로 본다: 예전 축소판 건물의 가운데가 우연히 실제 가게 자리(KEEP) 안에 들면
+   지워지지 않고 남아 실측 골목 위를 덮었다(2026-12-12 충돌 점검: 체부동 쪽 9×27m 옛 상가가 자하문로5가길 · 자하문로1길을 덮음) */
+HG.cullOldBox = (x1, z1, x2, z2) => OLD((x1 + x2) / 2, (z1 + z2) / 2) && !KEEP.some(k => x1 >= k.x1 && x2 <= k.x2 && z1 >= k.z1 && z2 <= k.z2);
+HG.cullOldBoxHits = [];
 
 /* ---------- 2. 선분 도우미 ---------- */
 const segs = SR.segs.map(s => ({ ax: s[0], az: s[1], bx: s[2], bz: s[3], hw: s[4], kind: s[5], name: SR.names[s[6]] || '' }));

@@ -46,7 +46,7 @@ const U = process.env.U || 'http://127.0.0.1:8799/seochon/?qa=1', PC = process.e
       for (let f = 0; f < 60 * 75; f++) {
         H.sim(1); m.modes[P.mode] = (m.modes[P.mode] || 0) + 1; if (P.mode === 'warp') { m.warp = true; px = P.x; pz = P.z; py = null; continue; }
         if (!H.inWalk(P.x, P.z)) m.offWalk++;
-        if (!H.indoor && P.mode === 'free' && COL.bodyHit(P.x, P.z, .1) && !nearStand(P.x, P.z)) { m.wallHit = (m.wallHit || 0) + 1; if (!m.wallAt) m.wallAt = [+P.x.toFixed(1), +P.z.toFixed(1)]; }
+        if (!H.indoor && P.mode === 'free' && (H.bodyBlocked ? H.bodyBlocked(P.x, P.z) : COL.bodyHit(P.x, P.z, .1) && !nearStand(P.x, P.z))) { m.wallHit = (m.wallHit || 0) + 1; if (!m.wallAt) m.wallAt = [+P.x.toFixed(1), +P.z.toFixed(1)]; }
         if (f % 10 === 0) { wp.length = 0; for (let i = 0; i < PPL.length; i++) { const r = PPL[i]; if (r === H.avatar.root || !r.parent || r.isMesh || !visible(r)) continue; r.getWorldPosition(v3); if ((v3.x - P.x) ** 2 + (v3.z - P.z) ** 2 < 400) wp.push(v3.x, v3.z, v3.y); }
           for (let i = 0; i < wp.length; i += 3) for (let j = i + 3; j < wp.length; j += 3) if ((wp[i] - wp[j]) ** 2 + (wp[i + 1] - wp[j + 1]) ** 2 < .09 && Math.abs(wp[i + 2] - wp[j + 2]) < 1) m.npcPair = (m.npcPair || 0) + 1; }
         const step = Math.hypot(P.x - px, P.z - pz); if (step > .6) m.jumps++;

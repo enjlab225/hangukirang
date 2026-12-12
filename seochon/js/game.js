@@ -830,6 +830,7 @@ function wallRoute(sx, sz, pts) {
   }
   return out;
 }
+function freeNear(x, z, R0) { for (let r = .25; r <= R0 + 1e-6; r += .25) for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, qx = x + Math.cos(a) * r, qz = z + Math.sin(a) * r; if (inWalk(qx, qz) && !bodyBlocked(qx, qz)) return { x: qx, z: qz }; } return null; }
 function gridRoute(ax, az, bx, bz) {
   const C = .25, M = 8, x0 = Math.min(ax, bx) - M, z0 = Math.min(az, bz) - M, W2 = Math.ceil((Math.abs(bx - ax) + 2 * M) / C) + 1, H2 = Math.ceil((Math.abs(bz - az) + 2 * M) / C) + 1;
   if (W2 * H2 > 90000) return null;
@@ -1557,7 +1558,7 @@ if (/[?&]qa=1(&|$)/.test(location.search)) window.__hg = {
   step(n, dt) { for (let i = 0; i < n; i++) update(dt || 1 / 60); drawScene(); },
   sim(n, dt) { for (let i = 0; i < n; i++) update(dt || 1 / 60); }, render() { drawScene(); }, get glLost() { return glLost; }, get hidden() { return xray.hidden; }, xray, get _gl() { return glLost; }, gl: () => renderer.getContext(),
   aerial(px, py, pz, lx, lz, fov) { const f = scene.fog; scene.fog = null; const o = camera.fov; camera.fov = fov || 50; camera.updateProjectionMatrix(); camera.position.set(px, py, pz); camera.lookAt(lx, 0, lz); renderer.render(scene, camera); scene.fog = f; camera.fov = o; camera.updateProjectionMatrix(); },
-  col, crowd, pause() { running = false; }, resume() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } },
+  col, crowd, bodyBlocked, pause() { running = false; }, resume() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } },
   tapGround: groundTap, tp(x, z, h) { P.x = x; P.z = z; P.h = h; P.path = []; P.pending = null; P.speed = 0; P.seat = null; P.mode = 'free'; P.sit = 0; P.lastSafe = { x: x, z: z }; camSnap = true; syncPlace(); update(0); renderer.render(scene, camera); },
   pick: (x, y) => { const h = pickAt(x, y); return h.thing ? h.thing.id : [h.x, h.z]; },
   get indoor() { return indoor; }, get meal() { return S.meal; }, get menuOpen() { return menuOpen; }, get vendorsOn() { return vendorsOn; }, get dishOn() { return dishOn; }, staffs, vendors, rooms, mix, IN, addMix, bowlScreen, enterShop, exitShop, activate: id => { const t = things.find(t => t.id === id); if (t) activate(t); return !!t; },

@@ -25,7 +25,8 @@ function hanok(x, z, w, d, alongZ, h) {
   h = h || 2.1; box(x, 0, z, w, h, d, C.plaster); box(x, 0, z, w + .06, .5, d + .06, C.wallBase);
   W.ridge(Z, x, h, z, (alongZ ? d : w) + .9, 1.05, (alongZ ? w : d) + .9, .82, C.tile, alongZ ? PI / 2 : 0);
 }
-function lowBldg(x, z, w, d, h, col) { W.bldg(Z, x, z, w, d, h, col); box(x, h, z, w + .1, .2, d + .1, 0x8f8a80); }
+function lowBldg(x, z, w, d, h, col) { if (HG.cullOldBox && HG.cullOldBox(x - w / 2, z - d / 2, x + w / 2, z + d / 2)) return; W.bldg(Z, x, z, w, d, h, col);   // 지붕만 떠 남지 않게(world.js bldg와 같은 기준)
+  box(x, h, z, w + .1, .2, d + .1, 0x8f8a80); }
 
 /* ---------- 바닥: 새 길 ---------- */
 LK.walk.forEach(r => floor(r, /^(hyN|hyS|cwr|scr|bkr)$/.test(r.id) ? WALK : ALLEY));
