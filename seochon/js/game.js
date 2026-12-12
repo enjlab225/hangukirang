@@ -179,7 +179,7 @@ function around(ax, az, bx, bz, skip) {
   const out = [], sk = skip.concat([B]); let px = ax, pz = az; best.concat([Z]).forEach((c, i) => { around(px, pz, c.x, c.z, sk).forEach(e => out.push(e)); if (i < best.length) out.push(c); px = c.x; pz = c.z; });
   return out;
 }
-function findPath(sx, sz, tx, tz) { return detour(sx, sz, findPath0(sx, sz, tx, tz)); }
+function findPath(sx, sz, tx, tz) { return wallRoute(sx, sz, detour(sx, sz, findPath0(sx, sz, tx, tz))); }
 function detour(sx, sz, pts) {   /* 경유점 사이 곧은 선이 받침대(포장마차·동상)를 지나면 모서리로 돌아간다 */
   if (!BL.length || !pts.length) return pts;
   const out = []; let ax = sx, az = sz; pts.forEach(b => { around(ax, az, b.x, b.z, []).forEach(c => out.push(c)); out.push(b); ax = b.x; az = b.z; }); return out;
@@ -797,6 +797,67 @@ function activate(t) {
 }
 /* 다른 사람을 뚫고 지나가지 않는다: 앞쪽 가까운 사람(보이는 아바타)이 있으면 옆으로 비켜 간다 */
 const PPL = W.people || [], _pp = new THREE.Vector3(), PR = .48;
+/* 충돌(collide.js, 2026-12-12 대표 "아직도 벽 뚫고 다니고 사람끼리 통과해"): 실제로 그려진 벽 · 담 · 매대 · 기둥으로 몸과 카메라를 막고, 사람끼리는 서로 비켜 간다 */
+let pplSet = null, pplN = -1;
+const isPerson = m => { if (pplN !== PPL.length) { pplSet = new Set(PPL); pplSet.add(avatar.root); pplN = PPL.length; } let o = m; while (o) { if (pplSet.has(o)) return true; o = o.parent; } return false; };
+var col = HG.collide ? HG.collide({ THREE, root: outG, groundY, isPerson }) : null;
+/* 물건 앞 서는 자리 · 의자에서 일어서는 자리 둘레 0.45m는 막지 않는다(매대 바로 앞에서 체험이 시작되게) */
+let standN = -1; const standG = new Map();
+function nearStand(x, z) {
+  if (standN !== things.length + D.seats.length) { standN = things.length + D.seats.length; standG.clear();
+    const add = (ax, az) => { if (typeof ax !== 'number' || typeof az !== 'number') return; const k = Math.floor(ax) + ',' + Math.floor(az); let a = standG.get(k); if (!a) standG.set(k, a = []); a.push(ax, az); };
+    things.forEach(t => { if (!t.room && !t.culled) add(t.ax, t.az); }); D.seats.forEach(s => { if (!s.indoor) add(s.ax, s.az); }); }
+  for (let i = Math.floor(x) - 1; i <= Math.floor(x) + 1; i++) for (let j = Math.floor(z) - 1; j <= Math.floor(z) + 1; j++) { const a = standG.get(i + ',' + j); if (a) for (let k = 0; k < a.length; k += 2) if (Math.hypot(a[k] - x, a[k + 1] - z) < .45) return true; }
+  return false;
+}
+const BODY_R = .16;
+/* 걸어서 지나는 궁문(hooks.camGates) 안은 문짝 · 문턱 그림이 있어도 막지 않는다 */
+function inGate(x, z) { const L = hooks.camGates; for (let i = 0; i < L.length; i++) { const g = L[i], s = Math.abs(g.ax === 'x' ? x - g.x : z - g.z), t = Math.abs(g.ax === 'x' ? z - g.z : x - g.x); if (s < g.hd + 1 && t < g.hw + .3) return true; } return false; }
+const bodyBlocked = (x, z) => !!col && !indoor && col.bodyHit(x, z, BODY_R) && !nearStand(x, z) && !inGate(x, z);
+function bodySegOK(ax, az, bx, bz) { if (!col || indoor) return true; const L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(L / .12)); for (let i = 1; i <= n; i++) { const k = i / n; if (bodyBlocked(ax + (bx - ax) * k, az + (bz - az) * k)) return false; } return true; }
+/* 길찾기 결과의 곧은 구간이 벽 · 매대 · 담을 지나면 0.25m 격자로 그 둘레를 돌아가는 길을 찾아 끼운다(걷는 구역 안, 막힌 칸 밖).
+   돌아갈 길이 없으면(문 · 다리처럼 그 길로만 갈 수 있는 곳) 그 구간 끝점에 pass를 달아 그 구간만은 예전처럼 지나가게 한다(길에 갇히지 않게) */
+function wallRoute(sx, sz, pts) {
+  if (!col || indoor || !pts.length) return pts;
+  const out = []; let ax = sx, az = sz;
+  for (let i = 0; i < pts.length; i++) {
+    const b = pts[i];
+    if (!bodySegOK(ax, az, b.x, b.z) && !bodyBlocked(b.x, b.z)) { const g = gridRoute(ax, az, b.x, b.z); if (g) g.forEach(q => out.push(q)); else b.pass = true; }
+    else if (bodyBlocked(b.x, b.z) && !bodySegOK(ax, az, b.x, b.z)) b.pass = true;
+    out.push(b); ax = b.x; az = b.z;
+  }
+  return out;
+}
+function gridRoute(ax, az, bx, bz) {
+  const C = .25, M = 8, x0 = Math.min(ax, bx) - M, z0 = Math.min(az, bz) - M, W2 = Math.ceil((Math.abs(bx - ax) + 2 * M) / C) + 1, H2 = Math.ceil((Math.abs(bz - az) + 2 * M) / C) + 1;
+  if (W2 * H2 > 90000) return null;
+  const free = new Int8Array(W2 * H2), gs = new Float32Array(W2 * H2).fill(1e9), from = new Int32Array(W2 * H2).fill(-1), cx = i => x0 + (i + .5) * C, cz = j => z0 + (j + .5) * C;
+  const ok = n => { if (!free[n]) { const i = n % W2, j = (n / W2) | 0, x = cx(i), z = cz(j); free[n] = inWalk(x, z) && !bodyBlocked(x, z) ? 1 : 2; } return free[n] === 1; };
+  const si = Math.floor((ax - x0) / C), sj = Math.floor((az - z0) / C), ti = Math.floor((bx - x0) / C), tj = Math.floor((bz - z0) / C), S0 = sj * W2 + si, T0 = tj * W2 + ti;
+  /* 시작 칸이 막혀 있으면(벽에 바짝 붙어 섰을 때) 그대로 출발을 허락한다 */
+  free[S0] = 1; if (!ok(T0)) return null;
+  const open = [S0]; gs[S0] = 0; const hh = n => Math.hypot(n % W2 - ti, ((n / W2) | 0) - tj);
+  const D8 = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
+  let found = false, it = 0;
+  while (open.length && it++ < 60000) {
+    let bi = 0, bf = 1e9; for (let k = 0; k < open.length; k++) { const f = gs[open[k]] + hh(open[k]); if (f < bf) { bf = f; bi = k; } }
+    const n = open[bi]; open[bi] = open[open.length - 1]; open.pop();
+    if (n === T0) { found = true; break; }
+    const i = n % W2, j = (n / W2) | 0;
+    for (const d of D8) { const ni = i + d[0], nj = j + d[1]; if (ni < 0 || nj < 0 || ni >= W2 || nj >= H2) continue; const m = nj * W2 + ni; if (!ok(m)) continue;
+      if (d[2] > 1 && (!ok(j * W2 + ni) || !ok(nj * W2 + i))) continue;   // 모서리를 비스듬히 자르지 않는다
+      const g = gs[n] + d[2]; if (g < gs[m]) { if (gs[m] === 1e9) open.push(m); gs[m] = g; from[m] = n; } }
+    if (open.length > 4000) return null;
+  }
+  if (!found) return null;
+  const cells = []; for (let n = T0; n !== -1 && n !== S0; n = from[n]) cells.push({ x: cx(n % W2), z: cz((n / W2) | 0) }); cells.reverse(); cells.pop();
+  /* 줄 당기기: 곧게 갈 수 있는 곳까지 건너뛴다 */
+  const res = []; let px = ax, pz = az, k = 0;
+  while (k < cells.length) { let far = k; for (let q = cells.length - 1; q > k; q--) if (segInWalk(px, pz, cells[q].x, cells[q].z) && bodySegOK(px, pz, cells[q].x, cells[q].z)) { far = q; break; } res.push(cells[far]); px = cells[far].x; pz = cells[far].z; k = far + 1; }
+  return res;
+}
+const crowd = HG.crowdAvoid ? HG.crowdAvoid({ people: PPL, ok: (x, z) => inWalk(x, z) && !(col && col.bodyHit(x, z, 0)),
+  player: () => ({ root: avatar.root, x: P.mode === 'free' ? P.x : 1e9, z: P.mode === 'free' ? P.z : 1e9, vx: Math.sin(P.h) * P.speed, vz: Math.cos(P.h) * P.speed }) }) : null;
 function pushPeople(nx, nz, mx, mz) {
   const near = [];
   for (let i = 0; i < PPL.length; i++) {
@@ -919,7 +980,7 @@ function updatePlayer(dt) {
     P.keyT = 0;
     while (P.path.length) {
       const p = P.path[0], dx = p.x - P.x, dz = p.z - P.z, d = Math.hypot(dx, dz);
-      if (P.path.length > 1 && d < .35 && (d < .06 || segInWalk(P.x, P.z, P.path[1].x, P.path[1].z))) { P.path.shift(); continue; }   /* 다음 구간이 곧게 열려 있을 때만 모퉁이를 일찍 돈다. 아니면 경유점까지 정확히 간다(좁은 문 모서리에서 비비적대지 않게) */
+      if (P.path.length > 1 && d < .35 && (d < .06 || (segInWalk(P.x, P.z, P.path[1].x, P.path[1].z) && (P.path[0].pass || P.path[1].pass || bodySegOK(P.x, P.z, P.path[1].x, P.path[1].z))))) { P.path.shift(); continue; }   /* 다음 구간이 곧게 열려 있을 때만 모퉁이를 일찍 돈다. 아니면 경유점까지 정확히 간다(좁은 문 모서리에서 비비적대지 않게) */
       if (P.path.length === 1 && d < .03) { P.x = p.x; P.z = p.z; P.path = []; P.speed = 0; break; }
       dirX = dx / d; dirZ = dz / d; hasDir = true;
       const remain = pathLen(P.x, P.z, P.path);
@@ -958,6 +1019,13 @@ function updatePlayer(dt) {
       nx = q.x; nz = q.z;
     }
     if (!inWalk(nx, nz)) { if (inWalk(nx, P.z)) nz = P.z; else if (inWalk(P.x, nz)) nx = P.x; else { nx = P.x; nz = P.z; P.speed = 0; } }
+    /* 벽 · 담 · 매대에 막히면 벽을 따라 미끄러진다(비스듬히 35 · 70도, 그다음 x · z 한쪽만). 그래도 막히면 멈춘다. 이미 걸린 자리(예전 저장 위치)에서는 빠져나가게 둔다 */
+    const passing = !(kx || ky) && P.path.length && P.path[0].pass;   // 돌아갈 길이 없는 구간(wallRoute)은 예전처럼 지나간다
+    if (!passing && (nx !== P.x || nz !== P.z) && bodyBlocked(nx, nz) && !bodyBlocked(P.x, P.z)) {
+      const sx = nx - P.x, sz = nz - P.z, sl = Math.hypot(sx, sz); let done = false;
+      for (const a of [.6, -.6, 1.2, -1.2]) { const c = Math.cos(a), sn = Math.sin(a), k = Math.cos(a), qx = P.x + (sx * c - sz * sn) * k, qz = P.z + (sx * sn + sz * c) * k; if (inWalk(qx, qz) && !bodyBlocked(qx, qz)) { nx = qx; nz = qz; done = true; break; } }
+      if (!done) { if (sl > 0 && inWalk(nx, P.z) && !bodyBlocked(nx, P.z)) nz = P.z; else if (sl > 0 && inWalk(P.x, nz) && !bodyBlocked(P.x, nz)) nx = P.x; else { nx = P.x; nz = P.z; P.speed = 0; } }
+    }
     const moved = Math.hypot(nx - P.x, nz - P.z); P.x = nx; P.z = nz;
     /* 막힘: 가려던 만큼의 30%도 못 나아가면 걷는 동작을 실제 움직임에 맞춰 줄이고, 0.35초 넘게 이어지면 자동 이동을 멈춘다(제자리 걸음 방지) */
     if (step > 1e-4 && moved < step * .3 && !byPpl) { P.blk = (P.blk || 0) + dt; P.speed = Math.min(P.speed, moved / Math.max(dt, 1e-3)); if (P.blk > .35) { P.blk = 0; P.speed = 0; const e = P.path[P.path.length - 1], np = P.path.length && !(kx || ky) && !P.replan ? findPath(P.x, P.z, e.x, e.z) : [];
@@ -1118,16 +1186,37 @@ function updateCamera(dt) {
   let pull = 0; const off = seatedTable ? 0 : Math.max(Math.min(1, Math.abs(angDiff(cam.yaw, auto)) / .35), clamp((uz - 1) * 4, 0, 1)) * (1 - ut);
   if (!indoor && !seatedTable) {
     /* 건물(실측 서촌 · hooks.camBlock)이 카메라와 아바타 사이에 있으면 늘 당긴다. 그 밖의 길 밖(산 등)은 예전처럼 멀리 뺐거나 옆으로 볼 때만 */
-    let ok = bd, hard = false; const n = Math.ceil(bd / .5), cb = hooks.camBlock;
-    for (let i = 1; i <= n; i++) { const t = Math.min(bd, i * .5), x = cam.fx - fx * t + rx * cam.side * t / bd, z = cam.fz - fz * t + rz * cam.side * t / bd, y = cam.lookY + (bh - cam.lookY) * t / bd;
-      if ((cb && cb(x, z, y + cam.gy)) || camSolid(x, z, y + cam.gy)) { ok = Math.max(1.2, t - .6); hard = true; break; }
+    let ok = bd, hard = false; const n = Math.ceil(bd / .2), cb = hooks.camBlock;
+    for (let i = 1; i <= n; i++) { const t = Math.min(bd, i * .2), x = cam.fx - fx * t + rx * cam.side * t / bd, z = cam.fz - fz * t + rz * cam.side * t / bd, y = cam.lookY + (bh - cam.lookY) * t / bd;
+      if ((cb && cb(x, z, y + cam.gy)) || camSolid(x, z, y + cam.gy) || (col && col.camAt(x, z, y + cam.gy))) { ok = Math.max(1.2, t - .6); hard = true; break; }
       if (off > 0 && !camFree(x, z)) { ok = Math.max(1.6, t - .5); break; } }   /* 벽에 바짝 붙어도 아바타 바로 위로 올라가지 않는다 */
     pull = (bd - ok) * (hard ? 1 : off);
   }
   cam.pull += (pull - cam.pull) * (1 - Math.exp(-dt / .28)); if (cam.pull < .01 && !pull) cam.pull = 0;
   /* 캐릭터가 기본 크기의 3배 넘게 커 보이지 않게: 벽 때문에 당겨도 카메라는 기본 거리의 약 1/3보다 가까이 오지 않는다(12-11 대표). 더 가려지면 아래 실루엣이 보인다 */
   const cd = Math.max(seatedTable ? .8 : Math.max(2.4, (portrait ? 7.2 : 11) * .36), bd - cam.pull), ch = seatedTable ? cam.h : (ut > .02 ? bh : Math.min(bh, Math.max(2.4, bh * cd / bd))), ca = (cam.ahead - cam.pull * .6) * (1 - ut);   // 벽에 가까우면 아바타 쪽으로 당긴다(높이도 같이 낮춰 내려다보는 각도를 지킨다). 내려다볼수록 시선은 아바타로
-  camera.position.set(cam.fx - fx * cd + rx * cam.side, ch + cam.gy, cam.fz - fz * cd + rz * cam.side);
+  /* 3배 한도까지 당겨도 벽이 캐릭터를 가리면(벽에 등을 대고 섰을 때): 먼저 카메라를 조금 높이고(내려다보기 57도 안), 그래도 막히면 옆으로 조금 돌려
+     벽이 없는 쪽에서 본다. 비켜 둔 만큼은 벽에서 벗어나면 부드럽게 원래대로(캐릭터 뒤 정면) 돌아온다. 이 둘로도 안 되면 예전처럼 가린 부분만 잘라 보인다 */
+  let wantLift = 0, wantOrb = 0, wantIn = 0;
+  const minD = seatedTable ? .8 : Math.max(2.4, (portrait ? 7.2 : 11) * .36);
+  if (col && !indoor && !seatedTable && P.mode !== 'warp') {
+    const g0 = groundY(P.x, P.z), hy = g0 + 1.25, fy = g0 + .3, gy0 = cam.gy;
+    /* 후보 자리(당김 inn · 옆으로 돌림 orb · 높임 lift)에서 머리와 발 둘 다 보이나. 발이 가리면 화면 아래가 벽 면으로 덮인다 */
+    const at = (inn, orb, lift) => { const d = Math.max(minD, cd - inn), k = d / cd, c = Math.cos(orb), sn = Math.sin(orb), ox = (-fx * cd + rx * cam.side) * k, oz = (-fz * cd + rz * cam.side) * k, px = cam.fx + ox * c - oz * sn, pz = cam.fz + ox * sn + oz * c;
+      const py = Math.min(ch * (inn ? Math.max(.75, k) : 1) + lift, cam.lookY + d * 1.5) + gy0;
+      const vx = px - P.x, vz = pz - P.z, vl = Math.hypot(vx, vz) || 1, qx = P.x + vx / vl * Math.min(4, vl * .6), qz = P.z + vz / vl * Math.min(4, vl * .6);   // 캐릭터 앞 바닥(화면 아래쪽)
+      return !col.camAt(px, pz, py) && col.camClear(P.x, hy, P.z, px, py, pz) >= .999 && col.camClear(P.x, fy, P.z, px, py, pz) >= .999 && col.camClear(qx, groundY(qx, qz) + .15, qz, px, py, pz) >= .999; };
+    if (!at(0, 0, 0)) { let found = false;
+      for (let inn = .5; inn <= cd - minD + .01 && !found; inn += .5) if (at(inn, 0, 0)) { wantIn = inn; found = true; }
+      if (!found) for (const lift of [.6, 1.2, 1.9, 2.7]) if (at(cd - minD, 0, lift)) { wantIn = cd - minD; wantLift = lift; found = true; break; }
+      if (!found) for (const orb of [.35, -.35, .7, -.7, 1.05, -1.05]) { for (const lift of [0, 1.2, 2.4]) if (at(0, orb, lift)) { wantOrb = orb; wantLift = lift; found = true; break; } if (found) break; }
+      if (!found) { wantLift = cam.lift || 0; wantOrb = cam.orb || 0; wantIn = cam.inn || 0; } }
+  }
+  { const kl = 1 - Math.exp(-dt / ((wantLift > (cam.lift || 0)) ? .18 : .7)), ko = 1 - Math.exp(-dt / ((Math.abs(wantOrb) > Math.abs(cam.orb || 0)) ? .25 : .9)), ki = 1 - Math.exp(-dt / ((wantIn > (cam.inn || 0)) ? .15 : .7));
+    cam.lift = (cam.lift || 0) + (wantLift - (cam.lift || 0)) * kl; cam.orb = (cam.orb || 0) + (wantOrb - (cam.orb || 0)) * ko; cam.inn = (cam.inn || 0) + (wantIn - (cam.inn || 0)) * ki;
+    if (Math.abs(cam.lift) < .005 && !wantLift) cam.lift = 0; if (Math.abs(cam.orb) < .002 && !wantOrb) cam.orb = 0; if (Math.abs(cam.inn) < .005 && !wantIn) cam.inn = 0; }
+  { const d = Math.max(Math.min(minD, cd), cd - cam.inn), k = d / cd, c = Math.cos(cam.orb), sn = Math.sin(cam.orb), ox = (-fx * cd + rx * cam.side) * k, oz = (-fz * cd + rz * cam.side) * k;
+    camera.position.set(cam.fx + ox * c - oz * sn, Math.min(ch * (cam.inn ? Math.max(.75, k) : 1) + cam.lift, cam.lookY + d * 1.5) + cam.gy, cam.fz + ox * sn + oz * c); }
   const mz = cam.mk > .001 ? (MKZ - cam.fz) * .65 * cam.mk : 0;   // 시선 방향은 그대로 두고 통로 가운데 쪽으로 나란히 옮긴다
   camera.position.z += mz;
   camera.lookAt(cam.fx + fx * ca, cam.lookY + cam.gy, cam.fz + fz * ca + mz);
@@ -1341,6 +1430,8 @@ function drawScene() {
 const _pv = new THREE.Vector3();
 function project(x, y, z) { _pv.set(x, y, z).project(camera); return { x: (_pv.x * .5 + .5) * window.innerWidth, y: (-_pv.y * .5 + .5) * window.innerHeight, ok: _pv.z < 1 && _pv.z > -1 }; }
 function update(dt) {
+  if (crowd) crowd.pre();   // 사람끼리 비켜 선 만큼을 먼저 뺀다(각자 움직이는 코드가 제자리를 정한 뒤 아래 post에서 다시 더한다)
+  if (col && !indoor) col.refresh(P.x, P.z, dt);
   updatePlayer(dt);
   avatar.root.position.set(P.x, groundY(P.x, P.z), P.z); avatar.root.rotation.y = P.h; avatar.shadow.scale.setScalar(1 + P.sit * .25);
   W.poseAvatar(avatar, P);
@@ -1356,6 +1447,7 @@ function update(dt) {
   updateVendors(dt);
   if (indoor && staffs[indoor]) { updateStaff(staffs[indoor], dt); updateDish(dt); }
   for (let i = 0; i < hooks.update.length; i++) hooks.update[i](dt);
+  if (crowd && !indoor) crowd.post(dt);
   /* 담는 반찬이 접시에서 판으로 */
   if (fly) {
     fly.t += dt / .28; avatar.anchor.getWorldPosition(_pv); const e = Math.min(1, fly.t);
@@ -1463,7 +1555,7 @@ if (/[?&]qa=1(&|$)/.test(location.search)) window.__hg = {
   step(n, dt) { for (let i = 0; i < n; i++) update(dt || 1 / 60); drawScene(); },
   sim(n, dt) { for (let i = 0; i < n; i++) update(dt || 1 / 60); }, render() { drawScene(); }, get glLost() { return glLost; }, get hidden() { return xray.hidden; }, xray, get _gl() { return glLost; }, gl: () => renderer.getContext(),
   aerial(px, py, pz, lx, lz, fov) { const f = scene.fog; scene.fog = null; const o = camera.fov; camera.fov = fov || 50; camera.updateProjectionMatrix(); camera.position.set(px, py, pz); camera.lookAt(lx, 0, lz); renderer.render(scene, camera); scene.fog = f; camera.fov = o; camera.updateProjectionMatrix(); },
-  pause() { running = false; }, resume() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } },
+  col, crowd, pause() { running = false; }, resume() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } },
   tapGround: groundTap, tp(x, z, h) { P.x = x; P.z = z; P.h = h; P.path = []; P.pending = null; P.speed = 0; P.seat = null; P.mode = 'free'; P.sit = 0; P.lastSafe = { x: x, z: z }; camSnap = true; syncPlace(); update(0); renderer.render(scene, camera); },
   pick: (x, y) => { const h = pickAt(x, y); return h.thing ? h.thing.id : [h.x, h.z]; },
   get indoor() { return indoor; }, get meal() { return S.meal; }, get menuOpen() { return menuOpen; }, get vendorsOn() { return vendorsOn; }, get dishOn() { return dishOn; }, staffs, vendors, rooms, mix, IN, addMix, bowlScreen, enterShop, exitShop, activate: id => { const t = things.find(t => t.id === id); if (t) activate(t); return !!t; },
