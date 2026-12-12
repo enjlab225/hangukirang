@@ -1,0 +1,197 @@
+{
+ "things": [
+  {
+   "id": "shopexit:mart",
+   "label": "문 · 나가기",
+   "room": "mart",
+   "x": -92.6,
+   "z": 839.9,
+   "en": true
+  },
+  {
+   "id": "shopexit:bath",
+   "label": "문 · 나가기",
+   "room": "bath",
+   "x": -92.6,
+   "z": 899.9,
+   "en": true
+  },
+  {
+   "id": "shopexit:thousand",
+   "label": "문 · 나가기",
+   "room": "thousand",
+   "x": -92.6,
+   "z": 959.9,
+   "en": true
+  },
+  {
+   "id": "art:a4",
+   "label": "서촌탕 창의 저녁빛",
+   "room": "gallery",
+   "x": -53.6,
+   "z": 354.9,
+   "en": true
+  },
+  {
+   "id": "bathexit",
+   "label": "나가기",
+   "x": -6,
+   "z": 95.1,
+   "en": false
+  },
+  {
+   "id": "goods:triangle",
+   "label": "삼각김밥 25냥",
+   "room": "mart",
+   "x": -92.1,
+   "z": 837.7,
+   "en": true
+  },
+  {
+   "id": "goods:hotbar",
+   "label": "핫바 20냥",
+   "room": "mart",
+   "x": -92.1,
+   "z": 836.5,
+   "en": true
+  },
+  {
+   "id": "goods:steambun",
+   "label": "호빵 25냥",
+   "room": "mart",
+   "x": -92.1,
+   "z": 835.3,
+   "en": true
+  },
+  {
+   "id": "martcounter",
+   "label": "계산대",
+   "room": "mart",
+   "x": -88.8,
+   "z": 835.4,
+   "en": true
+  },
+  {
+   "id": "goods:sikhye",
+   "label": "식혜 20냥",
+   "room": "bath",
+   "x": -92.1,
+   "z": 897.7,
+   "en": true
+  },
+  {
+   "id": "goods:bathegg",
+   "label": "맥반석 계란 15냥",
+   "room": "bath",
+   "x": -92.1,
+   "z": 896.5,
+   "en": true
+  },
+  {
+   "id": "goods:bananamilk",
+   "label": "바나나우유 25냥",
+   "room": "bath",
+   "x": -92.1,
+   "z": 895.3,
+   "en": true
+  },
+  {
+   "id": "bathcounter",
+   "label": "계산대",
+   "room": "bath",
+   "x": -88.8,
+   "z": 895.4,
+   "en": true
+  },
+  {
+   "id": "goods:cookie",
+   "label": "과자 15냥",
+   "room": "thousand",
+   "x": -92.1,
+   "z": 957.7,
+   "en": true
+  },
+  {
+   "id": "goods:candy",
+   "label": "사탕 10냥",
+   "room": "thousand",
+   "x": -92.1,
+   "z": 956.5,
+   "en": true
+  },
+  {
+   "id": "goods:choco",
+   "label": "초코바 15냥",
+   "room": "thousand",
+   "x": -92.1,
+   "z": 955.3,
+   "en": true
+  },
+  {
+   "id": "thousandcounter",
+   "label": "계산대",
+   "room": "thousand",
+   "x": -88.8,
+   "z": 955.4,
+   "en": true
+  }
+ ],
+ "places": [
+  {
+   "id": "thousand",
+   "hidden": true,
+   "nomap": true
+  },
+  {
+   "id": "mart",
+   "hidden": true,
+   "nomap": true
+  },
+  {
+   "id": "bath",
+   "hidden": true,
+   "nomap": true
+  }
+ ],
+ "shops": [],
+ "interiors": [
+  {
+   "id": "mart",
+   "exists": true,
+   "closed": true,
+   "IN": true,
+   "room": true
+  },
+  {
+   "id": "bath",
+   "exists": true,
+   "closed": true,
+   "IN": true,
+   "room": true
+  },
+  {
+   "id": "thousand",
+   "exists": true,
+   "closed": true,
+   "IN": true,
+   "room": true
+  }
+ ],
+ "seats": [],
+ "sceneNames": [],
+ "nearBench": {
+  "thousand": 0,
+  "bath": 0,
+  "mart": 0
+ },
+ "daily": [],
+ "monthly": [],
+ "coupons": "n/a",
+ "ruleOpen": [
+  "mart:true",
+  "bath:true",
+  "thousand:true"
+ ],
+ "bodyText": [],
+ "errs": []
+}

@@ -147,7 +147,7 @@ d.returns.forEach(r => { if (r.id === 'market' && mkt) { r.x = mkt.x2 + 1.2; r.z
 });
 
 /* ---------- 7. 실제로 없는 게임 속 가게는 뺀다(2026-12-10 대표) ---------- */
-const FAKE = ['hanbok', 'mart', 'thousand', 'nine', 'adis', 'salo', 'caramel', 'bogeul', 'samgye', 'bakery', 'chinese', 'bath', 'maru'];
+const FAKE = ['hanbok', 'nine', 'adis', 'salo', 'caramel', 'bogeul', 'samgye', 'bakery', 'chinese', 'maru'];   // 2026-12-12 #61: 편의점(mart) · 천원숍(thousand) · 서촌탕(bath)은 data.js에서 아예 지웠다
 FAKE.forEach(id => { const I = d.interiors[id]; if (I) I.closed = true; const p = place(id); if (p) { p.hidden = true; p.nomap = true; } });
 d.shops = d.shops.filter(s => FAKE.indexOf(s.partner) < 0 && !OLD(s.x, s.z === undefined ? 3.5 : s.z));
 d.windowWork = (d.windowWork || []).filter(w => FAKE.indexOf(w.shop) < 0);

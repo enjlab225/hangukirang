@@ -30,7 +30,9 @@ function makeBag(m, hand) {
   else { W.part(g, W.uBox, 0xcfb283, -.04, .23, 0, .012, .07, .012); W.part(g, W.uBox, 0xcfb283, .04, .23, 0, .012, .07, .012); }
   return { g, top, pcs };
 }
-const shopOf = id => D.marketShops.find(m => m.id === id) || (D.cartFoods || []).find(m => m.id === id) || (D.bakeryBreads || []).find(m => m.id === id) || (D.martGoods || []).find(m => m.id === id) || (D.bathGoods || []).find(m => m.id === id) || (D.thousandGoods || []).find(m => m.id === id);   /* 포장마차 먹거리(군고구마·군밤)도 같은 봉투 규칙을 쓴다 */
+const shopOf = id => D.marketShops.find(m => m.id === id) || (D.cartFoods || []).find(m => m.id === id) || (D.bakeryBreads || []).find(m => m.id === id);   /* 포장마차 먹거리(군고구마·군밤)도 같은 봉투 규칙을 쓴다 */
+/* 2026-12-12 #61: 지운 가상 상점(편의점·서촌탕·천원숍)에서 산 봉투가 저장에 남아 있으면 먹거리 정보가 없어 그릴 수 없다. 읽을 때 뺀다 */
+if (Array.isArray(S.bags)) { const n0 = S.bags.length; S.bags = S.bags.filter(b => b && shopOf(b.shop)); if (S.bags.length !== n0) G.saveNow(); }
 /* 손에 든 봉투(왼손) */
 const handBags = [0, 1, 2].map(i => { const b = makeBag(TAKE[0] || { pieces: 0 }, true); b.g.position.set((i - 1) * .07 * (i ? 1 : 0) + (i === 2 ? .07 : 0), -.5, .03 + (i === 1 ? .09 : 0)); b.g.scale.setScalar(.82); b.g.visible = false; G.avatar.armL.add(b.g); return b; });
 /* 식탁·벤치에 내려놓은 봉투 */
@@ -240,9 +242,9 @@ function townMap() {
   if (east) add('rect', { x: EA.park.x1, y: EA.park.z1, width: EA.park.x2 - EA.park.x1, height: EA.park.z2 - EA.park.z1, rx: 1, class: 'pal' });   // 열린송현녹지광장(걷는 길이 아니라 옅게)
   D.walk.forEach(r => { if (!r.indoor) add('rect', { x: r.x1, y: r.z1, width: r.x2 - r.x1, height: r.z2 - r.z1, rx: 1, class: r.palace ? 'pal' : 'road' }); });
   (mapDetail ? [['음식문화거리', -84, 18.6], ['자하문로', -51, -30]] : DSm ? [['광화문광장', 0, 90], ['새문안로', -58, 145], ['세종대로', 4, 200], ['정동길', -114, 238], ['덕수궁', -44, 252], ['서울광장', 27, 266]] : LKm ? [['광화문광장', 0, 40], ['경복궁', -5, -110], ['청와대', -10, -212], ['효자로', -78, -130], ['삼청로', 66, -150], ['북촌', 150, -120], ['정독도서관', 98, -95], ['윤보선길', 116, -56], ['통인시장', -86, -36], ['수성동계곡', -190, -48], ['인왕산', -240, -100]] : east ? [['광화문광장', -1, 31], ['율곡로', 36, 14], ['송현공원', 75, -7], ['감고당길', 98, -24], ['우정국로', 110, 38], ['조계사', 84, 42], ['안국역', 122, -6]] : [['광화문광장', -1, 31], ['경복궁', -22, -34], ['음식문화거리', -88, 15]]).forEach(a => add('text', { x: a[1], y: a[2], class: 'area', 'text-anchor': 'middle' }, a[0]));
-  const SHORT = { gallery: '대림미술관', market: '통인시장', table: '공동 식탁', chinese: placeName(D.places.find(p => p.id === 'chinese')).replace('서촌 ', ''), palace: '관람 입구', station: mapDetail ? '역 앞 크루·운동화' : '경복궁역', caramel: '카라멜커피', bath: '서촌탕', valley: '수성동계곡', bukchon: '송현공원 옆 길', joyongsa: '조계사', anguk: '안국역' };
+  const SHORT = { gallery: '대림미술관', market: '통인시장', table: '공동 식탁', chinese: placeName(D.places.find(p => p.id === 'chinese')).replace('서촌 ', ''), palace: '관람 입구', station: mapDetail ? '역 앞 크루·운동화' : '경복궁역', caramel: '카라멜커피', valley: '수성동계곡', bukchon: '송현공원 옆 길', joyongsa: '조계사', anguk: '안국역' };
   /* 이름 자리: [옆(+1 오른쪽, -1 왼쪽, 0 가운데), 아래로] */
-  const POS = DSm ? { deoksu: [1, 0] } : mapDetail ? { gallery: [-1, 0], bath: [-1, 0], caramel: [-1, 0], station: [0, 1], maru: [1, 0], valley: [1, 0] } : east ? { palace: [1, 0], bukchon: [1, 0], joyongsa: [-1, 0], anguk: [1, 0] } : { gallery: [1, 0], palace: [-1, 0], station: [0, 1] };
+  const POS = DSm ? { deoksu: [1, 0] } : mapDetail ? { gallery: [-1, 0], caramel: [-1, 0], station: [0, 1], maru: [1, 0], valley: [1, 0] } : east ? { palace: [1, 0], bukchon: [1, 0], joyongsa: [-1, 0], anguk: [1, 0] } : { gallery: [1, 0], palace: [-1, 0], station: [0, 1] };
   D.places.forEach(p => { if (p.id === 'plaza' || p.nomap || (!mapDetail && !p.major) || p.at.x < V[0] + 3 || p.at.x > V[0] + V[2] - 3 || p.at.z < V[1] + 3 || p.at.z > V[1] + V[3] - 3) return; add('circle', { cx: p.at.x, cy: p.at.z, r: LKm ? 5.5 : DSm ? 3.6 : 2.4, class: p.state === 'soon' ? 'pin soon' : 'pin' }); const q = POS[p.id] || [0, 0], side = q[0];
     add('text', { x: p.at.x + side * 4.5 + (side ? 0 : p.id === 'table' ? 4 : p.id === 'market' ? 5 : 0), y: p.at.z + (side ? 2.4 : q[1] ? 10 : -4.5), 'text-anchor': side > 0 ? 'start' : side < 0 ? 'end' : 'middle' }, SHORT[p.id] || placeName(p)); });
   const KBd = D.realMap && D.realMap.links && D.realMap.links.kyobo && D.realMap.links.kyobo.door, me0 = P.seat ? { x: P.seat.ax, z: P.seat.az } : { x: P.x, z: P.z };
