@@ -251,6 +251,45 @@ G.addThing({ id: 'billboard', label: '전광판 광고', aria: '전광판 광고
   act: () => pressAd(press.a && performance.now() - press.t < 2500 ? press.a : shownAd()) });
 api.goAd = goAd;
 
+/* ----- 대한민국역사박물관 ㄱ자 대형 전광판: 서쪽 벽 → 둥근 남서 모서리 → 남쪽 벽을 한 장의 그림(또는 영상)으로 감싼다(D.facade) ----- */
+(function museumFacade() {
+  const F = D.facade; if (!F) return;
+  const PM = HG.plazaMap, cz = PM ? PM.mapZ(30) : 30, X0 = 32 - 7, Z1 = cz + 6.5, o = F.out, r = F.r;   // 건물 서쪽 벽 x 25, 남쪽 벽 z(늘린 뒤)
+  /* 바닥 평면 위 길: 서쪽 벽 앞(북→남), 모서리 사분원, 남쪽 벽 앞(서→동). 벽에서 o만큼 띄운다 */
+  const pts = [], xw = X0 - o, zs = Z1 + o, ax = xw + r, az = zs - r;
+  pts.push([xw, F.north]); pts.push([xw, az]);
+  for (let i = 1; i <= 10; i++) { const t = Math.PI - (i / 10) * Math.PI / 2; pts.push([ax + r * Math.cos(t), az + r * Math.sin(t)]); }
+  pts.push([F.east, zs]);
+  const len = [0]; for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const L = len[len.length - 1];
+  function strip(y1, y2, uv) {
+    const pos = [], uvs = [], idx = [];
+    pts.forEach((p, i) => { pos.push(p[0], y1, p[1], p[0], y2, p[1]); const u = len[i] / L; uvs.push(u, 0, u, 1); if (i) { const k = i * 2; idx.push(k - 2, k, k - 1, k - 1, k, k + 1); } });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); if (uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
+  }
+  /* 화면(그림·영상)과 그 뒤 검은 테두리 */
+  const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 1024; const cx = cv.getContext('2d'); cx.fillStyle = '#0b1020'; cx.fillRect(0, 0, 2048, 1024);
+  const imgT = new THREE.CanvasTexture(cv); imgT.anisotropy = 4;
+  const mat = new THREE.MeshBasicMaterial({ map: imgT, side: THREE.DoubleSide });
+  const scr = new THREE.Mesh(strip(F.y1, F.y2, true), mat); plazaG.add(scr);
+  const back = new THREE.Mesh(strip(F.y1 - .35, F.y2 + .35, false), new THREE.MeshBasicMaterial({ color: 0x1b1e23, side: THREE.DoubleSide }));
+  back.position.set(.12, 0, -.12); plazaG.add(back);   // 벽 쪽(동북)으로 살짝 → 화면 둘레에 얇은 검은 테
+  /* 그림: 2:1 캔버스를 꽉 채운다(비율이 다르면 가운데를 잘라 채움) */
+  const im = new Image(); im.decoding = 'async';
+  im.onload = () => { const s = Math.max(2048 / im.width, 1024 / im.height), w = im.width * s, h = im.height * s; cx.drawImage(im, (2048 - w) / 2, (1024 - h) / 2, w, h); imgT.needsUpdate = true; api.facadeImg = true; };
+  im.src = F.img;
+  /* 영상: 파일 경로가 있으면 소리 없이 반복 재생. 읽지 못하면 그림 그대로 */
+  if (F.video) {
+    const v = document.createElement('video'); v.src = F.video; v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; v.crossOrigin = 'anonymous';
+    const vt = new THREE.VideoTexture(v);
+    v.addEventListener('playing', () => { mat.map = vt; mat.needsUpdate = true; api.facadeVideo = true; }, { once: true });
+    v.addEventListener('error', () => { api.facadeVideo = false; });
+    const go = () => v.play().catch(() => {}); go(); addEventListener('pointerdown', go, { once: true });   // 자동 재생이 막힌 폰은 첫 터치에 시작
+    api.facadeVideoEl = v;
+  }
+  api.facade = { scr, L, pts };
+})();
+
 /* ----- 광장 사람들 ----- */
 const crowdG = new THREE.Group(); G.outG.add(crowdG);
 const agents = D.crowd.filter(c => winter || (c.act !== 'skate' && c.act !== 'staff')).map(c => {
