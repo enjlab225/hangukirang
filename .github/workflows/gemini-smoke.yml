@@ -5,7 +5,7 @@
 # - 보내는 내용은 아래 고정 합성 문장뿐이다. 저장소 소스 · 고객 정보 · 개인정보는 보내지 않는다.
 # - 키는 환경변수에서 curl 설정(stdin)으로만 넘긴다. 명령줄 · 로그 · 파일에 남기지 않는다.
 # - 권한 없음(permissions: {}), checkout 없음. fork PR · 외부 이벤트로는 돌지 않는다.
-# - 임시: 이 브랜치에 이 파일을 push 했을 때 1회 확인용으로 돈다(main 병합 전 실제 증거용). 확인 후 지운다.
+# - 첫 확인은 작업 브랜치 push 임시 실행 1회로 했고(실행 48970920764), 그 임시 실행 조건은 지웠다.
 name: Gemini 연결 시험
 
 on:
@@ -19,9 +19,6 @@ on:
         description: '모델 이름(비우면 목록에서 flash-lite 계열 자동 선택)'
         type: string
         default: ''
-  push:
-    branches: [claude/trusting-newton-3pafid]
-    paths: ['.github/workflows/gemini-smoke.yml']
 
 permissions: {}
 
@@ -71,8 +68,8 @@ jobs:
           if [ -n "$WANT_MODEL" ]; then M="models/${WANT_MODEL#models/}"
           else
             M=$(jq -r '.models[] | select(.supportedGenerationMethods|index("generateContent")) | .name' out.json \
-                | grep -E 'flash-lite' | grep -vE 'preview|exp|tts|image|live' | sort -V | tail -1)
-            [ -z "$M" ] && M=$(jq -r '.models[] | select(.supportedGenerationMethods|index("generateContent")) | .name' out.json | grep -E 'flash' | grep -vE 'preview|exp|tts|image|live' | sort -V | tail -1)
+                | grep -E 'flash-lite' | grep -vE 'preview|exp|tts|image|live|latest' | sort -V | tail -1)
+            [ -z "$M" ] && M=$(jq -r '.models[] | select(.supportedGenerationMethods|index("generateContent")) | .name' out.json | grep -E 'flash' | grep -vE 'preview|exp|tts|image|live|latest' | sort -V | tail -1)
           fi
           echo "선택 모델: $M"
           echo "model=$M" >> "$GITHUB_OUTPUT"
