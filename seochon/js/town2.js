@@ -254,26 +254,30 @@ api.goAd = goAd;
 /* ----- 대한민국역사박물관 ㄱ자 대형 전광판: 서쪽 벽 → 둥근 남서 모서리 → 남쪽 벽을 한 장의 그림(또는 영상)으로 감싼다(D.facade) ----- */
 (function museumFacade() {
   const F = D.facade; if (!F) return;
-  const PM = HG.plazaMap, cz = PM ? PM.mapZ(30) : 30, X0 = 32 - 7, Z1 = cz + 6.5, o = F.out, r = F.r;   // 건물 서쪽 벽 x 25, 남쪽 벽 z(늘린 뒤)
-  /* 바닥 평면 위 길: 서쪽 벽 앞(북→남), 모서리 사분원, 남쪽 벽 앞(서→동). 벽에서 o만큼 띄운다 */
-  const pts = [], xw = X0 - o, zs = Z1 + o, ax = xw + r, az = zs - r;
-  pts.push([xw, F.north]); pts.push([xw, az]);
-  for (let i = 1; i <= 10; i++) { const t = Math.PI - (i / 10) * Math.PI / 2; pts.push([ax + r * Math.cos(t), az + r * Math.sin(t)]); }
-  pts.push([F.east, zs]);
-  const len = [0]; for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-  const L = len[len.length - 1];
-  function strip(y1, y2, uv) {
-    const pos = [], uvs = [], idx = [];
-    pts.forEach((p, i) => { pos.push(p[0], y1, p[1], p[0], y2, p[1]); const u = len[i] / L; uvs.push(u, 0, u, 1); if (i) { const k = i * 2; idx.push(k - 2, k, k - 1, k - 1, k, k + 1); } });
+  const PM = HG.plazaMap, cz = PM ? PM.mapZ(30) : 30, X0 = 32 - 7, Z1 = cz + 6.5, k = F.r;   // 건물 서쪽 벽 x 25, 남쪽 벽 z(늘린 뒤)
+  /* 바닥 평면 위 길: 서쪽 벽 앞(북→남), 모서리 사분원, 남쪽 벽 앞(서→동). 벽에서 d만큼 띄운다.
+     12-12 대표 '이어지게 깨지지 않게': 예전엔 둥근 모서리가 건물 모서리보다 안쪽을 지나 건물 모서리가 화면을 뚫고 나와 두 장으로 갈라져 보였다.
+     → 모든 길(화면·뒤판)이 건물 모서리 안쪽 한 점(중심)을 같이 쓰는 동심원으로 돌고, 반지름(k + d)이 늘 건물 모서리 바깥을 지나게 한다(d > k(√2-1)) */
+  function path(d) {
+    const p = [], ox = X0 + k, oz = Z1 - k, rr = k + d;   // 동심원 중심(건물 모서리 안쪽)
+    p.push([X0 - d, F.north]); p.push([X0 - d, oz]);
+    for (let i = 1; i < 24; i++) { const t = Math.PI - (i / 24) * Math.PI / 2; p.push([ox + rr * Math.cos(t), oz + rr * Math.sin(t)]); }
+    p.push([ox, Z1 + d]); p.push([F.east, Z1 + d]);
+    return p;
+  }
+  function strip(d, y1, y2, uv) {
+    const pts = path(d), len = [0]; for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const L = len[len.length - 1], pos = [], uvs = [], idx = [];
+    pts.forEach((p, i) => { pos.push(p[0], y1, p[1], p[0], y2, p[1]); const u = len[i] / L; uvs.push(u, 0, u, 1); if (i) { const j = i * 2; idx.push(j - 2, j, j - 1, j - 1, j, j + 1); } });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); if (uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
   }
   /* 화면(그림·영상)과 그 뒤 검은 테두리 */
   const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 1024; const cx = cv.getContext('2d'); cx.fillStyle = '#0b1020'; cx.fillRect(0, 0, 2048, 1024);
   const imgT = new THREE.CanvasTexture(cv); imgT.anisotropy = 4;
   const mat = new THREE.MeshBasicMaterial({ map: imgT, side: THREE.DoubleSide });
-  const scr = new THREE.Mesh(strip(F.y1, F.y2, true), mat); plazaG.add(scr);
-  const back = new THREE.Mesh(strip(F.y1 - .35, F.y2 + .35, false), new THREE.MeshBasicMaterial({ color: 0x1b1e23, side: THREE.DoubleSide }));
-  back.position.set(.12, 0, -.12); plazaG.add(back);   // 벽 쪽(동북)으로 살짝 → 화면 둘레에 얇은 검은 테
+  const scr = new THREE.Mesh(strip(F.out, F.y1, F.y2, true), mat); plazaG.add(scr);
+  const back = new THREE.Mesh(strip(F.out - .1, F.y1 - .35, F.y2 + .35, false), new THREE.MeshBasicMaterial({ color: 0x1b1e23, side: THREE.DoubleSide }));
+  plazaG.add(back);   // 화면 바로 뒤(같은 중심의 동심 길) → 화면 둘레에 얇은 검은 테, 모서리에서도 끊기지 않는다
   /* 그림: 2:1 캔버스를 꽉 채운다(비율이 다르면 가운데를 잘라 채움) */
   const im = new Image(); im.decoding = 'async';
   im.onload = () => { const s = Math.max(2048 / im.width, 1024 / im.height), w = im.width * s, h = im.height * s; cx.drawImage(im, (2048 - w) / 2, (1024 - h) / 2, w, h); imgT.needsUpdate = true; api.facadeImg = true; };
@@ -287,7 +291,7 @@ api.goAd = goAd;
     const go = () => v.play().catch(() => {}); go(); addEventListener('pointerdown', go, { once: true });   // 자동 재생이 막힌 폰은 첫 터치에 시작
     api.facadeVideoEl = v;
   }
-  api.facade = { scr, L, pts };
+  api.facade = { scr, path };
 })();
 
 /* ----- 광장 사람들 ----- */
