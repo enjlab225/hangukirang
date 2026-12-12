@@ -34,7 +34,9 @@ test('밤에는 밤 추천 문구, 낮에는 낮 추천 문구가 나온다', as
 test('글자 없이 돋보기를 누르면 보이던 추천 문구와 지역(seochon)을 새 창 주소로 넘긴다', async ({ page, game }, testInfo) => {
   await game.open({ live: true });
   await page.evaluate(() => { __hg.closeSheet(); window.__opened = []; window.open = (u, t, f) => { window.__opened.push([u, t, f]); return null; }; __ysearch.config.url = 'https://trip.example/'; });
-  const tip = await page.evaluate(() => __ysearch.tip());
+  // 느린 CI(초당 몇 프레임)에서는 tip을 읽고 누르기까지 4초가 넘을 수 있어, 이 시험에서는 순환 타이머를 멈추고 '보이던 문구'를 고정한다
+  const tip = await page.evaluate(() => { clearInterval(__ysearch.tipTimer); return __ysearch.tip(); });
+  expect(await page.locator('#ysearch-q').getAttribute('placeholder')).toBe(tip);
   await tap(page, '#ysearch button[type=submit]', testInfo);
   const [[u, t, f]] = await page.evaluate(() => window.__opened);
   const url = new URL(u);

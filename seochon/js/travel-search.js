@@ -113,7 +113,10 @@ window.YEOHAENG = window.YEOHAENG || {
     tipNow = l[tipI % l.length]; tipI++;
     q.placeholder = tipNow;
   }
-  const paused = () => document.activeElement === q || q.value !== '' || document.hidden;
+  // 돋보기를 누르는 순간 문구가 바뀌면 본 것과 다른 검색어가 넘어간다 → 누른 뒤 1.5초는 바꾸지 않는다
+  let pressAt = 0;
+  form.addEventListener('pointerdown', () => { pressAt = Date.now(); }, true);
+  const paused = () => document.activeElement === q || q.value !== '' || document.hidden || Date.now() - pressAt < 1500;
   showTip();
   const tipTimer = setInterval(() => { if (!paused()) showTip(); }, ROTATE_MS);
 
