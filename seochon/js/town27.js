@@ -25,6 +25,8 @@ function hanok(x, z, w, d, alongZ, h) {
   h = h || 2.1; box(x, 0, z, w, h, d, C.plaster); box(x, 0, z, w + .06, .5, d + .06, C.wallBase);
   W.ridge(Z, x, h, z, (alongZ ? d : w) + .9, 1.05, (alongZ ? w : d) + .9, .82, C.tile, alongZ ? PI / 2 : 0);
 }
+/* 예전 축소판 자리를 채우던 한옥(실측 서촌을 다시 깐 곳)도 lowBldg와 같은 기준으로 짓지 않는다: 2026-12-12 충돌 점검에서 자하문로10길 위를 덮고 있었다 */
+function oldHanok(x, z, w, d) { if (HG.cullOldBox && HG.cullOldBox(x - w / 2, z - d / 2, x + w / 2, z + d / 2)) return; hanok(x, z, w, d, true); }
 function lowBldg(x, z, w, d, h, col) { if (HG.cullOldBox && HG.cullOldBox(x - w / 2, z - d / 2, x + w / 2, z + d / 2)) return; W.bldg(Z, x, z, w, d, h, col);   // 지붕만 떠 남지 않게(world.js bldg와 같은 기준)
   box(x, h, z, w + .1, .2, d + .1, 0x8f8a80); }
 
@@ -100,7 +102,7 @@ for (let z = -42; z > -186; z -= 14) if (Math.abs(z - gc.z) > 7) W.pine(Z, eX(z)
 /* ---------- 효자로 서쪽: 창성동 · 통의동 낮은 집과 가게 ----------
    2026-12-09: z -124 한옥을 북쪽으로 줄여 자하문로10길 골목(z -126.7~-124.3)과 살로몬 · 보안여관 자리를 비운다(town37.js) */
 [[-71, -66, 12, 9, 'b', 0xe2d8c4], [-70.4, -84, 10, 10, 'h'], [-70.8, -97, 11, 8, 'b', 0xd8cfbf], [-70.4, -131.5, 10, 7, 'h'], [-71, -140, 12, 10, 'b', 0xdcd2c0], [-70.4, -153, 10, 9, 'h'], [-70.8, -164, 11, 7, 'b', 0xe6dcc6], [-71, -188, 12, 6, 'b', 0xd3cbbb]]
-  .forEach(a => a[4] === 'h' ? hanok(a[0], a[1], a[2], a[3], true) : lowBldg(a[0], a[1], a[2], a[3], 4.4, a[5]));
+  .forEach(a => a[4] === 'h' ? oldHanok(a[0], a[1], a[2], a[3]) : lowBldg(a[0], a[1], a[2], a[3], 4.4, a[5]));
 for (let z = -70; z > -190; z -= 16) W.tree(Z, -64.2, z, .85);
 /* 창성동 골목 남쪽: 낮은 담 */
 box(-58.6, 0, -55.6, 18, 1.5, .3, C.wall); box(-58.6, 1.5, -55.6, 18.2, .14, .5, C.tile);

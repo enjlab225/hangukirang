@@ -24,7 +24,8 @@ test('사람이 줄지어 선 곳(덕수궁 석조전 앞 단체 사진)을 눌�
 
 test('1m 좁은 골목(옥인길 쪽)에 서 있는 사람에게 막혀 멈추지 않고 지나간다', async ({ game }) => {
   await game.open();
-  const r = await game.eval(walk, { fx: -148.6, fz: -122, tx: -175.9, tz: -123.4, sec: 60 });
+  // 2026-12-12 충돌: 출발점을 공동 식탁 마당 안(-148.6)에서 서쪽 담 바깥 골목 입구로 옮겼다. 예전에는 길찾기가 마당 서쪽 담을 뚫고 나갔다(이제 담은 막힌다)
+  const r = await game.eval(walk, { fx: -153.6, fz: -122.2, tx: -175.9, tz: -123.4, sec: 60 });
   expect(r.left, JSON.stringify(r)).toBeLessThan(1.2);
   expect(r.jumps).toBe(0);
   expect(r.off).toBe(0);

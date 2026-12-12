@@ -63,7 +63,29 @@ d.walk.filter(r => moved.has(r.id)).forEach(r => { r.x1 += MK.dx - MK0.dx; r.x2 
 /* 사직로 칸은 효자로 모퉁이까지만(서쪽은 실측 사직로 선분) */
 { const sj = d.walk.find(r => r.id === 'sajik'); if (sj) { sj.x1 = -57.5; sj.name = '사직로 · 경복궁 앞'; } }
 /* 실측 길 선분 */
-segs.forEach((s, i) => d.walk.push({ id: 'osm' + i, seg: true, ax: s.ax, az: s.az, bx: s.bx, bz: s.bz, hw: s.hw, kind: s.kind, name: s.name || '서촌 골목' }));
+/* 2026-12-12 충돌 점검: 그려진 담 · 벽을 가로지르는 지도 길은 걷는 길에서 뺀다(길찾기가 그 길로 담을 뚫고 가지 않게)
+   - 경복궁 서쪽 담 안쪽(궁 터)의 이름 없는 OSM 오솔길: 게임 궁 안 길과 따로 놀고, 담을 넘어서만 닿았다
+   - 통인시장 · 공동 식탁 마당 건물 안으로 들어가는 골목 끝: 건물 벽 앞 0.4m에서 끊는다(시장 안은 market · court 칸, 들어가는 곳은 동쪽 입구) */
+const inPalaceW = (x, z) => x > -59.45 && x < 20 && z > -170 && z < -60;
+const MB = { x1: -140.4 + MK.dx, x2: -98.4 + MK.dx, z1: -3.5 + MK.dz, z2: 10.5 + MK.dz };
+function clipOut(s) {   // 상자 밖 조각만(0~2개)
+  const dx = s.bx - s.ax, dz = s.bz - s.az; let t0 = 0, t1 = 1;
+  const ed = [[-dx, s.ax - MB.x1], [dx, MB.x2 - s.ax], [-dz, s.az - MB.z1], [dz, MB.z2 - s.az]];
+  for (const [pp, q] of ed) { if (Math.abs(pp) < 1e-9) { if (q < 0) return [s]; continue; } const r = q / pp; if (pp < 0) { if (r > t1) return [s]; if (r > t0) t0 = r; } else { if (r < t0) return [s]; if (r < t1) t1 = r; } }
+  if (t0 >= t1) return [s];
+  const at = t => [s.ax + dx * t, s.az + dz * t], out = [];
+  if (t0 > 1e-3) { const e = at(t0); out.push(Object.assign({}, s, { bx: e[0], bz: e[1] })); }
+  if (t1 < 1 - 1e-3) { const e = at(t1); out.push(Object.assign({}, s, { ax: e[0], az: e[1] })); }
+  return out;
+}
+HG.seochonCut = [];
+segs.forEach((s, i) => {
+  if (!s.name && (inPalaceW(s.ax, s.az) || inPalaceW(s.bx, s.bz))) { HG.seochonCut.push(['palace', i]); return; }
+  /* 대림미술관 모퉁이(자하문로4길 꺾이는 곳)는 골목이 0.4m뿐이라 바깥쪽으로 조금 넓힌다 */
+  if (Math.hypot(s.ax + 69.05, s.az + 34.14) < .1 && Math.hypot(s.bx + 66.97, s.bz + 36.81) < .1) s.hw = Math.max(s.hw, .8);
+  const parts = s.kind >= 2 ? clipOut(s) : [s]; if (parts.length !== 1 || parts[0] !== s) HG.seochonCut.push(['market', i, parts.length]);
+  parts.forEach((q, k) => d.walk.push({ id: 'osm' + i + (k ? 'b' : ''), seg: true, ax: q.ax, az: q.az, bx: q.bx, bz: q.bz, hw: q.hw, kind: q.kind, name: q.name || '서촌 골목' }));
+});
 
 /* 시장 · 계곡 묶음과 길 잇기: 시장 동쪽 입구 ↔ 자하문로, 계곡 입구 ↔ 옥인길 끝 */
 const mkt = d.walk.find(r => r.id === 'market');
@@ -113,14 +135,17 @@ if (!place('adidas')) d.places.push({ id: 'adidas', name: '아디다스 퍼포�
 const SITE = { boan: { x: -65.1, z: -79.9 }, sarang: { x: -77.5, z: -170.6 }, leesang: '이상의집', hong: '채부동 홍종문 가옥', parkns: '종로구립 박노수미술관', sangchon: { x: -136.7, z: -152.2 } };
 (R.links.sites || []).forEach(o => {
   const v = SITE[o.id]; if (!v) return; const at = typeof v === 'string' ? poi(v) : v; if (!at) return;
+  const d0 = o.d; if (o.id === 'sangchon') o.d = 3.4;   // 2026-12-12: 앞(동쪽) 길과 뒤 자하문로19길 사이가 4m 남짓이라 깊이를 줄여 뒤 골목을 덮지 않게
   const f = faceTo(at.x, at.z, 3, .4), k = o.d / 2; o.face = f.face;
   o.x = +(f.x + (f.face === 'E' ? -k : f.face === 'W' ? k : 0)).toFixed(2); o.z = +(f.z + (f.face === 'S' ? -k : f.face === 'N' ? k : 0)).toFixed(2);
+  if (o.id === 'sarang') { o.w = 9; o.z = +(o.z - .3).toFixed(2); }   // 2026-12-12: 앞(서쪽) 남쪽 모서리가 효자로13길을 덮어서 폭을 줄이고 북쪽으로 0.3m(문 앞 서는 자리는 길 위에 남게)
   delete o.keep; if (o.id === 'sangchon') o.keep = false; keepBox(o.x, o.z, Math.max(o.w, o.d) / 2 + .6);
+  if (d0 !== o.d) { const dk = (d0 - o.d) / 2, kx = o.face === 'E' ? -dk : o.face === 'W' ? dk : 0, kz = o.face === 'S' ? -dk : o.face === 'N' ? dk : 0; keepBox(o.x + kx, o.z + kz, Math.max(o.w, d0) / 2 + .6); }   // 깊이를 줄여도 예전 자리의 OSM 건물이 앞에 솟지 않게(비워 두는 범위는 그대로)
 });
 
 /* 카멜커피 서촌점(효자로 31) · 살로몬 트레일런 서울(통의동 4): 겉모습 묶음(town37.js)을 실제 자리로 민다 */
 const CAMEL = poi('카멜커피'), SALO = poi('살로몬');
-R.camelShift = CAMEL ? { dx: 0, dz: +(CAMEL.z - (-112)).toFixed(2) } : { dx: 0, dz: 0 };
+R.camelShift = CAMEL ? { dx: 0, dz: +(CAMEL.z - (-112) + 1.1).toFixed(2) } : { dx: 0, dz: 0 };   // +1.1: 북쪽 효자로7길(z ≈ -75.3)을 덮지 않게 1.1m 남쪽으로(2026-12-12 충돌 점검)
 R.saloShift = { dx: 4.3, dz: 38.7 };   // 자하문로10길 남쪽 가장자리(z ≈ -85.6)에 앞면을 맞춘다
 [['camelcoffee', R.camelShift], ['salomontr', R.saloShift]].forEach(([id, m]) => {
   const I = d.interiors[id]; if (!I) return; ['x', 'ax'].forEach(k => { if (typeof I.street[k] === 'number') I.street[k] += m.dx; }); ['z', 'az'].forEach(k => { if (typeof I.street[k] === 'number') I.street[k] += m.dz; });

@@ -52,7 +52,7 @@ HG.collide = function (o) {
       if (sy < .3 && _bb.max.y < .5) return;                            // 바닥 · 판석 · 낮은 턱
       if (m.material.side === THREE.FrontSide && inward(m, _bb)) return;   // 안쪽을 보는 껍데기(밖에서는 보이지 않는 예전 실내 벽 등)
       const big = Math.max(sx, sz) >= 1.2 && sy >= .8;                  // 카메라를 막는 큰 것(벽 · 지붕 · 차양)
-      if (!m.userData._cid) m.userData._cid = ++uid; const e = { m, big, id: m.userData._cid };
+      if (!m.userData._cid) m.userData._cid = ++uid; const e = { m, big, id: m.userData._cid, nb: !!m.userData.noBody };   // noBody: 땅 덩어리(산비탈 채움)는 카메라만 막고 몸은 막지 않는다
       for (let i = Math.floor(_bb.min.x / TS); i <= Math.floor(_bb.max.x / TS); i++) for (let j = Math.floor(_bb.min.z / TS); j <= Math.floor(_bb.max.z / TS); j++) {
         const k = tkey(i, j); let a = index.get(k); if (!a) index.set(k, a = []); a.push(e);
       }
@@ -69,7 +69,7 @@ HG.collide = function (o) {
     const markCell = (cx, cz, ylo, yhi, big) => {
       const a = Math.floor((cx - x0) / CS), b = Math.floor((cz - z0) / CS); if (a < 0 || b < 0 || a >= N || b >= N) return;
       const n = b * N + a, g = gy[n];
-      if (steep && yhi > g + BODY_LO && ylo < g + BODY_HI) { body[n] = 1; if (own) own[n] = cur.id; if (dbg && dbg.n === n && dbg.i === i && dbg.j === j) dbg.out.push({ id: cur.id, ylo, yhi, g, tri: [_a.toArray(), _b.toArray(), _c.toArray()].map(v => v.map(q => +q.toFixed(2))) }); }
+      if (steep && !cur.nb && yhi > g + BODY_LO && ylo < g + BODY_HI) { body[n] = 1; if (own) own[n] = cur.id; if (dbg && dbg.n === n && dbg.i === i && dbg.j === j) dbg.out.push({ id: cur.id, ylo, yhi, g, tri: [_a.toArray(), _b.toArray(), _c.toArray()].map(v => v.map(q => +q.toFixed(2))) }); }
       if (big) { if (ylo < lo[n]) lo[n] = ylo; if (yhi > hi[n]) hi[n] = yhi; }
     };
     let cur = null;
@@ -87,7 +87,7 @@ HG.collide = function (o) {
         /* 몸은 가파른 면(벽 · 옆면)만 막는다. 완만한 면(산비탈 · 탁자 윗면 · 지붕)은 몸을 막지 않는다 */
         const ux = _b.x - _a.x, uy = _b.y - _a.y, uz = _b.z - _a.z, vx = _c.x - _a.x, vy = _c.y - _a.y, vz = _c.z - _a.z;
         const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, nl = Math.hypot(nx, ny, nz) || 1; steep = Math.abs(ny) / nl < .6;
-        if (!steep && !big) continue;
+        if ((!steep || list[q].nb) && !big) continue;
         /* 세로로 선 면(벽): 위에서 보면 선분. 세 변을 0.1m 간격으로 찍는다(넓은 면도 가장자리는 같은 방식) */
         const edge = (p, r) => { const L = Math.hypot(r.x - p.x, r.z - p.z), n = Math.max(1, Math.ceil(L / .1));
           for (let s = 0; s <= n; s++) { const k = s / n, x = p.x + (r.x - p.x) * k, z = p.z + (r.z - p.z) * k;

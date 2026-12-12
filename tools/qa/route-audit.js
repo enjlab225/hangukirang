@@ -42,11 +42,12 @@ const U = process.env.U || 'http://127.0.0.1:8799/seochon/?qa=1', PC = process.e
       H.tp(cur.x, cur.z, 0); H.sim(20); if (H.closeSheet) H.closeSheet();
       const m = { name: g.name, from: [+cur.x.toFixed(1), +cur.z.toFixed(1)], to: [+t.x.toFixed(1), +t.z.toFixed(1)], reached: false, sec: 0, stuck: 0, offWalk: 0, jumps: 0, npcHit: 0, maxElev: 0, maxYawRate: 0, maxDy: 0, maxCamD: 0, maxZoom: 0, maxFloat: 0, scaleOff: 0, hiddenEnd: false, warp: false, modes: {} };
       H.tapGround(t.x, t.z); if (P.path.length) { const e = P.path[P.path.length - 1]; t.x = e.x; t.z = e.z; m.to = [+t.x.toFixed(1), +t.z.toFixed(1)]; }   // 가까이 누르면 10걸음까지 늘려 가는 규칙(reachOut) → 실제 목적지 기준
-      let px = P.x, pz = P.z, py = null, pyaw = null, hist = [], stuckRun = 0;
+      let px = P.x, pz = P.z, py = null, pyaw = null, hist = [], stuckRun = 0, inStart = true;
       for (let f = 0; f < 60 * 75; f++) {
         H.sim(1); m.modes[P.mode] = (m.modes[P.mode] || 0) + 1; if (P.mode === 'warp') { m.warp = true; px = P.x; pz = P.z; py = null; continue; }
         if (!H.inWalk(P.x, P.z)) m.offWalk++;
-        if (!H.indoor && P.mode === 'free' && (H.bodyBlocked ? H.bodyBlocked(P.x, P.z) : COL.bodyHit(P.x, P.z, .1) && !nearStand(P.x, P.z))) { m.wallHit = (m.wallHit || 0) + 1; if (!m.wallAt) m.wallAt = [+P.x.toFixed(1), +P.z.toFixed(1)]; }
+        if (!H.indoor && P.mode === 'free' && (H.bodyBlocked ? H.bodyBlocked(P.x, P.z) : COL.bodyHit(P.x, P.z, .1) && !nearStand(P.x, P.z))) { if (inStart) m.startIn = (m.startIn || 0) + 1; else { m.wallHit = (m.wallHit || 0) + 1; if (!m.wallAt) m.wallAt = [+P.x.toFixed(1), +P.z.toFixed(1)]; } }
+        else inStart = false;   // 대표 지점(출발점)이 벽 그림 안에 찍혀 있으면 빠져나오는 동안은 따로 센다(startIn)
         if (f % 10 === 0) { wp.length = 0; for (let i = 0; i < PPL.length; i++) { const r = PPL[i]; if (r === H.avatar.root || !r.parent || r.isMesh || !visible(r)) continue; r.getWorldPosition(v3); if ((v3.x - P.x) ** 2 + (v3.z - P.z) ** 2 < 400) wp.push(v3.x, v3.z, v3.y); }
           for (let i = 0; i < wp.length; i += 3) for (let j = i + 3; j < wp.length; j += 3) if ((wp[i] - wp[j]) ** 2 + (wp[i + 1] - wp[j + 1]) ** 2 < .09 && Math.abs(wp[i + 2] - wp[j + 2]) < 1) m.npcPair = (m.npcPair || 0) + 1; }
         const step = Math.hypot(P.x - px, P.z - pz); if (step > .6) m.jumps++;
@@ -75,7 +76,7 @@ const U = process.env.U || 'http://127.0.0.1:8799/seochon/?qa=1', PC = process.e
   });
   require('fs').writeFileSync(process.env.OUT || 'route.json', JSON.stringify({ U, vp: PC ? 'pc' : 'mobile', res, errs }, null, 1));
   const L = res.legs.filter(m => !m.island), bad = L.filter(m => !m.reached || m.stuck || m.offWalk || m.jumps || m.maxElev > 57.5 || m.maxYawRate > 240 || m.maxDy > .5 || m.maxFloat > .35 || m.scaleOff || m.hiddenEnd);
-  console.log('구역', res.outZones, '이름', res.groups.length, '시작점에서 길 없는 구역', res.unreach.length, '걸은 구간', L.length, '문·끊긴 곳으로 옮긴 구간', res.legs.length - L.length, '표시', bad.length, 'NPC겹침구간', L.filter(m => m.npcHit).length, '벽통과 프레임', L.reduce((a, m) => a + (m.wallHit || 0), 0), '벽통과 구간', L.filter(m => m.wallHit).length, 'NPC끼리 겹침', L.reduce((a, m) => a + (m.npcPair || 0), 0), '도착 못함', L.filter(m => !m.reached).length, '페이지오류', errs.length);
+  console.log('구역', res.outZones, '이름', res.groups.length, '시작점에서 길 없는 구역', res.unreach.length, '걸은 구간', L.length, '문·끊긴 곳으로 옮긴 구간', res.legs.length - L.length, '표시', bad.length, 'NPC겹침구간', L.filter(m => m.npcHit).length, '벽통과 프레임', L.reduce((a, m) => a + (m.wallHit || 0), 0), '벽통과 구간', L.filter(m => m.wallHit).length, '출발점이 벽 안(빠져나옴)', L.filter(m => m.startIn).length, 'NPC끼리 겹침', L.reduce((a, m) => a + (m.npcPair || 0), 0), '도착 못함', L.filter(m => !m.reached).length, '페이지오류', errs.length);
   bad.forEach(m => console.log(JSON.stringify(m)));
   await b.close();
 })();

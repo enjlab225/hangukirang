@@ -821,12 +821,19 @@ function bodySegOK(ax, az, bx, bz) { if (!col || indoor) return true; const L = 
    돌아갈 길이 없으면(문 · 다리처럼 그 길로만 갈 수 있는 곳) 그 구간 끝점에 pass를 달아 그 구간만은 예전처럼 지나가게 한다(길에 갇히지 않게) */
 function wallRoute(sx, sz, pts) {
   if (!col || indoor || !pts.length) return pts;
+  /* 마지막 목적지가 벽 · 담 그림 안이면(벽에 붙은 길 끝을 눌렀을 때) 1m 안 빈 바닥으로 옮긴다 */
+  const last = pts[pts.length - 1];
+  if (bodyBlocked(last.x, last.z)) { const f = freeNear(last.x, last.z, 1); if (f) { last.x = f.x; last.z = f.z; } }
   const out = []; let ax = sx, az = sz;
   for (let i = 0; i < pts.length; i++) {
     const b = pts[i];
-    if (!bodySegOK(ax, az, b.x, b.z) && !bodyBlocked(b.x, b.z)) { const g = gridRoute(ax, az, b.x, b.z); if (g) g.forEach(q => out.push(q)); else b.pass = true; }
-    else if (bodyBlocked(b.x, b.z) && !bodySegOK(ax, az, b.x, b.z)) b.pass = true;
-    out.push(b); ax = b.x; az = b.z;
+    if (bodySegOK(ax, az, b.x, b.z)) { out.push(b); ax = b.x; az = b.z; continue; }
+    if (!bodyBlocked(b.x, b.z)) { const g = gridRoute(ax, az, b.x, b.z); if (g) g.forEach(q => out.push(q)); else b.pass = true; out.push(b); ax = b.x; az = b.z; continue; }
+    /* 구역 사이 경유점이 벽에 박혀 있으면(길 구역이 담 그림과 겹친 곳) 그 점은 건너뛰고 다음 빈 경유점까지 격자로 돌아간다 */
+    let j = i + 1; while (j < pts.length && bodyBlocked(pts[j].x, pts[j].z)) j++;
+    const g = j < pts.length ? gridRoute(ax, az, pts[j].x, pts[j].z) : null;
+    if (g) { g.forEach(q => out.push(q)); out.push(pts[j]); ax = pts[j].x; az = pts[j].z; i = j; continue; }
+    b.pass = true; out.push(b); ax = b.x; az = b.z;
   }
   return out;
 }
@@ -835,7 +842,9 @@ function gridRoute(ax, az, bx, bz) {
   const C = .25, M = 8, x0 = Math.min(ax, bx) - M, z0 = Math.min(az, bz) - M, W2 = Math.ceil((Math.abs(bx - ax) + 2 * M) / C) + 1, H2 = Math.ceil((Math.abs(bz - az) + 2 * M) / C) + 1;
   if (W2 * H2 > 90000) return null;
   const free = new Int8Array(W2 * H2), gs = new Float32Array(W2 * H2).fill(1e9), from = new Int32Array(W2 * H2).fill(-1), cx = i => x0 + (i + .5) * C, cz = j => z0 + (j + .5) * C;
-  const ok = n => { if (!free[n]) { const i = n % W2, j = (n / W2) | 0, x = cx(i), z = cz(j); free[n] = inWalk(x, z) && !bodyBlocked(x, z) ? 1 : 2; } return free[n] === 1; };
+  /* 시작 자리가 벽 그림 안이면(지나가기만 되던 구간 끝에 섰을 때) 1.5m 안 막힌 칸은 지나가도 되게 해 가장 가까운 빈 바닥으로 빠져나온다 */
+  const sBad = bodyBlocked(ax, az);
+  const ok = n => { if (!free[n]) { const i = n % W2, j = (n / W2) | 0, x = cx(i), z = cz(j); free[n] = !inWalk(x, z) ? 2 : !bodyBlocked(x, z) ? 1 : sBad && Math.hypot(x - ax, z - az) < 1.5 ? 3 : 2; } return free[n] !== 2; };
   const si = Math.floor((ax - x0) / C), sj = Math.floor((az - z0) / C), ti = Math.floor((bx - x0) / C), tj = Math.floor((bz - z0) / C), S0 = sj * W2 + si, T0 = tj * W2 + ti;
   /* 시작 칸이 막혀 있으면(벽에 바짝 붙어 섰을 때) 그대로 출발을 허락한다 */
   free[S0] = 1; if (!ok(T0)) return null;
@@ -849,7 +858,7 @@ function gridRoute(ax, az, bx, bz) {
     const i = n % W2, j = (n / W2) | 0;
     for (const d of D8) { const ni = i + d[0], nj = j + d[1]; if (ni < 0 || nj < 0 || ni >= W2 || nj >= H2) continue; const m = nj * W2 + ni; if (!ok(m)) continue;
       if (d[2] > 1 && (!ok(j * W2 + ni) || !ok(nj * W2 + i))) continue;   // 모서리를 비스듬히 자르지 않는다
-      const g = gs[n] + d[2]; if (g < gs[m]) { if (gs[m] === 1e9) open.push(m); gs[m] = g; from[m] = n; } }
+      const g = gs[n] + d[2] * (free[m] === 3 ? 4 : 1); if (g < gs[m]) { if (gs[m] === 1e9) open.push(m); gs[m] = g; from[m] = n; } }
     if (open.length > 4000) return null;
   }
   if (!found) return null;
