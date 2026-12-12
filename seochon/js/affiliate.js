@@ -98,7 +98,7 @@ HG.affiliate = {
     palace: ['tour'], deoksu: ['tour'], doldam: ['tour'], gallery: ['tour'], valley: ['tour'], bukchon: ['tour', 'stay'],
     market: ['tour'], food: ['tour'], tosok: ['tour'],
     sangchon: ['stay'], hong: ['stay'], leesang: ['stay'], bcc: ['stay', 'tour'],
-    daiso: ['goods'], thousand: ['goods'], oliveyoung: ['beauty'], kyobo: ['book'], daeo: ['book']
+    daiso: ['goods'], oliveyoung: ['beauty'], kyobo: ['book'], daeo: ['book']
   },
   kindName: { stay: '숙소', tour: '관광 · 체험', transport: '교통', car: '렌터카', esim: 'eSIM · 데이터', goods: '여행 준비물', book: '책', beauty: '화장품' }
 };

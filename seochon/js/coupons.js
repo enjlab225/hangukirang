@@ -15,7 +15,8 @@ window.HG = window.HG || {};
 'use strict';
 const CAT = {
   any: '아무 결제', bag: '포장마차 · 시장 간식', meal: '식당 한 끼', lunch: '통인시장 도시락', camel: '카멜커피', bake: '빵집', bread: '빵집',
-  mart: '편의점', thousand: '천원숍', bath: '서촌탕 매점', peak: '인왕산 쉼터 편의점', hbrent: '한복 빌리기', hbbuy: '한복 사기', bike: '따릉이', biketrip: '따릉이'
+  peak: '인왕산 쉼터 편의점',   // 2026-12-12 #61: 가상 상점(편의점·천원숍·서촌탕)을 지워 쉼터만 남는다
+  hbrent: '한복 빌리기', hbbuy: '한복 사기', bike: '따릉이', biketrip: '따릉이'
 };
 /* 하루 한 줄. 이름 · 한 줄 설명 · 받으면 생기는 일 */
 const DAILY = [
@@ -36,7 +37,7 @@ const DAILY = [
     { id: 'cafe', kind: 'back', amt: 15, for: ['camel', 'bake', 'bread'], name: '카페 · 빵 15냥 돌려받기', note: '카멜커피나 빵집에서 처음 살 때' } ] },
   { theme: '동네 장보는 날', list: [
     { id: 'shop', kind: 'bonus', amt: 20, name: '동네 가게 엽전', note: '받으면 바로 20냥이 들어와요' },
-    { id: 'mart', kind: 'back', amt: 15, for: ['mart', 'thousand', 'bath', 'peak'], name: '장보기 15냥 돌려받기', note: '편의점 · 천원숍 · 서촌탕 매점 · 쉼터 편의점에서 처음 살 때' } ] },
+    { id: 'mart', kind: 'back', amt: 15, for: ['peak'], name: '쉼터 간식 15냥 돌려받기', note: '인왕산 쉼터 편의점에서 처음 살 때' } ] },
   { theme: '서촌 한 바퀴의 날', list: [
     { id: 'round', kind: 'bonus', amt: 40, name: '한 바퀴 엽전', note: '받으면 바로 40냥이 들어와요' },
     { id: 'any', kind: 'back', amt: 10, for: ['any'], name: '아무 결제 10냥 돌려받기', note: '오늘 처음 엽전을 쓸 때' } ] }

@@ -183,9 +183,6 @@ HG.data = {
     { id: 'b2', kind: 'bench', label: '광장 벤치', x: 9.75,  z: 22, h: -Math.PI / 2, ax: 8.8,  az: 22 },
     { id: 'b3', kind: 'bench', label: '광장 벤치', x: 9.75, z: 27.5, h: -Math.PI / 2, ax: 8.8, az: 27.5 },   // 2026-12-10 대표: 광장 가운데 벤치를 인도 끝(동쪽 가장자리)으로
     /* 통인시장 안 나무 의자: 닭강정 가게 맞은편, 좌판 사이. 남쪽(가게 쪽)을 보고 앉는다. own: 모양은 시장 쪽에서 따로 짓는다 */
-    { id: 'tb1', kind: 'bench', drawn: true, ns: true, inner: true, label: '천원숍 앞 벤치', x: -52.7, z: 8.05, h: Math.PI, ax: -52.7, az: 7.1 },
-    { id: 'bt1', kind: 'bench', drawn: true, ns: true, inner: true, label: '서촌탕 앞 벤치', x: -106.9, z: -0.72, h: 0, ax: -106.9, az: 0.25 },
-    { id: 'cb1', kind: 'bench', drawn: true, ns: true, inner: true, label: '편의점 앞 벤치', x: -56.3, z: -0.72, h: 0, ax: -56.3, az: 0.25 },   // 서촌 편의점 앞. 모양은 town34.js가 그린다
     { id: 'bb1', kind: 'bench', drawn: true, ns: true, inner: true, label: '빵집 앞 벤치', x: -87.6, z: -0.72, h: 0, ax: -87.6, az: 0.25 },   // 효녀빵집 앞. 모양은 town17.js가 그린다
     { id: 'mb1', kind: 'bench', own: true, ns: true, inner: true, label: '시장 나무 의자', x: -94.25, z: -47.42, h: 0, ax: -94.25, az: -46.45 },
     { id: 'peak1', kind: 'bench', custom: true, label: '전망 의자', x: -215.3, z: -85.2, h: Math.PI / 2, ax: -216.3, az: -85.2 },
@@ -236,9 +233,6 @@ HG.data = {
     jjajang: 100, jjamppong: 120, tangsuyuk: 150,          // 영화루: 이전 값의 열 배(초안)
     tteokshop: 40, mandu: 45, gangjeong: 35,               // 시장 준비 중 가게(초안)
     bread: 40, croissant: 45, ramen: 40, gimbap: 30, samgak: 20, tea: 0,  // 빵수레·정상 쉼터·한옥 차(초안)
-    cookie: 15, candy: 10, choco: 15,                                    // 서촌 천원숍 간식 코너(임시값)
-    sikhye: 20, bathegg: 15, bananamilk: 25,                             // 서촌탕 매점(임시값)
-    triangle: 25, hotbar: 20, steambun: 25,                              // 서촌 편의점(임시값)
     redbean: 30, saltbread: 35,                                          // 효녀빵집(임시값. 정해지면 여기만 바꾼다)
     samgyetang: 150,                                                     // 삼계촌(임시값)
     tteokbokki: 120,                                                     // 보글이네 즉석떡볶이(임시값)
@@ -421,7 +415,7 @@ HG.data = {
     { id: 'jogye',     realMap: true, x: 76.25, z: 18.4,  face: 'N', to: ['plaza', 'anguk', 'bukchon'],   arrow: ['↓', '↓', '↓'] }
   ],
   /* 지금 미리보기가 어느 판인지 지갑 맨 아래에 적는다 */
-  build: '2026-12-10 고정 통합 미리보기(preview/integrated): 실제 가게 두 곳 + 구세군 자선냄비 · 천원숍 · 편의점 · 서촌탕 매점 + 강아지런 실측 길 + 교보문고 빈백 · 신간 + 원장 일러스트 · 전체 점검 수정 + 배경음악 Seochon Snow Walk(반복)',
+  build: '2026-12-10 고정 통합 미리보기(preview/integrated): 실제 가게 두 곳 + 구세군 자선냄비 + 강아지런 실측 길 + 교보문고 빈백 · 신간 + 원장 일러스트 · 전체 점검 수정 + 배경음악 Seochon Snow Walk(반복)',
   /* 간판만 있는 가게(준비 중). 이용 가능으로 바꾸려면 입장부터 퇴장까지 직접 확인한 뒤에만 */
   soonShops: [],
   /* 한국이랑 야간 산책(경복궁 안, 게임 속 연출. 실제 행사 일정이 아니다): 흥례문·영제교 → 근정전 마당 → 서쪽 행각 → 경회루 연못가 → 출구 */
@@ -467,16 +461,13 @@ HG.data = {
     crew:     { open: true,  in: '광화문광장 집결지의 리더 → 출발점(러닝: 광화문광장, 등산: 수성동계곡 등산로 입구)까지 같이 이동 → 도착 뒤 기록 시작', need: '없음', pay: '없음(정상 쉼터·빵 수레는 살 때 한 번)', get: '구간 도장', quit: '그만두기. 찍은 구간 도장은 남음', out: '모임 장소', resume: '가던 자리에서, 크루도 곁에서' },
     samgye:   { open: true , in: '음식문화거리 북쪽 문', need: '주문은 자리에 앉은 뒤', pay: '차림표에서 고르는 순간 한 번', get: '뚝배기 서빙 → 먹기', quit: '주문 전 퇴장은 차감 없음. 주문 뒤에는 돌아와 이어감', out: '들어온 문 앞', resume: '먹던 중이면 가게 안, 남은 양 그대로' },
     bogeul:   { open: true , in: '음식문화거리 북쪽 문', need: '주문은 자리에 앉은 뒤', pay: '차림표에서 고르는 순간 한 번', get: '즉석떡볶이 끓여 먹기', quit: '주문 전 퇴장은 차감 없음. 주문 뒤에는 돌아와 이어감', out: '들어온 문 앞', resume: '먹던 중이면 가게 안, 끓인 정도와 남은 양 그대로' },
-    thousand: { open: true,  in: '사직로 남쪽 면 문', need: '없음', pay: '바구니에 담고 계산을 누를 때 한 번', get: '간식 코너의 먹거리(생활잡화 진열은 준비 중)', quit: '계산 전에는 비우기로 취소. 계산하지 않고 나가면 진열대로 돌아감', out: '들어온 문 앞. 봉투는 들고 나감', resume: '계산이 끝났으면 봉투로 복구(광화문 앞에서 시작)' },
-    mart:     { open: true,  in: '음식문화거리 북쪽 문', need: '없음', pay: '바구니에 담고 계산을 누를 때 한 번', get: '종이봉투(포장) 또는 앞 벤치에서 먹기', quit: '계산 전에는 비우기로 취소. 계산하지 않고 나가면 진열대로 돌아감', out: '들어온 문 앞. 봉투는 들고 나감', resume: '계산이 끝났으면 봉투로 복구(광화문 앞에서 시작)' },
     bakery:   { open: true,  in: '음식문화거리 북쪽 문', need: '없음', pay: '트레이에 담고 계산을 누를 때 한 번', get: '종이봉투(포장) 또는 앞 벤치에서 먹기', quit: '계산 전에는 비우기로 취소. 계산하지 않고 나가면 빵은 진열대로 돌아감', out: '들어온 문 앞. 봉투는 들고 나감', resume: '계산이 끝났으면 봉투로 복구(광화문 앞에서 시작)' },
     wear:     { open: true,  in: '가게 문(무신상·올리브광·한복집)', need: '없음', pay: '거울 앞 시험은 무료. 구매·대여를 누를 때 한 번', get: '옷·화장·한복', quit: '시험만 하고 나가면 이전 모습으로', out: '들어온 문 앞. 산 것은 착용·저장, 빌린 한복은 반납 데스크에 돌려줌', resume: '산 것은 유지, 빌린 것은 반납 자리로 복구' },
-    bath:     { open: true,  in: '음식문화거리 서쪽 끝 문', need: '없음', pay: '바구니에 담고 계산을 누를 때 한 번', get: '탈의실 매점의 먹거리(탕·찜질방 체험은 준비 중)', quit: '계산 전에는 비우기로 취소. 계산하지 않고 나가면 진열대로 돌아감', out: '들어온 문 앞. 봉투는 들고 나감', resume: '계산이 끝났으면 봉투로 복구(광화문 앞에서 시작)' },
     arcade:   { open: false, in: '가게 문', need: '없음', pay: '기계를 시작할 때 한 번', get: '한 판', quit: '중도 종료는 그 판 종료', out: '들어온 문 앞', resume: '가게 문 앞(진행 중인 판은 끝난 것으로)' }
   },
 
   /* 예전 이름·예전 기록의 장소 이름을 지금 장소로 잇는다 */
-  placeAlias: { ontang: 'bath', 'seochon-ontang': 'bath', '서촌 온탕': 'bath', '서촌온탕': 'bath' },
+  placeAlias: {},   // 2026-12-12 #61: 서촌탕(옛 이름 서촌 온탕)을 지워 잇는 이름이 없다
 
   partners: {
     nine: { collab: false, signName: '나인기' }, adis: { collab: false, signName: '아디다슈' }, salo: { collab: false, signName: '살로만' },   // 운동화 매장(게임 속 이름)
@@ -501,13 +492,10 @@ HG.data = {
     samgye: { collab: false, signName: '삼계촌',                                    // 가상의 삼계탕집. 값은 임시(prices에서 바꾼다)
       menu: [ { id: 'samgyetang', name: '삼계탕', price: 150, dish: 'samgyetang', bites: 4 } ] },
     hanbok: { collab: false, signName: '오늘도 한복' },                             // 가상의 한복 대여점. 규칙은 placeRules.wear, 한복은 hanbokShop
-    thousand: { collab: false, signName: '서촌 천원숍' },                         // 가상의 잡화점(실제 브랜드와 무관). 1단계는 간식 코너
-    mart: { collab: false, signName: '서촌 편의점' },                             // 가상의 동네 편의점(실제 브랜드와 무관). 먹거리는 martGoods
     bakery: { collab: false, signName: '효녀빵집' },                                // 가상의 동네 빵집. 빵은 bakeryBreads, 값은 prices(임시값)
     /* 2026-12-09 실제 가게 두 곳: 이름 · 주소만 실제(공식 누리집 확인). 협업 · 제휴 아님. 게임 속 가상 가게(카라멜커피 · 살로만)와 따로 둔다 */
     camelcoffee: { collab: false, real: true, signName: '카멜커피 서촌점' },
     salomontr:   { collab: false, real: true, signName: '살로몬 트레일런 서울' },
-    bath: { collab: false, signName: '서촌탕', oldNames: ['서촌 온탕', '온탕'] },   // 80년대 동네 목욕탕. 이전 기획 이름 ‘서촌 온탕’
     maru: { collab: false, signName: '서촌 마루' },                               // 가상의 한옥 한 채
     joyongsa: { collab: false, signName: '조용사' }                               // 가상의 작은 절(실제 사찰이 아니다)
   },
@@ -644,45 +632,6 @@ HG.data = {
       counter: { x: 1.3, z: -4.6, ax: 0.5, az: -4.6 }, clerk: { x: 1.78, z: -4.6, h: -Math.PI / 2 },
       board: { x: -0.4, z: -5.95, ax: -0.2, az: -5.0 },
       bench: { x: -87.6, z: -0.72 }                                         // 가게 앞 벤치(길가). 자리는 seats의 bb1
-    },
-    /* 서촌 편의점: 효녀빵집과 같은 방 틀. 진열대 세 칸과 계산대. 실제 편의점 브랜드와 무관한 가상 가게 */
-    mart: {
-      partner: 'mart', palette: 'mart', noSide: true, selfServe: true,
-      origin: { x: -91, z: 840 },
-      street: { x: -59.58, z: -1.45, ax: -59.58, az: -0.85, lean: -.3 },
-      size: { w: 6, d: 6 }, doorX: -1.6,
-      walk: [ { x1: -2.2, x2: 0.6, z1: -1.2, z2: -0.35 }, { x1: -0.45, x2: 0.6, z1: -5.1, z2: -0.35 } ],
-      seats: [],
-      shelf: [ { id: 'triangle', x: -1.1, z: -2.3 }, { id: 'hotbar', x: -1.1, z: -3.5 }, { id: 'steambun', x: -1.1, z: -4.7 } ],
-      counter: { x: 1.3, z: -4.6, ax: 0.5, az: -4.6 }, clerk: { x: 1.78, z: -4.6, h: -Math.PI / 2 },
-      board: { x: -0.4, z: -5.95, ax: -0.2, az: -5.0 },
-      bench: { x: -56.3, z: -0.72 }
-    },
-    /* 서촌탕: 80년대 동네 목욕탕 탈의실 매점. 1단계는 매점과 탕 겉모습만(탕·찜질방 체험은 준비 중) */
-    bath: {
-      partner: 'bath', palette: 'bath', noSide: true, selfServe: true,
-      origin: { x: -91, z: 900 },
-      street: { x: -110.68, z: -1.45, ax: -110.68, az: -0.85, lean: -.3 },
-      size: { w: 6, d: 6 }, doorX: -1.6,
-      walk: [ { x1: -2.2, x2: 0.6, z1: -1.2, z2: -0.35 }, { x1: -0.45, x2: 0.6, z1: -5.1, z2: -0.35 } ],
-      seats: [],
-      shelf: [ { id: 'sikhye', x: -1.1, z: -2.3 }, { id: 'bathegg', x: -1.1, z: -3.5 }, { id: 'bananamilk', x: -1.1, z: -4.7 } ],
-      counter: { x: 1.3, z: -4.6, ax: 0.5, az: -4.6 }, clerk: { x: 1.78, z: -4.6, h: -Math.PI / 2 },
-      board: { x: -0.4, z: -5.95, ax: -0.2, az: -5.0 },
-      bench: { x: -106.9, z: -0.72 }
-    },
-    /* 서촌 천원숍: 길 남쪽 면의 작은 잡화점. 1단계는 간식 코너(과자·사탕·초코바). 실제 잡화 체인과 무관한 가상 가게 */
-    thousand: {
-      partner: 'thousand', palette: 'thousand', noSide: true, selfServe: true,
-      origin: { x: -91, z: 960 },
-      street: { x: -55.56, z: 8.45, ax: -55.56, az: 7.6, lean: .2, ah: 0, exitH: Math.PI },
-      size: { w: 6, d: 6 }, doorX: -1.6,
-      walk: [ { x1: -2.2, x2: 0.6, z1: -1.2, z2: -0.35 }, { x1: -0.45, x2: 0.6, z1: -5.1, z2: -0.35 } ],
-      seats: [],
-      shelf: [ { id: 'cookie', x: -1.1, z: -2.3 }, { id: 'candy', x: -1.1, z: -3.5 }, { id: 'choco', x: -1.1, z: -4.7 } ],
-      counter: { x: 1.3, z: -4.6, ax: 0.5, az: -4.6 }, clerk: { x: 1.78, z: -4.6, h: -Math.PI / 2 },
-      board: { x: -0.4, z: -5.95, ax: -0.2, az: -5.0 },
-      bench: { x: -52.7, z: 8.05 }
     },
     /* 서촌 마루: 대문 → 마당 → 마루. 하늘이 보이는 마당이라 밤낮이 그대로 든다 */
     maru: {
@@ -872,21 +821,6 @@ HG.data = {
     acc:  { label: '장신구', items: [ { id: 'none', name: '장신구 없음', price: 0 }, { id: 'norigae', name: '노리개', price: 40 }, { id: 'jumeoni', name: '복주머니', price: 30 }, { id: 'nambawi', name: '남바위', price: 50 } ] }
   },
   /* 효녀빵집 진열대의 빵: 트레이에 담아 한 번에 계산하면 빵마다 종이봉투 하나(통인시장 닭강정과 같은 봉투 규칙). 값은 prices의 임시값 */
-  /* 서촌 편의점 진열대: 바구니에 담아 한 번에 계산하면 먹거리마다 종이봉투 하나 */
-  /* 서촌탕 매점 진열대 */
-  /* 서촌 천원숍 간식 코너 */
-  thousandGoods: [
-    { id: 'cookie', item: '과자',   price: 15, pieces: 4, unit: '개', color: '#c98a3a', look: { col: [0xd9a04e, 0xc98a3a], s: [.05, .02, .05] } },
-    { id: 'candy',  item: '사탕',   price: 10, pieces: 3, unit: '알', color: '#d9483a', look: { col: [0xe2503f, 0xf2c14e], s: [.035, .035, .035] } },
-    { id: 'choco',  item: '초코바', price: 15, pieces: 2, unit: '입', color: '#5a3a2a', look: { col: [0x5a3a2a, 0x8a5a43], s: [.07, .025, .035] } } ],
-  bathGoods: [
-    { id: 'sikhye',     item: '식혜',         price: 20, pieces: 3, unit: '모금', color: '#c9a877', look: { col: [0xe9dcc0, 0xd9c79a], s: [.05, .05, .05] } },
-    { id: 'bathegg',    item: '맥반석 계란',  price: 15, pieces: 2, unit: '입', color: '#8a5a33', look: { col: [0xc9a56a, 0xb48a4e], s: [.045, .055, .045] } },
-    { id: 'bananamilk', item: '바나나우유',   price: 25, pieces: 3, unit: '모금', color: '#e2b33c', look: { col: [0xf6e08a, 0xf2d26a], s: [.05, .06, .05] } } ],
-  martGoods: [
-    { id: 'triangle', item: '삼각김밥', price: 25, pieces: 2, unit: '입', color: '#26331f', look: { col: [0xf4f1ea, 0x26331f], s: [.06, .04, .05] } },
-    { id: 'hotbar',   item: '핫바',     price: 20, pieces: 3, unit: '입', color: '#a8642a', look: { col: [0xd9833a, 0xc2702f], s: [.07, .03, .035] } },
-    { id: 'steambun', item: '호빵',     price: 25, pieces: 2, unit: '입', color: '#8a5a33', look: { col: [0xf6e7c1, 0xe9d3a0], s: [.06, .045, .06] } } ],
   bakeryBreads: [
     { id: 'redbean',   item: '단팥빵', price: 30, pieces: 2, unit: '쪽', color: '#8a5a33', look: { col: [0xb5762f, 0x6b3a2a], s: [.05, .036, .05] } },
     { id: 'saltbread', item: '소금빵', price: 35, pieces: 2, unit: '쪽', color: '#8a5a33', look: { col: [0xd9a04e, 0xe2b062], s: [.06, .034, .04] } } ],
@@ -900,7 +834,7 @@ HG.data = {
     { id: 'a1', x: -2.4, title: '광화문 아침빛',     text: '해가 막 올라올 때 문루 기와 끝에 걸리는 옅은 주황빛이에요. 광장이 아직 조용한 시간입니다. 게임 속 가상 전시 그림이에요(실제 대림미술관 전시작 아님).' },
     { id: 'a2', x: -0.8, title: '시장 천막의 붉은빛', text: '통인시장 줄무늬 천막을 통과한 낮 햇빛이에요. 반찬 위로 붉은 그늘이 내려앉습니다. 게임 속 가상 전시 그림이에요(실제 대림미술관 전시작 아님).' },
     { id: 'a3', x: 0.8,  title: '비 온 골목',        text: '비가 그친 서촌 골목 바닥에 간판 불빛이 길게 번진 모습이에요. 게임 속 가상 전시 그림이에요(실제 대림미술관 전시작 아님).' },
-    { id: 'a4', x: 2.4,  title: '서촌탕 창의 저녁빛',   text: '동네 목욕탕 타일 벽과 김 서린 창으로 들어오는 저녁 해예요. 게임 속 가상 전시 그림이에요(실제 대림미술관 전시작 아님).' }
+    { id: 'a4', x: 2.4,  title: '동네 목욕탕 창의 저녁빛', text: '동네 목욕탕 타일 벽과 김 서린 창으로 들어오는 저녁 해예요. 게임 속 가상 전시 그림이에요(실제 대림미술관 전시작 아님).' }
   ],
 
   /* 가이드 검색: 게임 속 장소(game)와 실제 장소 안내(real)를 구분해서 보여 준다. at은 입구 앞 자리 */
@@ -918,11 +852,8 @@ HG.data = {
     { id: 'hanbok', partner: 'hanbok', keys: ['오늘도 한복', '한복', '한복 대여', '도포', '갓', '치마저고리'], desc: '', at: { x: -52.68, z: -0.85, h: Math.PI } },
     { id: 'bogeul', partner: 'bogeul', keys: ['보글이네', '즉석떡볶이', '떡볶이', '분식', '라면사리'], desc: '', at: { x: -76.98, z: -0.85, h: Math.PI } },
     { id: 'samgye', partner: 'samgye', keys: ['삼계촌', '삼계탕', '닭', '보양식', '뚝배기'], desc: '', at: { x: -85.12, z: -0.85, h: Math.PI } },
-    { id: 'thousand', partner: 'thousand', keys: ['서촌 천원숍', '천원숍', '잡화', '과자', '사탕', '초코바', '간식'], desc: '', at: { x: -55.56, z: 7.6, h: 0 } },
-    { id: 'mart', partner: 'mart', keys: ['서촌 편의점', '편의점', '삼각김밥', '핫바', '호빵', '컵라면', '간식'], desc: '', at: { x: -59.58, z: -0.85, h: Math.PI } },
     { id: 'bakery', partner: 'bakery', keys: ['효녀빵집', '빵집', '빵', '단팥빵', '소금빵', '베이커리'], desc: '', at: { x: -92.88, z: -0.85, h: Math.PI } },
     { id: 'joyongsa', partner: 'joyongsa', keys: ['조계사', '절', '사찰', '일주문', '우정국로'], desc: '우정국로 55. 안국역 6번 출구 쪽에서 우정국로를 따라 남쪽, 길 서쪽의 일주문. 게임에서는 일주문과 겉모습만 있어요', at: { x: -49.8, z: 16.0, h: 0 }, real: { name: '조계사', text: '실제 조계사는 서울 종로구 우정국로 55. 일주문이 우정국로(동쪽)를 보고 서 있어요. 안국역 6번 출구에서 걸어서 5분쯤.' } },
-    { id: 'bath', partner: 'bath', keys: ['서촌탕', '서촌 온탕', '온탕', '목욕탕', '찜질방', '때밀기', '식혜'], desc: '', at: { x: -110.68, z: -0.85, h: Math.PI } },
     { id: 'valley', name: '수성동계곡 입구', keys: ['수성동계곡', '계곡', '등산로', '정상', '컵라면'], desc: '인왕산 등산 코스 기록이 시작되는 곳. 등산크루는 광화문광장에서 만나요', at: { x: -155, z: -58, h: -Math.PI / 2 },
       real: { name: '수성동계곡 · 인왕산', text: '실제로는 통인시장 서쪽에서 옥인길을 따라 올라가면 수성동계곡이고, 거기서 인왕산 자락길과 정상 길로 이어져요. 게임 속 거리는 줄였고, 정상의 쉼터 편의점은 게임에만 있어요.' } },
     { id: 'runcrew', nomap: true, name: '광화문 러닝크루', keys: ['러닝', '러닝크루', '강아지런', '달리기', '크루', '집결', '우유통', '생크림', '바게트', '빵'], desc: '광화문광장 서쪽 가장자리에서 모여요. 리더를 누르면 바로 옆 출발 깃발까지 같이 가고, 강아지런은 거기서 시작해요. 완주하면 크루와 생크림 바게트를 나눠 먹어요', at: { x: -5.6, z: 33.6, h: -Math.PI / 2 },
@@ -1069,18 +1000,15 @@ HG.data = {
   /* 길가 가게(문이 열린 곳은 interior 값이 있다. 나머지는 겉모습과 간판만) */
   shops: [
     { zone: 'st2', x: -51,   w: 7, side: 'N', partner: 'hanbok', interior: 'hanbok', style: 'hanok', wall: 0xefe6d2, trim: 0x7a4f33, sign: [0x2f4b6e, 0xfff3d6], deco: 'hanbok' },
-    { zone: 'st2', x: -57.9, w: 5.6, side: 'N', partner: 'mart', interior: 'mart', style: 'flat',  wall: 0xf6efe0, trim: 0xe0892f, sign: [0xe0892f, 0xfffaf0], awn: [0xe0892f, 0xf6efe0] },
     { zone: 'st2', x: -68.7, w: 4.4, side: 'S', partner: 'salo', interior: 'salo', style: 'flat', wall: 0xe6eadf, trim: 0x3f5a4a, sign: [0x2f5d50, 0xfff3d6], awn: [0x2f5d50, 0xe6eadf] },
     { zone: 'st2', x: -64.3, w: 4.4, side: 'S', partner: 'adis', interior: 'adis', style: 'flat', wall: 0xf4f1ea, trim: 0x23262b, sign: [0x23262b, 0xffffff], awn: [0x23262b, 0xf4f1ea] },
     { zone: 'st2', x: -59.9, w: 4.4, side: 'S', partner: 'nine', interior: 'nine', style: 'flat', wall: 0xf7efe2, trim: 0xd9482f, sign: [0xd9482f, 0xffffff], awn: [0xd9482f, 0xf7efe2] },
-    { zone: 'st2', x: -54.5, w: 5, side: 'S', partner: 'thousand', interior: 'thousand', style: 'flat', wall: 0xf7f1d9, trim: 0x2f8f8a, sign: [0x2f8f8a, 0xfff3b0], awn: [0xf2c14e, 0x2f8f8a] },
     { zone: 'st3', x: -75.3, w: 7, side: 'N', partner: 'bogeul', interior: 'bogeul', style: 'flat',  wall: 0xc9694a, trim: 0x7b2f22, sign: [0xd9482f, 0xfff3d6], awn: [0xd9482f, 0xfff3d6] },
     { zone: 'st3', x: -83.2, w: 8, side: 'N', partner: 'samgye', interior: 'samgye', style: 'hanok', wall: 0xefe6d2, trim: 0x5f3f2b, sign: [0x3b2a20, 0xf1d9a0] },
     { zone: 'st3', x: -91.2, w: 7, side: 'N', partner: 'bakery', interior: 'bakery', style: 'flat',  wall: 0xf2e3c2, trim: 0x8a5a33, sign: [0x8a5a33, 0xfff3d6], awn: [0x8a5a33, 0xf2e3c2] },
     { zone: 'st3', x: -99,   w: 7, side: 'N', partner: 'chinese', interior: 'chinese', style: 'flat', wall: 0xe9dcc6, trim: 0x9c2b22, sign: [0xa3261d, 0xf6d98a], deco: 'lantern' },
     { zone: 'st3', x: -75, w: 7, side: 'S', name: '소주마을',   style: 'tent',  wall: 0xe08a3c, trim: 0x9c4a1f, sign: [0x1f2a44, 0xffd58a] },
     { zone: 'st3', x: -83,   w: 8, side: 'S', name: '서촌다락집', style: 'loft',  wall: 0xdcd2c0, trim: 0x4a5a63, sign: [0x4a5a63, 0xf4efe2] },
-    { zone: 'st3', x: -109,  w: 7, side: 'N', partner: 'bath', interior: 'bath', style: 'flat', wall: 0xd7e6e8, trim: 0x2f6f86, sign: [0x2f6f86, 0xffffff], awn: [0x2f6f86, 0xf4f1ea] },   // 서촌탕(간판만. 실내는 다음 작업)
     { zone: 'st3', x: -91.5, w: 7, side: 'S', partner: 'caramel', interior: 'caramel', style: 'flat',  wall: 0x3f5a4a, trim: 0x2a3b31, sign: [0xc98a3a, 0x2a2018], awn: [0xc98a3a, 0xf2e3c2] }   /* 가게 앞 의자 자리에 유리 진열창(커피 내리는 모습)을 냈다 */
   ],
 
@@ -1143,9 +1071,6 @@ HG.data = {
   d.lunch.price = pr.lunch;
   Object.keys(d.partners).forEach(k => (d.partners[k].menu || []).forEach(it => { if (pr[it.id] !== undefined) it.price = pr[it.id]; }));
   d.marketShops.forEach(o => { if (pr[o.id] !== undefined) o.price = pr[o.id]; });
-  (d.thousandGoods || []).forEach(o => { if (pr[o.id] !== undefined) o.price = pr[o.id]; });
-  (d.bathGoods || []).forEach(o => { if (pr[o.id] !== undefined) o.price = pr[o.id]; });
-  (d.martGoods || []).forEach(o => { if (pr[o.id] !== undefined) o.price = pr[o.id]; });
   (d.bakeryBreads || []).forEach(o => { if (pr[o.id] !== undefined) o.price = pr[o.id]; });
   if (d.hanbokShop) { d.hanbokShop.rent = pr.hanbokRent; d.hanbokShop.buy = pr.hanbokBuy; }
   const pl = id => d.places.find(p => p.id === id);
@@ -1155,9 +1080,6 @@ HG.data = {
   pl('hanbok').desc = '거울 앞에서 입어 보기는 무료. 빌리기 ' + pr.hanbokRent + '냥, 사기 ' + pr.hanbokBuy + '냥';
   pl('bogeul').desc = '즉석떡볶이 ' + pr.tteokbokki + '냥. 식탁의 냄비를 저어 끓여 먹어요';
   pl('samgye').desc = '뚝배기 삼계탕 ' + pr.samgyetang + '냥. 자리에 앉아 차림표를 눌러요';
-  pl('bath').desc = '80년대 동네 목욕탕. 탈의실 매점에서 식혜 ' + pr.sikhye + '냥, 맥반석 계란 ' + pr.bathegg + '냥, 바나나우유 ' + pr.bananamilk + '냥. 탕과 찜질방 체험은 준비 중이에요';
-  pl('thousand').desc = '과자 ' + pr.cookie + '냥, 사탕 ' + pr.candy + '냥, 초코바 ' + pr.choco + '냥. 간식 코너예요. 생활잡화 진열은 준비 중이에요';
-  pl('mart').desc = '삼각김밥 ' + pr.triangle + '냥, 핫바 ' + pr.hotbar + '냥, 호빵 ' + pr.steambun + '냥. 바구니에 담아 계산하면 종이봉투에 담아 줘요. 가게 앞 벤치에서 먹어요';
   pl('bakery').desc = '단팥빵 ' + pr.redbean + '냥, 소금빵 ' + pr.saltbread + '냥. 진열대의 빵을 트레이에 담아 계산하면 종이봉투에 담아 줘요. 가게 앞 벤치에서 먹어요';
 })();
 

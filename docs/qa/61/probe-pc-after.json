@@ -1,0 +1,50 @@
+{
+ "things": [
+  {
+   "id": "bathexit",
+   "label": "나가기",
+   "x": -6,
+   "z": 95.1,
+   "en": false
+  }
+ ],
+ "places": [],
+ "shops": [],
+ "interiors": [
+  {
+   "id": "mart",
+   "exists": false,
+   "IN": false,
+   "room": false
+  },
+  {
+   "id": "bath",
+   "exists": false,
+   "IN": false,
+   "room": false
+  },
+  {
+   "id": "thousand",
+   "exists": false,
+   "IN": false,
+   "room": false
+  }
+ ],
+ "seats": [],
+ "sceneNames": [],
+ "nearBench": {
+  "thousand": 0,
+  "bath": 0,
+  "mart": 0
+ },
+ "daily": [],
+ "monthly": [],
+ "coupons": "n/a",
+ "ruleOpen": [
+  "mart:undefined",
+  "bath:undefined",
+  "thousand:undefined"
+ ],
+ "bodyText": [],
+ "errs": []
+}

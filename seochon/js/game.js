@@ -64,7 +64,7 @@ Object.keys(IN).forEach(id => {
   I.seats.forEach(s => D.seats.push({ id: id + '-' + s.id, key: s.id, kind: s.kind || 'shop', indoor: id, label: s.label || '빈 의자', x: s.x + ox, z: s.z + oz, h: s.h, ax: (s.ax === undefined ? s.x : s.ax) + ox, az: (s.az === undefined ? s.z : s.az) + oz }));
 });
 if (S.meal && S.meal.state === 'done') S.meal = null;
-if (S.meal && IN[S.meal.shop] && IN[S.meal.shop].selfServe) S.meal = null;   // 앉아서 주문하던 예전 판의 기록은 지운다(그 가게는 이제 포장만 한다)
+if (S.meal && (!IN[S.meal.shop] || IN[S.meal.shop].selfServe)) S.meal = null;   // 앉아서 주문하던 예전 판의 기록은 지운다(그 가게는 이제 포장만 한다). 2026-12-12 #61: 지운 가게의 기록도
 
 /* ================= 걷는 구역과 길찾기 ================= */
 const R = D.walk;
