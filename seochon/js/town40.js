@@ -90,11 +90,11 @@ G.hooks.camBlock = (x, z, y) => { const L = BG[Math.floor(x / 4) + ',' + Math.fl
     sh.uniforms.hgCutP = CUT.p; sh.uniforms.hgCutC = CUT.c;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCutW;').replace('#include <project_vertex>', '#include <project_vertex>\nvCutW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCutW; uniform vec3 hgCutP; uniform vec3 hgCutC;')
-      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n{ vec3 d = hgCutP - hgCutC; float t = clamp(dot(vCutW - hgCutC, d) / max(dot(d, d), 1e-4), 0., 1.); if (t < .9) { float r = length(vCutW - (hgCutC + d * t)), R = mix(.45, 1.05, t), e = (R - r) / .3; if (e > 1.) discard; if (e > 0.) { vec2 q = floor(gl_FragCoord.xy); if (fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453) < e) discard; } } }');
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n{ vec3 d = hgCutP - hgCutC; float t = clamp(dot(vCutW - hgCutC, d) / max(dot(d, d), 1e-4), 0., 1.); if (t < .9) { float r = length(vCutW - (hgCutC + d * t)), R = mix(.5, 1.2, t); if (r < R) discard; } }');
   };
   const m = new THREE.Mesh(g, bm); m.matrixAutoUpdate = false; m.userData.keep = true; m.userData.noXray = true;   /* 이 건물들은 가리는 면을 잘라 보이므로(위 hgCut) 실루엣 판정에서 뺀다 */ OUT.add(m); }
 /* 2026-12-12 #72(통인시장 등 건물 옆에서 벽이 거대한 원으로 뚫려 안이 보임): 예전에는 늘 켜져 있고 캐릭터 둘레 1.7m까지 잘라, 캐릭터 바로 옆 벽 · 가게 앞면에 큰 구멍이 났다.
-   이제는 카메라와 캐릭터 사이 선이 실제로 건물을 지날 때만 켜고, 캐릭터 가까이(선의 마지막 10%)는 자르지 않으며, 반지름을 줄이고 가장자리는 점점 비치게 한다 */
+   이제는 카메라와 캐릭터 사이 선이 실제로 건물을 지날 때만 켜고, 캐릭터 가까이(선의 마지막 10%)는 자르지 않으며, 반지름을 1.7m → 1.2m로 줄인다 */
 let cutOn = false, cutTick = 0;
 function lineBlocked(c, px, py, pz) { const hb = G.hooks.camBlock; if (!hb) return false; for (let i = 1; i < 9; i++) { const t = i / 10, x = c.x + (px - c.x) * t, y = c.y + (py - c.y) * t, z = c.z + (pz - c.z) * t; if (hb(x, z, y)) return true; } return false; }
 G.hooks.update.push(() => { if (G.indoor() || !Number.isFinite(G.P.x) || !Number.isFinite(G.P.z)) { cutOn = false; CUT.p.value.set(0, -999, 0); CUT.c.value.set(0, -999, 0); return; } const c = G.camera.position, gy = G.groundY(G.P.x, G.P.z);
