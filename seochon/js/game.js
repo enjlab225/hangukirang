@@ -604,12 +604,14 @@ function orderMeal(shop, it) {
   menuOpen = null; hint(TX.ordered, 4200); emit('ordered', S.meal, it); renderCtx(); saveNow();
 }
 /* 젓가락에 집히는 모습: 짜장면은 비빈 뒤라 갈색 면, 짬뽕은 노란 면, 탕수육은 한 점 */
-const FOODLOOK = { jjajang: m => ({ col: m.mix >= 1 ? 0x5a3a22 : 0xf0dca0 }), jjamppong: () => ({ col: 0xf2d68c }), tangsuyuk: () => ({ col: 0xd9963a, lump: true }), samgyetang: () => ({ col: 0xf3e2c0, lump: true }), tteokbokki: () => ({ col: 0xe07a4a, lump: true }), redbean: () => ({ col: 0xb5762f, hand: true }), saltbread: () => ({ col: 0xd9a04e, hand: true }) };
+const FOODLOOK = { jjajang: m => ({ col: m.mix >= 1 ? 0x5a3a22 : 0xf0dca0 }), jjamppong: () => ({ col: 0xf2d68c }), tangsuyuk: () => ({ col: 0xd9963a, lump: true }), samgyetang: () => ({ col: 0xf3e2c0, lump: true }), tteokbokki: () => ({ col: 0xe07a4a, lump: true }), redbean: () => ({ col: 0xb5762f, hand: true }), saltbread: () => ({ col: 0xd9a04e, hand: true }),
+  /* 2026-12-12 실제 식당 · 카페(eatery.js) */ guksu: () => ({ col: 0xf6f0e0 }), perilla: () => ({ col: 0xf1e6c8 }), memil: () => ({ col: 0x8a7a66 }), manduguk: () => ({ col: 0xf4f1ea, lump: true }), mandu: () => ({ col: 0xf4f1ea, lump: true }), jeon: () => ({ col: 0xd9a85a, lump: true, flat: true }), katsu: () => ({ col: 0xd9963a, lump: true }),
+  cornbread: () => ({ col: 0xe8b54a, hand: true }), croquette: () => ({ col: 0xc98a2e, hand: true }), financier: () => ({ col: 0xc98a4a, hand: true }), carrotcake: () => ({ col: 0xc97a3a, hand: true }) };
 function useBowl() {
   const m = S.meal; if (!m || m.state !== 'served' || !dishOn) return; const it = menuItem(m);
   if (it.mixTurns && m.mix < 1) { mix.on = true; mix.pid = null; hideHint(); renderCtx(); return; }   // 비비기 전: 그릇 가까이
   if (P.eat > 0 || m.bites <= 0) return;
-  P.eat = 1; P.eatHit = false; P.eatKind = it.drink ? 'cup' : it.hand ? 'hand' : 'sticks'; P.eatLeft = eatSide(); P.eatCup = it.drink ? it.dish : ''; P.eatFood = it.drink ? null : (FOODLOOK[it.dish] ? FOODLOOK[it.dish](m) : null); if (it.drink) sfx.cup(); else if (it.hand) sfx.eat(); else sfx.slurp(); hideHint();
+  P.eat = 1; P.eatHit = false; P.eatKind = it.drink ? 'cup' : it.hand ? 'hand' : 'sticks'; P.eatLeft = eatSide(); P.eatCup = it.drink ? (it.cup || it.dish) : ''; P.eatFood = it.drink ? null : (FOODLOOK[it.dish] ? FOODLOOK[it.dish](m) : null); if (it.drink) sfx.cup(); else if (it.hand) sfx.eat(); else sfx.slurp(); hideHint();
   P.eatFn = () => { m.bites--; dishOn.set(m.mix, m.bites, it.bites); emit('bite', m, it); if (m.bites <= 0) { m.state = 'done'; hint(TX.mealDone, 5200); } else hint(it.name + (it.drink ? ' 한 모금. ' + m.bites + '모금' : ' 한입. ' + m.bites + '입') + ' 남았어요', 2400); saveNow(); };
 }
 function useSide(id) {

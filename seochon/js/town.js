@@ -149,6 +149,7 @@ hooks.serve = (n, dt) => {
 };
 api.addBag = (shop, id) => { const m = shopOf(shop); if (!m || S.bags.length >= D.maxBags) return false; S.bags.push({ id: id, shop: shop, left: m.pieces, open: false }); G.saveNow(); syncBags(); return true; }; api.shopOf = shopOf;
 api.bite = () => bite.visible; api.bagOpening = () => !!opening;
+api.dropBags = () => { if (!S.bags.length || job || P.mode === 'sit') return false; S.bags.length = 0; syncBags(); G.saveNow(); return true; };   // 2026-12-12 대표: 산 봉투(군고구마 등) 버리기(drop.js)
 api.bags = () => S.bags; api.buy = id => buy(shopOf(id)); api.job = () => job; api.tableBags = tableBags;
 
 /* ================= 2. 통의동 전시관 ================= */

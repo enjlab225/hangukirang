@@ -100,6 +100,7 @@ api.dogMap = () => {
   else add('text', { x: dogBox.x0 + dogBox.w / 2, y: ty, 'text-anchor': 'middle' }, '구간 도장 ' + st.next + '/' + DEF.cps.length);
   return sv;
 };
+api.dropBread = () => { if (!st.bread) return false; st.bread = null; sync(); G.saveNow(); return true; };   // 2026-12-12 대표: 손에 든 빵 버리기(drop.js)
 api.dog = st; api.buyBread = id => buyBread(BC.items.find(i => i.id === id)); api.dogDone = () => !!st.ran;
 sync();
 });
