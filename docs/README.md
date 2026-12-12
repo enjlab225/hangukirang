@@ -7,6 +7,7 @@
 | [repo-visibility.md](repo-visibility.md) | 저장소를 비공개로 바꿀 때 영향과 대표 클릭 순서 |
 | [affiliate-system.md](affiliate-system.md) | 통합 제휴·수익화 구조 |
 | [coupang-partners.md](coupang-partners.md) | 쿠팡 파트너스 상품 추천과 키 넣는 법 |
+| [launch/measurement-plan.md](launch/measurement-plan.md) | 출시 측정·검증 설계(한국이랑·여행이랑 공통, Issue #64): 사건 목록, 재방문·오류율·문의·원가, 무료 대체재, 지역별 유지 비용, 제휴 수익 검증, 30일 판단 |
 | [RESOURCES.md](RESOURCES.md) | 오픈소스·무료 에셋 목록과 라이선스 |
 
 ## 업무 보고서

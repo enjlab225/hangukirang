@@ -1,0 +1,33 @@
+{
+  "version": "2026-12-12",
+  "issue": 64,
+  "status": "design-only",
+  "note": "한국이랑·여행이랑 공통 익명 이용 집계 사건 목록. 측정 코드는 아직 연결하지 않음(개인정보처리방침 개정·대표 승인 필요). 자유 글자·식별 값 금지.",
+  "common": {
+    "svc": ["hangukirang", "korearang"],
+    "ver": "sha7",
+    "dev": ["mobile", "desktop"],
+    "lang": ["ko", "en", "ja", "zh"],
+    "day": "kst-date"
+  },
+  "forbidden": ["uid", "user_id", "device_id", "client_id", "cookie", "ip", "email", "phone", "name", "query", "keyword", "text", "message", "lat", "lng", "lon", "birth", "fingerprint", "url", "referrer", "stack"],
+  "events": {
+    "visit":      { "when": "첫 화면 열림", "once_per_day": true, "fields": { "entry": ["direct", "search", "social", "korearang", "hangukirang", "other"], "new": ["first", "return"] } },
+    "exp_start":  { "when": "한국이랑 3D 준비 완료 / 여행이랑 조건 제출", "once_per_day": true, "fields": { "region": "region" } },
+    "exp_done":   { "when": "한국이랑 미션 1개 이상 완료 / 여행이랑 일정 결과 표시", "once_per_day": true, "fields": { "region": "region", "dur": ["0-1m", "1-5m", "5-15m", "15m+"] } },
+    "plan_save":  { "when": "여행이랑 일정 저장", "svc": ["korearang"], "once_per_day": true, "fields": { "region": "region" } },
+    "plan_share": { "when": "여행이랑 일정 공유", "svc": ["korearang"], "once_per_day": true, "fields": { "region": "region" } },
+    "out_click":  { "when": "바깥 링크 누름", "once_per_day": false, "fields": { "kind": ["map", "official", "travel", "affiliate"], "partner": "partner", "region": "region" } },
+    "return_d7":  { "when": "첫 방문 뒤 1~7일 재방문(기기당 1회)", "once_per_device": true, "fields": { "cohort": "iso-week" } },
+    "return_d30": { "when": "첫 방문 뒤 8~30일 재방문(기기당 1회)", "once_per_device": true, "fields": { "cohort": "iso-week" } },
+    "js_error":   { "when": "잡히지 않은 오류", "once_per_day": true, "fields": { "where": "filename", "code": ["TypeError", "ReferenceError", "NetworkError", "WebGLError", "StorageError", "Other"] } }
+  },
+  "types": {
+    "region": "설정 파일에 있는 지역 코드 목록 중 하나(예: seochon). 자유 글자 아님",
+    "partner": "seochon/js/affiliate.js의 승인(approved) 업체 코드 중 하나. kind=affiliate일 때만",
+    "iso-week": "YYYY-Www",
+    "filename": "파일 이름만(경로·주소·쿼리 제외), 예: game.js"
+  },
+  "retention": { "raw_days": 90, "daily_aggregate_months": 13 },
+  "respect": ["doNotTrack", "globalPrivacyControl"]
+}
