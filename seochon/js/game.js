@@ -342,6 +342,10 @@ function syncThing(t) { t.gy = groundY(t.x, t.z); t.ring.position.set(t.x, t.rin
 
 const MZ = D.market.dz, MKZ = 3.5 + MZ;   // 시장 통로 가운데
 const MXd = D.market.dx, inMarket = (x, z) => x < -98.5 + MXd && x > -140 + MXd && z < 10.5 + MZ && z > -4 + MZ;   // 시장 바탕 좌표 기준(시장을 옮기면 같이 따라간다)
+/* #72(12-12 대표 제보): 시장 좌판 앞에서 남북으로 보면 카메라가 맞은편 좌판 줄과 시장 벽 너머(밖)로 나가, 벽 전체에 큰 원형 구멍이 뚫려 보였다.
+   시장 양쪽 벽(지붕까지 막힘)과 좌판 줄(차양 높이까지)을 카메라가 들어가지 않는 덩어리로 등록해, 벽을 자르지 않고 카메라가 통로 안에 머물게 한다 */
+[[-2.85, -2.15, 9], [9.15, 9.85, 9], [-2.15, .95, 3.7], [6.05, 9.15, 3.7]].forEach(r => hooks.camSolids.push({ x1: -128.6 + MXd, x2: -98.4 + MXd, z1: r[0] + MZ, z2: r[1] + MZ, top: r[2] }));
+[[-2.5, .65], [6.35, 9.5]].forEach(r => hooks.camSolids.push({ x1: -99.6 + MXd, x2: -98.6 + MXd, z1: r[0] + MZ, z2: r[1] + MZ, top: 9 }));   // 동쪽 입구 붉은 기둥(카메라가 기둥 뒤로 나가지 않게)
 const tx0 = D.trayStand.x - .25;
 for (let i = 0; i < 5; i++) { const m = W.part(mkG, W.uBox, i % 2 ? 0xefe2c4 : 0xe6d6b2, tx0, .635 + i * .028, .62 + MZ, .48, .024, .32); m.rotation.y = (i - 2) * .05; }
 addThing({ id: 'trays', label: '빈 도시락판', aria: '빈 도시락판 들기', x: tx0, z: .62 + MZ, ringY: .64, ringR: .5, hitY: .9, hit: [1.3, .8, 1.1], labelY: 1.3, ax: tx0, az: 1.6 + MZ, ah: Math.PI, enabled: () => true, act: takeTray });
